@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="<%= typeof contentLocale === 'undefined' ? 'ru' : contentLocale.language %>">
+<head><%- include('../partials/head', { pageTitle:(typeof tr === 'function' ? tr('categories') : 'Категории') }) %></head>
+<body class="bg-light">
+<%- include('../partials/toasts') %>
+<%- include('../partials/header') %>
+<main class="container py-4 admin-page">
+    <%- include('nav', { section:'categories' }) %>
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <h1 class="h3 mb-0"><%= typeof tr === 'function' ? tr('categories') : 'Категории' %></h1><a class="btn btn-primary" href="/admin/categories/new"><%= typeof tr === 'function' ? tr('addCategory') : 'Добавить категорию' %></a>
+    </div>
+    <form method="get" class="d-flex gap-2 mb-3">
+        <label for="admin-category-search" class="visually-hidden"><%= typeof tr === 'function' ? tr('categoryName') : 'Название категории' %></label>
+        <input id="admin-category-search" name="search" class="form-control" type="search" maxlength="150" value="<%= search %>" placeholder="<%= typeof tr === 'function' ? tr('categoryName') : 'Название категории' %>">
+        <button class="btn btn-outline-primary"><%= typeof tr === 'function' ? tr('find') : 'Найти' %></button>
+    </form>
+    <% if (!items.length) { %><p class="admin-record"><%= typeof tr === 'function' ? tr('categoriesNotFound') : 'Категории не найдены.' %></p><% } %>
+    <div class="admin-category-tree">
+        <% for (const item of items) {
+            const ancestors = item.parent_id ? item.pathLabel.slice(0, -(item.name.length + ' / '.length)) : '';
+            const depth = ancestors ? Math.min(ancestors.split(' / ').length, 3) : 0;
+        %>
+            <article class="admin-record admin-category-row" data-category-depth="<%= depth %>">
+                <div class="admin-category-identity">
+                    <%- include('../partials/category-icon', { icon:item.icon }) %>
+                    <div>
+                        <% if (ancestors) { %><p class="category-count small mb-1"><%= ancestors %></p><% } %>
+                        <h2 class="h6 mb-1"><%= item.name %></h2>
+                        <p class="small text-muted mb-1"><code><%= item.slug %></code> · <%= tr('categoryTreeCount', { count: counts.get(item.id) || 0 }) %></p>
+                        <%- include('status', { tone:item.is_active ? 'success' : 'secondary', label:item.is_active ? 'Активна' : 'Отключена' }) %>
+                    </div>
+                </div>
+                <div class="d-flex flex-wrap align-items-start gap-2">
+                    <a class="btn btn-sm btn-outline-primary" href="/admin/categories/<%= item.id %>"><%= typeof tr === 'function' ? tr('edit') : 'Редактировать' %><span class="visually-hidden"> <%= item.name %></span></a>
+                    <% if (item.is_active) { %><a class="btn btn-sm btn-outline-secondary" href="/admin/categories/new?parent=<%= item.id %>"><%= typeof tr === 'function' ? tr('subcategory') : 'Подкатегория' %></a><% } %>
+                </div>
+            </article>
+        <% } %>
+    </div>
+    <%- include('../partials/account-pagination', { page,totalPages,linkTo }) %>
+</main>
+</body>
+</html>

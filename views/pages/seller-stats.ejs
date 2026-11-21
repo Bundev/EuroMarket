@@ -1,22 +1,22 @@
 <!DOCTYPE html>
-<html lang="ru">
-<head><%- include('../partials/head', { pageTitle: 'Статистика продавца' }) %></head>
+<html lang="<%= typeof contentLocale === 'undefined' ? 'ru' : contentLocale.language %>">
+<head><%- include('../partials/head', { pageTitle: (typeof tr === 'function' ? tr('statistics') : 'Статистика продавца') }) %></head>
 <body>
 <%- include('../partials/toasts') %>
 <%- include('../partials/header') %>
 <div class="container py-4 account-layout">
     <%- include('../partials/account-nav', { activeAccountPage: '/seller-stats' }) %>
     <main class="account-content">
-        <h1 class="h3">Статистика продавца</h1>
+        <h1 class="h3"><%= typeof tr === 'function' ? tr('statistics') : 'Статистика продавца' %></h1>
         <%- include('../partials/seller-metrics', { metrics: totals, summary: true }) %>
-        <p class="small text-muted mt-3">В избранном учитываются текущие добавления. Просмотры и диалоги показаны за всё время.</p>
-        <h2 class="h5 mt-4">По объявлениям</h2>
-        <% if (!listings.length) { %><p>У вас пока нет объявлений.</p><% } else { %>
+        <p class="small text-muted mt-3"><%= typeof tr === 'function' ? tr('sellerStatsScope') : "В избранном учитываются текущие добавления. Просмотры и диалоги показаны за всё время." %></p>
+        <h2 class="h5 mt-4"><%= typeof tr === 'function' ? tr('statsPerListing') : "По объявлениям" %></h2>
+        <% if (!listings.length) { %><p><%= typeof tr === 'function' ? tr('noOwnListings') : "У вас пока нет объявлений." %></p><% } else { %>
             <div class="card overflow-hidden">
                 <table class="table table-hover align-middle mb-0 seller-stats-table">
-                    <caption class="visually-hidden">Статистика по объявлениям</caption>
+                    <caption class="visually-hidden"><%= typeof tr === 'function' ? tr('listingStats') : "Статистика по объявлениям" %></caption>
                     <thead class="table-light">
-                        <tr><th scope="col">Объявление</th><th scope="col">Просмотры</th><th scope="col">Избранное</th><th scope="col">Диалоги</th></tr>
+                        <tr><th scope="col"><%= typeof tr === 'function' ? tr('listing') : "Объявление" %></th><th scope="col"><%= typeof tr === 'function' ? tr('listingViews') : "Просмотры" %></th><th scope="col"><%= typeof tr === 'function' ? tr('favorites') : 'Избранное' %></th><th scope="col"><%= typeof tr === 'function' ? tr('listingConversations') : "Диалоги" %></th></tr>
                     </thead>
                     <tbody>
                         <% for (const item of listings) { %>

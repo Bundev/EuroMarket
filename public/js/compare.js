@@ -1,4 +1,5 @@
 (() => {
+    const ui = window.EuroMarketText ?? (value => value);
     const key = 'euromarket.compare';
     let ids = [];
     try {
@@ -29,14 +30,15 @@
         buttons.forEach(button => {
             const selected = ids.includes(button.dataset.compareId);
             button.setAttribute('aria-pressed', String(selected));
-            button.querySelector('[data-compare-label]').textContent = selected ? 'В сравнении' : 'Сравнить';
+            button.querySelector('[data-compare-label]').textContent = selected ? ui('В сравнении') : ui('Сравнить');
             button.hidden = false;
         });
         links.forEach(link => { link.href = url(ids); });
         if (count) {
             count.textContent = ids.length || '';
             count.hidden = ids.length === 0;
-            header.setAttribute('aria-label', ids.length ? 'Сравнение, выбрано ' + ids.length + ' из 4' : 'Сравнение');
+            const label = ids.length ? ui('Сравнение, выбрано {count} из 4', { count: ids.length }) : ui('Сравнение');
+            header.setAttribute('aria-label', label.replace('{count}', String(ids.length)));
         }
     }
 
@@ -45,7 +47,7 @@
         if (ids.includes(id)) ids = ids.filter(item => item !== id);
         else if (ids.length < 4) ids.push(id);
         else {
-            window.EuroMarketToast.show('Можно сравнить до четырёх объявлений.', 'warning');
+            window.EuroMarketToast.show(ui('Можно сравнить до четырёх объявлений.'), 'warning');
             return;
         }
         save();
@@ -57,7 +59,7 @@
         location.replace(url(ids));
     }));
     page?.querySelector('[data-compare-clear]')?.addEventListener('click', () => {
-        if (!window.confirm('Очистить список сравнения?')) return;
+        if (!window.confirm(ui('Очистить список сравнения?'))) return;
         ids = [];
         save();
         render();

@@ -1,0 +1,7 @@
+<%
+    const symbols = { '🚗':'car', '🏠':'home', '💼':'case', '📱':'phone', '🛋️':'sofa', '👕':'shirt', '🔧':'tool',
+        '🧸':'toy', '⚽':'sport', '🐾':'paw', '🏭':'factory', '📦':'box', '💻':'computer', '📚':'book', '🔌':'plug',
+        '🎵':'music', '🛠️':'tool', '🪴':'plant', '🚲':'bike', '🎨':'palette' };
+    const symbol = Object.hasOwn(symbols, icon) ? symbols[icon] : 'box';
+%>
+<span class="category-icon" aria-hidden="true"><svg class="category-svg" width="24" height="24"><use href="/images/category-icons.svg#<%= symbol %>"></use></svg></span>

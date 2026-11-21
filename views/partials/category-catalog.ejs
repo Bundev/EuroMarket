@@ -1,0 +1,22 @@
+<nav class="category-catalog-grid" aria-label="<%= typeof tr === 'function' ? tr('mainCategories') : 'Основные категории' %>">
+    <% for (const root of categories.filter(item => !item.parent_id)) { %>
+        <% const children = categories.filter(item => Number(item.parent_id) === Number(root.id)); %>
+        <div class="category-catalog-card">
+            <a href="<%= categoryLink(root.slug) %>" class="category-catalog-root">
+                <%- include('./category-icon', { icon: root.icon }) %>
+                <span class="category-root-name"><%= root.name %></span>
+                <small class="category-count"><%= tr('activeCount',{count:number(categoryCounts.get(root.id) || 0)}) %></small>
+            </a>
+            <% if (children.length) { %>
+                <details class="category-catalog-branches" name="catalog-branches">
+                    <summary><%= typeof tr === 'function' ? tr('subcategories') : 'Подкатегории' %> <svg class="category-svg category-arrow" width="16" height="16" aria-hidden="true"><use href="/images/category-icons.svg#chevron"></use></svg></summary>
+                    <ul class="list-unstyled mb-0">
+                        <% for (const child of children) { %>
+                            <li><a href="<%= categoryLink(child.slug) %>"><span><%= child.name %></span> <span class="category-count">(<%= categoryCounts.get(child.id) || 0 %>)</span></a></li>
+                        <% } %>
+                    </ul>
+                </details>
+            <% } %>
+        </div>
+    <% } %>
+</nav>

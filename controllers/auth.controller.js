@@ -36,7 +36,7 @@ async function register(req, res) {
             password.length < 8 ||
             Buffer.byteLength(password, 'utf8') > 72
         ) {
-            return res.status(400).send('Некорректные данные регистрации');
+            return res.status(400).send(res.locals.tr?.('authRegisterInvalid') || 'Некорректные данные регистрации');
         }
 
         await createUser({ name, email, password });
@@ -73,7 +73,7 @@ async function login(req, res) {
             Buffer.byteLength(password, 'utf8') > 72
         ) {
             await getAuthSecurity().finish(req, null);
-            return res.status(401).send('Неверный email или пароль');
+            return res.status(401).send(res.locals.tr?.('authInvalid') || 'Неверный email или пароль');
         }
 
         const user = await findByEmail(normalizedEmail(email));
@@ -88,7 +88,7 @@ async function login(req, res) {
 
         if (!user || !validPassword || user.status !== 'active') {
             await getAuthSecurity().finish(req, false);
-            return res.status(401).send('Неверный email или пароль');
+            return res.status(401).send(res.locals.tr?.('authInvalid') || 'Неверный email или пароль');
         }
         await getAuthSecurity().finish(req, true);
 
@@ -136,7 +136,7 @@ function logout(req, res) {
         req.session.selectedCountry = selectedCountry;
         flash(req, 'success', 'Вы вышли из аккаунта.');
         req.session.save(error => {
-            if (error) return res.status(500).send('Не удалось сохранить сообщение о выходе.');
+            if (error) return res.status(500).send((res.locals.tr?.('logoutNoticeSaveFailed') ?? 'Не удалось сохранить сообщение о выходе.'));
             res.redirect('/');
         });
     });

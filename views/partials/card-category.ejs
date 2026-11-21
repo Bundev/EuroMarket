@@ -1,0 +1,6 @@
+<% const categoryPath = typeof cardCategory === 'function' ? cardCategory(listing.category_id) : null; %>
+<% if (categoryPath) { %>
+    <div class="listing-card-category">
+        <a href="<%= categoryPath.href %>" title="<%= categoryPath.name %>"><%= categoryPath.name %></a>
+    </div>
+<% } %>

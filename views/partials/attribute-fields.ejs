@@ -4,12 +4,14 @@
         <% for (const group of groups) { %>
             <template data-category-ids="<%= group.ids.join(',') %>">
                 <fieldset class="mb-3">
-                    <legend class="h6"><%= filterMode ? 'Характеристики для поиска' : 'Характеристики' %></legend>
+                    <legend class="h6"><%= typeof tr === 'function' ? tr('characteristics') : filterMode ? 'Характеристики для поиска' : 'Характеристики' %></legend>
                     <% if (!filterMode) { %><input type="hidden" name="attributes_form" value="1"><% } %>
                     <div class="row g-2">
                         <% for (const field of group.fields) {
                             const name = 'attr_' + field.key;
-                            const label = field.unit ? field.label + ', ' + field.unit : field.label;
+                            const tx = typeof attributeText === 'function' ? attributeText : ((key, part, value) => value);
+                            const fieldLabel = tx(field.key,'label',field.label);
+                            const label = field.unit ? fieldLabel + ', ' + tx(field.key,'unit',field.unit) : fieldLabel;
                             const coded = field.key === 'condition';
                             const saved = !filterMode && coded ? values.get(field.key) ?? (typeof legacyCondition === 'undefined' ? null : legacyCondition) : null;
                             const matched = saved && field.options.find(option => option.code === saved || option.aliases.includes(saved));
@@ -30,19 +32,19 @@
                                     <% if (field.type === 'enum') { %>
                                         <select class="form-select" id="<%= name %>" name="<%= name %>" <%- coded && !filterMode ? 'aria-describedby="condition-help"' : '' %>
                                                 <% if (filterMode) { %>multiple size="3"<% } else if (field.required) { %>required<% } %>>
-                                            <% if (!filterMode) { %><option value=""><%= saved ? 'Оставить прежнее' : 'Не указано' %></option><% } %>
+                                            <% if (!filterMode) { %><option value=""><%= saved ? tr('keepPreviousValue') : tr('notSpecifiedValue') %></option><% } %>
                                             <% for (const option of field.options) { %>
                                                 <% const code = coded ? option.code : option; %>
-                                                <option value="<%= code %>" <%= (filterMode ? values.getAll(name).includes(code) : value === code) ? 'selected' : '' %>><%= coded ? option.label : option %></option>
+                                                <option value="<%= code %>" <%= (filterMode ? values.getAll(name).includes(code) : value === code) ? 'selected' : '' %>><%= tx(field.key,'value',coded ? option.label : option,code) %></option>
                                             <% } %>
                                         </select>
                                         <% if (coded && !filterMode) { %>
                                             <div class="form-text" id="condition-help">
-                                                <% if (saved && !matched) { %><p class="mb-1 text-break">Прежнее значение: «<%= saved %>». Выберите подходящий вариант, чтобы его обновить.</p><% } %>
+                                                <% if (saved && !matched) { %><p class="mb-1 text-break"><%= tr('attributePreviousValue', { value: saved }) %></p><% } %>
                                                 <details class="mt-2">
-                                                    <summary class="fw-semibold">Как выбрать состояние</summary>
+                                                    <summary class="fw-semibold"><%= typeof tr === 'function' ? tr('conditionHelp') : "Как выбрать состояние" %></summary>
                                                     <dl class="mt-2 mb-0">
-                                                        <% for (const option of field.options) { %><dt><%= option.label %></dt><dd><%= option.hint %></dd><% } %>
+                                                        <% for (const option of field.options) { %><dt><%= tx(field.key,'value',option.label,option.code) %></dt><dd><%= tx(field.key,'hint',option.hint,option.code) %></dd><% } %>
                                                     </dl>
                                                 </details>
                                             </div>

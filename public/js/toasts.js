@@ -2,6 +2,8 @@
     if (window.EuroMarketToast) return;
     const container = document.querySelector('[data-toast-container]');
     if (!container) return;
+    const catalog = JSON.parse(container.dataset.i18n || '{}');
+    const ui = window.EuroMarketText ?? (value => value);
     const allowed = new Set(['success', 'error', 'warning', 'info']);
     const durations = { success: 5000, error: 12000, warning: 8000, info: 6000 };
     const icons = { success: '✓', error: '!', warning: '!', info: 'i' };
@@ -33,13 +35,13 @@
         node.setAttribute('aria-atomic', 'true');
         const icon = document.createElement('span'); icon.className = 'em-toast-icon'; icon.textContent = icons[item.type]; icon.setAttribute('aria-hidden', 'true');
         const content = document.createElement('div'); content.className = 'em-toast-content';
-        const title = document.createElement('strong'); title.textContent = labels[item.type];
+        const title = document.createElement('strong'); title.textContent = ui(labels[item.type]);
         const text = document.createElement('p'); text.textContent = item.message;
         content.append(title, text);
         if (item.action?.href === '/login') {
-            const link = document.createElement('a'); link.href = '/login'; link.textContent = 'Войти в аккаунт'; content.append(link);
+            const link = document.createElement('a'); link.href = '/login'; link.textContent = (window.EuroMarketText?.("Войти в аккаунт") ?? "Войти в аккаунт"); content.append(link);
         }
-        const close = document.createElement('button'); close.type = 'button'; close.className = 'em-toast-close'; close.textContent = '×'; close.setAttribute('aria-label', 'Закрыть уведомление');
+        const close = document.createElement('button'); close.type = 'button'; close.className = 'em-toast-close'; close.textContent = '×'; close.setAttribute('aria-label', (window.EuroMarketText?.("Закрыть уведомление") ?? "Закрыть уведомление"));
         node.append(icon, content, close);
         visible.add(node); container.append(node); position();
         requestAnimationFrame(() => node.classList.add('is-visible'));
@@ -65,6 +67,7 @@
     }
     function show(message, type = 'info', options = {}) {
         if (typeof message !== 'string' || !message.trim()) return;
+        if (Object.hasOwn(catalog,message)) message = catalog[message];
         type = allowed.has(type) ? type : 'info';
         if (options.id && consumed.has(options.id)) return;
         remember(options.id);

@@ -37,10 +37,10 @@ async function queue({ page, country, category }) {
     const totalPages = Math.max(1, Math.ceil(Number(count.total) / 20));
     page = Math.min(page, totalPages);
     const [items] = await db.execute(
-        `SELECT l.id,l.title,l.description,l.price,l.currency,l.review_version,l.review_submitted_at,l.moderation_locked,
-                u.name AS seller,u.status AS seller_status,c.name AS category,co.name AS country,
+        `SELECT l.id,l.title,l.category_id,l.description,l.price,l.currency,l.review_version,l.review_submitted_at,l.moderation_locked,
+                u.name AS seller,u.status AS seller_status,co.name AS country,
                 (SELECT image_path FROM listing_images i WHERE i.listing_id=l.id ORDER BY i.sort_order,i.id LIMIT 1) AS image
-         FROM listings l JOIN users u ON u.id=l.user_id JOIN categories c ON c.id=l.category_id
+         FROM listings l JOIN users u ON u.id=l.user_id
          JOIN countries co ON co.id=l.country_id WHERE ${where}
          ORDER BY l.review_submitted_at,l.id LIMIT ? OFFSET ?`, [...values, 20, (page - 1) * 20]
     );

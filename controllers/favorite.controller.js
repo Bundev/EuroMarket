@@ -3,19 +3,19 @@ const favoriteModel = require('../models/favorite.model');
 
 async function change(req, res) {
     if (!req.session.user) {
-        return res.status(401).json({ error: 'Войдите в аккаунт, чтобы сохранять объявления.' });
+        return res.status(401).json({ error: (res.locals.tr?.('favoriteSignIn') ?? 'Войдите в аккаунт, чтобы сохранять объявления.') });
     }
     const rawId = req.params.id;
     const listingId = Number(rawId);
     if (!/^[1-9]\d*$/.test(rawId) || !Number.isSafeInteger(listingId)) {
-        return res.status(400).json({ error: 'Некорректное объявление.' });
+        return res.status(400).json({ error: (res.locals.tr?.('invalidListing') ?? 'Некорректное объявление.') });
     }
     try {
         const userId = req.session.user.id;
         if (req.method === 'PUT') {
             const added = await favoriteModel.addFavorite(userId, listingId);
             if (!added) {
-                return res.status(404).json({ error: 'Объявление больше недоступно.' });
+                return res.status(404).json({ error: (res.locals.tr?.('listingNoLongerAvailable') ?? 'Объявление больше недоступно.') });
             }
         } else {
             await favoriteModel.removeFavorite(userId, listingId);

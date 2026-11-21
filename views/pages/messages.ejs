@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="ru">
-<head><%- include('../partials/head', { pageTitle: 'Сообщения' }) %></head>
+<html lang="<%= typeof contentLocale === 'undefined' ? 'ru' : contentLocale.language %>">
+<head><%- include('../partials/head', { pageTitle: (typeof tr === 'function' ? tr('messages') : 'Сообщения') }) %></head>
 <body>
 <%- include('../partials/toasts') %>
 <%- include('../partials/header') %>
 <main class="container py-4">
-    <h1 class="h3 mb-4">Сообщения</h1>
+    <h1 class="h3 mb-4"><%= typeof tr === 'function' ? tr('messages') : 'Сообщения' %></h1>
     <% if (!conversations.length) { %>
-        <p class="text-muted">У вас пока нет диалогов. Откройте объявление и напишите продавцу.</p>
-        <a href="/search" class="btn btn-primary">Найти объявления</a>
+        <p class="text-muted"><%= typeof tr === 'function' ? tr('noConversations') : 'У вас пока нет диалогов. Откройте объявление и напишите продавцу.' %></p>
+        <a href="/search" class="btn btn-primary"><%= typeof tr === 'function' ? tr('findListings') : 'Найти объявления' %></a>
     <% } %>
     <div class="list-group">
         <% conversations.forEach(chat => { %>
@@ -18,15 +18,15 @@
                     <% if (chat.unread) { %><span class="badge bg-primary"><%= chat.unread %></span><% } %>
                 </div>
                 <div><%= chat.listing_title %></div>
-                <% if (chat.listing_status !== 'active') { %><small class="text-muted">Объявление недоступно, переписка сохранена.</small><% } %>
+                <% if (chat.listing_status !== 'active') { %><small class="text-muted"><%= typeof tr === 'function' ? tr('conversationUnavailable') : 'Объявление недоступно, переписка сохранена.' %></small><% } %>
                 <p class="text-muted mb-0 text-truncate"><%= chat.last_body || 'Сообщений пока нет' %></p>
                 <% if (chat.last_created_at) { %><small class="text-muted"><%= new Date(chat.last_created_at).toLocaleString('ru-RU') %></small><% } %>
             </a>
         <% }) %>
     </div>
-    <nav class="d-flex justify-content-between mt-3" aria-label="Страницы диалогов">
-        <% if (page > 1) { %><a href="/messages?page=<%= page - 1 %>">Назад</a><% } %>
-        <% if (page < pages) { %><a href="/messages?page=<%= page + 1 %>">Вперёд</a><% } %>
+    <nav class="d-flex justify-content-between mt-3" aria-label="<%= typeof tr === 'function' ? tr('conversationPages') : "Страницы диалогов" %>">
+        <% if (page > 1) { %><a href="/messages?page=<%= page - 1 %>"><%= typeof tr === 'function' ? tr('back') : 'Назад' %></a><% } %>
+        <% if (page < pages) { %><a href="/messages?page=<%= page + 1 %>"><%= typeof tr === 'function' ? tr('next') : 'Вперёд' %></a><% } %>
     </nav>
 </main>
 </body>

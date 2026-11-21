@@ -36,12 +36,12 @@
         cityPicker.disable();
 
         if (!countryId) {
-            cityPicker.settings.placeholder = 'Сначала выберите страну';
+            cityPicker.settings.placeholder = (window.EuroMarketText?.("Сначала выберите страну") ?? "Сначала выберите страну");
             cityPicker.inputState();
             return;
         }
 
-        cityPicker.settings.placeholder = 'Загрузка городов...';
+        cityPicker.settings.placeholder = (window.EuroMarketText?.("Загрузка городов...") ?? "Загрузка городов...");
         cityPicker.inputState();
 
         try {
@@ -62,9 +62,9 @@
 
             if (cities.length) {
                 cityPicker.enable();
-                cityPicker.settings.placeholder = 'Начните вводить город';
+                cityPicker.settings.placeholder = (window.EuroMarketText?.("Начните вводить город") ?? "Начните вводить город");
             } else {
-                cityPicker.settings.placeholder = 'Города пока не добавлены';
+                cityPicker.settings.placeholder = (window.EuroMarketText?.("Города пока не добавлены") ?? "Города пока не добавлены");
             }
 
             cityPicker.inputState();

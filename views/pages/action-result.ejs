@@ -1,19 +1,21 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="<%= typeof contentLocale === 'undefined' ? 'ru' : contentLocale.language %>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Результат действия — EuroMarket</title>
+    <title><%= typeof tr === 'function' ? tr('actionResultTitle') : "Результат действия — EuroMarket" %></title>
     <link rel="stylesheet" href="/css/main.css">
+    <meta name="ui-translations" content="<%= JSON.stringify(typeof clientTranslations === 'undefined' ? {} : clientTranslations) %>">
+    <script src="/js/ui-text.js" defer></script>
     <script src="/js/toasts.js" defer></script>
 </head>
 <body class="action-result-page">
     <%- include('../partials/toasts') %>
     <main class="action-result">
         <a class="action-result-brand" href="/">EuroMarket</a>
-        <h1>Не удалось выполнить действие</h1>
-        <p>Проверьте уведомление и повторите попытку, когда будете готовы.</p>
-        <a class="action-result-back" href="<%= backUrl %>">Вернуться</a>
+        <h1><%= typeof tr === 'function' ? tr('operationFailed') : "Не удалось выполнить действие" %></h1>
+        <p><%= typeof tr === 'function' ? tr('actionResultRetry') : "Проверьте уведомление и повторите попытку, когда будете готовы." %></p>
+        <a class="action-result-back" href="<%= backUrl %>"><%= typeof tr === 'function' ? tr('returnAction') : "Вернуться" %></a>
     </main>
 </body>
 </html>

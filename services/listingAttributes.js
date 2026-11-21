@@ -48,7 +48,8 @@ function fieldsFor(categoryId, categories) {
     let current = byId.get(Number(categoryId));
     while (current && !visited.has(current.id)) {
         visited.add(current.id);
-        const profile = Object.hasOwn(profiles, current.slug) && profiles[current.slug];
+        const key = current.system_key || current.slug;
+        const profile = Object.hasOwn(profiles, key) && profiles[key];
         if (profile && (profile.inherit || Number(current.id) === Number(categoryId))) return profile.fields;
         current = byId.get(Number(current.parent_id));
     }
@@ -127,10 +128,15 @@ function filters(fields, input) {
     return { query, constraints };
 }
 
-function display(key, value) {
+function display(key, value, { text = (_field,_part,label) => label, number = String } = {}) {
     const field = fieldsByKey.get(key);
-    const label = key === 'condition' ? conditionOption(value)?.label || String(value) : String(value);
-    return field ? { key, label: field.label, value: field.unit ? value + ' ' + field.unit : label } : null;
+    if (!field) return null;
+    const condition = key === 'condition' ? conditionOption(value) : null;
+    const comparisonValue = field.unit ? value + ' ' + field.unit : condition?.label || String(value);
+    let shown = String(value);
+    if (field.type === 'enum') shown = text(key,'value',condition?.label || shown,condition?.code || shown);
+    else if (field.type === 'number') shown = number(value) + (field.unit ? ' ' + text(key,'unit',field.unit) : '');
+    return { key,label:text(key,'label',field.label),value:shown,comparisonValue };
 }
 
 function savedFilters(categoryId, categories, serialized) {
@@ -150,4 +156,4 @@ function labels(constraints) {
     });
 }
 
-module.exports = { fieldsFor, groups, listingValues, filters, display, savedFilters, labels, conditionOption };
+module.exports = { fieldsFor, groups, listingValues, filters, display, savedFilters, labels, conditionOption, fieldsByKey };

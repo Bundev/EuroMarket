@@ -12,7 +12,7 @@
         const countryId = country.value;
 
         city.disabled = true;
-        city.innerHTML = '<option value="">Все города</option>';
+        city.replaceChildren(new Option(city.dataset.allCities || 'Все города',''));
 
         if (!countryId) return;
 
@@ -38,9 +38,8 @@
             }
 
         } catch (error) {
-            console.error(error);
-            city.innerHTML =
-                '<option value="">Ошибка загрузки городов</option>';
+            if (currentRequest !== requestId) return;
+            city.replaceChildren(new Option(city.dataset.loadError || 'Ошибка загрузки городов',''));
         }
     }
 

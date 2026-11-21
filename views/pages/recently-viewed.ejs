@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="<%= typeof contentLocale === 'undefined' ? 'ru' : contentLocale.language %>">
 <head>
-    <%- include('../partials/head', { pageTitle: 'Недавно просмотренные' }) %>
+    <%- include('../partials/head', { pageTitle: (typeof tr === 'function' ? tr('recentlyViewed') : 'Недавно просмотренные') }) %>
     <script src="/js/listing-view.js"></script>
 </head>
 <body>
@@ -11,16 +11,16 @@
     <%- include('../partials/account-nav', { activeAccountPage: '/recently-viewed' }) %>
     <main class="account-content">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
-            <h1 class="h3 mb-0">Недавно просмотренные</h1>
+            <h1 class="h3 mb-0"><%= typeof tr === 'function' ? tr('recentlyViewed') : 'Недавно просмотренные' %></h1>
             <% if (listings.length) { %><%- include('../partials/listing-view-toggle') %><% } %>
         </div>
         <% if (hasEntries) { %>
             <details class="mb-3">
-                <summary class="text-danger">Очистить историю</summary>
+                <summary class="text-danger"><%= typeof tr === 'function' ? tr('clearHistory') : 'Очистить историю' %></summary>
                 <form action="/recently-viewed/clear" method="post" class="card card-body mt-2">
-                    <p>Удалить все просмотры?</p>
+                    <p><%= typeof tr === 'function' ? tr('removeAllViews') : "Удалить все просмотры?" %></p>
                     <input type="hidden" name="_csrf" value="<%= favoritesCsrfToken %>">
-                    <div><button type="submit" class="btn btn-danger">Да, очистить историю</button></div>
+                    <div><button type="submit" class="btn btn-danger"><%= typeof tr === 'function' ? tr('confirmClearHistory') : "Да, очистить историю" %></button></div>
                 </form>
             </details>
         <% } %>
@@ -32,8 +32,8 @@
             </div>
             <%- include('../partials/account-pagination', { page, totalPages, linkTo: value => value === 1 ? '/recently-viewed' : '/recently-viewed?page=' + value }) %>
         <% } else { %>
-            <p><%= hasEntries ? 'В истории нет доступных объявлений.' : 'История просмотров пока пуста.' %></p>
-            <a class="btn btn-primary" href="/search">К поиску объявлений</a>
+            <p><%= hasEntries ? tr('historyNoAvailableListings') : tr('emptyViewingHistory') %></p>
+            <a class="btn btn-primary" href="/search"><%= typeof tr === 'function' ? tr('toListingSearch') : "К поиску объявлений" %></a>
         <% } %>
     </main>
 </div>

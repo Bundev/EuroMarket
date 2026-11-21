@@ -3,6 +3,7 @@ const db = require('../config/db');
 const listingModel = require('../models/listing.model');
 const userModel = require('../models/user.model');
 const { flash } = require('../middleware/toasts');
+const cardCategories = require('../services/cardCategories');
 // Личный кабинет пользователя
 async function index(req, res) {
     res.set('Cache-Control', 'no-store');
@@ -48,15 +49,15 @@ function normalizePhone(value) {
 async function savePhone(req, res) {
     const phone = normalizePhone(req.body.phone);
     if (phone === undefined) {
-        return res.status(400).send('Введите телефон в международном формате: + и от 8 до 15 цифр.');
+        return res.status(400).send((res.locals.tr?.('profilePhoneFormat') ?? "Введите телефон в международном формате: + и от 8 до 15 цифр."));
     }
     try {
         const [users] = await db.execute(
             "SELECT id FROM users WHERE id = ? AND status = 'active'", [req.session.user.id]
         );
-        if (!users.length) return res.status(403).send('Профиль недоступен.');
+        if (!users.length) return res.status(403).send((res.locals.tr?.('profileUnavailable') ?? 'Профиль недоступен.'));
         if (!await userModel.updatePhone(req.session.user.id, phone, phone !== null && req.body.phone_public === '1')) {
-            return res.status(403).send('Профиль недоступен.');
+            return res.status(403).send((res.locals.tr?.('profileUnavailable') ?? 'Профиль недоступен.'));
         }
         flash(req, 'success', 'Настройки профиля сохранены. Телефон и его публичность обновлены.');
         res.redirect(303, '/profile');
@@ -68,9 +69,9 @@ async function savePhone(req, res) {
 
 async function saveName(req, res, next) {
     const name = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
-    if (!name || name.length > 100) return res.status(400).send('Введите имя длиной до 100 символов.');
+    if (!name || name.length > 100) return res.status(400).send((res.locals.tr?.('profileNameLength') ?? "Введите имя длиной до 100 символов."));
     try {
-        if (!await userModel.updateName(req.session.user.id, name)) return res.status(403).send('Профиль недоступен.');
+        if (!await userModel.updateName(req.session.user.id, name)) return res.status(403).send((res.locals.tr?.('profileUnavailable') ?? "Профиль недоступен."));
         flash(req, 'success', 'Имя сохранено.');
         return res.redirect(303, '/profile');
     } catch (error) { next(error); }
@@ -89,7 +90,8 @@ async function myListings(req, res, next) {
     try {
         const result = await listingModel.getUserListings(req.session.user.id, { status, q, sort, requestedPage });
         const pageUrl = overrides => '/my-listings?' + new URLSearchParams({ status, q, sort, ...overrides });
-        res.render('pages/my-listings', { ...result, tabs, sorts, status, sort, q, pageUrl,
+        const cardCategory = result.listings.length ? await cardCategories(undefined,res.locals.contentLocale?.language) : null;
+        res.render('pages/my-listings', { ...result, tabs, sorts, status, sort, q, pageUrl, cardCategory,
             lifecycleKey: require('node:crypto').randomUUID });
     } catch (error) { next(error); }
 }

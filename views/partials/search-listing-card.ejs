@@ -12,28 +12,21 @@
             >
         <% } else { %>
             <div class="search-listing-no-image">
-                Нет фото
+                <%= typeof tr === 'function' ? tr('noPhoto') : "Нет фото" %>
             </div>
         <% } %>
     </a>
 
     <div class="search-listing-content">
 
-        <div class="search-listing-top">
-
-            <a
-                href="<%= listingPath(listing) %>"
-                class="search-listing-title"
-            >
-                <%= listing.title %>
-            </a>
-
-            <div class="search-listing-price">
-                <%= Number(listing.price)
-                    .toLocaleString('ru-RU') %>
-                <%= listing.currency %>
+        <div class="search-listing-heading">
+            <%- include('./card-category', { listing }) %>
+            <div class="search-listing-top">
+                <a href="<%= listingPath(listing) %>" class="search-listing-title"><%= listing.title %></a>
+                <div class="search-listing-price">
+                    <%= typeof money === 'function' && contentLocale.language !== 'ru' ? money(listing.price,listing.currency) : Number(listing.price).toLocaleString('ru-RU') + ' ' + listing.currency %>
+                </div>
             </div>
-
         </div>
 
         <div class="search-listing-bottom">
@@ -83,7 +76,7 @@
             <form action="/recently-viewed/<%= listing.id %>/remove" method="post" class="mt-2">
                 <input type="hidden" name="_csrf" value="<%= favoritesCsrfToken %>">
                 <input type="hidden" name="page" value="<%= historyPage %>">
-                <button type="submit" class="btn btn-sm btn-outline-secondary" aria-label="Убрать из истории: <%= listing.title %>">Убрать из истории</button>
+                <button type="submit" class="btn btn-sm btn-outline-secondary" aria-label="<%= typeof tr === 'function' ? tr('removeHistoryItemLabel') : "Убрать из истории:" %> <%= listing.title %>"><%= typeof tr === 'function' ? tr('removeFromHistory') : "Убрать из истории" %></button>
             </form>
         <% } %>
 

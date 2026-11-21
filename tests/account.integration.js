@@ -12,6 +12,12 @@ async function run() {
     const users = [];
     let server, category, country, createdCountry, createdFeedCountry, subscriberFixture, savedChild, savedCity, attributeRoot, attributeOther;
     let serviceRoot, serviceBranch;
+    const deliveryCountries = [];
+    let deliveryCarrier;
+    let newCatalogListing;
+    const adminCategoryIds = [];
+    const smartListings = [];
+    const smartCities = [];
     try {
         assert.equal((await db.query('SELECT DATABASE() AS name'))[0][0].name, 'euromarket_test');
         const applyMigrations = require('./apply-migrations');
@@ -75,16 +81,19 @@ async function run() {
         app.use(express.urlencoded({ extended: false }));
         app.use(express.json());
         app.use(require('../middleware/httpSecurity')({ production: false, csp: 'enforce' }));
+        app.use(require('../middleware/publicAssets'));
         app.use(require('../services/seo').init(seoOrigin));
         app.use(require('../routes/seo.routes'));
         app.use(require('../middleware/toasts'));
         app.use(session({ secret: crypto.randomBytes(32).toString('hex'), resave: false, saveUninitialized: false }));
+        app.use(require('../middleware/locale').route);
         app.get('/test-session/:id', (req,res) => {
             assert.ok(users.some(user => user.id === Number(req.params.id)));
             req.session.user = { id: Number(req.params.id) };
             res.sendStatus(204);
         });
         app.use(require('../middleware/pageContext'));
+        app.use(require('../routes/locale.routes'));
         for (const route of ['home','search','savedSearch','auth','profile','follow','listing','recentlyViewed','marketplaceTools','negotiation','deal','dispute','review','message','favorite','notification','admin']) {
             app.use(require('../routes/' + route + '.routes'));
         }
@@ -123,6 +132,7 @@ async function run() {
         const second = (await request(seller,'/my-listings?status=draft&q=Page+sample&sort=oldest&page=2',200)).html;
         assert.equal((first.match(/>\s+Page sample \d+\s+<\/a>/g)||[]).length,20);
         assert.match(second,/Page sample 20/);
+        assert.match(first, /class="listing-card-category">\s*<a href="\/category\/[^"]+" title="Account test">Account test<\/a>/);
         assert.doesNotMatch(second,/Page sample 19/);
         assert.match((await request(seller,'/my-listings?status=archived',200)).html,/Archived test/);
         const cardMetrics = html => Array.from(html.matchAll(/<dd class="seller-metric-value">(\d+)<\/dd>/g),
@@ -1470,6 +1480,128 @@ async function run() {
         await approveSeasonal();
         assert.equal((await state()).status, 'active');
 
+        const deliveryModel = require('../models/listingDelivery.model');
+        const deliveryLocations = { DE: country };
+        for (const [code, currency] of [['UA','UAH'],['PL','PLN'],['FR','EUR']]) {
+            const [[existing]] = await db.execute('SELECT id FROM countries WHERE code=? AND is_active=1', [code]);
+            if (existing) deliveryLocations[code] = existing.id;
+            else {
+                const [created] = await db.execute('INSERT INTO countries(code,name,currency,language) VALUES (?,?,?,?)',
+                    [code, code + ' Delivery fixture', currency, code.toLowerCase()]);
+                deliveryLocations[code] = created.insertId;
+                deliveryCountries.push(created.insertId);
+            }
+        }
+        const catalogue = await deliveryModel.catalog();
+        for (const [code, carrier] of [['DE','hermes'],['UA','nova-poshta'],['PL','inpost'],['FR','colissimo']]) {
+            assert.ok(catalogue.some(item => item.id === carrier && Number(item.countryId) === Number(deliveryLocations[code])));
+        }
+        const newCarrierKey = crypto.randomUUID();
+        deliveryCarrier = newCarrierKey.replaceAll('-', '');
+        const carrierCode = 'test-' + key.slice(0, 14);
+        const carrierInput = { request_key:newCarrierKey, code:carrierCode, name:'Verified test courier', active:'1',
+            origins:JSON.stringify([{ code:'DE', international:true }, { code:'FR', international:false }]) };
+        const adminCarrier = '/admin/delivery/' + deliveryCarrier;
+        async function saveCarrier(user, url, fields, expected, image, token = user.token) {
+            const data = new FormData();
+            for (const [name,value] of Object.entries(fields)) data.set(name, String(value));
+            if (image) data.set('logo', new Blob([image]), 'logo.png');
+            const response = await fetch(base + url, { method:'POST', redirect:'manual',
+                headers:{ cookie:user.cookie, 'X-CSRF-Token':token }, body:data });
+            assert.equal(response.status, expected, url);
+            return response;
+        }
+        const carrierState = () => require('../models/deliveryCarrier.model').get(deliveryCarrier);
+        await request(buyer, '/admin/delivery', 403);
+        await saveCarrier(buyer, '/admin/delivery', carrierInput, 403, evidence);
+        await saveCarrier(admin, '/admin/delivery', carrierInput, 403, evidence, '');
+        await saveCarrier(admin, '/admin/delivery', carrierInput, 400, Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"/>'));
+        await saveCarrier(admin, '/admin/delivery', carrierInput, 400, Buffer.alloc(1024 * 1024 + 1));
+        const createdCarrier = await saveCarrier(admin, '/admin/delivery', carrierInput, 303, evidence);
+        assert.equal(createdCarrier.headers.get('location'), adminCarrier);
+        await saveCarrier(admin, '/admin/delivery', carrierInput, 303, evidence);
+        const pngLogo = (await carrierState()).logo_file;
+        const logoPath = name => '/images/carriers/' + name;
+        const logoResponse = await fetch(base + logoPath(pngLogo));
+        assert.equal(logoResponse.status, 200);
+        assert.match(logoResponse.headers.get('content-type'), /image\/webp/);
+        assert.equal(logoResponse.headers.get('x-content-type-options'), 'nosniff');
+        const adminDelivery = (await request(admin, '/admin/delivery?country=FR&status=active&search=' + carrierCode, 200)).html;
+        assert.match(adminDelivery, /Verified test courier/);
+        assert.match(adminDelivery, /data-admin-count="delivery"/);
+        const adminForm = (await request(admin, adminCarrier, 200)).html;
+        assert.match(adminForm, /data-carrier-country="DE"/);
+        assert.match(adminForm, /data-carrier-country="FR"/);
+        const webp = await require('sharp')(evidence).webp().toBuffer();
+        const changeCarrier = (fields, expected, image) => saveCarrier(admin, adminCarrier,
+            { ...carrierInput, request_key:crypto.randomUUID(), ...fields }, expected, image);
+        await changeCarrier({ version:0, code:'dhl' }, 409);
+        await changeCarrier({ version:0, code:carrierCode + '-edit' }, 303, webp);
+        await changeCarrier({ version:0, name:'Stale label' }, 409);
+        assert.equal((await fetch(base + logoPath(pngLogo))).status, 404);
+        const webpLogo = (await carrierState()).logo_file;
+        assert.notEqual(webpLogo, pngLogo);
+        const listedDelivery = [
+            { method:'pickup', priceType:'free', amount:null, estimate:'', terms:'Уточните место в чате', carriers:[] },
+            { method:'domestic', priceType:'fixed', amount:'12,50', estimate:'2–4 дня', terms:'<b>Публичные условия</b>', carriers:['hermes','dpd'] },
+            { method:'international', priceType:'negotiable', amount:null, estimate:'', terms:'', carriers:[deliveryCarrier] }
+        ];
+        const listingInput = { ...edit('Delivery fixture'), delivery: JSON.stringify(listedDelivery) };
+        await request(seller, '/listings', 403, listingInput, '');
+        await request(seller, '/listings', 400, { ...listingInput, country_id: deliveryLocations.UA });
+        await request(seller, '/listings', 400, { ...listingInput, delivery: JSON.stringify([{ ...listedDelivery[1], amount:'-1' }]) });
+        await request(seller, '/listings', 400, { ...listingInput, delivery: JSON.stringify([{ ...listedDelivery[1], currency:'UAH' }]) });
+        await request(seller, '/listings', 400, { ...listingInput,
+            delivery: JSON.stringify([{ ...listedDelivery[2], carriers:['nova-poshta'] }]) });
+        const createdDelivery = await request(seller, '/listings', 302, listingInput);
+        const deliveryId = Number(new URL(createdDelivery.headers.get('location'), base).searchParams.get('created'));
+        assert.ok(deliveryId);
+        const updateDeliveryPath = '/listings/' + deliveryId + '/edit';
+        const deliveryForm = (await request(seller, updateDeliveryPath, 200)).html;
+        assert.match(deliveryForm, /name="delivery"[^>]*12\.50/);
+        assert.match(deliveryForm, /data-delivery-editor/);
+        await request(other, updateDeliveryPath, 404, listingInput);
+        await request(seller, updateDeliveryPath, 403, listingInput, '');
+        const readDelivery = () => deliveryModel.load(deliveryId);
+        assert.deepEqual((await readDelivery()).map(item => item.method), ['pickup','domestic','international']);
+        assert.deepEqual((await readDelivery())[1].carriers, ['dpd','hermes']);
+        const versionForDelivery = async () => (await db.execute('SELECT review_version FROM listings WHERE id=?', [deliveryId]))[0][0].review_version;
+        const approveDelivery = async () => request(admin, '/admin/moderation/' + deliveryId, 303, form(await versionForDelivery(), 'approve'));
+        await request(seller, '/listings/' + deliveryId + '/publish', 302, {});
+        await request(buyer, '/listings/' + deliveryId, 404);
+        await approveDelivery();
+        const publicDelivery = '/listing/' + deliveryId + '/delivery-fixture';
+        const deliveryHtml = (await request(buyer, publicDelivery, 200)).html;
+        assert.match(deliveryHtml, /Бесплатно[\s\S]*12,5 EUR[\s\S]*>DPD<[\s\S]*>Hermes<[\s\S]*&lt;b&gt;Публичные условия&lt;\/b&gt;[\s\S]*Verified test courier/);
+        assert.ok(deliveryHtml.includes(logoPath(webpLogo)));
+        await changeCarrier({ version:1, code:carrierCode + '-edit', active:'0' }, 303);
+        assert.ok(!(await deliveryModel.catalog()).some(item => item.id === deliveryCarrier));
+        assert.match((await request(buyer, publicDelivery, 200)).html, /Verified test courier/);
+        assert.match((await request(seller, updateDeliveryPath, 200)).html, /data-saved-carriers="[^"]*Verified test courier/);
+        await changeCarrier({ version:2, code:carrierCode + '-edit', remove_logo:'1',
+            origins:JSON.stringify([{ code:'DE', international:true }]) }, 303);
+        assert.equal((await fetch(base + logoPath(webpLogo))).status, 404);
+        assert.ok((await deliveryModel.catalog()).some(item => item.id === deliveryCarrier && item.logoUrl.endsWith('/parcel.svg')));
+        assert.deepEqual((await carrierState()).origins.map(item => item.country_code), ['DE']);
+        const [[carrierAudits]] = await db.execute("SELECT COUNT(*) AS total FROM admin_logs WHERE reason=? AND action IN ('carrier_create','carrier_update')", ['Перевозчик ' + deliveryCarrier]);
+        assert.equal(Number(carrierAudits.total), 4);
+        assert.doesNotMatch(deliveryHtml, /<b>Публичные условия<\/b>/);
+        const international = { ...listedDelivery[2], carriers:['by-arrangement'] };
+        const changed = { ...listingInput, delivery: JSON.stringify([listedDelivery[0], international]) };
+        const oldDeliveryVersion = await versionForDelivery();
+        await request(seller, updateDeliveryPath, 302, { ...changed, editor_version: oldDeliveryVersion });
+        await request(seller, updateDeliveryPath, 409, { ...listingInput, editor_version: oldDeliveryVersion });
+        await request(buyer, publicDelivery, 404);
+        await approveDelivery();
+        await request(seller, updateDeliveryPath, 400, { ...listingInput, country_id:deliveryLocations.UA });
+        await request(seller, updateDeliveryPath, 302, { ...listingInput, country_id:deliveryLocations.UA,
+            delivery: JSON.stringify([{ ...listedDelivery[1], carriers:['nova-poshta'] }, international]) });
+        await approveDelivery();
+        assert.match((await request(buyer, publicDelivery, 200)).html, /12,5 UAH[\s\S]*Нова пошта/);
+        await request(seller, updateDeliveryPath, 302, { ...listingInput, country_id:deliveryLocations.UA, delivery:'[]' });
+        await approveDelivery();
+        assert.match((await request(buyer, publicDelivery, 200)).html, /Условия доставки уточняйте у продавца/);
+
         const [[existingServices]] = await db.query("SELECT id FROM categories WHERE slug='services'");
         if (!existingServices) {
             [ { insertId: serviceRoot } ] = await db.query("INSERT INTO categories(slug,name) VALUES ('services','Services')");
@@ -1488,6 +1620,9 @@ async function run() {
         assert.equal((serviceHtml.match(/"@type":"BreadcrumbList"/g) || []).length, 1);
         assert.match(serviceHtml, /\/category\/services[\s\S]*Service branch[\s\S]*Account test[\s\S]*Nested service item/);
         assert.match(serviceHtml, /Написать исполнителю/);
+        assert.doesNotMatch(serviceHtml, /id="listing-delivery-title"/);
+        await request(seller, '/listings', 400, listingInput);
+        await request(seller, '/listings/' + service + '/edit', 400, listingInput);
         assert.doesNotMatch(serviceHtml, /Запросить покупку|data-open-price-offer|Показать телефон/);
         await start(serviceBuyer, service, 409);
         await request(serviceBuyer, '/offers', 409, { ...offerData, listing_id: service, listing_version: '0', request_key: crypto.randomUUID() });
@@ -1500,6 +1635,15 @@ async function run() {
         const categoryHtml = (await request(buyer, '/category/' + key, 200)).html;
         assert.equal(navs(categoryHtml), 1);
         assert.match(categoryHtml, /\/category\/services[\s\S]*Service branch/);
+        const serviceSearch = '/search?search=Nested+service+item&country_id=';
+        const nestedCards = (await request(buyer, serviceSearch, 200)).html;
+        assert.match(nestedCards, /class="listing-card-category">\s*<a href="\/category\/[^"]+" title="[^"]+ \/ Service branch \/ Account test">/);
+        assert.match(nestedCards, /class="listing-card-category">[\s\S]*?<\/a>\s*<\/div>\s*<div class="search-listing-top">/);
+        await db.execute('UPDATE categories SET is_active=0 WHERE id=?', [category]);
+        const absentCategory = (await request(buyer, serviceSearch, 200)).html;
+        assert.match(absentCategory, /Nested service item/);
+        assert.doesNotMatch(absentCategory, /class="listing-card-category"/);
+        await db.execute('UPDATE categories SET is_active=1 WHERE id=?', [category]);
         await db.execute('UPDATE categories SET is_active=0 WHERE id=?', [serviceBranch]);
         const categoryWithoutBranch = (await request(buyer, '/category/' + key, 200)).html;
         assert.match(categoryWithoutBranch, /href="\/category\/services"/);
@@ -1511,6 +1655,181 @@ async function run() {
         assert.match(profileHtml, /href="\/profile"[\s\S]*Редактирование профиля/);
         assert.doesNotMatch(profileHtml, /"@type":"BreadcrumbList"/);
         await db.execute('UPDATE categories SET parent_id=? WHERE id=?', [originalCategory.parent_id, category]);
+
+        const categoryAdmin = '/admin/categories';
+        const categoryFields = (suffix, parent_id = '') => ({
+            slug:key + '-' + suffix, name:'Catalog ' + suffix, parent_id, description:'<b>Public description</b>',
+            order:'5', icon:'📱', active:'1', version:'0', request_key:crypto.randomUUID()
+        });
+        const [[electronics]] = await db.execute("SELECT id FROM categories WHERE system_key='electronics'");
+        const branchData = categoryFields('devices', electronics.id);
+        await request(buyer, categoryAdmin, 403);
+        await request(buyer, categoryAdmin, 403, branchData);
+        await request(admin, categoryAdmin, 403, branchData, '');
+        await request(admin, categoryAdmin + '/new?parent=' + electronics.id, 200);
+        const createCategory = async fields => {
+            await request(admin, categoryAdmin, 303, fields);
+            const [[row]] = await db.execute('SELECT id FROM categories WHERE slug=?', [fields.slug]);
+            adminCategoryIds.push(row.id);
+            return row.id;
+        };
+        const catalogBranch = await createCategory(branchData);
+        const catalogLeaf = categoryFields('mobile-devices', catalogBranch);
+        const catalogLeafId = await createCategory(catalogLeaf);
+        await request(admin, categoryAdmin, 409, { ...catalogLeaf, request_key:crypto.randomUUID() });
+        await request(admin, categoryAdmin, 409, { ...catalogLeaf, slug:key + '-extra', request_key:crypto.randomUUID() });
+        const editCatalog = (id, fields, delta, status) => request(admin, categoryAdmin + '/' + id, status,
+            { ...fields, request_key:crypto.randomUUID(), ...delta });
+        await editCatalog(catalogBranch, branchData, { parent_id:catalogLeafId }, 409);
+        await editCatalog(catalogLeafId, catalogLeaf, { parent_id:existingServices?.id || serviceRoot }, 409);
+        await editCatalog(catalogBranch, branchData, { active:'0' }, 409);
+        newCatalogListing = await listing('Third-level catalog fixture', 'active');
+        await db.execute('UPDATE listings SET category_id=? WHERE id=?', [catalogLeafId,newCatalogListing]);
+        const categoryBranchPage = '/category/' + branchData.slug;
+        const catalogHtml = (await request(buyer, categoryBranchPage + '?country_id=' + country, 200)).html;
+        assert.ok(cardIds(catalogHtml).includes(newCatalogListing));
+        assert.match(catalogHtml, /Catalog mobile-devices \(1\)/);
+        assert.match(catalogHtml, /&lt;b&gt;Public description&lt;\/b&gt;/);
+        assert.match((await request(buyer, '/search?category_id=' + catalogBranch, 200)).html, /Third-level catalog fixture/);
+        const categoryEditor = (await request(seller, '/listings/' + newCatalogListing + '/edit', 200)).html;
+        assert.match(categoryEditor, /data-category-picker/);
+        assert.match(categoryEditor, /name="attr_device_brand"/);
+        assert.match((await request(admin, categoryAdmin + '?search=mobile-devices', 200)).html, /объявлений в разделе и подкатегориях/);
+        const renamedSlug = catalogLeaf.slug + '-renamed';
+        await editCatalog(catalogLeafId, catalogLeaf, { slug:renamedSlug }, 303);
+        const redirected = await request(buyer, '/category/' + catalogLeaf.slug + '?country_id=' + country, 301);
+        assert.equal(redirected.headers.get('location'), '/category/' + renamedSlug + '?country_id=' + country);
+        const renamedPage = (await request(buyer, '/category/' + renamedSlug, 200)).html;
+        assert.match(renamedPage, new RegExp('href="' + categoryBranchPage + '"'));
+        assert.ok(cardIds(renamedPage).includes(newCatalogListing));
+        await editCatalog(catalogLeafId, catalogLeaf, { slug:renamedSlug, version:'1', active:'0' }, 303);
+        await request(buyer, '/category/' + renamedSlug, 404);
+        await request(buyer, '/listing/' + newCatalogListing + '/third-level-catalog-fixture', 200);
+
+        const querySearch = (search, extra = {}) => '/search?' + new URLSearchParams({ search, country_id:country, ...extra });
+        const searchCards = async (search, extra) => cardIds((await request(buyer, querySearch(search, extra), 200)).html);
+        async function searchable(title, { slug, status = 'active', values = [], description = 'Объявление', cityId = null } = {}) {
+            const item = await listing(title, status);
+            smartListings.push(item);
+            const [[target]] = slug ? await db.execute('SELECT id FROM categories WHERE slug=?', [slug]) : [[{ id:category }]];
+            await db.execute('UPDATE listings SET category_id=?,description=?,city_id=? WHERE id=?', [target.id,description,cityId,item]);
+            if (values.length) await db.query('INSERT INTO listing_attributes(listing_id,field_key,text_value) VALUES ?',
+                [values.map(([field,value]) => [item,field,value])]);
+            return item;
+        }
+        const exactPhone = await searchable('iPhone', { slug:'smartphones' });
+        const privatePhoneMatch = await searchable('iPhone', { slug:'smartphones', status:'draft', values:[['device_brand','PrivateSmartBrand']] });
+        const fuzzy = (await request(buyer, querySearch('iphon'), 200)).html;
+        assert.match(fuzzy, /Возможно, вы имели в виду[\s\S]*>iphone<\/a>/);
+        assert.match(fuzzy, /Поиск: «iphon»/);
+        const loosePhone = await searchable('Комплект', { slug:'smartphones', description:'В комплекте iPhone и чехол' });
+        const expiredPhone = await searchable('iPhone');
+        await db.execute('UPDATE listings SET expires_at=DATE_SUB(UTC_TIMESTAMP(),INTERVAL 1 DAY) WHERE id=?', [expiredPhone]);
+        assert.deepEqual((await searchCards('  ＩＰＨＯＮＥ  ')).slice(0,2), [exactPhone,loosePhone]);
+        assert.ok(!(await searchCards('iphone')).includes(privatePhoneMatch));
+        assert.ok(!(await searchCards('iphone')).includes(expiredPhone));
+        assert.ok((await searchCards('смартфон')).includes(loosePhone));
+        const bmw = await searchable('Автомобиль с пробегом', { slug:'passenger-cars', values:[['car_brand','BMW'],['car_model','X5']] });
+        const golf = await searchable('Семейный автомобиль', { slug:'passenger-cars', values:[['car_brand','Volkswagen'],['car_model','Golf']] });
+        assert.ok((await searchCards('BMW X5')).includes(bmw));
+        assert.ok((await searchCards('X5‑BMW')).includes(bmw));
+        assert.ok((await searchCards('Volkswagen Golf')).includes(golf));
+        assert.ok((await searchCards('VW Golf')).includes(golf));
+        assert.ok(!(await searchCards('BMW X5', { currency:'EUR', min_price:'26' })).includes(bmw));
+        assert.ok((await searchCards('BMW X5', { currency:'EUR', max_price:'25' })).includes(bmw));
+        const laptop = await searchable('Техника для учёбы', { slug:'laptops' });
+        assert.match((await request(buyer, querySearch('ноутбк'), 200)).html, /Возможно, вы имели в виду[\s\S]*>ноутбук<\/a>/);
+        assert.ok((await searchCards('ноутбук')).includes(laptop));
+        const apartment = await searchable('Объект у метро', { slug:'apartments' });
+        const plumber = await searchable('Устраняю протечки', { slug:'plumbing' });
+        assert.ok((await searchCards('квартира')).includes(apartment));
+        assert.ok((await searchCards('сантехник')).includes(plumber));
+        const samsungs = [];
+        for (let i = 0; i < 22; i++) samsungs.push(await searchable('Samsung Galaxy', { slug:'smartphones' }));
+        const samsungFirst = await searchCards('Samsung Galaxy');
+        const samsungSecond = await searchCards('Samsung Galaxy', { page:'2' });
+        assert.equal(samsungFirst.length,20);
+        assert.deepEqual([...samsungFirst,...samsungSecond], [...samsungs].reverse());
+        assert.deepEqual((await searchCards('Samsung Galaxy', { sort:'oldest' })).slice(0,2), samsungs.slice(0,2));
+        for (const [code, id] of [['DE',country],['UA',deliveryLocations.UA]]) {
+            const [city] = await db.execute('INSERT INTO cities(country_id,name) VALUES (?,?)', [id,'SmartCity ' + code]);
+            smartCities.push(city.insertId);
+        }
+        const inCity = await searchable('Локальный товар', { cityId:smartCities[0] });
+        assert.ok((await searchCards('smartcity')).includes(inCity));
+        const api = async (q, code, status = 200) => JSON.parse((await request(buyer,
+            '/api/search/suggestions?' + new URLSearchParams({q,country:code}), status)).html);
+        assert.deepEqual((await api('SmartCity','DE')).suggestions.filter(item => item.kind === 'city').map(item => item.label), ['SmartCity DE']);
+        assert.deepEqual((await api('SmartCity','all')).suggestions.filter(item => item.kind === 'city').map(item => item.label), ['SmartCity DE','SmartCity UA']);
+        assert.ok((await api('смартф','all')).suggestions.some(item => item.kind === 'category' && item.label.includes('Электроника / Телефоны')));
+        assert.ok((await api('PrivateSmart','all')).suggestions.every(item => item.kind !== 'brand'));
+        assert.ok((await api('x'.repeat(101),'DE',400)).error);
+        assert.ok((await api('bm','unknown',400)).error);
+        await request(buyer, querySearch('word '.repeat(9)),400);
+        assert.match((await request(buyer, querySearch('<img onerror="example">'),200)).html, /&lt;img/);
+        assert.ok(!(await searchCards('%_')).includes(exactPhone));
+        const activeChips = (await request(buyer, querySearch('iphone', {currency:'EUR', max_price:'25'}),200)).html;
+        assert.match(activeChips, /Активные фильтры[\s\S]*Убрать фильтр: Валюта: EUR[\s\S]*Сбросить фильтры/);
+        await request(serviceBuyer, '/saved-searches', 303, { search:'iPhon', sort:'relevance', country_id:country });
+        const [[savedSmart]] = await db.execute("SELECT query_text,sort_order FROM saved_searches WHERE user_id=? AND query_text='iPhon'", [serviceBuyer.id]);
+        assert.deepEqual(savedSmart, {query_text:'iPhon',sort_order:'relevance'});
+        let limited = false;
+        for (let i = 0; i < 46 && !limited; i++) {
+            const result = await request(buyer, '/api/search/suggestions?q=a&country=DE');
+            limited = result.status === 429;
+            if (limited) assert.ok(Number(result.headers.get('retry-after')) > 0);
+            else assert.equal(result.status,200);
+        }
+        assert.ok(limited);
+        console.log('Smart search checks passed: relevance, aliases, spelling, privacy, filters, pagination, city scope and request limits.');
+
+        const localizedHome = await request({}, '/de/', 200);
+        assert.match(localizedHome.html, /<html lang="de">/);
+        assert.match(localizedHome.html, /Kaufen und verkaufen in Europa/);
+        assert.match(localizedHome.html, /hreflang="en"/);
+        const categoryDE = await request({}, '/de/category/electronics', 200);
+        assert.match(categoryDE.html, /Elektronik/);
+        const bicycle = await searchable('Городской велосипед', { slug:'bicycles' });
+        assert.ok((await searchCards('Fahrrad')).includes(bicycle));
+        await request(serviceBuyer,'/locale',403,{language:'de',return_to:'/search'},'');
+        const languageChange = await request(serviceBuyer,'/locale',303,{language:'de',return_to:'/search?search=BMW&sort=oldest&page=2'});
+        assert.equal(languageChange.headers.get('location'),'/de/search?search=BMW&sort=oldest&page=2');
+        const [[preferredLocale]] = await db.execute('SELECT preferred_locale FROM users WHERE id=?',[serviceBuyer.id]);
+        assert.equal(preferredLocale.preferred_locale,'de');
+        assert.equal((await request(serviceBuyer,'/locale',303,{language:'en',return_to:'//outside.invalid'})).headers.get('location'),'/en/');
+        const translatedPath = '/de/listing/' + exactPhone + '/iphone';
+        assert.match((await request({},translatedPath,200)).headers.get('x-robots-tag'),/noindex/);
+        const listingTranslationFields = { kind:'listing',id:exactPhone,language:'de',source_locale:'en',
+            name:'Telefon übersetzt',description:'<em>Deutsche Beschreibung</em>',request_key:crypto.randomUUID(),
+            source_hash:require('../models/translations.model').fingerprint({title:'iPhone',description:'Объявление'}) };
+        await request(buyer,'/admin/translations',403,listingTranslationFields);
+        await request(admin,'/admin/translations',403,listingTranslationFields,'');
+        await request(admin,'/admin/translations',303,listingTranslationFields);
+        const translatedView = await request({},translatedPath,200);
+        assert.match(translatedView.html,/Telefon übersetzt/);
+        assert.match(translatedView.html,/&lt;em&gt;Deutsche Beschreibung&lt;\/em&gt;/);
+        assert.match(translatedView.html,/hreflang="de"/);
+        assert.match((await request({}, '/sitemap.xml',200)).html,new RegExp(translatedPath));
+        assert.match((await request({},translatedPath + '?original=1',200)).headers.get('x-robots-tag'),/noindex/);
+        await request(admin,'/admin/translations',303,{...listingTranslationFields,language:'pl',status:'pending',name:'',description:'',request_key:crypto.randomUUID()});
+        const translationQueue = require('../services/listingTranslationQueue');
+        assert.equal(await translationQueue.runBatch(null),0);
+        assert.equal(await translationQueue.runBatch({name:'local-fixture',prepare:() => ({ text:'non-sensitive fixture' }),
+            translate:payload => ({ title:payload.text,description:'Przykład testowy' })},1),1);
+        assert.match((await request({},'/pl/listing/' + exactPhone + '/iphone',200)).html,/Przykład testowy/);
+        await request(admin,'/admin/translations',303,{kind:'attribute',language:'de',field:'car_brand',part:'label',
+            source:'',text:'Fahrzeughersteller',request_key:crypto.randomUUID()});
+        const bmwDetail = (await request({},'/de/listings/' + bmw,301)).headers.get('location');
+        assert.match((await request({},bmwDetail,200)).html,/Fahrzeughersteller/);
+        await request(admin,'/admin/translations',303,{kind:'term',term:'fiets',concept:'bicycles',request_key:crypto.randomUUID()});
+        assert.ok((await searchCards('fiets')).includes(bicycle));
+        await db.execute('UPDATE listings SET description=? WHERE id=?',['Новый оригинал',exactPhone]);
+        const staleView = await request({},translatedPath,200);
+        assert.match(staleView.headers.get('x-robots-tag'),/noindex/);
+        assert.doesNotMatch(staleView.html,/Telefon übersetzt/);
+        assert.doesNotMatch((await request({},'/sitemap.xml',200)).html,new RegExp(translatedPath));
+        assert.equal(require('../services/i18n').accept('fr;q=0.5, pl-PL;q=0.9'),'pl');
+        console.log('Locale checks passed: URL, preference, CSRF, safe redirect, cross-language search, SEO, original and stale translation.');
 
         const lockedCandidate = await listing('Locked pre-moderation item','draft');
         await request(seller,'/listings/' + lockedCandidate + '/publish',302,{});
@@ -1547,6 +1866,10 @@ async function run() {
         console.log('Recently viewed passed: public-only views, CSRF, isolation, opt-out, favorites, concurrent 100-item cap and pagination.');
     } finally {
         if (server) { server.closeAllConnections(); await new Promise(resolve=>server.close(resolve)); }
+        if (newCatalogListing) await db.execute('UPDATE listings SET category_id=? WHERE id=?', [category,newCatalogListing]);
+        if (smartListings.length) await db.query('UPDATE listings SET category_id=?,city_id=NULL WHERE id IN (?)', [category,smartListings]);
+        if (smartCities.length) await db.query('DELETE FROM cities WHERE id IN (?)', [smartCities]);
+        for (const id of adminCategoryIds.reverse()) await db.execute('DELETE FROM categories WHERE id=?', [id]);
         if (category) {
             if (savedChild) {
                 await db.execute('DELETE FROM listings WHERE category_id=?', [savedChild]);
@@ -1573,6 +1896,12 @@ async function run() {
         if (attributeRoot) await db.execute('DELETE FROM categories WHERE id=?', [attributeRoot]);
         if (serviceBranch) await db.execute('DELETE FROM categories WHERE id=?', [serviceBranch]);
         if (serviceRoot) await db.execute('DELETE FROM categories WHERE id=?', [serviceRoot]);
+        if (deliveryCarrier) {
+            const [[logo]] = await db.execute('SELECT logo_file FROM delivery_carriers WHERE id=?', [deliveryCarrier]);
+            await db.execute('DELETE FROM delivery_carrier_origins WHERE carrier_id=?', [deliveryCarrier]);
+            await db.execute('DELETE FROM delivery_carriers WHERE id=?', [deliveryCarrier]);
+            await require('../services/carrierLogos').removeUnused(logo?.logo_file);
+        }
         for (const { id } of users) {
             await db.execute('DELETE FROM admin_logs WHERE admin_id=?',[id]);
             await db.execute('DELETE FROM users WHERE id=?',[id]);
@@ -1581,6 +1910,7 @@ async function run() {
         if (savedCity) await db.execute('DELETE FROM cities WHERE id=?', [savedCity]);
         if (createdCountry) await db.execute('DELETE FROM countries WHERE id=?',[country]);
         if (createdFeedCountry) await db.execute('DELETE FROM countries WHERE id=?',[createdFeedCountry]);
+        for (const id of deliveryCountries) await db.execute('DELETE FROM countries WHERE id=?', [id]);
         await db.end();
     }
 }

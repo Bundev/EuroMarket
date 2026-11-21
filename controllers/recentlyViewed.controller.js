@@ -1,5 +1,6 @@
 const history = require('../models/recentlyViewed.model');
 const { searchListings } = require('../models/listing.model');
+const cardCategories = require('../services/cardCategories');
 const { listingPath } = require('../services/seo');
 const { flash } = require('../middleware/toasts');
 
@@ -16,7 +17,8 @@ async function show(req, res) {
     const userId = req.session.user.id;
     const data = await searchListings({ recentViewerId: userId }, pageNumber(req.query.page));
     const hasEntries = data.total > 0 || await history.hasEntries(userId);
-    res.render('pages/recently-viewed', { ...data, hasEntries, listingPath });
+    res.render('pages/recently-viewed', { ...data, hasEntries, listingPath,
+        cardCategory: data.listings.length ? await cardCategories(undefined,res.locals.contentLocale?.language) : null });
 }
 
 async function record(req, res) {
@@ -35,7 +37,7 @@ async function clear(req, res) {
 
 async function remove(req, res) {
     const id = listingId(req.params.id);
-    if (!id) return res.status(400).send('Некорректный номер объявления.');
+    if (!id) return res.status(400).send((res.locals.tr?.('invalidListingNumber') ?? 'Некорректный номер объявления.'));
     await history.remove(req.session.user.id, id);
     flash(req, 'success', 'Объявление удалено из истории.');
     const page = pageNumber(req.body?.page);
@@ -44,7 +46,7 @@ async function remove(req, res) {
 
 async function settings(req, res) {
     const setting = req.body?.save_listing_history;
-    if (!['on', 'off'].includes(setting)) return res.status(400).send('Выберите настройку истории.');
+    if (!['on', 'off'].includes(setting)) return res.status(400).send((res.locals.tr?.('chooseHistorySetting') ?? 'Выберите настройку истории.'));
     await history.setEnabled(req.session.user.id, setting === 'on');
     flash(req, 'success', 'Настройка истории просмотров сохранена.');
     res.redirect(303, '/profile');

@@ -1,0 +1,16 @@
+[
+  {
+    "stage": "controller-and-notification-output",
+    "processed": 41,
+    "remaining": 269,
+    "strict_matches": 252,
+    "completed": false
+  },
+  {
+    "stage": "deal-dispute-review-and-offer-output",
+    "processed": 66,
+    "remaining": 244,
+    "strict_matches": 228,
+    "completed": false
+  }
+]

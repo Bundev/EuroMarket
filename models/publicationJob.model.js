@@ -24,7 +24,7 @@ async function matchSavedSearches(connection, job, listing) {
     const end = batch.at(-1).id;
     const structured = batch.filter(search => search.attribute_query !== null);
     const [categories] = structured.length ? await connection.query(
-        'SELECT id,parent_id,slug FROM categories WHERE is_active=1') : [[]];
+        'SELECT id,parent_id,slug,system_key FROM categories WHERE is_active=1') : [[]];
     await connection.execute(
         `INSERT INTO notifications (user_id,event_key,type,text,link)
          WITH RECURSIVE ancestors(id,parent_id) AS (

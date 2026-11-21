@@ -1,26 +1,26 @@
 <% if (deal.review_rating) { %>
-    <p class="mt-3 mb-1">Ваша оценка: <%= deal.review_rating %> из 5.
-        <% if (deal.review_status === 'pending') { %>Отзыв ожидает проверки.<% } %>
-        <% if (deal.review_status === 'rejected') { %>Отзыв отклонён.<% if (deal.review_reason) { %> <%= deal.review_reason %><% } %><% } %>
+    <p class="mt-3 mb-1"><%= tr('yourReviewRating', { rating: deal.review_rating }) %>
+        <% if (deal.review_status === 'pending') { %><%= tr('reviewPendingText') %><% } %>
+        <% if (deal.review_status === 'rejected') { %><%= tr('reviewRejected') %><% if (deal.review_reason) { %> <%= deal.review_reason %><% } %><% } %>
     </p>
 <% } %>
 <% if (!deal.review_rating || deal.review_editable) { %>
     <details class="mt-2">
-        <summary class="text-primary"><%= deal.review_rating ? 'Редактировать отзыв' : 'Оставить отзыв' %></summary>
+        <summary class="text-primary"><%= deal.review_rating ? tr('editReview') : tr('writeReview') %></summary>
         <form action="/my-purchases/<%= deal.id %>/review" method="post" class="mt-2">
             <input type="hidden" name="_csrf" value="<%= favoritesCsrfToken %>">
             <input type="hidden" name="mode" value="<%= deal.review_rating ? 'edit' : 'create' %>">
-            <label class="form-label" for="review-rating-<%= deal.id %>">Оценка</label>
+            <label class="form-label" for="review-rating-<%= deal.id %>"><%= typeof tr === 'function' ? tr('rating') : "Оценка" %></label>
             <select class="form-select mb-2" name="rating" id="review-rating-<%= deal.id %>" required>
-                <option value="">Выберите оценку</option>
+                <option value=""><%= typeof tr === 'function' ? tr('selectRating') : "Выберите оценку" %></option>
                 <% for (let stars = 5; stars >= 1; stars--) { %>
-                    <option value="<%= stars %>" <%= Number(deal.review_rating) === stars ? 'selected' : '' %>><%= stars %> из 5</option>
+                    <option value="<%= stars %>" <%= Number(deal.review_rating) === stars ? 'selected' : '' %>><%= stars %> <%= typeof tr === 'function' ? tr('outOfFive') : "из 5" %></option>
                 <% } %>
             </select>
-            <label class="form-label" for="review-comment-<%= deal.id %>">Комментарий (необязательно)</label>
+            <label class="form-label" for="review-comment-<%= deal.id %>"><%= typeof tr === 'function' ? tr('optionalReviewComment') : "Комментарий (необязательно)" %></label>
             <textarea class="form-control mb-2" rows="3" name="comment" maxlength="1500" id="review-comment-<%= deal.id %>"><%= deal.review_comment || '' %></textarea>
-            <p class="form-text">Отзыв публичный. Его можно отредактировать в течение 7 дней.</p>
-            <button class="btn btn-primary">Сохранить отзыв</button>
+            <p class="form-text"><%= typeof tr === 'function' ? tr('publicReviewEditHint') : "Отзыв публичный. Его можно отредактировать в течение 7 дней." %></p>
+            <button class="btn btn-primary"><%= typeof tr === 'function' ? tr('saveReview') : "Сохранить отзыв" %></button>
         </form>
     </details>
 <% } %>

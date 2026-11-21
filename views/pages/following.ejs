@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="<%= typeof contentLocale === 'undefined' ? 'ru' : contentLocale.language %>">
 <head>
-    <%- include('../partials/head', { pageTitle: 'Подписки' }) %>
+    <%- include('../partials/head', { pageTitle: (typeof tr === 'function' ? tr('following') : 'Подписки') }) %>
     <script src="/js/follow.js" defer></script>
 </head>
 <body>
@@ -10,21 +10,21 @@
 <div class="container py-4 account-layout">
     <%- include('../partials/account-nav', { activeAccountPage: '/following' }) %>
     <main class="account-content">
-        <h1 class="h3 mb-3">Подписки</h1>
+        <h1 class="h3 mb-3"><%= typeof tr === 'function' ? tr('following') : 'Подписки' %></h1>
         <form class="card card-body mb-4" method="post" action="/following/settings">
             <input type="hidden" name="_csrf" value="<%= favoritesCsrfToken %>">
             <div class="d-flex align-items-end flex-wrap gap-2">
                 <div>
-                    <label class="form-label" for="follow-notifications">Уведомления о новых объявлениях</label>
+                    <label class="form-label" for="follow-notifications"><%= typeof tr === 'function' ? tr('newListingNotifications') : "Уведомления о новых объявлениях" %></label>
                     <select class="form-select" id="follow-notifications" name="notify_followed_sellers">
-                        <option value="on" <%= notificationsEnabled ? 'selected' : '' %>>Включены</option>
-                        <option value="off" <%= !notificationsEnabled ? 'selected' : '' %>>Отключены</option>
+                        <option value="on" <%= notificationsEnabled ? 'selected' : '' %>><%= typeof tr === 'function' ? tr('notificationsEnabled') : "Включены" %></option>
+                        <option value="off" <%= !notificationsEnabled ? 'selected' : '' %>><%= typeof tr === 'function' ? tr('notificationsDisabled') : "Отключены" %></option>
                     </select>
                 </div>
-                <button class="btn btn-primary" type="submit">Сохранить</button>
+                <button class="btn btn-primary" type="submit"><%= typeof tr === 'function' ? tr('save') : 'Сохранить' %></button>
             </div>
         </form>
-        <p class="card card-body" data-follow-empty <%= sellers.length ? 'hidden' : '' %>>На этой странице нет подписок.</p>
+        <p class="card card-body" data-follow-empty <%= sellers.length ? 'hidden' : '' %>><%= typeof tr === 'function' ? tr('noFollowsOnPage') : "На этой странице нет подписок." %></p>
         <ul class="list-group" data-following-list>
             <% for (const seller of sellers) { %>
                 <li class="list-group-item d-flex align-items-center justify-content-between flex-wrap gap-2">

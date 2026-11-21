@@ -732,3 +732,495 @@ BEGIN
     END IF;
 END$$
 DELIMITER ;
+CREATE TABLE IF NOT EXISTS delivery_carriers (
+    id VARCHAR(32) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    is_universal BOOLEAN NOT NULL DEFAULT FALSE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS delivery_carrier_origins (
+    carrier_id VARCHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    country_code CHAR(2) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    supports_international BOOLEAN NOT NULL DEFAULT FALSE,
+    PRIMARY KEY (carrier_id,country_code),
+    INDEX idx_delivery_origin (country_code,is_active),
+    FOREIGN KEY (carrier_id) REFERENCES delivery_carriers(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS listing_delivery (
+    listing_id INT UNSIGNED NOT NULL,
+    method ENUM('pickup','city','domestic','international') NOT NULL,
+    price_type ENUM('free','fixed','negotiable') NOT NULL,
+    amount DECIMAL(12,2) NULL,
+    estimate VARCHAR(80) NOT NULL DEFAULT '',
+    terms VARCHAR(500) NOT NULL DEFAULT '',
+    PRIMARY KEY (listing_id,method),
+    FOREIGN KEY (listing_id) REFERENCES listings(id) ON DELETE CASCADE,
+    CONSTRAINT chk_delivery_amount CHECK (
+        (price_type='fixed' AND amount IS NOT NULL AND amount>=0) OR
+        (price_type<>'fixed' AND amount IS NULL)
+    )
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS listing_delivery_carriers (
+    listing_id INT UNSIGNED NOT NULL,
+    method ENUM('pickup','city','domestic','international') NOT NULL,
+    carrier_id VARCHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    PRIMARY KEY (listing_id,method,carrier_id),
+    FOREIGN KEY (listing_id,method) REFERENCES listing_delivery(listing_id,method) ON DELETE CASCADE,
+    FOREIGN KEY (carrier_id) REFERENCES delivery_carriers(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Suggested choices only. International origin coverage is enabled after verification.
+INSERT INTO delivery_carriers(id,name,is_universal) VALUES
+    ('nova-poshta','Нова пошта',0),('ukrposhta','Укрпошта',0),('meest','Meest',0),
+    ('dhl','DHL',0),('hermes','Hermes',0),('dpd','DPD',0),('gls','GLS',0),
+    ('inpost','InPost',0),('orlen-paczka','ORLEN Paczka',0),('colissimo','Colissimo',0),
+    ('chronopost','Chronopost',0),('mondial-relay','Mondial Relay',0),
+    ('other','Другая служба',1),('by-arrangement','По договорённости',1)
+ON DUPLICATE KEY UPDATE id=VALUES(id);
+
+INSERT INTO delivery_carrier_origins(carrier_id,country_code) VALUES
+    ('nova-poshta','UA'),('ukrposhta','UA'),('meest','UA'),
+    ('dhl','DE'),('hermes','DE'),('dpd','DE'),('gls','DE'),
+    ('inpost','PL'),('dpd','PL'),('dhl','PL'),('orlen-paczka','PL'),
+    ('colissimo','FR'),('chronopost','FR'),('mondial-relay','FR'),('dpd','FR')
+ON DUPLICATE KEY UPDATE carrier_id=VALUES(carrier_id);
+
+ALTER TABLE delivery_carriers
+    ADD COLUMN IF NOT EXISTS custom_code VARCHAR(32) CHARACTER SET ascii COLLATE ascii_bin NULL,
+    ADD COLUMN IF NOT EXISTS code VARCHAR(32) CHARACTER SET ascii COLLATE ascii_bin
+        AS (COALESCE(custom_code,id)) PERSISTENT,
+    ADD COLUMN IF NOT EXISTS logo_file VARCHAR(43) CHARACTER SET ascii COLLATE ascii_bin NULL,
+    ADD COLUMN IF NOT EXISTS version INT UNSIGNED NOT NULL DEFAULT 0,
+    ADD UNIQUE INDEX IF NOT EXISTS uq_delivery_carrier_code (code),
+    ADD UNIQUE INDEX IF NOT EXISTS uq_delivery_logo (logo_file),
+    ADD INDEX IF NOT EXISTS idx_delivery_carrier_status (is_active,name,id);
+
+ALTER TABLE categories
+    ADD COLUMN IF NOT EXISTS description VARCHAR(1000) NOT NULL DEFAULT '',
+    ADD COLUMN IF NOT EXISTS sort_order INT UNSIGNED NOT NULL DEFAULT 0,
+    ADD COLUMN IF NOT EXISTS system_key VARCHAR(100) NULL,
+    ADD COLUMN IF NOT EXISTS version INT UNSIGNED NOT NULL DEFAULT 0,
+    ADD UNIQUE INDEX IF NOT EXISTS uq_category_system_key (system_key),
+    ADD INDEX IF NOT EXISTS idx_category_navigation (parent_id,is_active,sort_order,id);
+
+CREATE TABLE IF NOT EXISTS category_aliases (
+    slug VARCHAR(100) NOT NULL PRIMARY KEY,
+    category_id INT UNSIGNED NOT NULL,
+    FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+INSERT INTO categories(slug,name,icon)
+SELECT seed.slug,seed.name,seed.icon FROM (
+    SELECT 'vehicles' AS slug,'Транспорт' AS name,'🚗' AS icon
+    UNION ALL
+    SELECT 'real-estate','Недвижимость','🏠'
+    UNION ALL
+    SELECT 'jobs','Работа','💼'
+    UNION ALL
+    SELECT 'electronics','Электроника','📱'
+    UNION ALL
+    SELECT 'home-garden','Дом и сад','🛋️'
+    UNION ALL
+    SELECT 'fashion','Одежда и мода','👕'
+    UNION ALL
+    SELECT 'services','Услуги','🔧'
+    UNION ALL
+    SELECT 'kids','Детские товары','🧸'
+    UNION ALL
+    SELECT 'sports-hobbies','Спорт и хобби','⚽'
+    UNION ALL
+    SELECT 'animals','Животные','🐾'
+    UNION ALL
+    SELECT 'business-equipment','Бизнес и оборудование','🏭'
+    UNION ALL
+    SELECT 'other-goods','Другие товары','📦'
+) seed LEFT JOIN category_aliases a ON a.slug=seed.slug
+WHERE a.slug IS NULL
+ON DUPLICATE KEY UPDATE slug=categories.slug;
+
+-- The two legacy default labels overlap with their more specific catalogue entries.
+UPDATE categories SET name='Транспорт' WHERE slug='vehicles' AND BINARY name='Автомобили' AND version=0;
+UPDATE categories SET name='Одежда и мода' WHERE slug='fashion' AND BINARY name='Одежда' AND version=0;
+UPDATE categories SET system_key=slug
+WHERE system_key IS NULL AND slug IN ('vehicles','electronics','real-estate','services');
+
+INSERT INTO categories(parent_id,slug,name)
+SELECT root.id,seed.slug,seed.name FROM (
+    SELECT 'vehicles' AS root_slug,'cars' AS slug,'Автомобили' AS name
+    UNION ALL
+    SELECT 'vehicles','auto-parts','Автозапчасти'
+    UNION ALL
+    SELECT 'vehicles','motorcycles','Мотоциклы и скутеры'
+    UNION ALL
+    SELECT 'real-estate','residential','Жилая недвижимость'
+    UNION ALL
+    SELECT 'real-estate','commercial-property','Коммерческая недвижимость'
+    UNION ALL
+    SELECT 'real-estate','land','Земельные участки'
+    UNION ALL
+    SELECT 'jobs','job-vacancies','Вакансии'
+    UNION ALL
+    SELECT 'jobs','job-seekers','Резюме'
+    UNION ALL
+    SELECT 'electronics','phones','Телефоны'
+    UNION ALL
+    SELECT 'electronics','computers','Компьютеры'
+    UNION ALL
+    SELECT 'electronics','tv-audio','ТВ и аудио'
+    UNION ALL
+    SELECT 'home-garden','furniture','Мебель'
+    UNION ALL
+    SELECT 'home-garden','garden','Сад и дача'
+    UNION ALL
+    SELECT 'home-garden','appliances','Бытовая техника'
+    UNION ALL
+    SELECT 'fashion','clothing','Одежда'
+    UNION ALL
+    SELECT 'fashion','footwear','Обувь'
+    UNION ALL
+    SELECT 'fashion','fashion-accessories','Аксессуары'
+    UNION ALL
+    SELECT 'services','repair-services','Ремонт'
+    UNION ALL
+    SELECT 'services','education-services','Обучение'
+    UNION ALL
+    SELECT 'services','household-services','Бытовые услуги'
+    UNION ALL
+    SELECT 'kids','baby-transport','Коляски и автокресла'
+    UNION ALL
+    SELECT 'kids','kids-clothing','Детская одежда и обувь'
+    UNION ALL
+    SELECT 'kids','toys','Игрушки'
+    UNION ALL
+    SELECT 'sports-hobbies','sporting-goods','Спортивные товары'
+    UNION ALL
+    SELECT 'sports-hobbies','hobbies','Хобби'
+    UNION ALL
+    SELECT 'animals','pet-supplies','Товары для животных'
+    UNION ALL
+    SELECT 'animals','aquarium-supplies','Аквариумы и оборудование'
+    UNION ALL
+    SELECT 'business-equipment','commercial-equipment','Торговое оборудование'
+    UNION ALL
+    SELECT 'business-equipment','workshop-equipment','Оборудование для мастерских'
+    UNION ALL
+    SELECT 'other-goods','media-books','Книги и медиа'
+    UNION ALL
+    SELECT 'other-goods','stationery','Канцелярия'
+    UNION ALL
+    SELECT 'other-goods','miscellaneous','Разное'
+) seed
+LEFT JOIN category_aliases root_alias ON root_alias.slug=seed.root_slug
+JOIN categories root ON root.slug=seed.root_slug OR root_alias.category_id=root.id
+LEFT JOIN category_aliases a ON a.slug=seed.slug
+WHERE a.slug IS NULL AND NOT EXISTS (
+    SELECT 1 FROM categories sibling WHERE sibling.parent_id=root.id AND sibling.name=seed.name
+)
+ON DUPLICATE KEY UPDATE slug=categories.slug;
+
+INSERT INTO categories(parent_id,slug,name)
+SELECT MIN(branch.id),seed.slug,seed.name FROM (
+    SELECT 'vehicles' AS root_slug,'cars' AS branch_slug,'Автомобили' AS branch_name,'passenger-cars' AS slug,'Легковые автомобили' AS name
+    UNION ALL
+    SELECT 'vehicles','cars','Автомобили','commercial-vehicles','Коммерческие автомобили'
+    UNION ALL
+    SELECT 'vehicles','auto-parts','Автозапчасти','tyres-wheels','Шины и диски'
+    UNION ALL
+    SELECT 'vehicles','auto-parts','Автозапчасти','car-accessories','Автоаксессуары'
+    UNION ALL
+    SELECT 'real-estate','residential','Жилая недвижимость','apartments','Квартиры'
+    UNION ALL
+    SELECT 'real-estate','residential','Жилая недвижимость','houses','Дома'
+    UNION ALL
+    SELECT 'real-estate','residential','Жилая недвижимость','rooms','Комнаты'
+    UNION ALL
+    SELECT 'real-estate','commercial-property','Коммерческая недвижимость','offices','Офисы'
+    UNION ALL
+    SELECT 'real-estate','commercial-property','Коммерческая недвижимость','garages','Гаражи'
+    UNION ALL
+    SELECT 'jobs','job-vacancies','Вакансии','jobs-it','ИТ и связь'
+    UNION ALL
+    SELECT 'jobs','job-vacancies','Вакансии','jobs-logistics','Логистика'
+    UNION ALL
+    SELECT 'jobs','job-vacancies','Вакансии','jobs-sales','Продажи'
+    UNION ALL
+    SELECT 'electronics','phones','Телефоны','smartphones','Смартфоны'
+    UNION ALL
+    SELECT 'electronics','phones','Телефоны','phone-accessories','Аксессуары для телефонов'
+    UNION ALL
+    SELECT 'electronics','computers','Компьютеры','laptops','Ноутбуки'
+    UNION ALL
+    SELECT 'electronics','computers','Компьютеры','desktops','Настольные компьютеры'
+    UNION ALL
+    SELECT 'electronics','computers','Компьютеры','pc-components','Комплектующие'
+    UNION ALL
+    SELECT 'electronics','tv-audio','ТВ и аудио','televisions','Телевизоры'
+    UNION ALL
+    SELECT 'electronics','tv-audio','ТВ и аудио','headphones','Наушники'
+    UNION ALL
+    SELECT 'home-garden','furniture','Мебель','sofas','Диваны'
+    UNION ALL
+    SELECT 'home-garden','furniture','Мебель','tables','Столы'
+    UNION ALL
+    SELECT 'home-garden','furniture','Мебель','wardrobes','Шкафы'
+    UNION ALL
+    SELECT 'home-garden','garden','Сад и дача','garden-tools','Садовый инструмент'
+    UNION ALL
+    SELECT 'home-garden','garden','Сад и дача','garden-furniture','Садовая мебель'
+    UNION ALL
+    SELECT 'fashion','clothing','Одежда','women-clothing','Женская одежда'
+    UNION ALL
+    SELECT 'fashion','clothing','Одежда','men-clothing','Мужская одежда'
+    UNION ALL
+    SELECT 'fashion','footwear','Обувь','sneakers','Кроссовки'
+    UNION ALL
+    SELECT 'fashion','footwear','Обувь','boots','Ботинки'
+    UNION ALL
+    SELECT 'services','repair-services','Ремонт','plumbing','Сантехнические работы'
+    UNION ALL
+    SELECT 'services','repair-services','Ремонт','finishing','Отделочные работы'
+    UNION ALL
+    SELECT 'services','repair-services','Ремонт','appliance-repair','Ремонт техники'
+    UNION ALL
+    SELECT 'services','education-services','Обучение','tutoring','Репетиторство'
+    UNION ALL
+    SELECT 'services','education-services','Обучение','language-lessons','Языковые занятия'
+    UNION ALL
+    SELECT 'services','household-services','Бытовые услуги','cleaning','Уборка'
+    UNION ALL
+    SELECT 'services','household-services','Бытовые услуги','moving-services','Переезды'
+    UNION ALL
+    SELECT 'kids','baby-transport','Коляски и автокресла','strollers','Коляски'
+    UNION ALL
+    SELECT 'kids','baby-transport','Коляски и автокресла','child-car-seats','Автокресла'
+    UNION ALL
+    SELECT 'kids','toys','Игрушки','educational-toys','Развивающие игрушки'
+    UNION ALL
+    SELECT 'kids','toys','Игрушки','building-toys','Конструкторы'
+    UNION ALL
+    SELECT 'sports-hobbies','sporting-goods','Спортивные товары','fitness-equipment','Фитнес и тренажёры'
+    UNION ALL
+    SELECT 'sports-hobbies','sporting-goods','Спортивные товары','bicycles','Велосипеды'
+    UNION ALL
+    SELECT 'sports-hobbies','hobbies','Хобби','musical-instruments','Музыкальные инструменты'
+    UNION ALL
+    SELECT 'sports-hobbies','hobbies','Хобби','crafts','Рукоделие'
+    UNION ALL
+    SELECT 'animals','pet-supplies','Товары для животных','pet-care','Уход и гигиена'
+    UNION ALL
+    SELECT 'animals','pet-supplies','Товары для животных','pet-accessories','Аксессуары для животных'
+    UNION ALL
+    SELECT 'business-equipment','commercial-equipment','Торговое оборудование','display-cases','Витрины'
+    UNION ALL
+    SELECT 'business-equipment','commercial-equipment','Торговое оборудование','shop-racks','Торговые стеллажи'
+    UNION ALL
+    SELECT 'business-equipment','workshop-equipment','Оборудование для мастерских','machine-tools','Станки'
+    UNION ALL
+    SELECT 'business-equipment','workshop-equipment','Оборудование для мастерских','professional-tools','Профессиональные инструменты'
+    UNION ALL
+    SELECT 'other-goods','media-books','Книги и медиа','books','Книги'
+    UNION ALL
+    SELECT 'other-goods','media-books','Книги и медиа','music-records','Пластинки и диски'
+) seed
+LEFT JOIN category_aliases root_alias ON root_alias.slug=seed.root_slug
+JOIN categories root ON root.slug=seed.root_slug OR root_alias.category_id=root.id
+LEFT JOIN category_aliases branch_alias ON branch_alias.slug=seed.branch_slug
+JOIN categories branch ON branch.parent_id=root.id AND
+    (branch.slug=seed.branch_slug OR branch_alias.category_id=branch.id OR branch.name=seed.branch_name)
+LEFT JOIN category_aliases a ON a.slug=seed.slug
+WHERE a.slug IS NULL AND NOT EXISTS (
+    SELECT 1 FROM categories sibling WHERE sibling.parent_id=branch.id AND sibling.name=seed.name
+)
+GROUP BY seed.slug,seed.name
+ON DUPLICATE KEY UPDATE slug=categories.slug;
+
+ALTER TABLE listings
+    ADD FULLTEXT INDEX IF NOT EXISTS ft_listing_search (title,description);
+
+ALTER TABLE cities
+    ADD INDEX IF NOT EXISTS idx_city_suggest_country (country_id,is_active,name),
+    ADD INDEX IF NOT EXISTS idx_city_suggest_name (name,is_active,country_id);
+
+ALTER TABLE users ADD COLUMN IF NOT EXISTS preferred_locale CHAR(2) NULL;
+
+CREATE TABLE IF NOT EXISTS category_translations (
+    category_id INT UNSIGNED NOT NULL,
+    locale CHAR(2) NOT NULL,
+    name VARCHAR(150) NOT NULL,
+    description VARCHAR(1000) NOT NULL DEFAULT '',
+    seo_title VARCHAR(160) NOT NULL DEFAULT '',
+    seo_description VARCHAR(255) NOT NULL DEFAULT '',
+    PRIMARY KEY(category_id,locale),
+    FOREIGN KEY(category_id) REFERENCES categories(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS listing_translations (
+    listing_id INT UNSIGNED NOT NULL,
+    locale CHAR(2) NOT NULL,
+    source_locale CHAR(2) NULL,
+    title VARCHAR(200) NOT NULL DEFAULT '',
+    description TEXT NOT NULL,
+    status ENUM('pending','ready','failed','outdated') NOT NULL,
+    source_hash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    provider VARCHAR(32) NOT NULL DEFAULT 'manual',
+    translated_at DATETIME(3) NULL,
+    PRIMARY KEY(listing_id,locale),
+    INDEX idx_listing_translation_queue(status,listing_id,locale),
+    FOREIGN KEY(listing_id) REFERENCES listings(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+INSERT INTO category_translations(category_id,locale,name)
+SELECT c.id,seed.locale,seed.name FROM (
+    SELECT 'vehicles' AS slug,'en' AS locale,'Vehicles' AS name
+    UNION ALL SELECT 'vehicles','uk','Транспорт'
+    UNION ALL SELECT 'vehicles','de','Fahrzeuge'
+    UNION ALL SELECT 'vehicles','pl','Pojazdy'
+    UNION ALL SELECT 'vehicles','fr','Véhicules'
+    UNION ALL SELECT 'vehicles','es','Vehículos'
+    UNION ALL SELECT 'vehicles','it','Veicoli'
+    UNION ALL SELECT 'real-estate','en','Real estate'
+    UNION ALL SELECT 'real-estate','uk','Нерухомість'
+    UNION ALL SELECT 'real-estate','de','Immobilien'
+    UNION ALL SELECT 'real-estate','pl','Nieruchomości'
+    UNION ALL SELECT 'real-estate','fr','Immobilier'
+    UNION ALL SELECT 'real-estate','es','Inmuebles'
+    UNION ALL SELECT 'real-estate','it','Immobili'
+    UNION ALL SELECT 'electronics','en','Electronics'
+    UNION ALL SELECT 'electronics','uk','Електроніка'
+    UNION ALL SELECT 'electronics','de','Elektronik'
+    UNION ALL SELECT 'electronics','pl','Elektronika'
+    UNION ALL SELECT 'electronics','fr','Électronique'
+    UNION ALL SELECT 'electronics','es','Electrónica'
+    UNION ALL SELECT 'electronics','it','Elettronica'
+    UNION ALL SELECT 'home-garden','en','Home and garden'
+    UNION ALL SELECT 'home-garden','uk','Дім і сад'
+    UNION ALL SELECT 'home-garden','de','Haus und Garten'
+    UNION ALL SELECT 'home-garden','pl','Dom i ogród'
+    UNION ALL SELECT 'home-garden','fr','Maison et jardin'
+    UNION ALL SELECT 'home-garden','es','Hogar y jardín'
+    UNION ALL SELECT 'home-garden','it','Casa e giardino'
+    UNION ALL SELECT 'fashion','en','Fashion'
+    UNION ALL SELECT 'fashion','uk','Одяг і мода'
+    UNION ALL SELECT 'fashion','de','Mode'
+    UNION ALL SELECT 'fashion','pl','Moda'
+    UNION ALL SELECT 'fashion','fr','Mode'
+    UNION ALL SELECT 'fashion','es','Moda'
+    UNION ALL SELECT 'fashion','it','Moda'
+    UNION ALL SELECT 'jobs','en','Jobs'
+    UNION ALL SELECT 'jobs','uk','Робота'
+    UNION ALL SELECT 'jobs','de','Jobs'
+    UNION ALL SELECT 'jobs','pl','Praca'
+    UNION ALL SELECT 'jobs','fr','Emploi'
+    UNION ALL SELECT 'jobs','es','Empleo'
+    UNION ALL SELECT 'jobs','it','Lavoro'
+    UNION ALL SELECT 'services','en','Services'
+    UNION ALL SELECT 'services','uk','Послуги'
+    UNION ALL SELECT 'services','de','Dienstleistungen'
+    UNION ALL SELECT 'services','pl','Usługi'
+    UNION ALL SELECT 'services','fr','Services'
+    UNION ALL SELECT 'services','es','Servicios'
+    UNION ALL SELECT 'services','it','Servizi'
+    UNION ALL SELECT 'kids','en','Children’s goods'
+    UNION ALL SELECT 'kids','uk','Дитячі товари'
+    UNION ALL SELECT 'kids','de','Kinderbedarf'
+    UNION ALL SELECT 'kids','pl','Artykuły dla dzieci'
+    UNION ALL SELECT 'kids','fr','Articles pour enfants'
+    UNION ALL SELECT 'kids','es','Artículos infantiles'
+    UNION ALL SELECT 'kids','it','Articoli per bambini'
+    UNION ALL SELECT 'sports-hobbies','en','Sports and hobbies'
+    UNION ALL SELECT 'sports-hobbies','uk','Спорт і хобі'
+    UNION ALL SELECT 'sports-hobbies','de','Sport und Hobby'
+    UNION ALL SELECT 'sports-hobbies','pl','Sport i hobby'
+    UNION ALL SELECT 'sports-hobbies','fr','Sports et loisirs'
+    UNION ALL SELECT 'sports-hobbies','es','Deportes y aficiones'
+    UNION ALL SELECT 'sports-hobbies','it','Sport e hobby'
+    UNION ALL SELECT 'animals','en','Animals'
+    UNION ALL SELECT 'animals','uk','Тварини'
+    UNION ALL SELECT 'animals','de','Tiere'
+    UNION ALL SELECT 'animals','pl','Zwierzęta'
+    UNION ALL SELECT 'animals','fr','Animaux'
+    UNION ALL SELECT 'animals','es','Animales'
+    UNION ALL SELECT 'animals','it','Animali'
+    UNION ALL SELECT 'business-equipment','en','Business and equipment'
+    UNION ALL SELECT 'business-equipment','uk','Бізнес і обладнання'
+    UNION ALL SELECT 'business-equipment','de','Gewerbe und Ausrüstung'
+    UNION ALL SELECT 'business-equipment','pl','Biznes i sprzęt'
+    UNION ALL SELECT 'business-equipment','fr','Matériel professionnel'
+    UNION ALL SELECT 'business-equipment','es','Negocios y equipamiento'
+    UNION ALL SELECT 'business-equipment','it','Attrezzature professionali'
+    UNION ALL SELECT 'other-goods','en','Other goods'
+    UNION ALL SELECT 'other-goods','uk','Інші товари'
+    UNION ALL SELECT 'other-goods','de','Sonstige Waren'
+    UNION ALL SELECT 'other-goods','pl','Pozostałe towary'
+    UNION ALL SELECT 'other-goods','fr','Autres articles'
+    UNION ALL SELECT 'other-goods','es','Otros artículos'
+    UNION ALL SELECT 'other-goods','it','Altri articoli'
+    UNION ALL SELECT 'cars','en','Cars'
+    UNION ALL SELECT 'cars','uk','Автомобілі'
+    UNION ALL SELECT 'cars','de','Autos'
+    UNION ALL SELECT 'cars','pl','Samochody'
+    UNION ALL SELECT 'cars','fr','Voitures'
+    UNION ALL SELECT 'cars','es','Coches'
+    UNION ALL SELECT 'cars','it','Automobili'
+    UNION ALL SELECT 'passenger-cars','en','Passenger cars'
+    UNION ALL SELECT 'passenger-cars','uk','Легкові автомобілі'
+    UNION ALL SELECT 'passenger-cars','de','Personenkraftwagen'
+    UNION ALL SELECT 'passenger-cars','pl','Samochody osobowe'
+    UNION ALL SELECT 'passenger-cars','fr','Voitures particulières'
+    UNION ALL SELECT 'passenger-cars','es','Turismos'
+    UNION ALL SELECT 'passenger-cars','it','Autovetture'
+    UNION ALL SELECT 'phones','en','Phones'
+    UNION ALL SELECT 'phones','uk','Телефони'
+    UNION ALL SELECT 'phones','de','Telefone'
+    UNION ALL SELECT 'phones','pl','Telefony'
+    UNION ALL SELECT 'phones','fr','Téléphones'
+    UNION ALL SELECT 'phones','es','Teléfonos'
+    UNION ALL SELECT 'phones','it','Telefoni'
+    UNION ALL SELECT 'smartphones','en','Smartphones'
+    UNION ALL SELECT 'smartphones','uk','Смартфони'
+    UNION ALL SELECT 'smartphones','de','Smartphones'
+    UNION ALL SELECT 'smartphones','pl','Smartfony'
+    UNION ALL SELECT 'smartphones','fr','Smartphones'
+    UNION ALL SELECT 'smartphones','es','Teléfonos inteligentes'
+    UNION ALL SELECT 'smartphones','it','Smartphone'
+    UNION ALL SELECT 'apartments','en','Apartments'
+    UNION ALL SELECT 'apartments','uk','Квартири'
+    UNION ALL SELECT 'apartments','de','Wohnungen'
+    UNION ALL SELECT 'apartments','pl','Mieszkania'
+    UNION ALL SELECT 'apartments','fr','Appartements'
+    UNION ALL SELECT 'apartments','es','Pisos'
+    UNION ALL SELECT 'apartments','it','Appartamenti'
+    UNION ALL SELECT 'bicycles','en','Bicycles'
+    UNION ALL SELECT 'bicycles','uk','Велосипеди'
+    UNION ALL SELECT 'bicycles','de','Fahrräder'
+    UNION ALL SELECT 'bicycles','pl','Rowery'
+    UNION ALL SELECT 'bicycles','fr','Vélos'
+    UNION ALL SELECT 'bicycles','es','Bicicletas'
+    UNION ALL SELECT 'bicycles','it','Biciclette'
+    UNION ALL SELECT 'laptops','en','Laptops'
+    UNION ALL SELECT 'laptops','uk','Ноутбуки'
+    UNION ALL SELECT 'laptops','de','Laptops'
+    UNION ALL SELECT 'laptops','pl','Laptopy'
+    UNION ALL SELECT 'laptops','fr','Ordinateurs portables'
+    UNION ALL SELECT 'laptops','es','Portátiles'
+    UNION ALL SELECT 'laptops','it','Computer portatili'
+) seed JOIN categories c ON c.slug=seed.slug OR c.system_key=seed.slug
+ON DUPLICATE KEY UPDATE name=category_translations.name;
+
+CREATE TABLE IF NOT EXISTS attribute_translations (
+    locale CHAR(2) NOT NULL,
+    field_key VARCHAR(40) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    part ENUM('label','value','hint','unit') NOT NULL,
+    source_value VARCHAR(150) NOT NULL DEFAULT '',
+    translated_text VARCHAR(300) NOT NULL,
+    PRIMARY KEY(locale,field_key,part,source_value)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS search_concept_terms (
+    term VARCHAR(40) NOT NULL PRIMARY KEY,
+    concept VARCHAR(100) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

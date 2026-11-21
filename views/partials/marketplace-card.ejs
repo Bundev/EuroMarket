@@ -1,18 +1,20 @@
 <div class="card h-100 marketplace-card position-relative">
-    <a href="<%= listingPath(listing) %>" class="text-decoration-none text-dark flex-grow-1">
-            <div class="marketplace-card-image">
-                <% if (listing.main_image) { %>
-                    <img src="<%= listing.main_image %>" alt="<%= listing.title %>" loading="lazy">
-                <% } else { %>
-                    <div class="marketplace-no-image">Нет фото</div>
-                <% } %>
-            </div>
-            <div class="card-body">
-                <h6 class="marketplace-card-title"><%= listing.title %></h6>
-                <div class="marketplace-price"><%= Number(listing.price).toLocaleString('ru-RU') %> <%= listing.currency %></div>
-                <% if (listing.category_name) { %><small class="text-muted"><%= listing.category_name %></small><% } %>
-            </div>
+    <a href="<%= listingPath(listing) %>" class="d-block" aria-label="<%= listing.title %>">
+        <div class="marketplace-card-image">
+            <% if (listing.main_image) { %>
+                <img src="<%= listing.main_image %>" alt="<%= listing.title %>" loading="lazy">
+            <% } else { %>
+                <div class="marketplace-no-image"><%= typeof tr === 'function' ? tr('noPhoto') : 'Нет фото' %></div>
+            <% } %>
+        </div>
     </a>
+    <div class="card-body">
+        <%- include('./card-category', { listing }) %>
+        <a href="<%= listingPath(listing) %>" class="text-decoration-none text-dark d-block">
+            <h6 class="marketplace-card-title"><%= listing.title %></h6>
+            <div class="marketplace-price"><%= typeof money === 'function' && contentLocale.language !== 'ru' ? money(listing.price,listing.currency) : Number(listing.price).toLocaleString('ru-RU') + ' ' + listing.currency %></div>
+        </a>
+    </div>
     <%- include('./favorite-button', { listing, extraClass: 'favorite-home' }) %>
     <div class="card-footer bg-transparent border-0 pt-0"><%- include('./compare-button', { listing }) %></div>
 </div>

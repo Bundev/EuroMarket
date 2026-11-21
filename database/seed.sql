@@ -15,18 +15,3 @@ ON DUPLICATE KEY UPDATE
     name = VALUES(name),
     currency = VALUES(currency),
     language = VALUES(language);
-
-
-INSERT INTO categories (slug, name, icon)
-VALUES
-('vehicles', 'Автомобили', '🚗'),
-('real-estate', 'Недвижимость', '🏠'),
-('jobs', 'Работа', '💼'),
-('electronics', 'Электроника', '📱'),
-('home-garden', 'Дом и сад', '🛋️'),
-('fashion', 'Одежда', '👕'),
-('services', 'Услуги', '🔧'),
-('kids', 'Детские товары', '🧸')
-ON DUPLICATE KEY UPDATE
-    name = VALUES(name),
-    icon = VALUES(icon);

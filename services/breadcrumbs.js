@@ -7,6 +7,8 @@ const sections = {
     '/following': 'Подписки', '/recently-viewed': 'Недавно просмотренные', '/recommendations': 'Рекомендации'
 };
 const admin = {
+    delivery: 'Доставка',
+    categories: 'Категории',
     users: 'Пользователи', listings: 'Объявления', reports: 'Жалобы', logs: 'Журнал действий',
     moderation: 'Модерация', reviews: 'Отзывы', disputes: 'Споры', 'seller-reports': 'Жалобы на продавцов'
 };
@@ -15,6 +17,14 @@ function trail(...items) { return [home, ...items]; }
 
 function forRequest(req) {
     const path = req.path;
+    if (/^\/admin\/categories\/(?:new|\d+)$/.test(path)) {
+        return trail({ name: sections['/admin'], path: '/admin' }, { name: admin.categories, path: '/admin/categories' },
+            { name: path.endsWith('/new') ? 'Новая категория' : 'Настройки категории', path });
+    }
+    if (/^\/admin\/delivery\/[^/]+$/.test(path)) {
+        return trail({ name: sections['/admin'], path: '/admin' }, { name: admin.delivery, path: '/admin/delivery' },
+            { name: path.endsWith('/new') ? 'Новый перевозчик' : 'Настройки перевозчика', path });
+    }
     const section = (parent, name) => trail({ name: sections[parent], path: parent }, { name, path });
     if (path === '/profile' && req.query.edit === '1') return section('/profile', 'Редактирование профиля');
     if (Object.hasOwn(sections, path)) return trail({ name: sections[path], path });

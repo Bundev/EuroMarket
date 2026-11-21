@@ -8,9 +8,9 @@
     </span>
     <span class="seller-rating-label">
         <% if (rating.total) { %>
-            <%= rating.average.toLocaleString('ru-RU', { maximumFractionDigits: 2 }) %> / 5 · отзывов: <%= rating.total %>
+            <%= tr('sellerRatingSummary', { average: rating.average.toLocaleString(contentLocale.language, { maximumFractionDigits: 2 }), total: rating.total }) %>
         <% } else { %>
-            Нет оценок (0)
+            <%= tr('noSellerRatings') %>
         <% } %>
     </span>
 </span>

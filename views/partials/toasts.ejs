@@ -1,11 +1,11 @@
-<div class="em-toasts" data-toast-container aria-label="Результаты действий"></div>
+<div class="em-toasts" data-toast-container data-i18n="<%= JSON.stringify(typeof toastTranslations === 'undefined' ? {} : toastTranslations) %>" aria-label="<%= typeof tr === 'function' ? tr('actionResultsRegion') : "Результаты действий" %>"></div>
 <template data-toast-seed>
     <% (typeof toasts !== 'undefined' ? toasts : []).forEach(toast => { %>
-        <span data-toast-id="<%= toast.id %>" data-toast-type="<%= toast.type %>"><%= toast.message %></span>
+        <span data-toast-id="<%= toast.id %>" data-toast-type="<%= toast.type %>"><%= typeof uiText === 'function' ? uiText(toast.message) : toast.message %></span>
     <% }) %>
 </template>
 <noscript>
     <% (typeof toasts !== 'undefined' ? toasts : []).forEach(toast => { %>
-        <p class="alert alert-info" role="status"><%= toast.message %></p>
+        <p class="alert alert-info" role="status"><%= typeof uiText === 'function' ? uiText(toast.message) : toast.message %></p>
     <% }) %>
 </noscript>

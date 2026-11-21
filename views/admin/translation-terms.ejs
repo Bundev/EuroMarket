@@ -1,0 +1,46 @@
+<!doctype html><html lang="<%= contentLocale.language %>">
+<head><%- include('../partials/head',{pageTitle:typeof tr === 'function' ? tr('translationDictionaries') : 'Словари переводов'}) %></head>
+<body>
+<%- include('../partials/toasts') %><%- include('../partials/header') %>
+<main class="container py-4">
+    <%- include('nav',{section:'translations'}) %>
+    <h1 class="h3"><%= typeof tr === 'function' ? tr('translationDictionaries') : "Словари переводов" %></h1>
+    <%- include('./translation-nav') %>
+    <% if (kind === 'attribute') { %>
+        <form class="card card-body mb-3" method="get">
+            <input type="hidden" name="kind" value="attribute">
+            <label for="attr-language"><%= typeof tr === 'function' ? tr('language') : "Язык" %></label><select class="form-select" id="attr-language" name="language">
+                <% for (const [code,label] of Object.entries(languages)) { if (code === 'ru') continue; %>
+                    <option value="<%= code %>" <%= language === code ? 'selected' : '' %>><%= label %></option><% } %>
+            </select>
+            <label for="attr-field"><%= typeof tr === 'function' ? tr('specification') : 'Характеристика' %></label><select class="form-select" id="attr-field" name="field">
+                <% for (const [code,definition] of fieldsByKey) { %><option value="<%= code %>" <%= field === code ? 'selected' : '' %>><%= definition.label %> · <%= code %></option><% } %>
+            </select><button class="btn btn-outline-primary align-self-start mt-2"><%= typeof tr === 'function' ? tr('open') : 'Открыть' %></button>
+        </form>
+    <% } %>
+    <form class="card card-body mb-3" method="post" action="/admin/translations">
+        <input type="hidden" name="_csrf" value="<%= favoritesCsrfToken %>">
+        <input type="hidden" name="kind" value="<%= kind %>"><input type="hidden" name="request_key" value="<%= key %>">
+        <% if (kind === 'attribute') { %>
+            <input type="hidden" name="field" value="<%= field %>"><input type="hidden" name="language" value="<%= language %>">
+            <label for="attr-part"><%= typeof tr === 'function' ? tr('labelType') : "Тип подписи" %></label><select class="form-select" id="attr-part" name="part">
+                <option value="label"><%= typeof tr === 'function' ? tr('listingTitle') : 'Название' %></option><option value="unit"><%= typeof tr === 'function' ? tr('unit') : "Единица" %></option><option value="value"><%= typeof tr === 'function' ? tr('attributeValue') : "Значение" %></option><option value="hint"><%= typeof tr === 'function' ? tr('hint') : "Подсказка" %></option>
+            </select>
+            <label for="attr-source"><%= typeof tr === 'function' ? tr('valueCode') : "Код значения" %></label><select class="form-select" id="attr-source" name="source">
+                <option value=""><%= typeof tr === 'function' ? tr('labelOrUnit') : "Для названия или единицы" %></option>
+                <% for (const option of fieldsByKey.get(field).options || []) { %><option value="<%= option.code || option %>"><%= option.label || option %></option><% } %>
+            </select>
+            <label for="attr-text"><%= typeof tr === 'function' ? tr('translation') : "Перевод" %></label><input class="form-control" id="attr-text" name="text" required maxlength="300">
+        <% } else { %>
+            <label for="search-term"><%= typeof tr === 'function' ? tr('adminWord') : "Слово" %></label><input class="form-control" id="search-term" name="term" required maxlength="40">
+            <label for="search-concept"><%= typeof tr === 'function' ? tr('adminConcept') : "Понятие" %></label><select class="form-select" id="search-concept" name="concept">
+                <% for (const concept of concepts) { %><option><%= concept %></option><% } %>
+            </select>
+        <% } %>
+        <button class="btn btn-primary align-self-start mt-2"><%= tr('save') %></button>
+    </form>
+    <% if (!existing.length) { %><p><%= typeof tr === 'function' ? tr('noAdditionalEntries') : "Дополнительных записей пока нет." %></p><% } %>
+    <ul class="list-group"><% for (const item of existing) { %><li class="list-group-item text-break">
+        <%= kind === 'attribute' ? [item.part,item.source_value,item.translated_text].filter(Boolean).join(' · ') : item.term + ' · ' + item.concept %>
+    </li><% } %></ul>
+</main></body></html>

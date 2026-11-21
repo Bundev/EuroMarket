@@ -18,7 +18,7 @@ function fields(req, max) {
 
 async function open(req, res, images) {
     const reason = req.body?.reason;
-    if (typeof reason !== 'string' || !Object.hasOwn(reasons, reason)) return res.status(400).send('Выберите причину спора.');
+    if (typeof reason !== 'string' || !Object.hasOwn(reasons, reason)) return res.status(400).send((res.locals.tr?.('disputeReasonRequired') ?? 'Выберите причину спора.'));
     const { key, body } = fields(req, 2000);
     const id = await model.open(req.dealId, Number(req.session.user.id), key, reason, body, images);
     flash(req, 'success', 'Спор открыт');
@@ -31,7 +31,7 @@ async function show(req, res) {
     const id = positive(req.params.id);
     const actor = Number(req.session.user.id);
     const dispute = id && await model.findVisible(id, actor);
-    if (!dispute) return res.status(404).send('Спор не найден.');
+    if (!dispute) return res.status(404).send((res.locals.tr?.('disputeNotFound') ?? 'Спор не найден.'));
     const participant = [dispute.buyer_id, dispute.seller_id].some(party => Number(party) === actor);
     const active = model.openStatuses.includes(dispute.status);
     const history = await model.history(id, positive(req.query.page));
@@ -52,7 +52,7 @@ async function image(req, res) {
 
 async function reply(req, res) {
     const id = positive(req.params.id);
-    if (!id) return res.status(404).send('Спор не найден.');
+    if (!id) return res.status(404).send((res.locals.tr?.('disputeNotFound') ?? 'Спор не найден.'));
     const { key, body } = fields(req, 2000);
     await model.reply(id, Number(req.session.user.id), key, body);
     flash(req, 'success', 'Сообщение добавлено к спору');
@@ -72,10 +72,10 @@ async function queue(req, res) {
 
 async function decide(req, res) {
     const id = positive(req.params.id);
-    if (!id) return res.status(404).send('Спор не найден.');
+    if (!id) return res.status(404).send((res.locals.tr?.('disputeNotFound') ?? 'Спор не найден.'));
     const { action, version } = req.body || {};
     const revision = positive(version);
-    if (!['request_info', 'resolve', 'reject'].includes(action) || !revision) return res.status(400).send('Обновите страницу спора.');
+    if (!['request_info', 'resolve', 'reject'].includes(action) || !revision) return res.status(400).send((res.locals.tr?.('refreshDispute') ?? 'Обновите страницу спора.'));
     const { key, body } = fields(req, 500);
     await model.decide(id, Number(req.session.user.id), key, revision, action, body);
     flash(req, 'success', 'Действие по спору сохранено');

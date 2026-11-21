@@ -7,7 +7,7 @@ document.addEventListener('submit', async event => {
     const label = button.textContent;
     const data = new FormData(form);
     button.disabled = true;
-    button.textContent = 'Загрузка…';
+    button.textContent = (window.EuroMarketText?.("Загрузка…") ?? "Загрузка…");
     try {
         const response = await fetch(form.action, {
             method: 'POST',
@@ -20,7 +20,7 @@ document.addEventListener('submit', async event => {
         });
         const result = await response.json();
         if (!response.ok) {
-            window.EuroMarketToast.show(result.error || 'Не удалось сохранить объявление или фотографии.', 'error');
+            window.EuroMarketToast.show(result.error || (window.EuroMarketText?.("Не удалось сохранить объявление или фотографии.") ?? "Не удалось сохранить объявление или фотографии."), 'error');
             return;
         }
         if (typeof result.redirect !== 'string' || !/^\/(?:my-listings(?:\?created=\d+)?|listings\/\d+\/edit)$/.test(result.redirect)) {
@@ -28,7 +28,7 @@ document.addEventListener('submit', async event => {
         }
         location.assign(result.redirect);
     } catch {
-        window.EuroMarketToast.show('Не удалось завершить загрузку. Обновите страницу и повторите попытку.', 'error');
+        window.EuroMarketToast.show((window.EuroMarketText?.("Не удалось завершить загрузку. Обновите страницу и повторите попытку.") ?? "Не удалось завершить загрузку. Обновите страницу и повторите попытку."), 'error');
     } finally {
         button.disabled = false;
         button.textContent = label;

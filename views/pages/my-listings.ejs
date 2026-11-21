@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="ru">
-<head><%- include('../partials/head', { pageTitle: 'Мои объявления' }) %></head>
+<html lang="<%= typeof contentLocale === 'undefined' ? 'ru' : contentLocale.language %>">
+<head><%- include('../partials/head', { pageTitle: (typeof tr === 'function' ? tr('listings') : 'Мои объявления') }) %></head>
 <body class="bg-light">
 <%- include('../partials/toasts') %>
 <%- include('../partials/header') %>
@@ -8,70 +8,70 @@
     <%- include('../partials/account-nav', { activeAccountPage: '/my-listings' }) %>
     <main class="account-content">
             <!-- Объявления пользователя -->
-            <section aria-label="Объявления">
+            <section aria-label="<%= typeof tr === 'function' ? tr('publicListings') : 'Объявления' %>">
 
                 <div class="d-flex justify-content-between
                             align-items-center flex-wrap gap-3 mb-4">
 
                     <div>
-                        <h3 class="mb-1">Мои объявления</h3>
+                        <h3 class="mb-1"><%= typeof tr === 'function' ? tr('listings') : 'Мои объявления' %></h3>
                         <p class="text-muted mb-0">
-                            Управление вашими объявлениями
+                            <%= typeof tr === 'function' ? tr('listingManage') : 'Управление вашими объявлениями' %>
                         </p>
                     </div>
 
                     <a href="/listings/create"
                     class="btn btn-primary">
-                        + Подать объявление
+                        <%= typeof tr === 'function' ? tr('publishPlus') : "+ Подать объявление" %>
                     </a>
 
                 </div>
 
-                <nav aria-label="Статус объявления" class="nav nav-pills flex-wrap gap-1 mb-3">
+                <nav aria-label="<%= typeof tr === 'function' ? tr('listingStatus') : 'Статус объявления' %>" class="nav nav-pills flex-wrap gap-1 mb-3">
     <% for (const [value, label] of Object.entries(tabs)) { %>
         <a class="nav-link <%= status === value ? 'active' : '' %>" aria-current="<%= status === value ? 'page' : 'false' %>"
-           href="<%= pageUrl({status:value,page:1}) %>"><%= label %></a>
+           href="<%= pageUrl({status:value,page:1}) %>"><%= typeof uiText === 'function' ? uiText(label) : label %></a>
     <% } %>
 </nav>
 <form class="row g-2 mb-4" action="/my-listings" method="get">
     <input type="hidden" name="status" value="<%= status %>">
-    <div class="col-sm"><label for="own-search" class="form-label">Поиск</label>
+    <div class="col-sm"><label for="own-search" class="form-label"><%= typeof tr === 'function' ? tr('search') : "Поиск" %></label>
         <input class="form-control" id="own-search" name="q" type="search" maxlength="100" value="<%= q %>"></div>
-    <div class="col-sm"><label for="own-sort" class="form-label">Сортировка</label>
+    <div class="col-sm"><label for="own-sort" class="form-label"><%= typeof tr === 'function' ? tr('sort') : 'Сортировка' %></label>
         <select id="own-sort" name="sort" class="form-select">
             <% for (const [value, label] of Object.entries(sorts)) { %>
-                <option value="<%= value %>" <%= value === sort ? 'selected' : '' %>><%= label %></option>
+                <option value="<%= value %>" <%= value === sort ? 'selected' : '' %>><%= typeof uiText === 'function' ? uiText(label) : label %></option>
             <% } %>
         </select></div>
-    <div class="col-sm-auto align-self-end"><button class="btn btn-outline-primary">Применить</button></div>
+    <div class="col-sm-auto align-self-end"><button class="btn btn-outline-primary"><%= typeof tr === 'function' ? tr('apply') : 'Применить' %></button></div>
 </form>
 <% if (listings.length === 0) { %>
 
                     <div class="card">
                         <div class="card-body text-center py-5">
 
-                            <h5>Объявления не найдены</h5>
+                            <h5><%= typeof tr === 'function' ? tr('listingsNotFound') : 'Объявления не найдены' %></h5>
 
                             <p class="text-muted">
-                                Выберите другую вкладку или измените запрос.
+                                <%= typeof tr === 'function' ? tr('listingsEmptyHint') : "Выберите другую вкладку или измените запрос." %>
                             </p>
 
                             <a href="/listings/create"
                             class="btn btn-primary">
-                                Создать объявление
+                                <%= typeof tr === 'function' ? tr('createListing') : "Создать объявление" %>
                             </a>
 
                         </div>
                     </div>
 
                 <% } else { %>
-                    <form id="listing-bulk" class="d-flex flex-wrap gap-2 mb-3" method="post" action="/my-listings/lifecycle" aria-label="Действия с выбранными объявлениями">
+                    <form id="listing-bulk" class="d-flex flex-wrap gap-2 mb-3" method="post" action="/my-listings/lifecycle" aria-label="<%= typeof tr === 'function' ? tr('selectedListingActions') : "Действия с выбранными объявлениями" %>">
                         <input type="hidden" name="_csrf" value="<%= favoritesCsrfToken %>">
                         <input type="hidden" name="request_key" value="<%= lifecycleKey() %>">
-                        <button class="btn btn-outline-primary btn-sm" name="action" value="renew">Продлить выбранные</button>
+                        <button class="btn btn-outline-primary btn-sm" name="action" value="renew"><%= typeof tr === 'function' ? tr('renewSelectedListings') : "Продлить выбранные" %></button>
                         <button class="btn btn-outline-secondary btn-sm" name="action" value="archive"
-                                data-confirm="Перенести выбранные объявления в архив?">Архивировать выбранные</button>
-                        <button class="btn btn-outline-primary btn-sm" name="action" value="restore">Вернуть в публикацию</button>
+                                data-confirm="Перенести выбранные объявления в архив?"><%= typeof tr === 'function' ? tr('archiveSelectedListings') : "Архивировать выбранные" %></button>
+                        <button class="btn btn-outline-primary btn-sm" name="action" value="restore"><%= typeof tr === 'function' ? tr('republishListing') : "Вернуть в публикацию" %></button>
                     </form>
 
                     <div class="row g-3">
@@ -96,7 +96,7 @@
                                         <% } else { %>
 
                                             <div class="listing-no-image">
-                                                <span>Нет фотографии</span>
+                                                <span><%= typeof tr === 'function' ? tr('noPhoto') : 'Нет фотографии' %></span>
                                             </div>
 
                                         <% } %>
@@ -106,19 +106,16 @@
                                     <div class="card-body">
                                         <label class="form-check mb-2">
                                             <input type="checkbox" class="form-check-input" form="listing-bulk" name="ids" value="<%= listing.id %>">
-                                            <span class="form-check-label small">Выбрать<span class="visually-hidden"> <%= listing.title %></span></span>
+                                            <span class="form-check-label small"><%= typeof tr === 'function' ? tr('choose') : 'Выбрать' %><span class="visually-hidden"> <%= listing.title %></span></span>
                                         </label>
 
+                                        <%- include('../partials/card-category', { listing }) %>
                                         <h5 class="card-title">
                                             <a href="/listings/<%= listing.id %>"
                                             class="text-decoration-none">
                                                 <%= listing.title %>
                                             </a>
                                         </h5>
-
-                                        <p class="text-muted mb-2">
-                                            <%= listing.category_name %>
-                                        </p>
 
                                         <h4 class="text-primary">
                                             <%= listing.price %>
@@ -128,50 +125,50 @@
                                         <div class="mt-3">
 
                                             <% if (listing.expired && ['active','archived'].includes(listing.status)) { %>
-                                                <span class="badge bg-secondary">Срок истёк</span>
+                                                <span class="badge bg-secondary"><%= typeof tr === 'function' ? tr('listingExpired') : 'Срок истёк' %></span>
                                             <% } else if (listing.status === 'active') { %>
 
                                                 <span class="badge bg-success">
-                                                    Активное
+                                                    <%= typeof tr === 'function' ? tr('listingActive') : 'Активное' %>
                                                 </span>
 
                                             <% } else if (listing.status === 'draft') { %>
 
                                                 <span class="badge bg-warning text-dark">
-                                                    Черновик
+                                                    <%= typeof tr === 'function' ? tr('listingDraft') : 'Черновик' %>
                                                 </span>
 
                                             <% } else if (listing.status === 'pending_review') { %>
-                                                <span class="badge bg-warning text-dark">На модерации</span>
+                                                <span class="badge bg-warning text-dark"><%= typeof tr === 'function' ? tr('listingInReview') : 'На модерации' %></span>
                                             <% } else if (listing.status === 'rejected') { %>
-                                                <span class="badge bg-danger">Отклонено</span>
+                                                <span class="badge bg-danger"><%= typeof tr === 'function' ? tr('listingRejected') : 'Отклонено' %></span>
                                                 <p class="text-danger mt-2 mb-1"><%= listing.review_reason %></p>
                                             <% } else if (listing.status === 'sold') { %>
 
                                                 <span class="badge bg-secondary">
-                                                    Продано
+                                                    <%= typeof tr === 'function' ? tr('sold') : 'Продано' %>
                                                 </span>
 
                                             <% } else { %>
 
                                                 <span class="badge bg-light text-dark">
-                                                    В архиве
+                                                    <%= typeof tr === 'function' ? tr('listingArchived') : 'В архиве' %>
                                                 </span>
 
                                             <% } %>
                                             <%- include('../partials/seller-metrics', { metrics: listing, summary: false }) %>
                                             <dl class="small text-muted my-2">
-                                                <dt>Публикация</dt><dd><%= listing.publication_date || 'Дата не указана' %></dd>
-                                                <dt>Срок действия (UTC)</dt><dd><%= listing.expiry_date ? listing.expiry_date + ' · осталось дней: ' + listing.days_left : 'Срок не задан' %></dd>
-                                                <dt>Последнее поднятие (UTC)</dt><dd><%= listing.bump_date || 'Поднятий нет' %></dd>
+                                                <dt><%= typeof tr === 'function' ? tr('publication') : "Публикация" %></dt><dd><%= listing.publication_date || tr('dateNotProvided') %></dd>
+                                                <dt><%= typeof tr === 'function' ? tr('expiresUtc') : "Срок действия (UTC)" %></dt><dd><%= listing.expiry_date ? listing.expiry_date + ' · осталось дней: ' + listing.days_left : tr('expirationNotSet') %></dd>
+                                                <dt><%= typeof tr === 'function' ? tr('lastBumpUtc') : "Последнее поднятие (UTC)" %></dt><dd><%= listing.bump_date || tr('noListingBumps') %></dd>
                                                 <% if (listing.status === 'active' && !listing.expired && !listing.moderation_locked) { %>
-                                                    <dt>Следующее поднятие (UTC)</dt><dd><%= listing.next_bump_date || 'Доступно сейчас' %></dd>
+                                                    <dt><%= typeof tr === 'function' ? tr('nextBumpUtc') : "Следующее поднятие (UTC)" %></dt><dd><%= listing.next_bump_date || tr('availableNow') %></dd>
                                                 <% } %>
                                             </dl>
                                             <% const lifecycleActions = [];
                                             if (!listing.moderation_locked) {
-                                                if (listing.status === 'active' || (listing.expired && ['archived', 'pending_review'].includes(listing.status))) lifecycleActions.push(['renew', 'Продлить']);
-                                                if (listing.status === 'active' && !listing.expired && !listing.next_bump_date) lifecycleActions.push(['bump', 'Поднять']);
+                                                if (listing.status === 'active' || (listing.expired && ['archived', 'pending_review'].includes(listing.status))) lifecycleActions.push(['renew', tr('renewListing')]);
+                                                if (listing.status === 'active' && !listing.expired && !listing.next_bump_date) lifecycleActions.push(['bump', tr('bumpListing')]);
                                             } %>
                                             <div class="d-flex flex-wrap gap-2">
                                                 <% for (const [action, label] of lifecycleActions) { %>
@@ -179,19 +176,19 @@
                                                         <input type="hidden" name="_csrf" value="<%= favoritesCsrfToken %>">
                                                         <input type="hidden" name="request_key" value="<%= lifecycleKey() %>">
                                                         <input type="hidden" name="ids" value="<%= listing.id %>">
-                                                        <button class="btn btn-outline-primary btn-sm" name="action" value="<%= action %>"><%= label %></button>
+                                                        <button class="btn btn-outline-primary btn-sm" name="action" value="<%= action %>"><%= typeof uiText === 'function' ? uiText(label) : label %></button>
                                                     </form>
                                                 <% } %>
                                             </div>
                                             <% if (['draft', 'active', 'pending_review', 'rejected'].includes(listing.status)) { %>
                                                 <a href="/listings/<%= listing.id %>/edit"
                                                 class="btn btn-outline-primary btn-sm mt-3">
-                                                    Редактировать
+                                                    <%= typeof tr === 'function' ? tr('edit') : 'Редактировать' %>
                                                 </a>
                                             <% } %>
 
 <% if (listing.moderation_locked) { %>
-    <p class="alert alert-danger mt-2">Публикация ограничена: <%= listing.moderation_reason %></p>
+    <p class="alert alert-danger mt-2"><%= typeof tr === 'function' ? tr('listingRestrictionLabel') : "Публикация ограничена:" %> <%= listing.moderation_reason %></p>
 <% } %>
 <% if (['draft','rejected'].includes(listing.status) && !listing.moderation_locked) { %>
 
@@ -206,7 +203,7 @@
             class="btn btn-success w-100 listing-publish-btn"
         >
             <i class="bi bi-check-circle me-1"></i>
-            <%= listing.status === 'rejected' ? 'Отправить повторно' : 'Отправить на проверку' %>
+            <%= listing.status === 'rejected' ? tr('resubmitListing') : 'Отправить на проверку' %>
         </button>
     </form>
 
@@ -238,7 +235,7 @@
                 <circle cx="12" cy="12" r="10"/>
                 <path d="M4.9 4.9l14.2 14.2"/>
             </svg>
-            Снять с публикации
+            <%= typeof tr === 'function' ? tr('listingUnpublish') : 'Снять с публикации' %>
         </button>
     </form>
 <% } %>
@@ -269,7 +266,7 @@
                 <circle cx="12" cy="12" r="10"/>
                 <path d="m8 12 3 3 5-6"/>
             </svg>
-            Продано
+            <%= typeof tr === 'function' ? tr('sold') : 'Продано' %>
         </button>
     </form>
 <% } %>
@@ -277,7 +274,7 @@
                                         </div>
 
                                         <p class="text-muted small mt-3 mb-0">
-                                            Создано:
+                                            <%= typeof tr === 'function' ? tr('listingCreatedAt') : "Создано:" %>
                                             <%= new Date(listing.created_at)
                                                 .toLocaleDateString('ru-RU') %>
                                         </p>

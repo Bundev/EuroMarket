@@ -15,9 +15,9 @@ function privateResponse(_req, res, next) {
 const handle = fn => async (req, res, next) => {
     try { await fn(req, res, next); }
     catch (error) {
-        if (error.status >= 400 && error.status < 500 || error.status === 503) return res.status(error.status).send(error.message);
+        if (error.status >= 400 && error.status < 500 || error.status === 503) return res.status(error.status).send(res.locals.uiText?.(error.message) ?? error.message);
         if (['ER_DUP_ENTRY','ER_LOCK_DEADLOCK','ER_LOCK_WAIT_TIMEOUT'].includes(error.code)) {
-            return res.status(409).send('Спор изменился. Обновите страницу и повторите действие.');
+            return res.status(409).send(res.locals.tr?.('disputeChangedRetry') ?? 'Спор изменился. Обновите страницу и повторите действие.');
         }
         logError('Ошибка обработки спора:', error);
         res.status(500).send('Действие по спору не выполнено. Повторите попытку позже.');
@@ -27,7 +27,7 @@ const handle = fn => async (req, res, next) => {
 const rate = limit => createPhoneLimiter({ limit, keyFor: req => String(req.session.user.id) });
 async function participant(req, res, next) {
     const id = controller.positive(req.params.id);
-    if (!id || !await deals.findParticipantDeal(id, req.session.user.id)) return res.status(404).send('Сделка не найдена.');
+    if (!id || !await deals.findParticipantDeal(id, req.session.user.id)) return res.status(404).send(res.locals.tr?.('dealNotFound') ?? 'Сделка не найдена.');
     req.dealId = id;
     next();
 }

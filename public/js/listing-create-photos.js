@@ -25,18 +25,18 @@
         const selected = Array.from(files);
 
         if (selected.length > maxFiles) {
-            window.EuroMarketToast.show('Можно выбрать максимум 10 фотографий', 'warning');
+            window.EuroMarketToast.show((window.EuroMarketText?.("Можно выбрать максимум 10 фотографий") ?? "Можно выбрать максимум 10 фотографий"), 'warning');
             return;
         }
 
         for (const file of selected) {
             if (!allowedTypes.includes(file.type)) {
-                window.EuroMarketToast.show('Разрешены только JPG, PNG и WebP', 'warning');
+                window.EuroMarketToast.show((window.EuroMarketText?.("Разрешены только JPG, PNG и WebP") ?? "Разрешены только JPG, PNG и WebP"), 'warning');
                 return;
             }
 
             if (file.size > maxSize) {
-                window.EuroMarketToast.show('Размер фотографии не должен превышать 5 МБ', 'warning');
+                window.EuroMarketToast.show((window.EuroMarketText?.("Размер фотографии не должен превышать 5 МБ") ?? "Размер фотографии не должен превышать 5 МБ"), 'warning');
                 return;
             }
         }

@@ -1,0 +1,3332 @@
+[
+  {
+    "id": "b3562c46c08bd4c9778d0f17",
+    "file": "views/admin/category-edit.ejs",
+    "line": 22,
+    "text": "(отключена)",
+    "current_id": "b3562c46c08bd4c9778d0f17",
+    "current_line": 22,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "1b99282cfd4da6fae56b5097",
+    "file": "views/admin/delivery-edit.ejs",
+    "line": 32,
+    "text": "(отключена)",
+    "current_id": "1b99282cfd4da6fae56b5097",
+    "current_line": 32,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "2731d7c9ac98101f67068fb8",
+    "file": "views/admin/disputes.ejs",
+    "line": 13,
+    "text": "Все открытые",
+    "current_id": null,
+    "current_line": null,
+    "status": "fixed",
+    "evidence": "Подпись статуса, действия или пустого состояния переведена в EJS через tr.",
+    "key": "allOpenItems"
+  },
+  {
+    "id": "1fd215aa853db40db006587d",
+    "file": "views/admin/moderation.ejs",
+    "line": 32,
+    "text": "Ожидает проверки",
+    "current_id": null,
+    "current_line": null,
+    "status": "fixed",
+    "evidence": "Подпись статуса, действия или пустого состояния переведена в EJS через tr.",
+    "key": "awaitingModeration"
+  },
+  {
+    "id": "b60d1eab193145f70d83f64e",
+    "file": "views/admin/panel.ejs",
+    "line": 72,
+    "text": "Принята",
+    "current_id": null,
+    "current_line": null,
+    "status": "fixed",
+    "evidence": "Подпись статуса, действия или пустого состояния переведена в EJS через tr.",
+    "key": "acceptedReportStatus"
+  },
+  {
+    "id": "c07db08b2c0661cb3af13b5e",
+    "file": "views/admin/panel.ejs",
+    "line": 73,
+    "text": "Пользователь недоступен",
+    "current_id": null,
+    "current_line": null,
+    "status": "fixed",
+    "evidence": "Подпись статуса, действия или пустого состояния переведена в EJS через tr.",
+    "key": "unavailableUser"
+  },
+  {
+    "id": "481fb8a57ba55d5ec2f32e88",
+    "file": "views/admin/panel.ejs",
+    "line": 73,
+    "text": "Объявление недоступно",
+    "current_id": null,
+    "current_line": null,
+    "status": "fixed",
+    "evidence": "Подпись статуса, действия или пустого состояния переведена в EJS через tr.",
+    "key": "unavailableListing"
+  },
+  {
+    "id": "357f32f1647e706c33745e21",
+    "file": "views/admin/report-nav.ejs",
+    "line": 2,
+    "text": "На объявления",
+    "current_id": null,
+    "current_line": null,
+    "status": "fixed",
+    "evidence": "Подпись статуса, действия или пустого состояния переведена в EJS через tr.",
+    "key": "reportsAboutListings"
+  },
+  {
+    "id": "7f629a4738af2a4ab418b346",
+    "file": "views/admin/reviews.ejs",
+    "line": 21,
+    "text": "Нет отзывов, ожидающих проверки.",
+    "current_id": "7f629a4738af2a4ab418b346",
+    "current_line": 21,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "88ae5008ca4b46aa3f631857",
+    "file": "views/admin/reviews.ejs",
+    "line": 21,
+    "text": "Отзывов пока нет.",
+    "current_id": "88ae5008ca4b46aa3f631857",
+    "current_line": 21,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "5965e202bf7b8263fb65aec7",
+    "file": "views/admin/reviews.ejs",
+    "line": 22,
+    "text": "Одобренных отзывов пока нет.",
+    "current_id": "5965e202bf7b8263fb65aec7",
+    "current_line": 22,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "1101bb82f877aa47b62311e5",
+    "file": "views/admin/reviews.ejs",
+    "line": 22,
+    "text": "Отклонённых отзывов пока нет.",
+    "current_id": "1101bb82f877aa47b62311e5",
+    "current_line": 22,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "66bed2dfc6aeb39a361f8c16",
+    "file": "views/admin/reviews.ejs",
+    "line": 31,
+    "text": "Ожидает проверки",
+    "current_id": null,
+    "current_line": null,
+    "status": "fixed",
+    "evidence": "Подпись статуса, действия или пустого состояния переведена в EJS через tr.",
+    "key": "awaitingModeration"
+  },
+  {
+    "id": "6d275c6840885de83849a3bf",
+    "file": "views/admin/reviews.ejs",
+    "line": 31,
+    "text": "Одобрен",
+    "current_id": null,
+    "current_line": null,
+    "status": "fixed",
+    "evidence": "Подпись статуса, действия или пустого состояния переведена в EJS через tr.",
+    "key": "reviewApprovedStatus"
+  },
+  {
+    "id": "15333fedf1e1217af2e75f8b",
+    "file": "views/admin/reviews.ejs",
+    "line": 40,
+    "text": "Комментарий не добавлен.",
+    "current_id": null,
+    "current_line": null,
+    "status": "fixed",
+    "evidence": "Подпись статуса, действия или пустого состояния переведена в EJS через tr.",
+    "key": "reviewHasNoComment"
+  },
+  {
+    "id": "9e9569aa4cf906e81286c048",
+    "file": "views/admin/seller-reports.ejs",
+    "line": 12,
+    "text": "Открытые",
+    "current_id": null,
+    "current_line": null,
+    "status": "fixed",
+    "evidence": "Подпись статуса, действия или пустого состояния переведена в EJS через tr.",
+    "key": "openReportFilter"
+  },
+  {
+    "id": "ff004356602541fb872233b8",
+    "file": "views/admin/seller-reports.ejs",
+    "line": 12,
+    "text": "Принятые",
+    "current_id": null,
+    "current_line": null,
+    "status": "fixed",
+    "evidence": "Подпись статуса, действия или пустого состояния переведена в EJS через tr.",
+    "key": "acceptedReportFilter"
+  },
+  {
+    "id": "c8d9eed0c5e3e59ac66ee62e",
+    "file": "views/admin/seller-reports.ejs",
+    "line": 12,
+    "text": "Отклонённые",
+    "current_id": null,
+    "current_line": null,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "eb7622d360dedb45dcc801d8",
+    "file": "views/pages/compare.ejs",
+    "line": 37,
+    "text": "Местоположение",
+    "current_id": "eb7622d360dedb45dcc801d8",
+    "current_line": 37,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "b80cdb7fc630060d0e1c2733",
+    "file": "views/pages/deal-show.ejs",
+    "line": 28,
+    "text": "Объявление недоступно",
+    "current_id": null,
+    "current_line": null,
+    "status": "fixed",
+    "evidence": "Подпись статуса, действия или пустого состояния переведена в EJS через tr.",
+    "key": "unavailableListing"
+  },
+  {
+    "id": "09dcce9828214f9aa44be123",
+    "file": "views/pages/home.ejs",
+    "line": 41,
+    "text": "В стране «",
+    "current_id": "09dcce9828214f9aa44be123",
+    "current_line": 41,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "983be61b44130ab6019af834",
+    "file": "views/pages/home.ejs",
+    "line": 41,
+    "text": "» пока нет опубликованных объявлений.",
+    "current_id": "983be61b44130ab6019af834",
+    "current_line": 41,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "5c2c781e7abe29d5f88573af",
+    "file": "views/pages/home.ejs",
+    "line": 42,
+    "text": "Пока нет опубликованных объявлений.",
+    "current_id": "5c2c781e7abe29d5f88573af",
+    "current_line": 42,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "1fd804cca09f860b482f4ea1",
+    "file": "views/pages/home.ejs",
+    "line": 46,
+    "text": "Вам может понравиться",
+    "current_id": "1fd804cca09f860b482f4ea1",
+    "current_line": 46,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "109b3afe4fbdee0bd657920b",
+    "file": "views/pages/listing-show.ejs",
+    "line": 206,
+    "text": "Войти и написать",
+    "current_id": "109b3afe4fbdee0bd657920b",
+    "current_line": 206,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "90ff78efae79f99dd96fbeb0",
+    "file": "views/pages/listing-show.ejs",
+    "line": 206,
+    "text": "исполнителю",
+    "current_id": "90ff78efae79f99dd96fbeb0",
+    "current_line": 206,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "1f05576564281762ff6c7a64",
+    "file": "views/pages/listing-show.ejs",
+    "line": 206,
+    "text": "продавцу",
+    "current_id": "1f05576564281762ff6c7a64",
+    "current_line": 206,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "25972a8246c143b5d4f86d3c",
+    "file": "views/pages/listing-show.ejs",
+    "line": 224,
+    "text": "Написать",
+    "current_id": "25972a8246c143b5d4f86d3c",
+    "current_line": 224,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "a31ae935640fd1a94fa4fb04",
+    "file": "views/pages/listing-show.ejs",
+    "line": 224,
+    "text": "исполнителю",
+    "current_id": "a31ae935640fd1a94fa4fb04",
+    "current_line": 224,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "39cd4a90d96fb673a188da6b",
+    "file": "views/pages/listing-show.ejs",
+    "line": 224,
+    "text": "продавцу",
+    "current_id": "39cd4a90d96fb673a188da6b",
+    "current_line": 224,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "2b43b4a7a8ceeac8dfff39b7",
+    "file": "views/pages/listing-show.ejs",
+    "line": 267,
+    "text": "Похожие объявления",
+    "current_id": "2b43b4a7a8ceeac8dfff39b7",
+    "current_line": 267,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "7a509a1b972e619d97b61623",
+    "file": "views/pages/login.ejs",
+    "line": 30,
+    "text": "Вход в EuroMarket",
+    "current_id": "7a509a1b972e619d97b61623",
+    "current_line": 30,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "5d86ad199b9ce4729c2917fd",
+    "file": "views/pages/login.ejs",
+    "line": 73,
+    "text": "Зарегистрироваться",
+    "current_id": "5d86ad199b9ce4729c2917fd",
+    "current_line": 73,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "2259890dc15f8e4b93299f27",
+    "file": "views/pages/messages.ejs",
+    "line": 22,
+    "text": "Сообщений пока нет",
+    "current_id": "2259890dc15f8e4b93299f27",
+    "current_line": 22,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "3f8945877d9dfe4247e9491d",
+    "file": "views/pages/my-listings.ejs",
+    "line": 99,
+    "text": "Нет фотографии",
+    "current_id": "3f8945877d9dfe4247e9491d",
+    "current_line": 99,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "6965612b61f5d6ee3f044303",
+    "file": "views/pages/my-listings.ejs",
+    "line": 161,
+    "text": "Дата не указана",
+    "current_id": null,
+    "current_line": null,
+    "status": "fixed",
+    "evidence": "Подпись статуса, действия или пустого состояния переведена в EJS через tr.",
+    "key": "dateNotProvided"
+  },
+  {
+    "id": "1b545a055592a95d5222d763",
+    "file": "views/pages/my-listings.ejs",
+    "line": 162,
+    "text": "· осталось дней:",
+    "current_id": "1b545a055592a95d5222d763",
+    "current_line": 162,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "53d42e59512a4035a22c8610",
+    "file": "views/pages/my-listings.ejs",
+    "line": 163,
+    "text": "Поднятий нет",
+    "current_id": null,
+    "current_line": null,
+    "status": "fixed",
+    "evidence": "Подпись статуса, действия или пустого состояния переведена в EJS через tr.",
+    "key": "noListingBumps"
+  },
+  {
+    "id": "dbbc029b08b19ad22f4272ff",
+    "file": "views/pages/my-listings.ejs",
+    "line": 165,
+    "text": "Доступно сейчас",
+    "current_id": null,
+    "current_line": null,
+    "status": "fixed",
+    "evidence": "Подпись статуса, действия или пустого состояния переведена в EJS через tr.",
+    "key": "availableNow"
+  },
+  {
+    "id": "17c7e178becde229982a3f5c",
+    "file": "views/pages/my-listings.ejs",
+    "line": 170,
+    "text": "Продлить",
+    "current_id": null,
+    "current_line": null,
+    "status": "fixed",
+    "evidence": "Подпись статуса, действия или пустого состояния переведена в EJS через tr.",
+    "key": "renewListing"
+  },
+  {
+    "id": "cd6296caea31d1ecfaaa968a",
+    "file": "views/pages/my-listings.ejs",
+    "line": 171,
+    "text": "Поднять",
+    "current_id": null,
+    "current_line": null,
+    "status": "fixed",
+    "evidence": "Подпись статуса, действия или пустого состояния переведена в EJS через tr.",
+    "key": "bumpListing"
+  },
+  {
+    "id": "6682742a7e0b0f49cfe8588c",
+    "file": "views/pages/my-purchases.ejs",
+    "line": 34,
+    "text": "Требует решения",
+    "current_id": null,
+    "current_line": null,
+    "status": "fixed",
+    "evidence": "Подпись статуса, действия или пустого состояния переведена в EJS через tr.",
+    "key": "requiresDecision"
+  },
+  {
+    "id": "8e709d751a54f335d39224d8",
+    "file": "views/pages/offer.ejs",
+    "line": 47,
+    "text": "Предложение",
+    "current_id": "8e709d751a54f335d39224d8",
+    "current_line": 47,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "cc15e3573d8c2885509e16c3",
+    "file": "views/pages/offer.ejs",
+    "line": 47,
+    "text": "Встречная цена",
+    "current_id": "cc15e3573d8c2885509e16c3",
+    "current_line": 47,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "80a7706ff8d326228ee2ec3a",
+    "file": "views/pages/offer.ejs",
+    "line": 47,
+    "text": "Принято",
+    "current_id": "80a7706ff8d326228ee2ec3a",
+    "current_line": 47,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "12f61d498bb4ce4c3a81bb60",
+    "file": "views/pages/offer.ejs",
+    "line": 47,
+    "text": "Запрошена покупка",
+    "current_id": "12f61d498bb4ce4c3a81bb60",
+    "current_line": 47,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "90fcf2b270bda2176fb51eef",
+    "file": "views/pages/register.ejs",
+    "line": 78,
+    "text": "Зарегистрироваться",
+    "current_id": "90fcf2b270bda2176fb51eef",
+    "current_line": 78,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "7a115bdba7a5afbfff628e4a",
+    "file": "views/pages/saved-searches.ejs",
+    "line": 27,
+    "text": "от",
+    "current_id": "7a115bdba7a5afbfff628e4a",
+    "current_line": 27,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "2ae2cbb79b94835651bc6219",
+    "file": "views/pages/saved-searches.ejs",
+    "line": 28,
+    "text": "до",
+    "current_id": "2ae2cbb79b94835651bc6219",
+    "current_line": 28,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "104de3e2cb60062f9a932d37",
+    "file": "views/pages/seller-reviews.ejs",
+    "line": 17,
+    "text": "· изменён",
+    "current_id": "104de3e2cb60062f9a932d37",
+    "current_line": 17,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "e1c7b60eb0cc359215066f1b",
+    "file": "views/partials/attribute-fields.ejs",
+    "line": 7,
+    "text": "Характеристики для поиска",
+    "current_id": "e1c7b60eb0cc359215066f1b",
+    "current_line": 7,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "3e7137d2004163fbefb9c2df",
+    "file": "views/partials/attribute-fields.ejs",
+    "line": 21,
+    "text": "от",
+    "current_id": "3e7137d2004163fbefb9c2df",
+    "current_line": 21,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "4cc099e739f9a582ce81ba36",
+    "file": "views/partials/attribute-fields.ejs",
+    "line": 21,
+    "text": "до",
+    "current_id": "4cc099e739f9a582ce81ba36",
+    "current_line": 21,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "54acf565cca33a63282a2fd7",
+    "file": "views/partials/delivery-editor.ejs",
+    "line": 33,
+    "text": "(необязательно)",
+    "current_id": "54acf565cca33a63282a2fd7",
+    "current_line": 33,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "7f8ec4f510d60f251cba84e2",
+    "file": "views/partials/follow-button.ejs",
+    "line": 3,
+    "text": "Подписаться",
+    "current_id": "7f8ec4f510d60f251cba84e2",
+    "current_line": 3,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "e7536d376958dc0c47c9d808",
+    "file": "views/partials/follow-button.ejs",
+    "line": 4,
+    "text": "Вы подписаны",
+    "current_id": "e7536d376958dc0c47c9d808",
+    "current_line": 4,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "c634fe00d775303b97e98999",
+    "file": "views/partials/follow-button.ejs",
+    "line": 4,
+    "text": "Отписаться",
+    "current_id": "c634fe00d775303b97e98999",
+    "current_line": 4,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "2292be3158a51c79d83d5dc2",
+    "file": "views/partials/listing-editor.ejs",
+    "line": 19,
+    "text": "Категория и место",
+    "current_id": "2292be3158a51c79d83d5dc2",
+    "current_line": 19,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "ed73de8446a4ea6de0344189",
+    "file": "views/partials/listing-editor.ejs",
+    "line": 19,
+    "text": "Описание и цена",
+    "current_id": "ed73de8446a4ea6de0344189",
+    "current_line": 19,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "03b1ccc2fbc85c2df968495c",
+    "file": "views/partials/listing-editor.ejs",
+    "line": 159,
+    "text": "Сохранить черновик",
+    "current_id": null,
+    "current_line": null,
+    "status": "fixed",
+    "evidence": "Подпись статуса, действия или пустого состояния переведена в EJS через tr.",
+    "key": "saveDraft"
+  },
+  {
+    "id": "33ba9d9b633ae0ab73c105de",
+    "file": "views/partials/offer-status.ejs",
+    "line": 1,
+    "text": "В переговорах",
+    "current_id": "33ba9d9b633ae0ab73c105de",
+    "current_line": 1,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "98bfed5b42f6b81baeb975bb",
+    "file": "views/partials/offer-status.ejs",
+    "line": 1,
+    "text": "Цена согласована",
+    "current_id": "98bfed5b42f6b81baeb975bb",
+    "current_line": 1,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "96d4b7f2860baa8c1ce068a4",
+    "file": "views/partials/offer-status.ejs",
+    "line": 1,
+    "text": "Истекло",
+    "current_id": null,
+    "current_line": null,
+    "status": "fixed",
+    "evidence": "Подпись статуса, действия или пустого состояния переведена в EJS через tr.",
+    "key": "offerExpired"
+  },
+  {
+    "id": "68665aae6534c593a41f9ff1",
+    "file": "views/partials/offer-status.ejs",
+    "line": 1,
+    "text": "Сделка оформлена",
+    "current_id": "68665aae6534c593a41f9ff1",
+    "current_line": 1,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "885131eb6f8966c3fcc1c887",
+    "file": "public/js/admin-delivery.js",
+    "line": 47,
+    "text": "Сохранение не подтверждено. Обновите страницу.",
+    "current_id": "885131eb6f8966c3fcc1c887",
+    "current_line": 47,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "41b907666525465f9cd372c3",
+    "file": "public/js/delivery-editor.js",
+    "line": 39,
+    "text": "(недоступна, снимите отметку)",
+    "current_id": "41b907666525465f9cd372c3",
+    "current_line": 39,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "89b17cf083973d2dc4c228d6",
+    "file": "public/js/delivery-editor.js",
+    "line": 112,
+    "text": "Проверьте стоимость доставки для новой страны. Суммы не пересчитаны.",
+    "current_id": "89b17cf083973d2dc4c228d6",
+    "current_line": 112,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "c627df4b97b57570b3b541cf",
+    "file": "public/js/header.js",
+    "line": 38,
+    "text": "Закрыть меню",
+    "current_id": "c627df4b97b57570b3b541cf",
+    "current_line": 38,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "4c83cd37327ef6c1608c6db5",
+    "file": "public/js/listing-create-photos.js",
+    "line": 70,
+    "text": "${selected.length} выбрано",
+    "current_id": "4c83cd37327ef6c1608c6db5",
+    "current_line": 70,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "88748ebf89cafbf740a40615",
+    "file": "public/js/listing-edit-photos.js",
+    "line": 32,
+    "text": "Можно добавить ещё максимум ${maxFiles} фото",
+    "current_id": "88748ebf89cafbf740a40615",
+    "current_line": 32,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "a99d00cd5fad9aae1dc153c0",
+    "file": "public/js/listing-edit-photos.js",
+    "line": 66,
+    "text": "${selected.length} выбрано",
+    "current_id": "a99d00cd5fad9aae1dc153c0",
+    "current_line": 66,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "1d1257c3bc639967f08cfbc4",
+    "file": "public/js/listing-editor.js",
+    "line": 257,
+    "text": "Переместить фото",
+    "current_id": null,
+    "current_line": null,
+    "status": "fixed",
+    "evidence": "Подпись или ошибка редактора передаётся в EuroMarketText. Порядковый номер фото передаётся параметром."
+  },
+  {
+    "id": "49e113999be0c6ff6a5b90b6",
+    "file": "public/js/listing-editor.js",
+    "line": 257,
+    "text": "влево",
+    "current_id": null,
+    "current_line": null,
+    "status": "fixed",
+    "evidence": "Подпись или ошибка редактора передаётся в EuroMarketText. Порядковый номер фото передаётся параметром."
+  },
+  {
+    "id": "8fe07524631bf0e31b7342d1",
+    "file": "public/js/listing-editor.js",
+    "line": 258,
+    "text": "Переместить фото",
+    "current_id": null,
+    "current_line": null,
+    "status": "fixed",
+    "evidence": "Подпись или ошибка редактора передаётся в EuroMarketText. Порядковый номер фото передаётся параметром."
+  },
+  {
+    "id": "4a9b4b2f04f8baa148ec9695",
+    "file": "public/js/listing-editor.js",
+    "line": 258,
+    "text": "вправо",
+    "current_id": null,
+    "current_line": null,
+    "status": "fixed",
+    "evidence": "Подпись или ошибка редактора передаётся в EuroMarketText. Порядковый номер фото передаётся параметром."
+  },
+  {
+    "id": "6da54deee3568e250bcea48e",
+    "file": "public/js/listing-editor.js",
+    "line": 259,
+    "text": "Сделать главной фотографией",
+    "current_id": null,
+    "current_line": null,
+    "status": "fixed",
+    "evidence": "Подпись или ошибка редактора передаётся в EuroMarketText. Порядковый номер фото передаётся параметром."
+  },
+  {
+    "id": "d2fff9813ee5608899e7ea38",
+    "file": "public/js/listing-editor.js",
+    "line": 259,
+    "text": "Фотография уже выбрана обложкой",
+    "current_id": null,
+    "current_line": null,
+    "status": "fixed",
+    "evidence": "Подпись или ошибка редактора передаётся в EuroMarketText. Порядковый номер фото передаётся параметром."
+  },
+  {
+    "id": "cbc93a29f457911b67f72715",
+    "file": "public/js/listing-editor.js",
+    "line": 261,
+    "text": "Удалить фото",
+    "current_id": null,
+    "current_line": null,
+    "status": "fixed",
+    "evidence": "Подпись или ошибка редактора передаётся в EuroMarketText. Порядковый номер фото передаётся параметром."
+  },
+  {
+    "id": "d5c6e05a5b17539454ef0832",
+    "file": "public/js/listing-editor.js",
+    "line": 436,
+    "text": "Не удалось сохранить объявление. Проверьте подключение и войдите в аккаунт.",
+    "current_id": null,
+    "current_line": null,
+    "status": "fixed",
+    "evidence": "Подпись или ошибка редактора передаётся в EuroMarketText. Порядковый номер фото передаётся параметром."
+  },
+  {
+    "id": "5eea002376635151140a4391",
+    "file": "public/js/listing-editor.js",
+    "line": 459,
+    "text": "Не удалось подтвердить сохранение.",
+    "current_id": null,
+    "current_line": null,
+    "status": "fixed",
+    "evidence": "Подпись или ошибка редактора передаётся в EuroMarketText. Порядковый номер фото передаётся параметром."
+  },
+  {
+    "id": "7fe6ed9104219e61777cf176",
+    "file": "public/js/message-counter.js",
+    "line": 7,
+    "text": "Сообщения, непрочитанных:",
+    "current_id": "7fe6ed9104219e61777cf176",
+    "current_line": 7,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "c2fcdabf6d0f12e36d1a8224",
+    "file": "public/js/search-location.js",
+    "line": 24,
+    "text": "Ошибка загрузки",
+    "current_id": "c2fcdabf6d0f12e36d1a8224",
+    "current_line": 24,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "33fb9816556779d03ee59cf4",
+    "file": "controllers/auth.controller.js",
+    "line": 10,
+    "text": "Если адрес доступен для регистрации, аккаунт создан. <a href=\"/login\">Перейти ко входу</a>",
+    "current_id": "33fb9816556779d03ee59cf4",
+    "current_line": 10,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "527eb13b59dadab3258ffb1e",
+    "file": "controllers/dispute.controller.js",
+    "line": 16,
+    "text": "Введите сообщение до",
+    "current_id": "527eb13b59dadab3258ffb1e",
+    "current_line": 16,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "68cba3c45b57a4e2e0a5fd63",
+    "file": "controllers/dispute.controller.js",
+    "line": 16,
+    "text": "символов и повторите действие.",
+    "current_id": "68cba3c45b57a4e2e0a5fd63",
+    "current_line": 16,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "7742dd2662522382c45915de",
+    "file": "controllers/home.controller.js",
+    "line": 37,
+    "text": "объявления в Европе",
+    "current_id": "7742dd2662522382c45915de",
+    "current_line": 37,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "9e7b9b8bf480ca3e1ecdc985",
+    "file": "controllers/home.controller.js",
+    "line": 38,
+    "text": "Покупайте и продавайте на EuroMarket.",
+    "current_id": "9e7b9b8bf480ca3e1ecdc985",
+    "current_line": 38,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "b7866d0563bf70f597319c1b",
+    "file": "controllers/listing.controller.js",
+    "line": 125,
+    "text": "Выбрана неверная категория или страна",
+    "current_id": "b7866d0563bf70f597319c1b",
+    "current_line": 125,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "5a73b8d1a147e67c04167c39",
+    "file": "controllers/listing.controller.js",
+    "line": 234,
+    "text": "Объявление №",
+    "current_id": "5a73b8d1a147e67c04167c39",
+    "current_line": 234,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "7ebba5b636c6e270b1d91f34",
+    "file": "controllers/listing.controller.js",
+    "line": 238,
+    "text": "Объявление №${listing.id} на EuroMarket. Категория: ${categoryName}. Страна: ${place}. Цена: ${listing.price} ${listing.currency}.",
+    "current_id": "7ebba5b636c6e270b1d91f34",
+    "current_line": 238,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "6d20ee0b5ab506595f7fb383",
+    "file": "controllers/listing.controller.js",
+    "line": 396,
+    "text": "Проверьте введённые данные",
+    "current_id": "6d20ee0b5ab506595f7fb383",
+    "current_line": 396,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "ff44a5e2f697198e9ec23c34",
+    "file": "controllers/listing.controller.js",
+    "line": 409,
+    "text": "Выбрана неверная категория",
+    "current_id": "ff44a5e2f697198e9ec23c34",
+    "current_line": 409,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "d06a69762571940802d9c759",
+    "file": "controllers/listing.controller.js",
+    "line": 526,
+    "text": "Фотография не найдена.",
+    "current_id": "d06a69762571940802d9c759",
+    "current_line": 526,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "4edc76f273874314d8eec90b",
+    "file": "controllers/listing.controller.js",
+    "line": 562,
+    "text": "Можно хранить до 10 фотографий.",
+    "current_id": "4edc76f273874314d8eec90b",
+    "current_line": 562,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "02f4ca1d41e1799bb02407e3",
+    "file": "controllers/listing.controller.js",
+    "line": 601,
+    "text": "Объявление не найдено или уже опубликовано",
+    "current_id": "02f4ca1d41e1799bb02407e3",
+    "current_line": 601,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "a8c1d1a241d46e14996fb960",
+    "file": "controllers/listing.controller.js",
+    "line": 617,
+    "text": "Ошибка публикации объявления",
+    "current_id": "a8c1d1a241d46e14996fb960",
+    "current_line": 617,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "4eb2b47c0ebe52147178a5c3",
+    "file": "controllers/listing.controller.js",
+    "line": 640,
+    "text": "Объявление не найдено или уже снято с публикации",
+    "current_id": "4eb2b47c0ebe52147178a5c3",
+    "current_line": 640,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "102f7f27a72152e25ca9f1b3",
+    "file": "controllers/listing.controller.js",
+    "line": 671,
+    "text": "Объявление не найдено или недоступно для продажи",
+    "current_id": "102f7f27a72152e25ca9f1b3",
+    "current_line": 671,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "288b187d70b1dcd9cf0ea1da",
+    "file": "controllers/listingLifecycle.controller.js",
+    "line": 19,
+    "text": "Новый срок до",
+    "current_id": "288b187d70b1dcd9cf0ea1da",
+    "current_line": 19,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "b7d98c26f7d22ed61fe3cb36",
+    "file": "controllers/listingLifecycle.controller.js",
+    "line": 21,
+    "text": "Обработано: ${result.done}. Пропущено: ${skipped}.",
+    "current_id": "b7d98c26f7d22ed61fe3cb36",
+    "current_line": 21,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "ecc0b12aa4271ecf3e4ae397",
+    "file": "controllers/profile.controller.js",
+    "line": 80,
+    "text": "Активные",
+    "current_id": null,
+    "current_line": null,
+    "status": "fixed",
+    "evidence": "Системная подпись вкладки или сортировки проходит через uiText в my-listings.ejs."
+  },
+  {
+    "id": "825d74dc8ae5b444f2785987",
+    "file": "controllers/profile.controller.js",
+    "line": 80,
+    "text": "Черновики",
+    "current_id": null,
+    "current_line": null,
+    "status": "fixed",
+    "evidence": "Системная подпись вкладки или сортировки проходит через uiText в my-listings.ejs."
+  },
+  {
+    "id": "132f766c50bfa8313bf7a400",
+    "file": "controllers/profile.controller.js",
+    "line": 80,
+    "text": "Отклонённые",
+    "current_id": null,
+    "current_line": null,
+    "status": "fixed",
+    "evidence": "Системная подпись вкладки или сортировки проходит через uiText в my-listings.ejs."
+  },
+  {
+    "id": "bb33b285085556406d44ab59",
+    "file": "controllers/profile.controller.js",
+    "line": 80,
+    "text": "Проданные",
+    "current_id": null,
+    "current_line": null,
+    "status": "fixed",
+    "evidence": "Системная подпись вкладки или сортировки проходит через uiText в my-listings.ejs."
+  },
+  {
+    "id": "b2cb9dc0ba893993068c6b2b",
+    "file": "controllers/profile.controller.js",
+    "line": 80,
+    "text": "Архив",
+    "current_id": null,
+    "current_line": null,
+    "status": "fixed",
+    "evidence": "Системная подпись вкладки или сортировки проходит через uiText в my-listings.ejs."
+  },
+  {
+    "id": "9cb3c94940929a3dc919591d",
+    "file": "controllers/profile.controller.js",
+    "line": 81,
+    "text": "По возрастанию цены",
+    "current_id": null,
+    "current_line": null,
+    "status": "fixed",
+    "evidence": "Системная подпись вкладки или сортировки проходит через uiText в my-listings.ejs."
+  },
+  {
+    "id": "076ba56a6a0d835935ea5f48",
+    "file": "controllers/profile.controller.js",
+    "line": 81,
+    "text": "По убыванию цены",
+    "current_id": null,
+    "current_line": null,
+    "status": "fixed",
+    "evidence": "Системная подпись вкладки или сортировки проходит через uiText в my-listings.ejs."
+  },
+  {
+    "id": "d6325eb10f23dba8fafd32ee",
+    "file": "controllers/review.controller.js",
+    "line": 6,
+    "text": "Ожидают проверки",
+    "current_id": "d6325eb10f23dba8fafd32ee",
+    "current_line": 6,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "30131fd36c05edb1d84a1375",
+    "file": "controllers/review.controller.js",
+    "line": 6,
+    "text": "Одобрены",
+    "current_id": "30131fd36c05edb1d84a1375",
+    "current_line": 6,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "71e6d36b26f4c691f2433b08",
+    "file": "controllers/review.controller.js",
+    "line": 6,
+    "text": "Отклонены",
+    "current_id": "71e6d36b26f4c691f2433b08",
+    "current_line": 6,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "4784552c47f8755a9c47555d",
+    "file": "controllers/review.controller.js",
+    "line": 19,
+    "text": "· страница",
+    "current_id": "4784552c47f8755a9c47555d",
+    "current_line": 19,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "e0f0fd37077537cdd080e6b3",
+    "file": "controllers/review.controller.js",
+    "line": 22,
+    "text": "Отзывы о продавце №",
+    "current_id": "e0f0fd37077537cdd080e6b3",
+    "current_line": 22,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "a8e8e295558e012255440efa",
+    "file": "controllers/review.controller.js",
+    "line": 23,
+    "text": "Публичные отзывы о продавце №",
+    "current_id": "a8e8e295558e012255440efa",
+    "current_line": 23,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "36efd12546e6fd1ab020a739",
+    "file": "controllers/review.controller.js",
+    "line": 23,
+    "text": "от покупателей с завершёнными сделками на EuroMarket",
+    "current_id": "36efd12546e6fd1ab020a739",
+    "current_line": 23,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "18ad744a6b608eaebbf04f13",
+    "file": "controllers/search.controller.js",
+    "line": 116,
+    "text": "Выберите сортировку из списка.",
+    "current_id": null,
+    "current_line": null,
+    "status": "fixed",
+    "evidence": "Ошибка сортировки проходит через uiText при выводе предупреждения в search.ejs."
+  },
+  {
+    "id": "ffcf3f36cd268273ab8022b4",
+    "file": "controllers/search.controller.js",
+    "line": 142,
+    "text": "· страница",
+    "current_id": "ffcf3f36cd268273ab8022b4",
+    "current_line": 142,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "0fb534082dcf7f59efefabe5",
+    "file": "controllers/search.controller.js",
+    "line": 149,
+    "text": "${titleLabel}${pageLabel} — объявления в Европе | EuroMarket",
+    "current_id": "0fb534082dcf7f59efefabe5",
+    "current_line": 149,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "cf85bde67af2c287330f7b8b",
+    "file": "controllers/search.controller.js",
+    "line": 150,
+    "text": "Объявления категории «${label}» на EuroMarket, раздел ${category.slug}${pageLabel}. Каталог предложений по странам Европы.",
+    "current_id": "cf85bde67af2c287330f7b8b",
+    "current_line": 150,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "85ed892b44badb3f75a60e6b",
+    "file": "controllers/search.controller.js",
+    "line": 228,
+    "text": "Страна:",
+    "current_id": "85ed892b44badb3f75a60e6b",
+    "current_line": 228,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "81c7462ed100f2e6b14155fc",
+    "file": "controllers/search.controller.js",
+    "line": 229,
+    "text": "Город:",
+    "current_id": "81c7462ed100f2e6b14155fc",
+    "current_line": 229,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "2fdca878d06f33a282f6231d",
+    "file": "controllers/search.controller.js",
+    "line": 230,
+    "text": "Категория:",
+    "current_id": "2fdca878d06f33a282f6231d",
+    "current_line": 230,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "d350559ba9ff318652a24315",
+    "file": "controllers/search.controller.js",
+    "line": 231,
+    "text": "Валюта:",
+    "current_id": "d350559ba9ff318652a24315",
+    "current_line": 231,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "fed71f6b9bfba0f546b56fdd",
+    "file": "controllers/search.controller.js",
+    "line": 232,
+    "text": "От",
+    "current_id": "fed71f6b9bfba0f546b56fdd",
+    "current_line": 232,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "d1a07dd051a7898deef840f2",
+    "file": "controllers/search.controller.js",
+    "line": 233,
+    "text": "До",
+    "current_id": "d1a07dd051a7898deef840f2",
+    "current_line": 233,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "98032690f80cf73d31666981",
+    "file": "controllers/seller.controller.js",
+    "line": 34,
+    "text": "· страница",
+    "current_id": "98032690f80cf73d31666981",
+    "current_line": 34,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "bf5a37730318c73b503c0321",
+    "file": "controllers/seller.controller.js",
+    "line": 36,
+    "text": "· продавец №",
+    "current_id": "bf5a37730318c73b503c0321",
+    "current_line": 36,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "e2a100a671147e7790385ab4",
+    "file": "controllers/seller.controller.js",
+    "line": 36,
+    "text": "Продавец №",
+    "current_id": "e2a100a671147e7790385ab4",
+    "current_line": 36,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "8c19e80856b81c441d834997",
+    "file": "controllers/seller.controller.js",
+    "line": 43,
+    "text": "Публичный профиль продавца №",
+    "current_id": "8c19e80856b81c441d834997",
+    "current_line": 43,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "0fe256a395500128907e49c8",
+    "file": "controllers/seller.controller.js",
+    "line": 44,
+    "text": "на EuroMarket. Активных объявлений:",
+    "current_id": "0fe256a395500128907e49c8",
+    "current_line": 44,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "a6693203ec1ac5059e863b35",
+    "file": "controllers/seller.controller.js",
+    "line": 44,
+    "text": ", опубликованных отзывов:",
+    "current_id": "a6693203ec1ac5059e863b35",
+    "current_line": 44,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "db106cc2570093b27e395d24",
+    "file": "models/admin.model.js",
+    "line": 84,
+    "text": "Повторите действие с новой страницы.",
+    "current_id": "db106cc2570093b27e395d24",
+    "current_line": 84,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "8ddfe8f156217d41c83e088c",
+    "file": "models/admin.model.js",
+    "line": 97,
+    "text": "Нельзя заблокировать собственную учётную запись.",
+    "current_id": "8ddfe8f156217d41c83e088c",
+    "current_line": 97,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "e4f78311d27df3dce3700c1a",
+    "file": "models/admin.model.js",
+    "line": 101,
+    "text": "Статус пользователя уже изменён.",
+    "current_id": "e4f78311d27df3dce3700c1a",
+    "current_line": 101,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "078d4fa20d2422a3db5ac9e1",
+    "file": "models/admin.model.js",
+    "line": 106,
+    "text": "Аккаунт заблокирован:",
+    "current_id": "078d4fa20d2422a3db5ac9e1",
+    "current_line": 106,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "dc75f4c6dfbdc876fa6a8b0f",
+    "file": "models/admin.model.js",
+    "line": 119,
+    "text": "Объявление уже ограничено или недоступно.",
+    "current_id": "dc75f4c6dfbdc876fa6a8b0f",
+    "current_line": 119,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "e138d6a1744f138296ba786a",
+    "file": "models/admin.model.js",
+    "line": 122,
+    "text": "У объявления нет ограничения.",
+    "current_id": "e138d6a1744f138296ba786a",
+    "current_line": 122,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "5fa14edd1b433f486f639739",
+    "file": "models/admin.model.js",
+    "line": 132,
+    "text": "Жалоба не найдена.",
+    "current_id": "5fa14edd1b433f486f639739",
+    "current_line": 132,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "3560229b72c200d3b53e6ba6",
+    "file": "models/admin.model.js",
+    "line": 133,
+    "text": "Жалоба уже рассмотрена.",
+    "current_id": "3560229b72c200d3b53e6ba6",
+    "current_line": 133,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "70d90bb4437399281aceff08",
+    "file": "models/admin.model.js",
+    "line": 155,
+    "text": "Отзыв изменился. Обновите страницу и проверьте актуальный текст.",
+    "current_id": "70d90bb4437399281aceff08",
+    "current_line": 155,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "15e6d2815de5bb01a11094f1",
+    "file": "models/admin.model.js",
+    "line": 158,
+    "text": "Решение по отзыву уже принято.",
+    "current_id": "15e6d2815de5bb01a11094f1",
+    "current_line": 158,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "728cca853a96d5eeef126a5a",
+    "file": "models/admin.model.js",
+    "line": 166,
+    "text": "Покупатель оставил отзыв о сделке.",
+    "current_id": "728cca853a96d5eeef126a5a",
+    "current_line": 166,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "c21faa3c8652ef206f8500aa",
+    "file": "models/admin.model.js",
+    "line": 173,
+    "text": "Открытых жалоб нет.",
+    "current_id": "c21faa3c8652ef206f8500aa",
+    "current_line": 173,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "9894f469b42866afb0e54bfe",
+    "file": "models/admin.model.js",
+    "line": 187,
+    "text": "Версия объявления изменилась. Откройте его повторно и проверьте содержимое.",
+    "current_id": "9894f469b42866afb0e54bfe",
+    "current_line": 187,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "ffd1fd583145ab2c9fd1964f",
+    "file": "models/admin.model.js",
+    "line": 190,
+    "text": "Объявление или аккаунт продавца ограничены.",
+    "current_id": "ffd1fd583145ab2c9fd1964f",
+    "current_line": 190,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "45ec89dc7aec374f2a70036c",
+    "file": "models/admin.model.js",
+    "line": 192,
+    "text": "Откройте актуальную версию объявления и повторите проверку.",
+    "current_id": "45ec89dc7aec374f2a70036c",
+    "current_line": 192,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "5f1eb98995fa6dd6d70f37e9",
+    "file": "models/adminCategory.model.js",
+    "line": 11,
+    "text": "Категория:",
+    "current_id": "5f1eb98995fa6dd6d70f37e9",
+    "current_line": 11,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "e140014a1860d3a7890cfa8f",
+    "file": "models/adminCategory.model.js",
+    "line": 15,
+    "text": "Категория не найдена.",
+    "current_id": "e140014a1860d3a7890cfa8f",
+    "current_line": 15,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "79502d527f432385ce000c8c",
+    "file": "models/adminCategory.model.js",
+    "line": 16,
+    "text": "Категория изменилась. Откройте актуальную версию.",
+    "current_id": "79502d527f432385ce000c8c",
+    "current_line": 16,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "13bcdcc0b3bafa06429e3162",
+    "file": "models/adminCategory.model.js",
+    "line": 18,
+    "text": "Родительская категория не найдена.",
+    "current_id": "13bcdcc0b3bafa06429e3162",
+    "current_line": 18,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "925e57971bb3141ca9ed900d",
+    "file": "models/adminCategory.model.js",
+    "line": 19,
+    "text": "Сначала включите родительскую категорию.",
+    "current_id": "925e57971bb3141ca9ed900d",
+    "current_line": 19,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "78c6160646662821da28f725",
+    "file": "models/adminCategory.model.js",
+    "line": 21,
+    "text": "Сначала отключите активные подкатегории.",
+    "current_id": "78c6160646662821da28f725",
+    "current_line": 21,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "8d0c5d6cc1027b75498bb9b2",
+    "file": "models/adminCategory.model.js",
+    "line": 26,
+    "text": "Нельзя вложить категорию в её собственное поддерево.",
+    "current_id": "8d0c5d6cc1027b75498bb9b2",
+    "current_line": 26,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "eef15cb2b236bc03d95cd9e1",
+    "file": "models/adminCategory.model.js",
+    "line": 27,
+    "text": "Системный раздел должен оставаться корневым.",
+    "current_id": "eef15cb2b236bc03d95cd9e1",
+    "current_line": 27,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "5e3db1bf61ad580e7933292e",
+    "file": "models/adminCategory.model.js",
+    "line": 33,
+    "text": "Перемещение изменит наследуемые характеристики или правила услуг. Создайте категорию в нужном разделе.",
+    "current_id": "5e3db1bf61ad580e7933292e",
+    "current_line": 33,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "35bdacc313c09dba29c9d187",
+    "file": "models/adminCategory.model.js",
+    "line": 41,
+    "text": "Код занят или такой раздел уже есть у выбранного родителя.",
+    "current_id": "35bdacc313c09dba29c9d187",
+    "current_line": 41,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "72d9cb8ced424d6b4c8c2162",
+    "file": "models/adminCategory.model.js",
+    "line": 60,
+    "text": "Код категории уже используется.",
+    "current_id": "72d9cb8ced424d6b4c8c2162",
+    "current_line": 60,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "e25fbad16b9360212adc95f5",
+    "file": "models/category.model.js",
+    "line": 68,
+    "text": "Для услуг покупка и торг недоступны. Напишите исполнителю.",
+    "current_id": "e25fbad16b9360212adc95f5",
+    "current_line": 68,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "e2e32727ca89b4a192275e73",
+    "file": "models/deal.model.js",
+    "line": 63,
+    "text": "Новый запрос на покупку «${listing.title}» · ${price} ${listing.currency}",
+    "current_id": "e2e32727ca89b4a192275e73",
+    "current_line": 63,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "4b3488d0b5ebc1f764690c4a",
+    "file": "models/deal.model.js",
+    "line": 121,
+    "text": "Продавец отменил сделку",
+    "current_id": "4b3488d0b5ebc1f764690c4a",
+    "current_line": 121,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "07d83ee78eb94fde90c384bb",
+    "file": "models/deal.model.js",
+    "line": 121,
+    "text": "Покупатель отменил сделку",
+    "current_id": "07d83ee78eb94fde90c384bb",
+    "current_line": 121,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "7fcee085c8f49501558bfff3",
+    "file": "models/deal.model.js",
+    "line": 122,
+    "text": "Сделка отменена.",
+    "current_id": "7fcee085c8f49501558bfff3",
+    "current_line": 122,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "c01595f6dc4dd20e2e75834b",
+    "file": "models/deal.model.js",
+    "line": 126,
+    "text": "Продавец отклонил запрос на покупку",
+    "current_id": "c01595f6dc4dd20e2e75834b",
+    "current_line": 126,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "2633fb34b8aebe17b285c443",
+    "file": "models/deal.model.js",
+    "line": 127,
+    "text": "Запрос отклонён.",
+    "current_id": "2633fb34b8aebe17b285c443",
+    "current_line": 127,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "dad5fe4e45ed502d68e5384f",
+    "file": "models/deal.model.js",
+    "line": 136,
+    "text": "Продавец принял ваш запрос на покупку",
+    "current_id": "dad5fe4e45ed502d68e5384f",
+    "current_line": 136,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "ccb49ff3b0f7d72da52f959d",
+    "file": "models/deal.model.js",
+    "line": 137,
+    "text": "Продавец принял другой запрос на покупку",
+    "current_id": "ccb49ff3b0f7d72da52f959d",
+    "current_line": 137,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "f43643f820c27c8f21c01053",
+    "file": "models/deal.model.js",
+    "line": 138,
+    "text": "Запрос принят. Подтвердите сделку после передачи товара.",
+    "current_id": "f43643f820c27c8f21c01053",
+    "current_line": 138,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "37b7d2fdcc7d1f391821cd34",
+    "file": "models/deal.model.js",
+    "line": 147,
+    "text": "Ваше подтверждение принято. Ожидаем вторую сторону.",
+    "current_id": "37b7d2fdcc7d1f391821cd34",
+    "current_line": 147,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "a7af37ca1778e1b68212339b",
+    "file": "models/deal.model.js",
+    "line": 154,
+    "text": "Сделка завершена.",
+    "current_id": "a7af37ca1778e1b68212339b",
+    "current_line": 154,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "2c9106768119c22521e4d658",
+    "file": "models/deal.model.js",
+    "line": 200,
+    "text": "Объявление недоступно",
+    "current_id": null,
+    "current_line": null,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "62a0a0d2548fc0bcc08b8a00",
+    "file": "models/deliveryCarrier.model.js",
+    "line": 45,
+    "text": "Перевозчик не найден.",
+    "current_id": "62a0a0d2548fc0bcc08b8a00",
+    "current_line": 45,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "517468724024140f3d5252cf",
+    "file": "models/deliveryCarrier.model.js",
+    "line": 56,
+    "text": "Справочник изменился. Откройте актуальную версию.",
+    "current_id": "517468724024140f3d5252cf",
+    "current_line": 56,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "04fc95cb5b992832c5f388fa",
+    "file": "models/deliveryCarrier.model.js",
+    "line": 57,
+    "text": "Универсальные варианты доступны для всех стран.",
+    "current_id": "04fc95cb5b992832c5f388fa",
+    "current_line": 57,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "955fa57b25050fc367fc963c",
+    "file": "models/deliveryCarrier.model.js",
+    "line": 58,
+    "text": "Выберите хотя бы одну страну.",
+    "current_id": "955fa57b25050fc367fc963c",
+    "current_line": 58,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "ad1595a4e09334cfd71fcbd6",
+    "file": "models/deliveryCarrier.model.js",
+    "line": 64,
+    "text": "Выберите существующие активные страны.",
+    "current_id": "ad1595a4e09334cfd71fcbd6",
+    "current_line": 64,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "06e103adc5d1eda8b7207bea",
+    "file": "models/deliveryCarrier.model.js",
+    "line": 86,
+    "text": "Код перевозчика уже используется или действие уже обработано.",
+    "current_id": "06e103adc5d1eda8b7207bea",
+    "current_line": 86,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "7a6d47c4e590ba830bf2c180",
+    "file": "models/dispute.model.js",
+    "line": 9,
+    "text": "Открыт спор по сделке",
+    "current_id": "7a6d47c4e590ba830bf2c180",
+    "current_line": 9,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "f25914047673037e74ca8cb4",
+    "file": "models/dispute.model.js",
+    "line": 10,
+    "text": "Администратор запросил дополнительную информацию по спору",
+    "current_id": "f25914047673037e74ca8cb4",
+    "current_line": 10,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "1992404effdb4bbf9686e0f1",
+    "file": "models/dispute.model.js",
+    "line": 11,
+    "text": "Администратор вынес решение по спору",
+    "current_id": "1992404effdb4bbf9686e0f1",
+    "current_line": 11,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "3a62d1fd8aecc54a3dc14596",
+    "file": "models/dispute.model.js",
+    "line": 12,
+    "text": "Администратор отклонил спор",
+    "current_id": "3a62d1fd8aecc54a3dc14596",
+    "current_line": 12,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "1219a140517c419a3b22b18e",
+    "file": "models/follow.model.js",
+    "line": 22,
+    "text": "Нельзя подписаться на свой профиль.",
+    "current_id": "1219a140517c419a3b22b18e",
+    "current_line": 22,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "c6300a79ce49f79b17988e2d",
+    "file": "models/listing.model.js",
+    "line": 199,
+    "text": "Объявление изменилось в другой вкладке. Откройте актуальную версию.",
+    "current_id": "c6300a79ce49f79b17988e2d",
+    "current_line": 199,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "0a54ffed895c3edef49c2802",
+    "file": "models/listing.model.js",
+    "line": 207,
+    "text": "Проверьте условия доставки для новой страны или категории в редакторе.",
+    "current_id": "0a54ffed895c3edef49c2802",
+    "current_line": 207,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "57d189fa5165e08ecac07784",
+    "file": "models/listing.model.js",
+    "line": 258,
+    "text": "Состав фотографий изменился. Обновите редактор.",
+    "current_id": "57d189fa5165e08ecac07784",
+    "current_line": 258,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "16a1c1e93a57e5bf6bcd9571",
+    "file": "models/listing.model.js",
+    "line": 261,
+    "text": "Обновите редактор перед удалением фотографий.",
+    "current_id": "16a1c1e93a57e5bf6bcd9571",
+    "current_line": 261,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "e6914a86214b61921883d9af",
+    "file": "models/listing.model.js",
+    "line": 263,
+    "text": "Можно хранить до 10 фотографий.",
+    "current_id": "e6914a86214b61921883d9af",
+    "current_line": 263,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "0cb7b2a25e7c39d055528b04",
+    "file": "models/listing.model.js",
+    "line": 313,
+    "text": "Завершите или отмените открытую сделку в разделе «Мои покупки».",
+    "current_id": "0cb7b2a25e7c39d055528b04",
+    "current_line": 313,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "3e310d6b1abd49cf9eb4d72d",
+    "file": "models/listing.model.js",
+    "line": 316,
+    "text": "Запрос на покупку закрыт: продавец отметил объявление проданным",
+    "current_id": "3e310d6b1abd49cf9eb4d72d",
+    "current_line": 316,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "187de2f2fc3f013ee18bb5e8",
+    "file": "models/listingDelivery.model.js",
+    "line": 23,
+    "text": "Проверьте условия доставки.",
+    "current_id": "187de2f2fc3f013ee18bb5e8",
+    "current_line": 23,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "9b3fb4a9775c8c7a270abb49",
+    "file": "models/listingDelivery.model.js",
+    "line": 24,
+    "text": "Выберите допустимые способы доставки.",
+    "current_id": "9b3fb4a9775c8c7a270abb49",
+    "current_line": 24,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "f0ac00533cc94e2a67d7445d",
+    "file": "models/listingDelivery.model.js",
+    "line": 35,
+    "text": "Проверьте способ, сроки и условия доставки.",
+    "current_id": "f0ac00533cc94e2a67d7445d",
+    "current_line": 35,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "0611ca36edf2ff2cb3ed90c0",
+    "file": "models/listingDelivery.model.js",
+    "line": 39,
+    "text": "Для доставки по стране или за границу выберите перевозчика. Для самовывоза он не нужен.",
+    "current_id": "0611ca36edf2ff2cb3ed90c0",
+    "current_line": 39,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "930cda0111fdece254705074",
+    "file": "models/listingDelivery.model.js",
+    "line": 44,
+    "text": "Укажите неотрицательную стоимость доставки с точностью до двух знаков.",
+    "current_id": "930cda0111fdece254705074",
+    "current_line": 44,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "fd71278de46851add30012f7",
+    "file": "models/listingDelivery.model.js",
+    "line": 70,
+    "text": "Условия доставки доступны только для товаров.",
+    "current_id": "fd71278de46851add30012f7",
+    "current_line": 70,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "46f4ec2a44363fb5c87581a4",
+    "file": "models/listingDelivery.model.js",
+    "line": 76,
+    "text": "Выберите службы с поддержкой выбранного способа доставки из страны объявления.",
+    "current_id": "46f4ec2a44363fb5c87581a4",
+    "current_line": 76,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "c6fa1119c4036ffb6e14f637",
+    "file": "models/listingLifecycle.model.js",
+    "line": 6,
+    "text": "Объявление недоступно",
+    "current_id": null,
+    "current_line": null,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "cf20f9c2bd17dbcc05b0c08c",
+    "file": "models/listingLifecycle.model.js",
+    "line": 9,
+    "text": "Объявление участвует в сделке",
+    "current_id": "cf20f9c2bd17dbcc05b0c08c",
+    "current_line": 9,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "49d28bb12c8e5c8647493303",
+    "file": "models/listingLifecycle.model.js",
+    "line": 11,
+    "text": "Объявление не опубликовано",
+    "current_id": "49d28bb12c8e5c8647493303",
+    "current_line": 11,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "ece5afd4ef69c6608f2123ac",
+    "file": "models/listingLifecycle.model.js",
+    "line": 15,
+    "text": "Поднятие доступно раз в 7 дней",
+    "current_id": "ece5afd4ef69c6608f2123ac",
+    "current_line": 15,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "7eeeec1b99332c8085178294",
+    "file": "models/listingLifecycle.model.js",
+    "line": 18,
+    "text": "Объявление уже в архиве",
+    "current_id": "7eeeec1b99332c8085178294",
+    "current_line": 18,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "ec87019ebc2c1e269e5a448d",
+    "file": "models/listingLifecycle.model.js",
+    "line": 20,
+    "text": "Объявление перенесено в архив",
+    "current_id": "ec87019ebc2c1e269e5a448d",
+    "current_line": 20,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "66919e77856bc16f32b68deb",
+    "file": "models/listingLifecycle.model.js",
+    "line": 24,
+    "text": "Объявление не в архиве",
+    "current_id": "66919e77856bc16f32b68deb",
+    "current_line": 24,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "0177dfeb608094616668606c",
+    "file": "models/listingLifecycle.model.js",
+    "line": 25,
+    "text": "Сначала продлите срок объявления",
+    "current_id": "0177dfeb608094616668606c",
+    "current_line": 25,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "be775b26f558c19cbd0f9b9d",
+    "file": "models/listingLifecycle.model.js",
+    "line": 30,
+    "text": "Объявление нельзя продлить в текущем состоянии",
+    "current_id": "be775b26f558c19cbd0f9b9d",
+    "current_line": 30,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "6a33a8d57695e7ce91ab4632",
+    "file": "models/listingLifecycle.model.js",
+    "line": 31,
+    "text": "Срок уже достиг 60 дней",
+    "current_id": "6a33a8d57695e7ce91ab4632",
+    "current_line": 31,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "1b48a3d7e6b6a20a13e40d6f",
+    "file": "models/listingLifecycle.model.js",
+    "line": 85,
+    "text": "Срок публикации объявления истёк",
+    "current_id": "1b48a3d7e6b6a20a13e40d6f",
+    "current_line": 85,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "0a06386792ce35d6941173f5",
+    "file": "models/listingLifecycle.model.js",
+    "line": 90,
+    "text": "Срок публикации скоро истечёт:",
+    "current_id": "0a06386792ce35d6941173f5",
+    "current_line": 90,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "a0b0dc0b8d41aa1ed3216925",
+    "file": "models/listingModeration.model.js",
+    "line": 10,
+    "text": "Объявление недоступно.",
+    "current_id": "a0b0dc0b8d41aa1ed3216925",
+    "current_line": 10,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "8a81a0d17d23147cda56b22e",
+    "file": "models/listingModeration.model.js",
+    "line": 14,
+    "text": "Условия и фотографии нельзя менять, пока идёт принятая сделка.",
+    "current_id": "8a81a0d17d23147cda56b22e",
+    "current_line": 14,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "a41b017ecd9ec244d79cc9a7",
+    "file": "models/negotiation.model.js",
+    "line": 7,
+    "text": "Новое предложение цены",
+    "current_id": "a41b017ecd9ec244d79cc9a7",
+    "current_line": 7,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "9f4310d9ba4ffdf9bb08d275",
+    "file": "models/negotiation.model.js",
+    "line": 8,
+    "text": "Получена встречная цена",
+    "current_id": "9f4310d9ba4ffdf9bb08d275",
+    "current_line": 8,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "ffd8f59d43254f057d2a2180",
+    "file": "models/negotiation.model.js",
+    "line": 9,
+    "text": "Предложение цены принято",
+    "current_id": "ffd8f59d43254f057d2a2180",
+    "current_line": 9,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "e0654c11ae1e065514454fba",
+    "file": "models/negotiation.model.js",
+    "line": 10,
+    "text": "Предложение цены отклонено",
+    "current_id": "e0654c11ae1e065514454fba",
+    "current_line": 10,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "2138e309efad71f75a296d23",
+    "file": "models/publicationJob.model.js",
+    "line": 51,
+    "text": "Новое объявление по сохранённому поиску: «${listing.title}» · ${listing.price} ${listing.currency}",
+    "current_id": "2138e309efad71f75a296d23",
+    "current_line": 51,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "026ea880a25d5d1df4b3eb7d",
+    "file": "models/publicationJob.model.js",
+    "line": 84,
+    "text": "Новое объявление продавца: «",
+    "current_id": "026ea880a25d5d1df4b3eb7d",
+    "current_line": 84,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "cf5bcaecc8ce152adfcfdc52",
+    "file": "models/review.model.js",
+    "line": 17,
+    "text": "Отзыв доступен только после завершения сделки обеими сторонами.",
+    "current_id": "cf5bcaecc8ce152adfcfdc52",
+    "current_line": 17,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "d73ed379b4d80fa0f8da51f7",
+    "file": "models/review.model.js",
+    "line": 25,
+    "text": "Срок редактирования отзыва истёк.",
+    "current_id": "d73ed379b4d80fa0f8da51f7",
+    "current_line": 25,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "541c06376de8d38bdaa507ea",
+    "file": "models/review.model.js",
+    "line": 32,
+    "text": "Срок редактирования отзыва истёк.",
+    "current_id": "541c06376de8d38bdaa507ea",
+    "current_line": 32,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "55cb884c02b7241375c725c0",
+    "file": "models/review.model.js",
+    "line": 36,
+    "text": "По этой сделке уже есть отзыв.",
+    "current_id": "55cb884c02b7241375c725c0",
+    "current_line": 36,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "521b2b98f97dd9f9fbd04941",
+    "file": "models/review.model.js",
+    "line": 70,
+    "text": "Нельзя пожаловаться на собственный отзыв.",
+    "current_id": "521b2b98f97dd9f9fbd04941",
+    "current_line": 70,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "0309a49080aa582558419764",
+    "file": "models/review.model.js",
+    "line": 74,
+    "text": "Вы уже отправили жалобу на этот отзыв.",
+    "current_id": "0309a49080aa582558419764",
+    "current_line": 74,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "b6a1eed61675117c4ba09736",
+    "file": "models/sellerReport.model.js",
+    "line": 5,
+    "text": "Мошенничество",
+    "current_id": "b6a1eed61675117c4ba09736",
+    "current_line": 5,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "7e49e393fb61876afc5beda2",
+    "file": "models/sellerReport.model.js",
+    "line": 5,
+    "text": "Оскорбления или угрозы",
+    "current_id": "7e49e393fb61876afc5beda2",
+    "current_line": 5,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "3785de75da4f1234ae259cf6",
+    "file": "models/sellerReport.model.js",
+    "line": 5,
+    "text": "Выдаёт себя за другого",
+    "current_id": "3785de75da4f1234ae259cf6",
+    "current_line": 5,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "6f314fef608cc59fd50e6379",
+    "file": "models/sellerReport.model.js",
+    "line": 33,
+    "text": "Жалоба уже закрыта или недоступна.",
+    "current_id": "6f314fef608cc59fd50e6379",
+    "current_line": 33,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "5ada04d0d378e92af6d7c399",
+    "file": "models/translations.model.js",
+    "line": 46,
+    "text": "Запись не найдена.",
+    "current_id": "5ada04d0d378e92af6d7c399",
+    "current_line": 46,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "90426a8be1770aa1ec2dd865",
+    "file": "models/translations.model.js",
+    "line": 51,
+    "text": "Перевод доступен для опубликованного объявления.",
+    "current_id": "90426a8be1770aa1ec2dd865",
+    "current_line": 51,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "beba7c42bfb00775a3ceeb3a",
+    "file": "models/translations.model.js",
+    "line": 52,
+    "text": "Оригинал изменился. Обновите форму.",
+    "current_id": "beba7c42bfb00775a3ceeb3a",
+    "current_line": 52,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "600cc6a8957163aa29eaffcd",
+    "file": "models/translationTerms.model.js",
+    "line": 39,
+    "text": "Достигнут лимит поискового словаря.",
+    "current_id": "600cc6a8957163aa29eaffcd",
+    "current_line": 39,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "86bf3ee98d47ebc701b20cdd",
+    "file": "middleware/httpSecurity.js",
+    "line": 28,
+    "text": "Используйте HTTPS.",
+    "current_id": "86bf3ee98d47ebc701b20cdd",
+    "current_line": 28,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "9b240848767118be8d6e3a02",
+    "file": "middleware/uploadDispute.js",
+    "line": 9,
+    "text": "Разрешены фотографии JPEG, PNG и WebP.",
+    "current_id": "9b240848767118be8d6e3a02",
+    "current_line": 9,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "be6fc9070e23e1dbff86137e",
+    "file": "middleware/uploadDispute.js",
+    "line": 18,
+    "text": "Загрузка занята. Повторите попытку позже.",
+    "current_id": "be6fc9070e23e1dbff86137e",
+    "current_line": 18,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "ac3cf45b498f53378cc6ad3c",
+    "file": "middleware/uploadDispute.js",
+    "line": 22,
+    "text": "Загрузка прервана.",
+    "current_id": "ac3cf45b498f53378cc6ad3c",
+    "current_line": 22,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "79e749ffed900a38005591d8",
+    "file": "middleware/uploadDispute.js",
+    "line": 35,
+    "text": "Обработанная фотография слишком большая.",
+    "current_id": "79e749ffed900a38005591d8",
+    "current_line": 35,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "2c329091173e1e852ce0c6fd",
+    "file": "middleware/uploadDispute.js",
+    "line": 44,
+    "text": "Можно приложить до пяти фотографий размером до 2 МБ каждая.",
+    "current_id": "2c329091173e1e852ce0c6fd",
+    "current_line": 44,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "9160c4fe46b068443be5afcc",
+    "file": "middleware/uploadListing.js",
+    "line": 26,
+    "text": "Разрешены только JPEG, PNG и WebP.",
+    "current_id": "9160c4fe46b068443be5afcc",
+    "current_line": 26,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "5c090f1efeb1172a5a43c190",
+    "file": "middleware/uploadListing.js",
+    "line": 37,
+    "text": "Загрузка занята. Повторите попытку позже.",
+    "current_id": "5c090f1efeb1172a5a43c190",
+    "current_line": 37,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "13f3ed63305320fc91c4774e",
+    "file": "middleware/uploadListing.js",
+    "line": 53,
+    "text": "Не удалось загрузить фотографии. Проверьте формат и ограничения загрузки.",
+    "current_id": "13f3ed63305320fc91c4774e",
+    "current_line": 53,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "7295a84c6314ec7f9003f7df",
+    "file": "middleware/uploadListing.js",
+    "line": 62,
+    "text": "Не удалось начать загрузку фотографий.",
+    "current_id": "7295a84c6314ec7f9003f7df",
+    "current_line": 62,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "3984259ec749ed5eeb3f39cb",
+    "file": "services/authSecurity.js",
+    "line": 9,
+    "text": "Слишком много попыток. Подождите немного и повторите попытку.",
+    "current_id": "3984259ec749ed5eeb3f39cb",
+    "current_line": 9,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "794a484b3962c6c96e332b93",
+    "file": "services/authSecurity.js",
+    "line": 23,
+    "text": "Слишком много попыток. Подождите немного и повторите попытку.",
+    "current_id": "794a484b3962c6c96e332b93",
+    "current_line": 23,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "08b590df564aaccb4ba7de9c",
+    "file": "services/authSecurity.js",
+    "line": 27,
+    "text": "Вход и регистрация временно недоступны. Повторите попытку позже.",
+    "current_id": "08b590df564aaccb4ba7de9c",
+    "current_line": 27,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "1f1dea02fc50f4ea5c1ed82b",
+    "file": "services/carrierLogos.js",
+    "line": 25,
+    "text": "Загрузите статичный PNG или WebP размером до 1024 × 1024 пикселей.",
+    "current_id": "1f1dea02fc50f4ea5c1ed82b",
+    "current_line": 25,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "795e191975e46882a3c3610c",
+    "file": "services/listingAttributes.js",
+    "line": 2,
+    "text": "Новое",
+    "current_id": "795e191975e46882a3c3610c",
+    "current_line": 2,
+    "status": "verified_in_test_seed",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "cf0c596ddb2576a81d2bca7d",
+    "file": "services/listingAttributes.js",
+    "line": 2,
+    "text": "Товар не использовался.",
+    "current_id": "cf0c596ddb2576a81d2bca7d",
+    "current_line": 2,
+    "status": "verified_in_test_seed",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "33232d4cde879e75d77ff673",
+    "file": "services/listingAttributes.js",
+    "line": 2,
+    "text": "Новое",
+    "current_id": "33232d4cde879e75d77ff673",
+    "current_line": 2,
+    "status": "verified_in_test_seed",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "b295bf005d0e4e4052c88e71",
+    "file": "services/listingAttributes.js",
+    "line": 3,
+    "text": "Как новое",
+    "current_id": "b295bf005d0e4e4052c88e71",
+    "current_line": 3,
+    "status": "verified_in_test_seed",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "3beb578bdfa21e4c4cfccdda",
+    "file": "services/listingAttributes.js",
+    "line": 3,
+    "text": "Почти без следов использования.",
+    "current_id": "3beb578bdfa21e4c4cfccdda",
+    "current_line": 3,
+    "status": "verified_in_test_seed",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "2f6a3b00d28244c2b94225e8",
+    "file": "services/listingAttributes.js",
+    "line": 3,
+    "text": "Как новое",
+    "current_id": "2f6a3b00d28244c2b94225e8",
+    "current_line": 3,
+    "status": "verified_in_test_seed",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "151c57f829a7d48d0ab42a58",
+    "file": "services/listingAttributes.js",
+    "line": 4,
+    "text": "Хорошее",
+    "current_id": "151c57f829a7d48d0ab42a58",
+    "current_line": 4,
+    "status": "verified_in_test_seed",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "1c7f403158bdddc3ea7d2c7b",
+    "file": "services/listingAttributes.js",
+    "line": 4,
+    "text": "Исправен, есть небольшие следы использования.",
+    "current_id": "1c7f403158bdddc3ea7d2c7b",
+    "current_line": 4,
+    "status": "verified_in_test_seed",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "f4e859bd624d52c2165a6ff8",
+    "file": "services/listingAttributes.js",
+    "line": 4,
+    "text": "Хорошее",
+    "current_id": "f4e859bd624d52c2165a6ff8",
+    "current_line": 4,
+    "status": "verified_in_test_seed",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "c35f1fc84a4a990243c80e60",
+    "file": "services/listingAttributes.js",
+    "line": 5,
+    "text": "Удовлетворительное",
+    "current_id": "c35f1fc84a4a990243c80e60",
+    "current_line": 5,
+    "status": "verified_in_test_seed",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "31c51e615225ef54bd9b9c63",
+    "file": "services/listingAttributes.js",
+    "line": 5,
+    "text": "Работает, но есть заметный износ или дефекты.",
+    "current_id": "31c51e615225ef54bd9b9c63",
+    "current_line": 5,
+    "status": "verified_in_test_seed",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "28e4de33260394b99f804a8c",
+    "file": "services/listingAttributes.js",
+    "line": 5,
+    "text": "Удовлетворительное",
+    "current_id": "28e4de33260394b99f804a8c",
+    "current_line": 5,
+    "status": "verified_in_test_seed",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "3068984727cea36e775b797d",
+    "file": "services/listingAttributes.js",
+    "line": 6,
+    "text": "На запчасти / неисправное",
+    "current_id": "3068984727cea36e775b797d",
+    "current_line": 6,
+    "status": "verified_in_test_seed",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "b62bbc943a8a429ba57a90f7",
+    "file": "services/listingAttributes.js",
+    "line": 6,
+    "text": "Товар не работает или продаётся на детали.",
+    "current_id": "b62bbc943a8a429ba57a90f7",
+    "current_line": 6,
+    "status": "verified_in_test_seed",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "07b9075d2e8c3f0327af6a06",
+    "file": "services/listingAttributes.js",
+    "line": 6,
+    "text": "На запчасти / неисправное",
+    "current_id": "07b9075d2e8c3f0327af6a06",
+    "current_line": 6,
+    "status": "verified_in_test_seed",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "ac3e1b15cce1f0686820e185",
+    "file": "services/listingAttributes.js",
+    "line": 7,
+    "text": "Требует ремонта",
+    "current_id": "ac3e1b15cce1f0686820e185",
+    "current_line": 7,
+    "status": "verified_in_test_seed",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "a92f88e04d9336cf9380bea5",
+    "file": "services/listingAttributes.js",
+    "line": 7,
+    "text": "Укажите, какой ремонт необходим.",
+    "current_id": "a92f88e04d9336cf9380bea5",
+    "current_line": 7,
+    "status": "verified_in_test_seed",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "385d843539624b2b543883c7",
+    "file": "services/listingAttributes.js",
+    "line": 7,
+    "text": "Требует ремонта",
+    "current_id": "385d843539624b2b543883c7",
+    "current_line": 7,
+    "status": "verified_in_test_seed",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "336e01fc3c397027b7891170",
+    "file": "services/listingAttributes.js",
+    "line": 11,
+    "text": "Состояние автомобиля",
+    "current_id": "336e01fc3c397027b7891170",
+    "current_line": 11,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "06e9e053ab6fb4dfcbfcf566",
+    "file": "services/listingAttributes.js",
+    "line": 20,
+    "text": "км",
+    "current_id": "06e9e053ab6fb4dfcbfcf566",
+    "current_line": 20,
+    "status": "verified_in_test_seed",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "2a09f7a3c89eb50d29e7560e",
+    "file": "services/listingAttributes.js",
+    "line": 21,
+    "text": "Газ",
+    "current_id": "2a09f7a3c89eb50d29e7560e",
+    "current_line": 21,
+    "status": "verified_in_test_seed",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "ecb2b2ee2aadcbec3fab1b4b",
+    "file": "services/listingAttributes.js",
+    "line": 21,
+    "text": "Гибрид",
+    "current_id": "ecb2b2ee2aadcbec3fab1b4b",
+    "current_line": 21,
+    "status": "verified_in_test_seed",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "d7d14b0f2366ec0eefeab8a0",
+    "file": "services/listingAttributes.js",
+    "line": 21,
+    "text": "Электро",
+    "current_id": "d7d14b0f2366ec0eefeab8a0",
+    "current_line": 21,
+    "status": "verified_in_test_seed",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "a33002220354fa2249bf48f9",
+    "file": "services/listingAttributes.js",
+    "line": 22,
+    "text": "Коробка передач",
+    "current_id": "a33002220354fa2249bf48f9",
+    "current_line": 22,
+    "status": "verified_in_test_seed",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "36895408b2118a8e23300c43",
+    "file": "services/listingAttributes.js",
+    "line": 22,
+    "text": "Механическая",
+    "current_id": "36895408b2118a8e23300c43",
+    "current_line": 22,
+    "status": "verified_in_test_seed",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "c3910266778d200eb176d97e",
+    "file": "services/listingAttributes.js",
+    "line": 22,
+    "text": "Автоматическая",
+    "current_id": "c3910266778d200eb176d97e",
+    "current_line": 22,
+    "status": "verified_in_test_seed",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "1d5f11591c14c942325ae1f8",
+    "file": "services/listingAttributes.js",
+    "line": 22,
+    "text": "Робот",
+    "current_id": "1d5f11591c14c942325ae1f8",
+    "current_line": 22,
+    "status": "verified_in_test_seed",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "ce9cc26b88aa5e5d42c08d45",
+    "file": "services/listingAttributes.js",
+    "line": 22,
+    "text": "Вариатор",
+    "current_id": "ce9cc26b88aa5e5d42c08d45",
+    "current_line": 22,
+    "status": "verified_in_test_seed",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "0a9e0b720ed656fa0749ff6b",
+    "file": "services/listingAttributes.js",
+    "line": 26,
+    "text": "ГБ",
+    "current_id": "0a9e0b720ed656fa0749ff6b",
+    "current_line": 26,
+    "status": "verified_in_test_seed",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "b9dcc8ed2d5b4334ff94299c",
+    "file": "services/listingAttributes.js",
+    "line": 26,
+    "text": "Цвет",
+    "current_id": "b9dcc8ed2d5b4334ff94299c",
+    "current_line": 26,
+    "status": "verified_in_test_seed",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "25f64e0a8a5e279b7a8bdc3f",
+    "file": "services/listingAttributes.js",
+    "line": 27,
+    "text": "Гарантия",
+    "current_id": "25f64e0a8a5e279b7a8bdc3f",
+    "current_line": 27,
+    "status": "verified_in_test_seed",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "68d7f8d3c007982fc7067810",
+    "file": "services/listingAttributes.js",
+    "line": 27,
+    "text": "Есть",
+    "current_id": "68d7f8d3c007982fc7067810",
+    "current_line": 27,
+    "status": "verified_in_test_seed",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "0778bd4aa9bdca12f2934647",
+    "file": "services/listingAttributes.js",
+    "line": 30,
+    "text": "Тип недвижимости",
+    "current_id": "0778bd4aa9bdca12f2934647",
+    "current_line": 30,
+    "status": "verified_in_test_seed",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "813620b5b89759e78ae63b29",
+    "file": "services/listingAttributes.js",
+    "line": 30,
+    "text": "Квартира",
+    "current_id": "813620b5b89759e78ae63b29",
+    "current_line": 30,
+    "status": "verified_in_test_seed",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "e572c3fd3a380eaf74c2100a",
+    "file": "services/listingAttributes.js",
+    "line": 30,
+    "text": "Дом",
+    "current_id": "e572c3fd3a380eaf74c2100a",
+    "current_line": 30,
+    "status": "verified_in_test_seed",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "66efed2303a3c19d5fa2f771",
+    "file": "services/listingAttributes.js",
+    "line": 30,
+    "text": "Комната",
+    "current_id": "66efed2303a3c19d5fa2f771",
+    "current_line": 30,
+    "status": "verified_in_test_seed",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "f9af149043e0ccacde34e5e8",
+    "file": "services/listingAttributes.js",
+    "line": 30,
+    "text": "Коммерческая",
+    "current_id": "f9af149043e0ccacde34e5e8",
+    "current_line": 30,
+    "status": "verified_in_test_seed",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "fdbc6e7f4ffec2f4bbf54713",
+    "file": "services/listingAttributes.js",
+    "line": 30,
+    "text": "Участок",
+    "current_id": "fdbc6e7f4ffec2f4bbf54713",
+    "current_line": 30,
+    "status": "verified_in_test_seed",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "4f06f574ade0a11520cf32a3",
+    "file": "services/listingAttributes.js",
+    "line": 31,
+    "text": "м²",
+    "current_id": "4f06f574ade0a11520cf32a3",
+    "current_line": 31,
+    "status": "verified_in_test_seed",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "1aa5b52a5a7cf751c60865ec",
+    "file": "services/listingAttributes.js",
+    "line": 32,
+    "text": "Этаж",
+    "current_id": "1aa5b52a5a7cf751c60865ec",
+    "current_line": 32,
+    "status": "verified_in_test_seed",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "d368c1fda39a07993cc1835d",
+    "file": "services/listingAttributes.js",
+    "line": 33,
+    "text": "Состояние",
+    "current_id": "d368c1fda39a07993cc1835d",
+    "current_line": 33,
+    "status": "verified_in_test_seed",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "36d117a7eeb272566308b11f",
+    "file": "services/listingAttributes.js",
+    "line": 33,
+    "text": "С ремонтом",
+    "current_id": "36d117a7eeb272566308b11f",
+    "current_line": 33,
+    "status": "verified_in_test_seed",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "654e68530bb2ca95468efeab",
+    "file": "services/listingAttributes.js",
+    "line": 33,
+    "text": "Без ремонта",
+    "current_id": "654e68530bb2ca95468efeab",
+    "current_line": 33,
+    "status": "verified_in_test_seed",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "cb5695df3081461cb99d155e",
+    "file": "services/listingAttributes.js",
+    "line": 33,
+    "text": "Требует ремонта",
+    "current_id": "cb5695df3081461cb99d155e",
+    "current_line": 33,
+    "status": "verified_in_test_seed",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "27badac175760d670ea56323",
+    "file": "services/listingAttributes.js",
+    "line": 71,
+    "text": "Некорректное значение поля «",
+    "current_id": "27badac175760d670ea56323",
+    "current_line": 71,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "daa399b516e8d07f63f3f592",
+    "file": "services/listingAttributes.js",
+    "line": 82,
+    "text": "Некорректное значение поля «",
+    "current_id": "daa399b516e8d07f63f3f592",
+    "current_line": 82,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "5f05d9437db5df61456478b4",
+    "file": "services/listingAttributes.js",
+    "line": 92,
+    "text": "Заполните поле «",
+    "current_id": "5f05d9437db5df61456478b4",
+    "current_line": 92,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "d03207831f38b2622ecc5749",
+    "file": "services/listingAttributes.js",
+    "line": 104,
+    "text": "Некоторые характеристики больше недоступны для этой категории. Проверьте фильтры.",
+    "current_id": "d03207831f38b2622ecc5749",
+    "current_line": 104,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "8ef520cb5d626b40c1128236",
+    "file": "services/listingAttributes.js",
+    "line": 111,
+    "text": "Проверьте диапазон поля «",
+    "current_id": "8ef520cb5d626b40c1128236",
+    "current_line": 111,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "6b4b9625c08e5c2c43b285a8",
+    "file": "services/listingAttributes.js",
+    "line": 118,
+    "text": "Слишком много значений поля «",
+    "current_id": "6b4b9625c08e5c2c43b285a8",
+    "current_line": 118,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "edcb221fdca5a07dcbc0efb3",
+    "file": "services/listingAttributes.js",
+    "line": 145,
+    "text": "Некорректные сохранённые характеристики.",
+    "current_id": "edcb221fdca5a07dcbc0efb3",
+    "current_line": 145,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "9a7e975bea28515984e340a3",
+    "file": "services/listingAttributes.js",
+    "line": 155,
+    "text": "от",
+    "current_id": "9a7e975bea28515984e340a3",
+    "current_line": 155,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "29b680ac204fb3a2916a733c",
+    "file": "services/listingAttributes.js",
+    "line": 155,
+    "text": "до",
+    "current_id": "29b680ac204fb3a2916a733c",
+    "current_line": 155,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "f076762d79b3861afec76ac9",
+    "file": "services/listingImages.js",
+    "line": 24,
+    "text": "Обработка фотографий занята.",
+    "current_id": "f076762d79b3861afec76ac9",
+    "current_line": 24,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "3ac34919b28ba1def180a3ac",
+    "file": "services/listingImages.js",
+    "line": 29,
+    "text": "Обработка фотографий занята.",
+    "current_id": "3ac34919b28ba1def180a3ac",
+    "current_line": 29,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "e9a82bbae5a1d413b7d81cb5",
+    "file": "services/listingImages.js",
+    "line": 41,
+    "text": "Недопустимое или повреждённое изображение.",
+    "current_id": "e9a82bbae5a1d413b7d81cb5",
+    "current_line": 41,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "0215b4c22ad3afc1188dc595",
+    "file": "services/listingImages.js",
+    "line": 61,
+    "text": "Слишком большое или анимированное изображение.",
+    "current_id": "0215b4c22ad3afc1188dc595",
+    "current_line": 61,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "b9b6eae44e7e4dd7fe0d30ae",
+    "file": "services/listingImages.js",
+    "line": 155,
+    "text": "Недопустимый путь фотографии.",
+    "current_id": "b9b6eae44e7e4dd7fe0d30ae",
+    "current_line": 155,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "78018b23a7dd2f8624528a6a",
+    "file": "services/listingImages.js",
+    "line": 160,
+    "text": "Недопустимая фотография.",
+    "current_id": "78018b23a7dd2f8624528a6a",
+    "current_line": 160,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "3c51366d15caf255e0739fe6",
+    "file": "services/listingImages.js",
+    "line": 167,
+    "text": "Фотография отсутствует. Попросите продавца загрузить её повторно.",
+    "current_id": "3c51366d15caf255e0739fe6",
+    "current_line": 167,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "ebde0afc9a915466859c0d26",
+    "file": "services/logError.js",
+    "line": 2,
+    "text": "Несовместимые правила сортировки MariaDB при сравнении строк.",
+    "current_id": "ebde0afc9a915466859c0d26",
+    "current_line": 2,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "06ec0501c008cc6cdd7b9812",
+    "file": "services/logError.js",
+    "line": 3,
+    "text": "В схеме MariaDB отсутствует ожидаемый столбец.",
+    "current_id": "06ec0501c008cc6cdd7b9812",
+    "current_line": 3,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "c8af925958ff6dcf9d7ba3b7",
+    "file": "services/logError.js",
+    "line": 4,
+    "text": "В схеме MariaDB отсутствует ожидаемая таблица.",
+    "current_id": "c8af925958ff6dcf9d7ba3b7",
+    "current_line": 4,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "a8d2013fe1d013af0b14e630",
+    "file": "services/logError.js",
+    "line": 5,
+    "text": "Конфликт блокировок MariaDB.",
+    "current_id": "a8d2013fe1d013af0b14e630",
+    "current_line": 5,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "e1ced425fc51c769fe6c17cd",
+    "file": "services/logError.js",
+    "line": 6,
+    "text": "Истекло время ожидания блокировки MariaDB.",
+    "current_id": "e1ced425fc51c769fe6c17cd",
+    "current_line": 6,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "2ebe7bb4e39605cd2d7852c1",
+    "file": "services/logError.js",
+    "line": 7,
+    "text": "Изменение отклонено правилом MariaDB.",
+    "current_id": "2ebe7bb4e39605cd2d7852c1",
+    "current_line": 7,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "6062d3b69bb96f0e22053595",
+    "file": "services/logError.js",
+    "line": 8,
+    "text": "Значение превышает размер столбца MariaDB.",
+    "current_id": "6062d3b69bb96f0e22053595",
+    "current_line": 8,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "ac01cab565a11e703c5715b5",
+    "file": "services/phoneSms.js",
+    "line": 14,
+    "text": "EuroMarket: код подтверждения",
+    "current_id": "ac01cab565a11e703c5715b5",
+    "current_line": 14,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "f7c8b949b03b5b1188b07856",
+    "file": "services/phoneSms.js",
+    "line": 14,
+    "text": ". Действует 10 минут.",
+    "current_id": "f7c8b949b03b5b1188b07856",
+    "current_line": 14,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "41fbba9332d1cea0556564a2",
+    "file": "services/searchFilters.js",
+    "line": 29,
+    "text": "Некорректные фильтры",
+    "current_id": "41fbba9332d1cea0556564a2",
+    "current_line": 29,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "76f0f710cad30d1b33bda03c",
+    "file": "services/searchFilters.js",
+    "line": 41,
+    "text": "Введите до 100 символов и не больше восьми слов.",
+    "current_id": "76f0f710cad30d1b33bda03c",
+    "current_line": 41,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "2021c2a21878864ce590596c",
+    "file": "services/searchFilters.js",
+    "line": 43,
+    "text": "Выберите категорию из списка.",
+    "current_id": "2021c2a21878864ce590596c",
+    "current_line": 43,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "a81ed93fc7984446dcc7fdb3",
+    "file": "services/searchFilters.js",
+    "line": 45,
+    "text": "Укажите неотрицательную цену (до 10 цифр и 2 знаков после запятой).",
+    "current_id": "a81ed93fc7984446dcc7fdb3",
+    "current_line": 45,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "9d68d2813bf9b77def80b6fc",
+    "file": "services/searchFilters.js",
+    "line": 47,
+    "text": "Минимальная цена не может быть выше максимальной.",
+    "current_id": "9d68d2813bf9b77def80b6fc",
+    "current_line": 47,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "e10ec55c927e0fb661ca6e82",
+    "file": "services/searchFilters.js",
+    "line": 49,
+    "text": "Выберите валюту из списка.",
+    "current_id": "e10ec55c927e0fb661ca6e82",
+    "current_line": 49,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "27ac57d0f7d74404a29e98fd",
+    "file": "config/countries.js",
+    "line": 5,
+    "text": "Германия",
+    "current_id": "27ac57d0f7d74404a29e98fd",
+    "current_line": 5,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "9487933c8f2efd367502ee87",
+    "file": "config/countries.js",
+    "line": 11,
+    "text": "Польша",
+    "current_id": "9487933c8f2efd367502ee87",
+    "current_line": 11,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "b047a3bf95e8370e5c4cc7f5",
+    "file": "config/countries.js",
+    "line": 17,
+    "text": "Франция",
+    "current_id": "b047a3bf95e8370e5c4cc7f5",
+    "current_line": 17,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "57f43e67468bd56ed24c17c5",
+    "file": "config/countries.js",
+    "line": 23,
+    "text": "Испания",
+    "current_id": "57f43e67468bd56ed24c17c5",
+    "current_line": 23,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "f3b491bfabbea75f6f758b1b",
+    "file": "config/countries.js",
+    "line": 29,
+    "text": "Италия",
+    "current_id": "f3b491bfabbea75f6f758b1b",
+    "current_line": 29,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "8034d58b560c635571c21e58",
+    "file": "config/countries.js",
+    "line": 35,
+    "text": "Нидерланды",
+    "current_id": "8034d58b560c635571c21e58",
+    "current_line": 35,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "f80d7b17cc9d894914b8da0e",
+    "file": "config/countries.js",
+    "line": 41,
+    "text": "Чехия",
+    "current_id": "f80d7b17cc9d894914b8da0e",
+    "current_line": 41,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "90a0cc9c097d757b2a9f9a1d",
+    "file": "config/countries.js",
+    "line": 47,
+    "text": "Австрия",
+    "current_id": "90a0cc9c097d757b2a9f9a1d",
+    "current_line": 47,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "50eefc8ead00958a247a778b",
+    "file": "config/countries.js",
+    "line": 53,
+    "text": "Бельгия",
+    "current_id": "50eefc8ead00958a247a778b",
+    "current_line": 53,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "e929f76c9d47747ce62d3f49",
+    "file": "config/countries.js",
+    "line": 59,
+    "text": "Украина",
+    "current_id": "e929f76c9d47747ce62d3f49",
+    "current_line": 59,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "240dc30c0834f591d761097c",
+    "file": "config/reportReasons.js",
+    "line": 2,
+    "text": "Мошенничество",
+    "current_id": "240dc30c0834f591d761097c",
+    "current_line": 2,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "57013d84d192d7ea36520582",
+    "file": "config/reportReasons.js",
+    "line": 2,
+    "text": "Запрещённый товар",
+    "current_id": "57013d84d192d7ea36520582",
+    "current_line": 2,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "69fe00f017b29bc98e9cccb5",
+    "file": "config/reportReasons.js",
+    "line": 2,
+    "text": "Спам",
+    "current_id": "69fe00f017b29bc98e9cccb5",
+    "current_line": 2,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  },
+  {
+    "id": "d14a1d170c18b511a43144dd",
+    "file": "config/reportReasons.js",
+    "line": 3,
+    "text": "Неверная категория",
+    "current_id": "d14a1d170c18b511a43144dd",
+    "current_line": 3,
+    "status": "pending_verification",
+    "evidence": "Фактический путь вывода или причина отсутствия совпадения ещё не проверены."
+  }
+]

@@ -88,13 +88,13 @@ async function recommendations({ userId, countryId, historyEnabled, similar, pre
             const [structured] = await db.execute(
                 'SELECT CAST(id AS CHAR) AS id,category_id,attribute_query FROM saved_searches WHERE user_id=? AND attribute_query IS NOT NULL', [userId]);
             const [categories] = structured.length ? await db.query(
-                'SELECT id,parent_id,slug FROM categories WHERE is_active=1') : [[]];
+                'SELECT id,parent_id,slug,system_key FROM categories WHERE is_active=1') : [[]];
             orderParams.push(validatedSearches(structured, categories));
             order = relevance + ' DESC, ' + order;
         }
     }
     const [listings] = await db.execute(`${prefix}
-        SELECT l.id,l.title,l.price,l.currency,l.created_at,co.name AS country_name,ci.name AS city_name,
+        SELECT l.id,l.title,l.price,l.currency,l.category_id,l.created_at,co.name AS country_name,ci.name AS city_name,
                (SELECT i.image_path FROM listing_images i WHERE i.listing_id=l.id ORDER BY i.sort_order,i.id LIMIT 1) AS main_image
         ${candidates} JOIN countries co ON co.id=l.country_id LEFT JOIN cities ci ON ci.id=l.city_id
         ${where} ORDER BY ${order} LIMIT ? OFFSET ?`,

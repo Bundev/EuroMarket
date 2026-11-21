@@ -3,7 +3,7 @@
 <html lang="<%= typeof contentLocale === 'undefined' ? 'ru' : contentLocale.language %>">
 <head>
     <%- include('../partials/head', {
-        pageTitle: isFavoritesPage ? 'Избранное' : category ? category.name : 'Поиск объявлений'
+        pageTitle: isFavoritesPage ? 'Избранное' : category ? category.name : tr('listingSearchTitle')
     }) %>
     <script src="/js/listing-view.js"></script>
 </head>
@@ -14,19 +14,33 @@
 
 <main class="container py-4" <%- isFavoritesPage ? 'data-favorites-page' : '' %>>
 
-    <h2 class="fw-bold mb-4"><%= isFavoritesPage ? 'Избранное' : category ? category.name : 'Поиск объявлений' %></h2>
+    <% if (category) { %>
+        <%- include('../partials/category-heading') %>
+    <% } else { %>
+        <h1 class="h2 fw-bold mb-4 search-heading"><%= isFavoritesPage ? tr('favorites') : search ? tr('queryHeading',{query:search}) : tr('search') %></h1>
+    <% } %>
     <% if (isFavoritesPage && unavailableFavorites > 0) { %>
         <div class="alert alert-info" role="status">
-            Недоступные объявления скрыты (<%= unavailableFavorites %>).
-            Они появятся здесь, если снова будут опубликованы.
+            <%= tr('hiddenFavoritesCount', { count: unavailableFavorites }) %>
         </div>
     <% } %>
 
-    <% if (category && subcategories.length) { %>
-        <nav class="d-flex flex-wrap gap-2 mb-4" aria-label="Подкатегории">
-            <% subcategories.forEach(item => { %>
-                <a class="btn btn-outline-primary" href="<%= categoryLink(item.slug) %>"><%= item.name %></a>
-            <% }) %>
+    <% if (!category && !isFavoritesPage) { %>
+        <details class="mb-4 category-browser">
+            <summary class="fw-semibold"><%= typeof tr === 'function' ? tr('browseCategories') : 'Каталог категорий' %></summary>
+            <div class="mt-2"><%- include('../partials/category-catalog') %></div>
+        </details>
+    <% } %>
+    <% if (!category && subcategories.length && !isFavoritesPage) { %>
+        <div class="mb-4"><%- include('../partials/category-branches') %></div>
+    <% } %>
+    <% if (correction) { %>
+        <p class="search-correction"><%= tr('didYouMean') %> <a href="<%= correction.href %>"><%= correction.label %></a>?</p>
+    <% } %>
+    <% if (!filterError && chips.items.length) { %>
+        <nav class="search-chips mb-3" aria-label="<%= typeof tr === 'function' ? tr('activeFilters') : 'Активные фильтры' %>">
+            <% for (const chip of chips.items) { %><a href="<%= chip.href %>" aria-label="<%= typeof tr === 'function' ? tr('removeFilterLabel') : "Убрать фильтр:" %> <%= chip.label %>"><span><%= chip.label %></span><span aria-hidden="true">×</span></a><% } %>
+            <a class="search-chips-reset" href="<%= chips.reset %>"><%= typeof tr === 'function' ? tr('filterReset') : 'Сбросить фильтры' %></a>
         </nav>
     <% } %>
 
@@ -34,14 +48,14 @@
 <form action="<%= searchAction %>" method="GET"
       class="search-filter-form mb-4">
     <% if (editingSearch) { %>
-        <p class="alert alert-light border">Изменение условий поиска «<%= editingSearch.name %>»</p>
+        <p class="alert alert-light border"><%= tr('editingSavedSearchHeading', { name: editingSearch.name }) %></p>
         <input type="hidden" name="edit_saved" value="<%= editingSearch.id %>">
     <% } %>
 
     <% if (category || isFavoritesPage) { %>
     <div class="mb-3">
         <label for="searchQuery" class="form-label">
-            <%= isFavoritesPage ? 'Поиск в избранном' : 'Поиск в категории' %>
+            <%= isFavoritesPage ? tr('searchWithinFavorites') : tr('searchWithinCategory') %>
         </label>
 
         <input
@@ -49,7 +63,7 @@
             name="search"
             id="searchQuery"
             class="form-control"
-            placeholder="Название товара или услуги"
+            placeholder="<%= typeof tr === 'function' ? tr('itemOrServiceName') : 'Название товара или услуги' %>"
             value="<%= search %>"
             maxlength="100"
         >
@@ -62,7 +76,7 @@
 
         <div class="col-md-6">
             <label for="searchCountry" class="form-label">
-                Страна
+                <%= typeof tr === 'function' ? tr('country') : 'Страна' %>
             </label>
 
             <select
@@ -70,7 +84,7 @@
                 id="searchCountry"
                 class="form-select"
             >
-                <option value="">Все страны</option>
+                <option value=""><%= typeof tr === 'function' ? tr('allCountries') : 'Все страны' %></option>
 
                 <% countries.forEach(country => { %>
                     <option
@@ -87,7 +101,7 @@
 
         <div class="col-md-6">
             <label for="searchCity" class="form-label">
-                Город
+                <%= typeof tr === 'function' ? tr('city') : "Город" %>
             </label>
 
             <select
@@ -95,9 +109,12 @@
                 id="searchCity"
                 class="form-select"
                 data-selected-city="<%= cityId || '' %>"
-                disabled
+                data-all-cities="<%= tr('allCities') %>"
+                data-load-error="<%= tr('cityLoadError') %>"
+                <%= cityId ? '' : 'disabled' %>
             >
-                <option value="">Все города</option>
+                <option value=""><%= typeof tr === 'function' ? tr('allCities') : 'Все города' %></option>
+                <% if (cityId) { %><option value="<%= cityId %>" selected><%= cityName %></option><% } %>
             </select>
         </div>
 
@@ -106,12 +123,12 @@
     <div class="row g-3 mb-3">
         <% if (!category) { %>
         <div class="col-md-6">
-            <label for="searchCategory" class="form-label">Категория</label>
+            <label for="searchCategory" class="form-label"><%= typeof tr === 'function' ? tr('category') : 'Категория' %></label>
             <select id="searchCategory" name="category_id" class="form-select">
-                <option value="">Все категории</option>
+                <option value=""><%= typeof tr === 'function' ? tr('allCategories') : 'Все категории' %></option>
                 <% categories.forEach(category => { %>
                     <option value="<%= category.id %>" <%= categoryId === Number(category.id) ? 'selected' : '' %>>
-                        <%= category.name %>
+                        <%= categoryLabel(category) %>
                     </option>
                 <% }) %>
             </select>
@@ -119,36 +136,37 @@
         <% } %>
 
         <div class="col-md-6">
-            <label for="searchSort" class="form-label">Сортировка</label>
+            <label for="searchSort" class="form-label"><%= typeof tr === 'function' ? tr('sort') : 'Сортировка' %></label>
             <select id="searchSort" name="sort" class="form-select">
-                <option value="newest" <%= sort === 'newest' ? 'selected' : '' %>>Сначала новые</option>
-                <option value="oldest" <%= sort === 'oldest' ? 'selected' : '' %>>Сначала старые</option>
-                <option value="price_asc" <%= sort === 'price_asc' ? 'selected' : '' %>>Сначала дешевле</option>
-                <option value="price_desc" <%= sort === 'price_desc' ? 'selected' : '' %>>Сначала дороже</option>
+                <% if (search) { %><option value="relevance" <%= sort === 'relevance' ? 'selected' : '' %>><%= typeof tr === 'function' ? tr('relevance') : 'По релевантности' %></option><% } %>
+                <option value="newest" <%= sort === 'newest' ? 'selected' : '' %>><%= typeof tr === 'function' ? tr('newest') : 'Сначала новые' %></option>
+                <option value="oldest" <%= sort === 'oldest' ? 'selected' : '' %>><%= typeof tr === 'function' ? tr('oldest') : 'Сначала старые' %></option>
+                <option value="price_asc" <%= sort === 'price_asc' ? 'selected' : '' %>><%= typeof tr === 'function' ? tr('cheaper') : 'Сначала дешевле' %></option>
+                <option value="price_desc" <%= sort === 'price_desc' ? 'selected' : '' %>><%= typeof tr === 'function' ? tr('dearer') : 'Сначала дороже' %></option>
             </select>
         </div>
 
         <div class="col-md-4">
-            <label for="searchCurrency" class="form-label">Валюта</label>
+            <label for="searchCurrency" class="form-label"><%= typeof tr === 'function' ? tr('currency') : 'Валюта' %></label>
             <select id="searchCurrency" name="currency" class="form-select" aria-describedby="searchCurrencyHelp">
-                <option value="">Все валюты</option>
+                <option value=""><%= typeof tr === 'function' ? tr('allCurrencies') : 'Все валюты' %></option>
                 <% currencies.forEach(code => { %>
                     <option value="<%= code %>" <%= currency === code ? 'selected' : '' %>><%= code %></option>
                 <% }) %>
             </select>
             <div id="searchCurrencyHelp" class="form-text">
-                Выберите валюту для фильтрации или сортировки по цене.
+                <%= typeof tr === 'function' ? tr('choosePriceCurrency') : "Выберите валюту для фильтрации или сортировки по цене." %>
             </div>
         </div>
 
         <div class="col-6 col-md-4">
-            <label for="searchMinPrice" class="form-label">Цена от</label>
+            <label for="searchMinPrice" class="form-label"><%= typeof tr === 'function' ? tr('minimumPrice') : 'Цена от' %></label>
             <input id="searchMinPrice" name="min_price" class="form-control"
                    type="text" inputmode="decimal" maxlength="13" value="<%= minPriceInput %>">
         </div>
 
         <div class="col-6 col-md-4">
-            <label for="searchMaxPrice" class="form-label">Цена до</label>
+            <label for="searchMaxPrice" class="form-label"><%= typeof tr === 'function' ? tr('maximumPrice') : 'Цена до' %></label>
             <input id="searchMaxPrice" name="max_price" class="form-control"
                    type="text" inputmode="decimal" maxlength="13" value="<%= maxPriceInput %>">
         </div>
@@ -157,12 +175,12 @@
     <%- include('../partials/attribute-fields', { groups: attributeGroups, categorySelect: 'searchCategory',
         selectedCategoryId: category?.id, filterMode: true, values: attributeQuery }) %>
     <% if (filterError) { %>
-        <div class="alert alert-danger" role="alert"><%= filterError %></div>
+        <div class="alert alert-danger" role="alert"><%= typeof uiText === 'function' ? uiText(filterError) : filterError %></div>
     <% } %>
 
     <button type="submit"
             class="btn btn-primary search-filter-submit">
-        Найти объявления
+        <%= typeof tr === 'function' ? tr('findListings') : 'Найти объявления' %>
     </button>
 
 </form>
@@ -170,9 +188,9 @@
 
     <% if (!filterError) { %>
 
-        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4" id="category-results">
         <h5 class="mb-0">
-            <%= search ? 'Результаты поиска: «' + search + '»' : 'Результаты поиска' %>
+            <%= search ? tr('searchResultsFor', { query: search }) : tr('results') %>
             <span class="text-muted">(<span id="searchTotal"><%= total %></span>)</span>
         </h5>
         <div class="d-flex flex-wrap align-items-center gap-2">
@@ -184,7 +202,7 @@
                         <input type="hidden" name="saved_search_id" value="<%= editingSearch.id %>">
                         <input type="hidden" name="name" value="<%= editingSearch.name %>">
                     <% } %>
-                    <button type="submit" class="btn btn-outline-primary"><%= editingSearch ? 'Сохранить условия' : 'Сохранить поиск' %></button>
+                    <button type="submit" class="btn btn-outline-primary"><%= editingSearch ? tr('saveSearchCriteria') : 'Сохранить поиск' %></button>
                 </form>
             <% } %>
             <%- include('../partials/listing-view-toggle') %>
@@ -205,13 +223,13 @@
             </div>
 
             <% if (totalPages > 1) { %>
-                <nav class="mt-4" aria-label="Страницы результатов поиска">
+                <nav class="mt-4" aria-label="<%= typeof tr === 'function' ? tr('searchResultsPages') : "Страницы результатов поиска" %>">
                     <ul class="pagination search-pagination justify-content-center">
                         <li class="page-item <%= page === 1 ? 'disabled' : '' %>">
                             <% if (page > 1) { %>
-                                <a class="page-link" href="<%= pageUrl(page - 1) %>" rel="prev">Назад</a>
+                                <a class="page-link" href="<%= pageUrl(page - 1) %>" rel="prev"><%= typeof tr === 'function' ? tr('back') : 'Назад' %></a>
                             <% } else { %>
-                                <span class="page-link" aria-disabled="true">Назад</span>
+                                <span class="page-link" aria-disabled="true"><%= typeof tr === 'function' ? tr('back') : 'Назад' %></span>
                             <% } %>
                         </li>
                         <% paginationItems.forEach(number => { %>
@@ -220,14 +238,14 @@
                             <% } else if (number === page) { %>
                                 <li class="page-item active"><span class="page-link" aria-current="page"><%= number %></span></li>
                             <% } else { %>
-                                <li class="page-item"><a class="page-link" href="<%= pageUrl(number) %>" aria-label="Страница <%= number %>"><%= number %></a></li>
+                                <li class="page-item"><a class="page-link" href="<%= pageUrl(number) %>" aria-label="<%= typeof tr === 'function' ? tr('page') : "Страница" %> <%= number %>"><%= number %></a></li>
                             <% } %>
                         <% }) %>
                         <li class="page-item <%= page === totalPages ? 'disabled' : '' %>">
                             <% if (page < totalPages) { %>
-                                <a class="page-link" href="<%= pageUrl(page + 1) %>" rel="next">Вперёд</a>
+                                <a class="page-link" href="<%= pageUrl(page + 1) %>" rel="next"><%= typeof tr === 'function' ? tr('next') : 'Вперёд' %></a>
                             <% } else { %>
-                                <span class="page-link" aria-disabled="true">Вперёд</span>
+                                <span class="page-link" aria-disabled="true"><%= typeof tr === 'function' ? tr('next') : 'Вперёд' %></span>
                             <% } %>
                         </li>
                     </ul>
@@ -237,9 +255,9 @@
         <% } else { %>
 
             <div class="text-center py-5">
-                <h5>Ничего не найдено</h5>
+                <h5><%= typeof tr === 'function' ? tr('nothing') : 'Ничего не найдено' %></h5>
                 <p class="text-muted">
-                    Попробуйте изменить запрос или фильтры.
+                    <%= typeof tr === 'function' ? tr('searchEmptyHint') : "Попробуйте убрать один из фильтров или указать название товара, бренд либо модель." %>
                 </p>
             </div>
 

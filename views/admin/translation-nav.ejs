@@ -1,0 +1,6 @@
+<nav class="d-flex flex-wrap gap-3 mb-3" aria-label="<%= typeof tr === 'function' ? tr('translations') : 'Переводы' %>">
+    <a href="/admin/translations?kind=category"><%= typeof tr === 'function' ? tr('categories') : "Категории" %></a>
+    <a href="/admin/translations?kind=listing"><%= typeof tr === 'function' ? tr('publicListings') : 'Объявления' %></a>
+    <a href="/admin/translations?kind=attribute"><%= typeof tr === 'function' ? tr('characteristics') : 'Характеристики' %></a>
+    <a href="/admin/translations?kind=term"><%= typeof tr === 'function' ? tr('searchEquivalents') : "Поисковые эквиваленты" %></a>
+</nav>

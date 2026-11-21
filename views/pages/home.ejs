@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="<%= typeof contentLocale === 'undefined' ? 'ru' : contentLocale.language %>">
 <head>
-    <%- include('../partials/head', { pageTitle: 'Главная' }) %>
+    <%- include('../partials/head', { pageTitle: (typeof tr === 'function' ? tr('home') : 'Главная') }) %>
 </head>
 <body>
 <%- include('../partials/toasts') %>
@@ -9,48 +9,23 @@
 
 <section class="hero">
     <div class="container">
-        <h1 class="fw-bold">Покупай и продавай в Европе</h1>
+        <h1 class="fw-bold"><%= typeof tr === 'function' ? tr('marketplace') : 'Покупай и продавай в Европе' %></h1>
 
         <p class="text-secondary">
-            Миллионы возможностей рядом с тобой
+            <%= typeof tr === 'function' ? tr('homeOpportunities') : "Миллионы возможностей рядом с тобой" %>
         </p>
     </div>
 </section>
 
-<section class="container py-5">
-    <h2 class="fw-bold mb-4">Категории объявлений</h2>
+<section class="container py-5" id="catalog-categories">
+    <h2 class="fw-bold mb-4"><%= typeof tr === 'function' ? tr('catalog') : 'Категории объявлений' %></h2>
 
-    <div class="row g-3">
-
-        
-
-        <div class="row g-3">
-                <% categories.forEach(category => { %>
-                    <div class="col-6 col-md-3">
-                        <a href="<%= categoryLink(category.slug) %>"
-                        class="card text-decoration-none h-100">
-
-                            <div class="card-body text-center">
-                                <div class="fs-1 mb-2">
-                                    <%= category.icon %>
-                                </div>
-
-                                <h5 class="card-title">
-                                    <%= category.name %>
-                                </h5>
-                            </div>
-
-                        </a>
-                    </div>
-                <% }) %>
-            </div>
-
-    </div>
+    <%- include('../partials/category-catalog') %>
 </section>
 
 <section class="container my-5">
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h3 class="fw-bold mb-0">Свежие объявления</h3>
+        <h3 class="fw-bold mb-0"><%= typeof tr === 'function' ? tr('latest') : 'Свежие объявления' %></h3>
     </div>
 
     <% if (listings.length > 0) { %>
@@ -62,7 +37,7 @@
             <% }) %>
         </div>
     <% } else { %>
-        <p class="text-muted"><%= selectedCountryInfo
+        <p class="text-muted"><%= typeof tr === 'function' && contentLocale.language !== 'ru' ? tr('noListings') : selectedCountryInfo
             ? 'В стране «' + selectedCountryInfo.name + '» пока нет опубликованных объявлений.'
             : 'Пока нет опубликованных объявлений.' %></p>
     <% } %>

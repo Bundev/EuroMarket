@@ -1,25 +1,29 @@
+<% const navText = typeof tr === 'function' ? tr : (() => 'Что вы ищете?'); %>
 <header class="site-header">
-    <nav class="container header-row" aria-label="Основная навигация">
-        <a class="header-brand" href="/" aria-label="EuroMarket — главная">EuroMarket</a>
-        <form action="/search" method="GET" role="search" class="header-search">
-            <label for="headerSearch" class="visually-hidden">Поиск объявлений</label>
+    <nav class="container header-row" aria-label="<%= typeof tr === 'function' ? tr('mainNavigation') : 'Основная навигация' %>">
+        <a class="header-brand" href="<%= typeof localPath === 'function' ? localPath('/') : '/' %>" aria-label="EuroMarket">EuroMarket</a>
+        <form action="<%= typeof localPath === 'function' ? localPath('/search') : '/search' %>" method="GET" role="search" class="header-search">
+            <label for="headerSearch" class="visually-hidden"><%= typeof tr === 'function' ? tr('search') : 'Поиск объявлений' %></label>
             <input type="search" id="headerSearch" name="search" class="form-control"
-                   placeholder="Что вы ищете?" maxlength="100" value="<%= headerSearchQuery %>">
+                   placeholder="<%= navText('placeholder') %>" maxlength="100" value="<%= headerSearchQuery %>">
             <input type="hidden" name="country_id" value="<%= selectedCountryInfo ? selectedCountryInfo.id : '' %>">
-            <button type="submit" class="btn btn-primary" aria-label="Найти объявления" title="Найти">
+            <button type="submit" class="btn btn-primary" aria-label="<%= typeof tr === 'function' ? tr('findListings') : 'Найти объявления' %>" title="<%= typeof tr === 'function' ? tr('find') : 'Найти' %>">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                      stroke-width="2" stroke-linecap="round" aria-hidden="true">
                     <circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/>
                 </svg>
             </button>
+            <div class="search-suggestions" id="headerSuggestions" role="listbox" aria-label="<%= typeof tr === 'function' ? tr('search') : 'Поиск' %>"
+                data-labels="<%= JSON.stringify(typeof tr === 'function' ? {query:tr('querySuggestions'),category:tr('categories'),brand:tr('brandSuggestions'),city:tr('citySuggestions'),count:tr('suggestionCount')} : {}) %>" hidden></div>
+            <span class="visually-hidden" data-search-suggestion-status aria-live="polite"></span>
         </form>
-        <a class="header-icon header-favorites" href="/favorites" aria-label="Избранное" title="Избранное">
+        <a class="header-icon header-favorites" href="/favorites" aria-label="<%= typeof tr === 'function' ? tr('favorites') : 'Избранное' %>" title="<%= typeof tr === 'function' ? tr('favorites') : 'Избранное' %>">
             <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/>
             </svg>
         </a>
 
-        <a class="header-icon header-compare" href="/compare" aria-label="Сравнение" title="Сравнение" data-header-compare>
+        <a class="header-icon header-compare" href="/compare" aria-label="<%= typeof tr === 'function' ? tr('compare') : 'Сравнение' %>" title="<%= typeof tr === 'function' ? tr('compare') : 'Сравнение' %>" data-header-compare>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M4 7h16m-4-4 4 4-4 4M20 17H4m4-4-4 4 4 4"/>
@@ -28,7 +32,7 @@
         </a>
 
         <details class="header-notifications">
-            <summary class="header-icon" aria-label="Уведомления" title="Уведомления">
+            <summary class="header-icon" aria-label="<%= typeof tr === 'function' ? tr('notifications') : 'Уведомления' %>" title="<%= typeof tr === 'function' ? tr('notifications') : 'Уведомления' %>">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                     <path d="M5 17h14l-2-3V9a5 5 0 0 0-10 0v5l-2 3ZM10 21h4"/>
                 </svg>
@@ -36,39 +40,53 @@
             </summary>
             <div class="notification-dropdown">
                 <div class="d-flex justify-content-between gap-2 mb-2">
-                    <strong>Уведомления</strong><a href="/notifications">Все</a>
+                    <strong><%= typeof tr === 'function' ? tr('notifications') : 'Уведомления' %></strong><a href="/notifications"><%= typeof tr === 'function' ? tr('all') : 'Все' %></a>
                 </div>
                 <p data-notification-error role="status"></p>
                 <div data-notification-latest></div>
-                <% if (user) { %><button type="button" class="btn btn-outline-primary w-100 mt-2" data-notification-read-all>Отметить все как прочитанные</button><% } %>
-                <noscript><a href="/notifications">Открыть уведомления</a></noscript>
+                <% if (user) { %><button type="button" class="btn btn-outline-primary w-100 mt-2" data-notification-read-all><%= typeof tr === 'function' ? tr('readAll') : 'Отметить все как прочитанные' %></button><% } %>
+                <noscript><a href="/notifications"><%= typeof tr === 'function' ? tr('openNotifications') : 'Открыть уведомления' %></a></noscript>
             </div>
         </details>
-        <button class="header-icon header-toggle" type="button" aria-controls="headerPanel" aria-expanded="false" aria-label="Открыть меню">
+        <button class="header-icon header-toggle" type="button" aria-controls="headerPanel" aria-expanded="false" aria-label="<%= typeof tr === 'function' ? tr('openMenu') : 'Открыть меню' %>">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
                 <path d="M4 6h16M4 12h16M4 18h16"/>
             </svg>
         </button>
         <div class="header-panel" id="headerPanel" hidden>
+            <% if (typeof languageChoices !== 'undefined') { %>
+                <form class="header-language" method="post" action="/locale" data-language-form>
+                    <input type="hidden" name="_csrf" value="<%= favoritesCsrfToken %>">
+                    <input type="hidden" name="return_to" value="<%= localeReturn %>">
+                    <label class="visually-hidden" for="headerLanguage"><%= navText('language') %></label>
+                    <select class="form-select" id="headerLanguage" name="language">
+                        <% for (const [code,label] of Object.entries(languageChoices)) { %>
+                            <option value="<%= code %>" lang="<%= code %>" <%= contentLocale.language === code ? 'selected' : '' %>><%= label %></option>
+                        <% } %>
+                    </select>
+                    <noscript><button type="submit" class="btn btn-sm btn-outline-primary"><%= navText('language') %></button></noscript>
+                </form>
+            <% } %>
 
             <form action="<%= typeof headerCountryAction === 'string' ? headerCountryAction : '/' %>" method="GET" class="header-country">
                 <% if (typeof headerCountrySort === 'string' && headerCountrySort) { %>
                     <input type="hidden" name="sort" value="<%= headerCountrySort %>">
                 <% } %>
-                <label class="header-country-label" for="headerCountry">Страна объявлений</label>
+                <label class="header-country-label" for="headerCountry"><%= typeof tr === 'function' ? tr('listingCountry') : "Страна объявлений" %></label>
                 <select name="country" id="headerCountry" class="form-select header-country-select">
-                    <option value="all" <%= selectedCountry === 'all' ? 'selected' : '' %>>Все страны</option>
+                    <option value="all" <%= selectedCountry === 'all' ? 'selected' : '' %>><%= typeof tr === 'function' ? tr('allCountries') : 'Все страны' %></option>
                     <% countries.forEach(country => { %>
                         <option value="<%= country.code %>" <%= selectedCountry === country.code ? 'selected' : '' %>><%= country.name %></option>
                     <% }) %>
                 </select>
-                <noscript><button type="submit" class="btn btn-outline-primary mt-2">Выбрать</button></noscript>
+                <noscript><button type="submit" class="btn btn-outline-primary mt-2"><%= typeof tr === 'function' ? tr('choose') : 'Выбрать' %></button></noscript>
             </form>
-        <a class="header-icon header-messages" href="/messages" aria-label="Сообщения" title="Сообщения" <%- user ? 'data-poll-messages' : '' %>>
+        <a class="btn btn-outline-primary d-lg-none header-catalog-link" href="/#catalog-categories"><%= typeof tr === 'function' ? tr('categories') : 'Категории' %></a>
+        <a class="header-icon header-messages" href="/messages" aria-label="<%= typeof tr === 'function' ? tr('messages') : 'Сообщения' %>" title="<%= typeof tr === 'function' ? tr('messages') : 'Сообщения' %>" <%- user ? 'data-poll-messages' : '' %>>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                 <path d="M4 4h16v12H8l-4 4V4Z"/><path d="M8 8h8M8 12h5"/>
             </svg>
-            <span class="header-messages-label">Сообщения</span>
+            <span class="header-messages-label"><%= typeof tr === 'function' ? tr('messages') : 'Сообщения' %></span>
             <span class="message-badge" data-message-unread <%- unreadMessages ? '' : 'hidden' %>><%= unreadMessages > 99 ? '99+' : unreadMessages %></span>
         </a>
             <% if (user) { %>
@@ -81,31 +99,32 @@
                         <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
                     </summary>
                     <div class="header-user-menu">
-                        <a href="/profile">Мой профиль</a>
-                        <% if (user.role === 'admin') { %><a href="/admin">Администрирование</a><% } %>
-                        <a href="/my-listings">Мои объявления</a>
-                        <a href="/my-purchases">Мои покупки</a>
-                        <a href="/favorites">Избранное</a>
-                        <a href="/compare">Сравнение</a>
-                        <a href="/messages">Сообщения</a>
-                        <a href="/notifications">Уведомления</a>
+                        <a href="/profile"><%= typeof tr === 'function' ? tr('profile') : 'Мой профиль' %></a>
+                        <% if (user.role === 'admin') { %><a href="/admin"><%= typeof tr === 'function' ? tr('administration') : 'Администрирование' %></a><% } %>
+                        <a href="/my-listings"><%= typeof tr === 'function' ? tr('listings') : 'Мои объявления' %></a>
+                        <a href="/my-purchases"><%= typeof tr === 'function' ? tr('purchases') : 'Мои покупки' %></a>
+                        <a href="/favorites"><%= typeof tr === 'function' ? tr('favorites') : 'Избранное' %></a>
+                        <a href="/compare"><%= typeof tr === 'function' ? tr('compare') : 'Сравнение' %></a>
+                        <a href="/messages"><%= typeof tr === 'function' ? tr('messages') : 'Сообщения' %></a>
+                        <a href="/notifications"><%= typeof tr === 'function' ? tr('notifications') : 'Уведомления' %></a>
                         <form action="/logout" method="POST">
         <input type="hidden" name="_csrf" value="<%= favoritesCsrfToken %>">
-                            <button type="submit" class="header-logout">Выйти</button>
+                            <button type="submit" class="header-logout"><%= typeof tr === 'function' ? tr('logout') : 'Выйти' %></button>
                         </form>
                     </div>
                 </details>
             <% } else { %>
                 <div class="header-account header-guest">
-                    <a href="/login">Войти</a>
-                    <a href="/register">Регистрация</a>
+                    <a href="/login"><%= typeof tr === 'function' ? tr('login') : 'Войти' %></a>
+                    <a href="/register"><%= typeof tr === 'function' ? tr('register') : 'Регистрация' %></a>
                 </div>
             <% } %>
-            <a class="btn btn-primary header-publish" href="/listings/create">+ Подать объявление</a>
+            <a class="btn btn-primary header-publish" href="/listings/create">+ <%= typeof tr === 'function' ? tr('publish') : 'Подать объявление' %></a>
         </div>
     </nav>
 </header>
 <%- include('./breadcrumbs') %>
 <script src="/js/header.js" defer></script>
+<script src="/js/search-suggestions.js" defer></script>
 <script src="/js/message-counter.js" defer></script>
 <script src="/js/notifications.js" defer></script>

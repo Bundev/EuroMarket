@@ -1,4 +1,5 @@
 const { URL } = require('node:url');
+const i18n = require('./i18n');
 
 // Language and market are independent. Only Russian currently has UI content.
 const russian = Object.freeze({ language: 'ru', socialLocale: 'ru_RU' });
@@ -45,16 +46,24 @@ function jsonForHtml(data) {
     return JSON.stringify(data).replace(/[<>&\u2028\u2029]/g, char => '\\u' + char.charCodeAt(0).toString(16).padStart(4, '0'));
 }
 
-function apply(res, { path, title, description, image, structured, indexable = true }) {
-    const canonical = absolute(res, path);
+function apply(res, { path, title, description, image, structured, indexable = true, languages = [] }) {
+    const active = res.locals.explicitLocale;
+    if (active && active !== 'ru' && !languages.includes(active)) indexable = false;
+    const variant = (language, target) => language && language !== 'ru' ? i18n.prefix(language,target) : target;
+    const canonical = absolute(res, variant(active,path));
     const trail = res.locals.pageBreadcrumbs;
     if (indexable && trail?.length > 1) {
-        const chain = breadcrumbs(res, trail.map((item, index) => index === trail.length - 1 ? { ...item, path } : item));
+        const chain = breadcrumbs(res, trail.map((item,index) => ({ name:(res.locals.uiText || (value => value))(item.name),
+            path:variant(active,index === trail.length-1 ? path : item.path) })));
         structured = structured ? { ...structured, '@graph': [...structured['@graph'], chain] }
             : { '@context': 'https://schema.org', ...chain };
     }
     res.locals.seo = {
         title, description, canonical: indexable ? canonical : null,
+        alternates: indexable && languages.length ? [
+            ...[...new Set(['ru',...languages])].filter(i18n.valid).map(language => ({ language, href:absolute(res,variant(language,path)) })),
+            { language:'x-default',href:absolute(res,path) }
+        ] : [],
         image: image && absolute(res, image), json: structured && jsonForHtml(structured),
         indexable, socialLocale: (res.locals.contentLocale || russian).socialLocale
     };

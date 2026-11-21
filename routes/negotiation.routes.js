@@ -62,13 +62,13 @@ router.post('/offers/:id/checkout', csrf, async (req, res) => {
     const id = uint(req.params.id);
     if (!id) return res.sendStatus(400);
     const deal = await model.checkout(id, req.session.user.id);
-    flash(req, 'success', 'Запрос на покупку отправлен продавцу.');
+    flash(req, 'success', 'Запрос на покупку отправлен продавцу');
     res.redirect(303, '/deals/' + deal);
 });
 
 router.use('/offers', (error, req, res, next) => {
     if (![400, 403, 404, 409].includes(error.status)) return next(error);
-    res.status(error.status).type('text').send(error.message);
+    res.status(error.status).type('text').send(res.locals.uiText?.(error.message) ?? error.message);
 });
 
 module.exports = router;

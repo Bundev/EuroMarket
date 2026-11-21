@@ -1,42 +1,42 @@
 <!DOCTYPE html>
-<html lang="ru">
-<head><%- include('../partials/head', { pageTitle: 'Споры' }) %></head>
+<html lang="<%= typeof contentLocale === 'undefined' ? 'ru' : contentLocale.language %>">
+<head><%- include('../partials/head', { pageTitle: tr('adminDisputesTitle') }) %></head>
 <body class="bg-light">
 <%- include('../partials/toasts') %>
 <%- include('../partials/header') %>
 <main class="container py-4 admin-page">
     <%- include('./nav', { section }) %>
-    <h1 class="h3 mb-3">Споры по сделкам</h1>
+    <h1 class="h3 mb-3"><%= typeof tr === 'function' ? tr('dealDisputes') : 'Споры по сделкам' %></h1>
     <form method="get" class="row g-2 align-items-end mb-3">
-        <div class="col-sm"><label class="form-label" for="filter-status">Статус</label>
+        <div class="col-sm"><label class="form-label" for="filter-status"><%= typeof tr === 'function' ? tr('status') : 'Статус' %></label>
             <select class="form-select" name="status" id="filter-status">
-                <% for (const [value, label] of Object.entries({ active: 'Все открытые', all: 'Все статусы', ...statuses })) { %>
-                    <option value="<%= value %>" <%= filters.status === value ? 'selected' : '' %>><%= label %></option>
+                <% for (const [value, label] of Object.entries({ active: tr('allOpenItems'), all: typeof tr === 'function' ? tr('allStatuses') : 'Все статусы', ...statuses })) { %>
+                    <option value="<%= value %>" <%= filters.status === value ? 'selected' : '' %>><%= uiText(label) %></option>
                 <% } %>
             </select>
         </div>
-        <div class="col-sm"><label class="form-label" for="filter-reason">Причина</label>
+        <div class="col-sm"><label class="form-label" for="filter-reason"><%= typeof tr === 'function' ? tr('reason') : 'Причина' %></label>
             <select class="form-select" name="reason" id="filter-reason">
-                <option value="">Все причины</option>
+                <option value=""><%= typeof tr === 'function' ? tr('allReasons') : "Все причины" %></option>
                 <% for (const [value, label] of Object.entries(reasons)) { %>
-                    <option value="<%= value %>" <%= filters.reason === value ? 'selected' : '' %>><%= label %></option>
+                    <option value="<%= value %>" <%= filters.reason === value ? 'selected' : '' %>><%= uiText(label) %></option>
                 <% } %>
             </select>
         </div>
-        <div class="col-sm-2"><label class="form-label" for="filter-deal">№ сделки</label>
+        <div class="col-sm-2"><label class="form-label" for="filter-deal"><%= typeof tr === 'function' ? tr('dealNumber') : "№ сделки" %></label>
             <input class="form-control" id="filter-deal" name="deal" inputmode="numeric" value="<%= filters.dealId || '' %>">
         </div>
-        <div class="col-sm-auto"><button class="btn btn-primary" type="submit">Применить</button></div>
+        <div class="col-sm-auto"><button class="btn btn-primary" type="submit"><%= typeof tr === 'function' ? tr('apply') : 'Применить' %></button></div>
     </form>
-    <% if (!items.length) { %><p class="card card-body">Споры не найдены.</p><% } %>
+    <% if (!items.length) { %><p class="card card-body"><%= typeof tr === 'function' ? tr('noDisputes') : 'Споры не найдены.' %></p><% } %>
     <ul class="list-group mb-3">
         <% for (const item of items) { %>
             <li class="admin-record mb-2 d-flex flex-wrap justify-content-between gap-2">
                 <div>
-                    <a href="/disputes/<%= item.id %>">Спор №<%= item.id %></a> · сделка №<%= item.deal_id %>
-                    <span class="d-block text-muted small"><%= reasons[item.reason] %> · <%= item.created_at.toLocaleDateString('ru-RU') %></span>
+                    <a href="/disputes/<%= item.id %>"><%= typeof tr === 'function' ? tr('disputeNumberPrefix') : "Спор №" %><%= item.id %></a> <%= typeof tr === 'function' ? tr('linkedDealPrefix') : "· сделка №" %><%= item.deal_id %>
+                    <span class="d-block text-muted small"><%= uiText(reasons[item.reason]) %> · <%= item.created_at.toLocaleDateString('ru-RU') %></span>
                 </div>
-                <%- include('status', { tone: {open:'warning',info_requested:'warning',resolved:'success',rejected:'danger'}[item.status], label: statuses[item.status] }) %>
+                <%- include('status', { tone: {open:'warning',info_requested:'warning',resolved:'success',rejected:'danger'}[item.status], label: uiText(statuses[item.status]) }) %>
             </li>
         <% } %>
     </ul>

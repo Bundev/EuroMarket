@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="ru">
-<head><%- include('../partials/head', { pageTitle: 'Мой профиль' }) %></head>
+<html lang="<%= typeof contentLocale === 'undefined' ? 'ru' : contentLocale.language %>">
+<head><%- include('../partials/head', { pageTitle: (typeof tr === 'function' ? tr('profile') : 'Мой профиль') }) %></head>
 <body class="bg-light">
 <%- include('../partials/toasts') %>
 <%- include('../partials/header') %>
@@ -8,73 +8,86 @@
     <%- include('../partials/account-nav', { activeAccountPage: '/profile' }) %>
     <main class="account-content">
 
-        <h1 class="h3 mb-4">Мой профиль</h1>
-        <p><a href="/users/<%= user.id %>">Открыть мой публичный профиль</a></p>
-        <p><a href="/profile?edit=1#profile-name">Редактировать профиль</a></p>
+        <h1 class="h3 mb-4"><%= typeof tr === 'function' ? tr('profile') : 'Мой профиль' %></h1>
+        <p><a href="/users/<%= user.id %>"><%= typeof tr === 'function' ? tr('openMyPublicProfile') : "Открыть мой публичный профиль" %></a></p>
+        <p><a href="/profile?edit=1#profile-name"><%= typeof tr === 'function' ? tr('editProfile') : 'Редактировать профиль' %></a></p>
         <section class="card card-body mb-3" aria-labelledby="account-info">
-            <h2 class="h5" id="account-info">Личные данные</h2>
+            <h2 class="h5" id="account-info"><%= typeof tr === 'function' ? tr('personalData') : 'Личные данные' %></h2>
             <p>Email: <%= user.email %></p>
-            <p>Дата регистрации: <%= new Date(user.created_at).toLocaleDateString('ru-RU') %></p>
+            <p><%= typeof tr === 'function' ? tr('registrationDate') : 'Дата регистрации:' %> <%= typeof date === 'function' ? date(user.created_at) : new Date(user.created_at).toLocaleDateString('ru-RU') %></p>
             <form action="/profile" method="POST">
                 <input type="hidden" name="_csrf" value="<%= favoritesCsrfToken %>">
-                <label for="profile-name" class="form-label">Имя</label>
+                <label for="profile-name" class="form-label"><%= typeof tr === 'function' ? tr('name') : 'Имя' %></label>
                 <input id="profile-name" class="form-control mb-3" name="name" value="<%= user.name %>" maxlength="100" autocomplete="name" required>
-                <button class="btn btn-primary">Сохранить имя</button>
+                <button class="btn btn-primary"><%= typeof tr === 'function' ? tr('saveName') : 'Сохранить имя' %></button>
             </form>
         </section>
         <div class="card card-body">
-            <h2 class="h5">Настройки аккаунта</h2>
+            <h2 class="h5"><%= typeof tr === 'function' ? tr('accountSettings') : 'Настройки аккаунта' %></h2>
+            <% if (typeof languageChoices !== 'undefined') { %>
+                <form method="post" action="/locale" class="mb-4">
+                    <input type="hidden" name="_csrf" value="<%= favoritesCsrfToken %>">
+                    <input type="hidden" name="return_to" value="/profile">
+                    <label class="form-label" for="profile-language"><%= tr('language') %></label>
+                    <div class="d-flex gap-2 flex-wrap">
+                        <select class="form-select w-auto" id="profile-language" name="language">
+                            <% for (const [code,label] of Object.entries(languageChoices)) { %><option value="<%= code %>" lang="<%= code %>" <%= contentLocale.language === code ? 'selected' : '' %>><%= label %></option><% } %>
+                        </select>
+                        <button class="btn btn-outline-primary"><%= tr('save') %></button>
+                    </div>
+                </form>
+            <% } %>
             <section class="mb-4" aria-labelledby="contactSettingsTitle">
-                <h3 class="h5" id="contactSettingsTitle">Контактный телефон</h3>
+                <h3 class="h5" id="contactSettingsTitle"><%= typeof tr === 'function' ? tr('contactPhone') : "Контактный телефон" %></h3>
                 <form action="/profile/phone" method="POST">
                     <input type="hidden" name="_csrf" value="<%= favoritesCsrfToken %>">
-                    <label for="profilePhone" class="form-label">Номер телефона</label>
+                    <label for="profilePhone" class="form-label"><%= typeof tr === 'function' ? tr('phone') : 'Номер телефона' %></label>
                     <input type="tel" id="profilePhone" name="phone" class="form-control mb-2"
                            value="<%= user.phone || '' %>" maxlength="50" autocomplete="tel"
                            aria-describedby="profilePhoneHelp">
-                    <p id="profilePhoneHelp" class="form-text">Международный формат, например +380 50 123 45 67. Пустое поле удаляет номер.</p>
+                    <p id="profilePhoneHelp" class="form-text"><%= typeof tr === 'function' ? tr('phoneFormatHint') : "Международный формат, например +380 50 123 45 67. Пустое поле удаляет номер." %></p>
                     <div class="form-check mb-3">
                         <input type="checkbox" id="phonePublic" name="phone_public" value="1"
                                class="form-check-input" <%= user.phone_public ? 'checked' : '' %>>
-                        <label for="phonePublic" class="form-check-label">Разрешить показ телефона в активных объявлениях</label>
+                        <label for="phonePublic" class="form-check-label"><%= typeof tr === 'function' ? tr('allowPhoneOnListings') : "Разрешить показ телефона в активных объявлениях" %></label>
                     </div>
-                    <button type="submit" class="btn btn-primary">Сохранить телефон</button>
+                    <button type="submit" class="btn btn-primary"><%= typeof tr === 'function' ? tr('savePhone') : 'Сохранить телефон' %></button>
                 </form>
             </section>
 
             <section id="phone-verification" aria-labelledby="phone-verification-title">
-                <h3 class="h5" id="phone-verification-title">Подтверждение телефона</h3>
+                <h3 class="h5" id="phone-verification-title"><%= typeof tr === 'function' ? tr('phoneVerification') : "Подтверждение телефона" %></h3>
                 <% if (user.phone_verified_at) { %>
                     <%- include('../partials/verified-phone', { verified: true }) %>
-                <% } else if (!user.phone) { %><p>Сначала сохраните номер телефона.</p>
+                <% } else if (!user.phone) { %><p><%= typeof tr === 'function' ? tr('savePhoneFirst') : "Сначала сохраните номер телефона." %></p>
                 <% } else { %>
-                    <p class="small text-muted">Код из SMS действует 10 минут.</p>
+                    <p class="small text-muted"><%= typeof tr === 'function' ? tr('smsExpiryHint') : "Код из SMS действует 10 минут." %></p>
                     <form action="/profile/phone/verification/send" method="post" class="mb-2">
                         <input type="hidden" name="_csrf" value="<%= favoritesCsrfToken %>">
-                        <button class="btn btn-outline-primary">Отправить код по SMS</button>
+                        <button class="btn btn-outline-primary"><%= typeof tr === 'function' ? tr('sendSmsCode') : "Отправить код по SMS" %></button>
                     </form>
                     <form action="/profile/phone/verification/confirm" method="post">
                         <input type="hidden" name="_csrf" value="<%= favoritesCsrfToken %>">
-                        <label for="phone-code" class="form-label">Код подтверждения</label>
+                        <label for="phone-code" class="form-label"><%= typeof tr === 'function' ? tr('verificationCode') : 'Код подтверждения' %></label>
                         <input id="phone-code" class="form-control mb-2" name="code" inputmode="numeric" autocomplete="one-time-code"
                                pattern="[0-9]{6}" maxlength="6" required>
-                        <button class="btn btn-primary">Подтвердить телефон</button>
+                        <button class="btn btn-primary"><%= typeof tr === 'function' ? tr('verifyPhone') : "Подтвердить телефон" %></button>
                     </form>
                 <% } %>
             </section>
             <section aria-labelledby="viewing-history-title">
-                <h3 class="h5" id="viewing-history-title">История просмотров</h3>
-                <p class="text-muted">Отключение останавливает сохранение новых просмотров. Сохранённую историю можно очистить на странице <a href="/recently-viewed">«Недавно просмотренные»</a>.</p>
+                <h3 class="h5" id="viewing-history-title"><%= typeof tr === 'function' ? tr('viewHistory') : 'История просмотров' %></h3>
+                <p class="text-muted"><%= typeof tr === 'function' ? tr('stopBrowsingHistory') : "Отключение останавливает сохранение новых просмотров. Сохранённую историю можно очистить на странице" %> <a href="/recently-viewed"><%= typeof tr === 'function' ? tr('recentlyViewedHistoryLink') : "«Недавно просмотренные»" %></a>.</p>
                 <form action="/profile/viewing-history" method="post" class="d-flex flex-wrap align-items-end gap-2">
                     <input type="hidden" name="_csrf" value="<%= favoritesCsrfToken %>">
                     <div>
-                        <label class="form-label" for="save-listing-history">Сохранять просмотренные объявления</label>
+                        <label class="form-label" for="save-listing-history"><%= typeof tr === 'function' ? tr('keepBrowsingHistory') : "Сохранять просмотренные объявления" %></label>
                         <select class="form-select" id="save-listing-history" name="save_listing_history">
-                            <option value="on" <%= user.save_listing_history ? 'selected' : '' %>>Включено</option>
-                            <option value="off" <%= !user.save_listing_history ? 'selected' : '' %>>Выключено</option>
+                            <option value="on" <%= user.save_listing_history ? 'selected' : '' %>><%= typeof tr === 'function' ? tr('settingOn') : "Включено" %></option>
+                            <option value="off" <%= !user.save_listing_history ? 'selected' : '' %>><%= typeof tr === 'function' ? tr('settingOff') : "Выключено" %></option>
                         </select>
                     </div>
-                    <button class="btn btn-primary" type="submit">Сохранить настройку</button>
+                    <button class="btn btn-primary" type="submit"><%= typeof tr === 'function' ? tr('saveSetting') : "Сохранить настройку" %></button>
                 </form>
             </section>
         </div>

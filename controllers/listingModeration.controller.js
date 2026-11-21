@@ -3,6 +3,7 @@ const db = require('../config/db');
 const moderation = require('../models/listingModeration.model');
 const { decideListing } = require('../models/admin.model');
 const { getAllCategories } = require('../models/category.model');
+const cardCategories = require('../services/cardCategories');
 const { getImagesByListingId } = require('../models/listingImage.model');
 const { validateForReview } = require('../services/listingImages');
 const { flash } = require('../middleware/toasts');
@@ -15,14 +16,15 @@ async function queue(req, res) {
     const country = id(req.query.country);
     const category = id(req.query.category);
     if ((req.query.country && !country) || (req.query.category && !category)) {
-        return res.status(400).send('Проверьте фильтры очереди.');
+        return res.status(400).send((res.locals.tr?.('invalidModerationFilters') ?? 'Проверьте фильтры очереди.'));
     }
     const [[countries], categories, result] = await Promise.all([
         db.query('SELECT id,name FROM countries ORDER BY name'),
-        getAllCategories(),
+        getAllCategories({ includeInactive: true }),
         moderation.queue({ page: id(req.query.page) || 1, country, category })
     ]);
-    res.render('admin/moderation', { ...result, countries, categories, country, category, requestKey: () => crypto.randomUUID() });
+    res.render('admin/moderation', { ...result, countries, categories: categories.filter(item => item.is_active), country, category,
+        cardCategory: await cardCategories(categories), requestKey: () => crypto.randomUUID() });
 }
 
 async function decide(req, res) {
@@ -32,7 +34,7 @@ async function decide(req, res) {
     const reason = typeof req.body?.reason === 'string' ? req.body.reason.trim() : '';
     if (!listingId || !version || !['approve','reject'].includes(mode) || reason.length > 450 ||
         (mode === 'reject' && !reason) || typeof key !== 'string' || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(key)) {
-        return res.status(400).send('Проверьте версию объявления и укажите причину отклонения.');
+        return res.status(400).send((res.locals.tr?.('moderationCheckVersionAndReason') ?? 'Проверьте версию объявления и укажите причину отклонения.'));
     }
     const [[listing]] = await db.execute(
         `SELECT l.status,l.review_version,l.moderation_locked,u.status AS seller_status
@@ -45,8 +47,8 @@ async function decide(req, res) {
         for (const image of images) {
             try { await validateForReview(image.image_path); }
             catch (error) {
-                if (error.status === 400) return res.status(409).send('Фотография отсутствует или повреждена. Попросите продавца заменить её.');
-                if (error.status === 503) return res.status(503).send('Проверка фотографий занята. Повторите попытку.');
+                if (error.status === 400) return res.status(409).send((res.locals.tr?.('moderationBadPhoto') ?? 'Фотография отсутствует или повреждена. Попросите продавца заменить её.'));
+                if (error.status === 503) return res.status(503).send((res.locals.tr?.('photoCheckBusy') ?? 'Проверка фотографий занята. Повторите попытку.'));
                 throw error;
             }
         }

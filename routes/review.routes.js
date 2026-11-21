@@ -7,9 +7,9 @@ const { createPhoneLimiter } = require('../middleware/phoneRateLimit');
 const handle = action => async (req, res, next) => {
     try { await action(req, res); }
     catch (error) {
-        if ([400, 403, 404, 409].includes(error.status)) return res.status(error.status).send(error.message);
+        if ([400, 403, 404, 409].includes(error.status)) return res.status(error.status).send(res.locals.uiText?.(error.message) ?? error.message);
         if (['ER_DUP_ENTRY', 'ER_LOCK_DEADLOCK', 'ER_LOCK_WAIT_TIMEOUT', 'ER_CHECKREAD'].includes(error.code)) {
-            return res.status(409).send('Данные изменились. Обновите страницу и повторите действие.');
+            return res.status(409).send(res.locals.tr?.('dataChangedRetry') ?? 'Данные изменились. Обновите страницу и повторите действие.');
         }
         next(error);
     }

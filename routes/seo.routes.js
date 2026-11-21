@@ -2,6 +2,7 @@ const router = require('express').Router();
 const db = require('../config/db');
 const { getAllCategories } = require('../models/category.model');
 const seo = require('../services/seo');
+const i18n = require('../services/i18n');
 
 const chunkSize = 10000;
 const publicListings = `FROM listings l JOIN users u ON u.id=l.user_id AND u.status='active'
@@ -15,28 +16,52 @@ function sendXml(res, root, entries) {
     res.set('Cache-Control', 'no-cache');
     return res.type('application/xml').send(
         '<?xml version="1.0" encoding="UTF-8"?>\n<' + root +
-        ' xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + entries.join('\n') + '\n</' + root + '>'
+        ' xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + entries.join('\n') + '\n</' + root + '>'
     );
 }
 
-function entry(res, path, updatedAt) {
+function entry(res, path, updatedAt, languages = []) {
     const date = updatedAt && new Date(updatedAt);
     const lastmod = date && Number.isFinite(date.getTime()) ? '<lastmod>' + date.toISOString() + '</lastmod>' : '';
-    return '<url><loc>' + xml(seo.absolute(res, path)) + '</loc>' + lastmod + '</url>';
+    const alternate = languages.length ? [...new Set(['ru',...languages,'x-default'])].map(language =>
+        '<xhtml:link rel="alternate" hreflang="' + xml(language) + '" href="' +
+        xml(seo.absolute(res, language === 'ru' || language === 'x-default' ? path : i18n.prefix(language,path))) + '"/>').join('') : '';
+    return '<url><loc>' + xml(seo.absolute(res, path)) + '</loc>' + lastmod + alternate + '</url>';
 }
 
 async function catalogEntries(res) {
     const categories = await getAllCategories();
-    return [entry(res, '/'), ...categories.map(category => entry(res, seo.categoryPath(category.slug)))];
+    const [rows] = await db.query('SELECT t.category_id,t.locale FROM category_translations t JOIN categories c ON c.id=t.category_id AND c.is_active=1');
+    const byId = new Map();
+    for (const row of rows.filter(item => i18n.valid(item.locale))) {
+        if (!byId.has(row.category_id)) byId.set(row.category_id,[]);
+        byId.get(row.category_id).push(row.locale);
+    }
+    return [entry(res, '/', null, i18n.keys), ...categories.map(category =>
+        entry(res, seo.categoryPath(category.slug), null, byId.get(category.id)))];
 }
 
-const listingEntries = (res, listings) => listings.map(listing => entry(res, seo.listingPath(listing), listing.updated_at));
+async function listingEntries(res,listings) {
+    if (!listings.length) return [];
+    const [rows] = await db.query(
+        `SELECT t.listing_id,t.locale FROM listing_translations t JOIN listings l ON l.id=t.listing_id
+         WHERE t.listing_id IN (?) AND t.status='ready' AND l.status='active' AND l.moderation_locked=0
+           AND (l.expires_at IS NULL OR l.expires_at>UTC_TIMESTAMP(3))
+           AND BINARY t.source_hash=BINARY SHA2(CONCAT(OCTET_LENGTH(l.title),':',l.title,l.description),256)`,
+        [listings.map(item => item.id)]);
+    const byId = new Map();
+    for (const row of rows.filter(item => i18n.valid(item.locale))) {
+        if (!byId.has(row.listing_id)) byId.set(row.listing_id,[]);
+        byId.get(row.listing_id).push(row.locale);
+    }
+    return listings.map(listing => entry(res,seo.listingPath(listing),listing.updated_at,byId.get(listing.id)));
+}
 
 router.get('/sitemap.xml', async (req, res) => {
     const [listings] = await db.execute('SELECT l.id,l.title,l.updated_at ' + publicListings + ' ORDER BY l.id LIMIT ?', [chunkSize + 1]);
     const catalog = await catalogEntries(res);
     if (catalog.length + listings.length <= chunkSize) {
-        return sendXml(res, 'urlset', [...catalog, ...listingEntries(res, listings)]);
+        return sendXml(res, 'urlset', [...catalog, ...await listingEntries(res, listings)]);
     }
     const [listingChunks] = await db.execute('SELECT DISTINCT l.id DIV ? AS bucket ' + publicListings + ' ORDER BY bucket', [chunkSize]);
     const catalogChunks = Math.ceil(catalog.length / chunkSize);
@@ -56,7 +81,7 @@ router.get('/sitemap-:name.xml', async (req, res, next) => {
     }
     const [listings] = await db.execute('SELECT l.id,l.title,l.updated_at ' + publicListings +
         ' AND l.id>=? AND l.id<? ORDER BY l.id', [offset, offset + chunkSize]);
-    return listings.length ? sendXml(res, 'urlset', listingEntries(res, listings)) : next();
+    return listings.length ? sendXml(res, 'urlset', await listingEntries(res, listings)) : next();
 });
 
 router.get('/robots.txt', (req, res) => {

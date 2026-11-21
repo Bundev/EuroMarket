@@ -7,8 +7,11 @@ const { listingMetrics } = require('./marketplaceTools.model');
 const attributes = require('./listingAttributes.model');
 const { matchesAttributes } = require('./attributeMatch');
 const listingImages = require('./listingImage.model');
+const delivery = require('./listingDelivery.model');
+const { isServiceCategoryId } = require('./category.model');
 
 const SEARCH_SORTS = Object.freeze({
+    relevance: 'l.created_at DESC, l.id DESC',
     newest: "COALESCE(TIMESTAMPDIFF(MICROSECOND,'1970-01-01',l.bumped_at)/1000000,UNIX_TIMESTAMP(l.created_at)) DESC, l.id DESC",
     oldest: 'l.created_at ASC, l.id ASC',
     price_asc: 'l.currency ASC, l.price ASC, l.created_at DESC, l.id DESC',
@@ -29,6 +32,8 @@ async function createListing(data, connection = db) {
         itemCondition = null,
         bargainingEnabled = false
     } = data;
+    const shipping = data.delivery === undefined ? [] : delivery.parse(data.delivery);
+    await delivery.validate(shipping, categoryId, countryId, connection);
 
     const [result] = await connection.execute(
         `INSERT INTO listings (
@@ -59,6 +64,7 @@ async function createListing(data, connection = db) {
     );
 
     if (data.attributes?.size) await attributes.replace(result.insertId, data.attributes, connection);
+    if (shipping.length) await delivery.replace(result.insertId, shipping, connection);
     return result.insertId;
 }
 
@@ -74,7 +80,7 @@ async function getUserListings(userId, { status, q, sort, requestedPage }) {
     const totalPages = Math.max(1, Math.ceil(Number(count.total) / 20));
     const page = Math.min(requestedPage, totalPages);
     const [rows] = await db.execute(
-        `SELECT l.id,l.title,l.price,l.currency,l.status,l.moderation_locked,l.moderation_reason,
+        `SELECT l.id,l.title,l.category_id,l.price,l.currency,l.status,l.moderation_locked,l.moderation_reason,
             l.review_reason,l.created_at,${listingMetrics},
             DATE_FORMAT(l.published_at,'%d.%m.%Y') AS publication_date,
             DATE_FORMAT(l.expires_at,'%d.%m.%Y') AS expiry_date,
@@ -83,7 +89,6 @@ async function getUserListings(userId, { status, q, sort, requestedPage }) {
             CASE WHEN l.bumped_at>UTC_TIMESTAMP(3)-INTERVAL 7 DAY
                  THEN DATE_FORMAT(l.bumped_at+INTERVAL 7 DAY,'%d.%m.%Y %H:%i') END AS next_bump_date,
             (l.expired_at IS NOT NULL OR COALESCE(l.expires_at<=UTC_TIMESTAMP(3),FALSE)) AS expired,
-            c.name AS category_name,
             (
                 SELECT li.image_path
                 FROM listing_images li
@@ -97,7 +102,6 @@ async function getUserListings(userId, { status, q, sort, requestedPage }) {
              FROM listings l WHERE ${where}
              ORDER BY ${order} LIMIT ? OFFSET ?
          ) l
-         JOIN categories c ON c.id = l.category_id
          ORDER BY ${order}`,
         [...params, 20, (page - 1) * 20]
     );
@@ -114,7 +118,7 @@ async function getActiveListings(countryId = null) {
             l.price,
             l.currency,
             l.created_at,
-            c.name AS category_name,
+            l.category_id,
             (
                 SELECT li.image_path
                 FROM listing_images li
@@ -123,7 +127,6 @@ async function getActiveListings(countryId = null) {
                 LIMIT 1
             ) AS main_image
          FROM listings l
-         JOIN categories c ON c.id = l.category_id
          JOIN users u ON u.id = l.user_id AND u.status = 'active'
          WHERE l.status = 'active' AND (l.expires_at IS NULL OR l.expires_at>UTC_TIMESTAMP(3)) AND l.moderation_locked = 0
          ${countryId === null ? '' : 'AND l.country_id = ?'}
@@ -195,8 +198,24 @@ async function updateListing(listingId, userId, data) {
         if (data.editorVersion !== undefined && Number(listing.review_version) !== data.editorVersion) {
             throw Object.assign(new Error('Объявление изменилось в другой вкладке. Откройте актуальную версию.'), { status: 409 });
         }
-        const photosChanged = await updateEditorPhotos(connection, listingId, data);
         const { title, description, categoryId, countryId, cityId, price, currency } = data;
+        let nextDelivery;
+        if (data.delivery !== undefined || Number(listing.country_id) !== countryId || Number(listing.category_id) !== categoryId) {
+            const previous = (await delivery.load(listingId, connection)).map(({ carrierEntries, ...option }) => option);
+            if (data.delivery === undefined && previous.length &&
+                (Number(listing.country_id) !== countryId || await isServiceCategoryId(connection, categoryId))) {
+                delivery.fail('Проверьте условия доставки для новой страны или категории в редакторе.');
+            }
+            if (data.delivery !== undefined) {
+                const shipping = delivery.parse(data.delivery);
+                await delivery.validate(shipping, categoryId, countryId, connection);
+                if (JSON.stringify(previous) !== JSON.stringify(shipping) &&
+                    (shipping.length || Number(listing.category_id) !== categoryId || !await isServiceCategoryId(connection, categoryId))) {
+                    nextDelivery = shipping;
+                }
+            }
+        }
+        const photosChanged = await updateEditorPhotos(connection, listingId, data);
         const itemCondition = data.itemCondition === undefined ? listing.item_condition : data.itemCondition;
         const bargainingEnabled = data.bargainingEnabled ?? Boolean(listing.bargaining_enabled);
         const nextAttributes = data.attributes ?? (Number(listing.category_id) !== categoryId ? new Map() : undefined);
@@ -211,7 +230,7 @@ async function updateListing(listingId, userId, data) {
             Number(listing.category_id) === categoryId && Number(listing.country_id) === countryId &&
             (listing.city_id === null ? null : Number(listing.city_id)) === cityId &&
             Number(listing.price) === price && listing.currency === currency && listing.item_condition === itemCondition &&
-            Boolean(listing.bargaining_enabled) === bargainingEnabled && !attributesChanged && !photosChanged) {
+            Boolean(listing.bargaining_enabled) === bargainingEnabled && !attributesChanged && !photosChanged && !nextDelivery) {
             return { pending: false };
         }
         const pending = await contentChanged(connection, listing);
@@ -219,7 +238,11 @@ async function updateListing(listingId, userId, data) {
             'UPDATE listings SET title=?, description=?, category_id=?, country_id=?, city_id=?, price=?, currency=?, item_condition=?, bargaining_enabled=? WHERE id=?',
             [title, description, categoryId, countryId, cityId, price, currency, itemCondition, bargainingEnabled, listingId]
         );
+        if (listing.title !== title || listing.description !== description) {
+            await connection.execute("UPDATE listing_translations SET status='outdated' WHERE listing_id=? AND status IN ('ready','pending')",[listingId]);
+        }
         if (attributesChanged) await attributes.replace(listingId, nextAttributes, connection);
+        if (nextDelivery) await delivery.replace(listingId, nextDelivery, connection);
         if (data.photoPaths?.length) await data.publishPhotos();
         return { pending };
     });
@@ -297,7 +320,7 @@ async function markListingSold(listingId, userId) {
 
 async function searchListings(
     { search, countryId, cityId, categoryId = null, categoryIds, currency, minPrice = null, maxPrice = null,
-        sort, favoriteUserId, sellerId, followerId, recentViewerId, attributeFilters = [] },
+        sort, favoriteUserId, sellerId, followerId, recentViewerId, attributeFilters = [], smartPlan },
     requestedPage = 1
 ) {
     const conditions = ["l.status = 'active' AND (l.expires_at IS NULL OR l.expires_at>UTC_TIMESTAMP(3))", 'l.moderation_locked = 0'];
@@ -321,7 +344,7 @@ async function searchListings(
         params.push(favoriteUserId);
     }
 
-    if (search) {
+    if (search && !smartPlan) {
         conditions.push(
             '(l.title LIKE ? OR l.description LIKE ?)'
         );
@@ -366,16 +389,23 @@ async function searchListings(
         params.push(JSON.stringify(attributeFilters));
     }
 
-    const fromClause = `FROM listings l
+    const listingJoins = `FROM listings l
          ${recent ? 'JOIN recently_viewed v ON v.listing_id=l.id AND v.user_id=?' : ''}
          JOIN users seller ON seller.id=l.user_id AND seller.status='active'
          JOIN categories cat ON cat.id = l.category_id
          JOIN countries co ON co.id = l.country_id
-         LEFT JOIN cities ci ON ci.id = l.city_id
-         WHERE ${conditions.join(' AND ')}`;
+         LEFT JOIN cities ci ON ci.id = l.city_id`;
+    const existingWhere = conditions.join(' AND ');
+    const prefix = smartPlan ? `WITH recent_candidates AS (
+        SELECT l.id ${listingJoins} WHERE ${existingWhere} ORDER BY l.id DESC LIMIT 2000
+    ), search_candidates AS (${smartPlan.candidates}) ` : '';
+    const fromClause = smartPlan
+        ? `${listingJoins} JOIN search_candidates sc ON sc.id=l.id WHERE ${existingWhere} AND (${smartPlan.textWhere})`
+        : `${listingJoins} WHERE ${existingWhere}`;
+    const matchParams = smartPlan ? [...params, ...smartPlan.candidateParams, ...params, ...smartPlan.textParams] : params;
     const [[count]] = await db.execute(
-        `SELECT COUNT(*) AS total ${fromClause}`,
-        params
+        `${prefix}SELECT COUNT(*) AS total ${fromClause}`,
+        matchParams
     );
     const total = Number(count.total);
     const pageSize = 20;
@@ -385,7 +415,7 @@ async function searchListings(
     const offset = (page - 1) * pageSize;
 
     const [rows] = await db.execute(
-        `SELECT
+        `${prefix}SELECT
             l.id,
             l.title,
             l.price,
@@ -393,7 +423,7 @@ async function searchListings(
             l.created_at,
             seller.id AS seller_id,
             seller.name AS seller_name,
-            cat.name AS category_name,
+            l.category_id,
             co.name AS country_name,
             ci.name AS city_name,
             (
@@ -404,9 +434,9 @@ async function searchListings(
                 LIMIT 1
             ) AS main_image
          ${fromClause}
-         ORDER BY ${orderBy}
+         ORDER BY ${smartPlan && sort === 'relevance' ? smartPlan.ranking + ' DESC, ' : ''}${orderBy}
          LIMIT ? OFFSET ?`,
-        [...params, pageSize, offset]
+        [...matchParams, ...(smartPlan && sort === 'relevance' ? smartPlan.scoreParams : []), pageSize, offset]
     );
 
     return { listings: rows, total, page, totalPages };

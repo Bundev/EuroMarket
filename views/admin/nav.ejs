@@ -1,11 +1,12 @@
-<nav class="admin-tabs mb-4" aria-label="Административная навигация">
+<nav class="admin-tabs mb-4" aria-label="<%= typeof tr === 'function' ? tr('adminNavigation') : 'Административная навигация' %>">
 <% for (const [path,title,measure,attention] of [
 ['dashboard','Обзор','Задачи, требующие внимания',true],['users','Пользователи','Всего пользователей'],
 ['listings','Объявления','Всего объявлений'],['moderation','Модерация','На проверке',true],
 ['reports','Жалобы','Открытые жалобы',true],['disputes','Споры','Открытые споры',true],
-['reviews','Отзывы','На проверке',true],['logs','Журнал','Всего записей']]) { %>
+['reviews','Отзывы','На проверке',true],['categories','Категории','Всего категорий'],['delivery','Доставка','Всего перевозчиков'],['logs','Журнал','Всего записей']]) { %>
     <a href="<%= path === 'dashboard' ? '/admin' : '/admin/' + path %>" class="admin-tab<%= section === path ? ' is-current' : '' %>" <% if (section === path) { %>aria-current="page"<% } %>>
-        <%= title %> <span class="badge rounded-pill <%= attention && adminCounts[path] ? 'text-bg-warning' : 'text-bg-light' %>" data-admin-count="<%= path %>" title="<%= measure %>"><%= adminCounts[path] %><span class="visually-hidden"> <%= measure %></span></span>
+        <%= uiText(title) %> <span class="badge rounded-pill <%= attention && adminCounts[path] ? 'text-bg-warning' : 'text-bg-light' %>" data-admin-count="<%= path %>" title="<%= uiText(measure) %>"><%= adminCounts[path] %><span class="visually-hidden"> <%= uiText(measure) %></span></span>
     </a>
 <% } %>
 </nav>
+<p><a href="/admin/translations"><%= typeof tr === 'function' ? tr('translations') : 'Переводы' %></a></p>

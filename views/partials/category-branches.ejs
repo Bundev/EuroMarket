@@ -1,0 +1,11 @@
+<nav class="category-branches" aria-label="<%= typeof tr === 'function' ? tr('subcategories') : 'Подкатегории' %>">
+    <h2 class="h6 mb-2"><%= typeof tr === 'function' ? tr('subcategories') : 'Подкатегории' %></h2>
+    <div class="category-branch-grid">
+        <% for (const item of subcategories) { %>
+            <a class="category-branch-link" href="<%= categoryLink(item.slug) %>">
+                <span><%= item.name %> (<%= categoryCounts.get(item.id) || 0 %>)</span>
+                <svg class="category-svg" width="16" height="16" aria-hidden="true"><use href="/images/category-icons.svg#chevron"></use></svg>
+            </a>
+        <% } %>
+    </div>
+</nav>

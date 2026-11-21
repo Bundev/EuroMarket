@@ -39,6 +39,9 @@
         if (account) account.open = open;
     });
     country.addEventListener('change', () => country.form.requestSubmit());
+    const language = header.querySelector('#headerLanguage');
+    language?.addEventListener('change', () => language.form.requestSubmit());
+    panel.querySelector('.header-catalog-link')?.addEventListener('click', closeMenu);
     account?.addEventListener('focusout', event => {
         if (desktop.matches && !account.contains(event.relatedTarget)) account.open = false;
     });

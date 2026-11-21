@@ -1,10 +1,12 @@
 (() => {
+    const ui = window.EuroMarketText ?? (value => value);
     const form = document.querySelector('[data-listing-editor]');
     if (!form) return;
     const sections = [...form.querySelectorAll('[data-editor-step]')];
     const byName = name => form.elements.namedItem(name);
     const category = byName('category_id');
     const country = byName('country_id');
+    const shipping = window.EuroMarketDeliveryEditor?.(form, category, country);
     const city = byName('city_id');
     const files = byName('images');
     const gallery = form.querySelector('[data-editor-photos]');
@@ -20,6 +22,7 @@
     const error = form.querySelector('[data-editor-error]');
     const storageKey = 'euromarket.editor.' + form.dataset.draftKey;
     const version = form.dataset.version + ':' + form.dataset.status;
+    const draftMetadata = new Set(['_csrf', 'editor_version', 'photo_order']);
     const photos = [...gallery.children].map(item => ({ id: item.dataset.editorPhoto, src: item.querySelector('img').src }));
     const savedPhotos = new Map(photos.map(photo => [photo.id, photo]));
     const removedPhotos = [];
@@ -29,7 +32,7 @@
         create: false, valueField: 'id', labelField: 'name', searchField: 'name', maxItems: 1
     }) : null;
     let step = 0, furthest = 0, dirty = false, saving = false, timer, cityRequest = 0, cityLoading = false;
-    let changedElsewhere = false, restoring = false, lastCategory = category.value;
+    let changedElsewhere = false, restoring = false, lastCategory = category.value, lastCountry = country.value;
     let snapshot = readDraft();
 
     function readDraft() {
@@ -39,7 +42,7 @@
 
     function data() {
         return Object.fromEntries([...new FormData(form)].filter(([key, value]) =>
-            typeof value === 'string' && key !== 'editor_version' && key !== 'photo_order'));
+            typeof value === 'string' && !draftMetadata.has(key)));
     }
 
     function saveLocal() {
@@ -49,15 +52,15 @@
             localStorage.setItem(storageKey, JSON.stringify({ version, fields: data(), step,
                 photoIds: photos.filter(photo => photo.id).map(photo => photo.id),
                 removedIds: removedPhotos.map(item => item.photo.id) }));
-            status.textContent = 'Сохранено на этом устройстве' + (photos.some(photo => photo.file) ? ' · фото будут сохранены при отправке' : '');
-        } catch { status.textContent = 'Ошибка сохранения на устройстве'; }
+            status.textContent = ui('Сохранено на этом устройстве') + (photos.some(photo => photo.file) ? (" " + (window.EuroMarketText?.("· фото будут сохранены при отправке") ?? "· фото будут сохранены при отправке") + "") : '');
+        } catch { status.textContent = ui('Ошибка сохранения на устройстве'); }
     }
 
     function changed() {
         if (restoring || saving) return;
         dirty = true;
         if (!changedElsewhere) {
-            status.textContent = 'Сохранение на устройстве…';
+            status.textContent = ui('Сохранение на устройстве…');
             clearTimeout(timer);
             timer = setTimeout(saveLocal, 500);
         }
@@ -85,7 +88,7 @@
             if (i === index) tab.setAttribute('aria-current', 'step');
             else tab.removeAttribute('aria-current');
         });
-        bar.querySelector('[data-editor-progress]').textContent = 'Этап ' + (index + 1) + ' из ' + sections.length + ' · ' + tabs[index].querySelector('.editor-step-label').textContent;
+        bar.querySelector('[data-editor-progress]').textContent = ("" + (window.EuroMarketText?.("Этап") ?? "Этап") + " ") + (index + 1) + (" " + (window.EuroMarketText?.("из") ?? "из") + " ") + sections.length + ' · ' + tabs[index].querySelector('.editor-step-label').textContent;
         updateActions();
         if (index === sections.length - 1) preview();
         if (focus) sections[index].querySelector('h2').focus();
@@ -96,8 +99,14 @@
         if (index >= 0) show(index, false);
         field.classList.add('is-invalid');
         field.setAttribute('aria-invalid', 'true');
-        field.reportValidity();
-        field.focus();
+        if (field === category && category.hidden) {
+            const button = form.querySelector('[data-category-open]');
+            button.setAttribute('aria-invalid', 'true');
+            button.focus();
+        } else {
+            field.reportValidity();
+            field.focus();
+        }
     }
 
     function validate(container) {
@@ -111,7 +120,7 @@
     const currency = () => country.selectedOptions[0]?.dataset.currency || '';
     function counts() {
         form.querySelector('[data-editor-count="title"]').textContent = byName('title').value.length + ' / 200';
-        form.querySelector('[data-editor-count="description"]').textContent = byName('description').value.length + ' симв.';
+        form.querySelector('[data-editor-count="description"]').textContent = byName('description').value.length + (" " + (window.EuroMarketText?.("симв.") ?? "симв.") + "");
         form.querySelector('[data-editor-currency]').textContent = currency();
     }
 
@@ -124,10 +133,10 @@
         try {
             if (!selectedCountry) {
                 if (picker) { picker.clear(true); picker.clearOptions(); }
-                else city.replaceChildren(new Option('Выберите город', ''));
+                else city.replaceChildren(new Option(ui('Выберите город'), ''));
                 return;
             }
-            note.textContent = 'Загрузка городов…';
+            note.textContent = ui('Загрузка городов…');
             const response = await fetch('/api/cities?country_id=' + encodeURIComponent(selectedCountry), { signal: AbortSignal.timeout(8000) });
             if (!response.ok) throw new Error('city-load');
             const cities = await response.json();
@@ -136,12 +145,12 @@
                 picker.clear(true); picker.clearOptions(); picker.addOptions(cities);
                 if (desired) picker.setValue(desired, true);
             } else {
-                city.replaceChildren(new Option('Выберите город', ''), ...cities.map(item => new Option(item.name, item.id)));
+                city.replaceChildren(new Option(ui('Выберите город'), ''), ...cities.map(item => new Option(item.name, item.id)));
                 city.value = desired;
             }
-            note.textContent = desired && city.value !== desired ? 'Сохранённый город недоступен. Выберите другой.' : 'Город можно оставить пустым.';
+            note.textContent = desired && city.value !== desired ? ui('Сохранённый город недоступен. Выберите другой.') : ui('Город можно оставить пустым.');
         } catch {
-            if (request === cityRequest) note.textContent = 'Список городов недоступен. Повторно выберите страну, чтобы загрузить его.';
+            if (request === cityRequest) note.textContent = ui('Список городов недоступен. Повторно выберите страну, чтобы загрузить его.');
         } finally {
             if (request === cityRequest) { cityLoading = false; updateActions(); }
         }
@@ -150,7 +159,7 @@
     function photoImage(photo) {
         const image = document.createElement('img');
         image.src = photo.src;
-        image.alt = 'Фотография объявления';
+        image.alt = ui('Фотография объявления');
         return image;
     }
 
@@ -189,7 +198,7 @@
 
     function removePhoto(index) {
         const photo = photos[index];
-        if (!photo.file && !window.confirm('Убрать фотографию? Она будет удалена после сохранения объявления.')) return;
+        if (!photo.file && !window.confirm((window.EuroMarketText?.("Убрать фотографию? Она будет удалена после сохранения объявления.") ?? "Убрать фотографию? Она будет удалена после сохранения объявления."))) return;
         photos.splice(index, 1);
         if (photo.file) URL.revokeObjectURL(photo.src);
         else removedPhotos.push({ photo, index });
@@ -233,7 +242,7 @@
             });
             const title = document.createElement('span');
             title.className = 'editor-photo-label';
-            title.textContent = index ? 'Фото ' + (index + 1) : 'Обложка';
+            title.textContent = index ? 'Фото ' + (index + 1) : ui('Обложка');
             const image = photoImage(photo);
             image.draggable = false;
             const media = document.createElement('div');
@@ -243,24 +252,24 @@
             buttons.className = 'editor-photo-actions';
             const provenance = document.createElement('span');
             provenance.className = 'editor-photo-provenance';
-            provenance.textContent = photo.file ? 'Новое фото' : 'Сохранено';
+            provenance.textContent = photo.file ? ui('Новое фото') : ui('Сохранено');
             buttons.append(
-                photoButton('left', 'Переместить фото ' + (index + 1) + ' влево', () => movePhoto(index, index - 1), index === 0),
-                photoButton('right', 'Переместить фото ' + (index + 1) + ' вправо', () => movePhoto(index, index + 1), index === photos.length - 1),
-                photoButton('cover', index ? 'Сделать главной фотографией ' + (index + 1) : 'Фотография уже выбрана обложкой',
+                photoButton('left', ui('Переместить фото {number} влево', { number: index + 1 }), () => movePhoto(index, index - 1), index === 0),
+                photoButton('right', ui('Переместить фото {number} вправо', { number: index + 1 }), () => movePhoto(index, index + 1), index === photos.length - 1),
+                photoButton('cover', index ? ui('Сделать главной фотографией {number}', { number: index + 1 }) : ui('Фотография уже выбрана обложкой'),
                     () => movePhoto(index, 0), index === 0),
-                photoButton('remove', 'Удалить фото ' + (index + 1), () => removePhoto(index))
+                photoButton('remove', ui('Удалить фото {number}', { number: index + 1 }), () => removePhoto(index))
             );
             tile.append(media, provenance, buttons);
             gallery.append(tile);
         });
         files.files = transfer.files;
         if (byName('photo_order')) byName('photo_order').value = [...order, ...removedPhotos.map(item => 'remove:' + item.photo.id)].join(',');
-        form.querySelector('[data-editor-photo-count]').textContent = photos.length + ' из 10 фотографий';
-        form.querySelector('[data-editor-photo-empty]').textContent = photos.length ? 'Фотографии объявления' : 'Покажите товар на фотографиях';
+        form.querySelector('[data-editor-photo-count]').textContent = photos.length + (" " + (window.EuroMarketText?.("из 10 фотографий") ?? "из 10 фотографий") + "");
+        form.querySelector('[data-editor-photo-empty]').textContent = photos.length ? ui('Фотографии объявления') : ui('Покажите товар на фотографиях');
         pick.disabled = photos.length >= 10;
         form.querySelector('[data-editor-photo-removals]').hidden = !removedPhotos.length;
-        form.querySelector('[data-editor-photo-removal-count]').textContent = 'Будут удалены после сохранения: ' + removedPhotos.length + '.';
+        form.querySelector('[data-editor-photo-removal-count]').textContent = ("" + (window.EuroMarketText?.("Будут удалены после сохранения:") ?? "Будут удалены после сохранения:") + " ") + removedPhotos.length + '.';
     }
 
     function addPhotos(input) {
@@ -273,15 +282,15 @@
             else { keys.add(key); selected.push(file); }
         }
         const alert = form.querySelector('[data-editor-photo-error]');
-        const problem = photos.length + selected.length > 10 ? 'Можно добавить до 10 фотографий.' :
-            selected.some(file => !['image/jpeg','image/png','image/webp'].includes(file.type)) ? 'Выберите JPEG, PNG или WebP.' :
-            selected.some(file => file.size > 5 * 1024 * 1024) ? 'Размер каждой фотографии должен быть не больше 5 МБ.' : '';
+        const problem = photos.length + selected.length > 10 ? ui('Можно добавить до 10 фотографий.') :
+            selected.some(file => !['image/jpeg','image/png','image/webp'].includes(file.type)) ? ui('Выберите JPEG, PNG или WebP.') :
+            selected.some(file => file.size > 5 * 1024 * 1024) ? ui('Размер каждой фотографии должен быть не больше 5 МБ.') : '';
         if (problem) {
             alert.textContent = problem;
             renderPhotos();
             return;
         }
-        alert.textContent = duplicates ? 'Повторные файлы пропущены: ' + duplicates + '.' : '';
+        alert.textContent = duplicates ? ("" + (window.EuroMarketText?.("Повторные файлы пропущены:") ?? "Повторные файлы пропущены:") + " ") + duplicates + '.' : '';
         photos.push(...selected.map(file => ({ file, src: URL.createObjectURL(file) })));
         renderPhotos();
         if (selected.length) changed();
@@ -290,9 +299,10 @@
     const fileKey = file => JSON.stringify([file.name, file.size, file.lastModified, file.type]);
 
     function preview() {
-        form.querySelector('[data-preview-title]').textContent = byName('title').value || 'Без названия';
+        shipping?.showPreview();
+        form.querySelector('[data-preview-title]').textContent = byName('title').value || ui('Без названия');
         form.querySelector('[data-preview-price]').textContent = byName('price').value ?
-            Number(byName('price').value).toLocaleString('ru-RU') + ' ' + currency() : 'Цена не указана';
+            Number(byName('price').value).toLocaleString('ru-RU') + ' ' + currency() : ui('Цена не указана');
         form.querySelector('[data-preview-location]').textContent = [labelOf(city), labelOf(country)].filter(Boolean).join(', ');
         form.querySelector('[data-preview-description]').textContent = byName('description').value;
         form.querySelector('[data-preview-images]').replaceChildren(...photos.map(photoImage));
@@ -309,16 +319,27 @@
 
     category.addEventListener('change', event => {
         if (!restoring && category.value !== lastCategory && [...form.querySelectorAll('[name^="attr_"]')].some(field => field.value) &&
-            !window.confirm('При смене категории несовместимые характеристики будут удалены. Продолжить?')) {
+            !window.confirm((window.EuroMarketText?.("При смене категории несовместимые характеристики будут удалены. Продолжить?") ?? "При смене категории несовместимые характеристики будут удалены. Продолжить?"))) {
+            category.value = lastCategory;
+            event.stopImmediatePropagation();
+            return;
+        }
+        if (shipping && !shipping.context('category', lastCategory, restoring)) {
             category.value = lastCategory;
             event.stopImmediatePropagation();
             return;
         }
         lastCategory = category.value;
     }, true);
-    country.addEventListener('change', () => {
+    country.addEventListener('change', event => {
+        if (shipping && !shipping.context('country', lastCountry, restoring)) {
+            country.value = lastCountry;
+            event.stopImmediatePropagation();
+            return;
+        }
+        lastCountry = country.value;
         if (picker) { picker.clear(true); picker.clearOptions(); }
-        else city.replaceChildren(new Option('Выберите город', ''));
+        else city.replaceChildren(new Option(ui('Выберите город'), ''));
         if (!restoring) void loadCities();
         counts();
     });
@@ -351,7 +372,7 @@
     restore.addEventListener('click', async () => {
         snapshot = readDraft();
         if (!snapshot || snapshot.version !== version || !snapshot.fields) {
-            status.textContent = 'Черновик относится к предыдущей версии объявления.';
+            status.textContent = (window.EuroMarketText?.("Черновик относится к предыдущей версии объявления.") ?? "Черновик относится к предыдущей версии объявления.");
             return;
         }
         restoring = true;
@@ -363,10 +384,11 @@
             }
         }
         for (const [name, value] of Object.entries(snapshot.fields)) {
-            if (['category_id','country_id','city_id','attributes_form'].includes(name) || typeof value !== 'string') continue;
+            if (draftMetadata.has(name) || ['category_id','country_id','city_id','attributes_form','delivery'].includes(name) || typeof value !== 'string') continue;
             const field = byName(name);
             if (field && field.type !== 'file') field.value = value;
         }
+        shipping?.restore(snapshot.fields.delivery ?? byName('delivery')?.value);
         await loadCities(String(snapshot.fields.city_id || ''));
         const removedIds = Array.isArray(snapshot.removedIds) ? snapshot.removedIds : [];
         const knownIds = Array.isArray(snapshot.photoIds) ? [...snapshot.photoIds, ...removedIds] : [];
@@ -386,7 +408,7 @@
         changedElsewhere = true;
         clearTimeout(timer);
         restore.hidden = readDraft()?.version !== version;
-        status.textContent = 'Черновик изменён в другой вкладке.';
+        status.textContent = (window.EuroMarketText?.("Черновик изменён в другой вкладке.") ?? "Черновик изменён в другой вкладке.");
     });
     window.addEventListener('pagehide', () => { if (dirty && !saving) saveLocal(); });
     window.addEventListener('beforeunload', event => {
@@ -395,7 +417,7 @@
     document.querySelectorAll('#editor-publish').forEach(action => action.addEventListener('submit', event => {
         if (dirty || saving) {
             event.preventDefault();
-            window.EuroMarketToast.show('Сначала сохраните изменения объявления.', 'warning');
+            window.EuroMarketToast.show((window.EuroMarketText?.("Сначала сохраните изменения объявления.") ?? "Сначала сохраните изменения объявления."), 'warning');
         }
     }));
     form.noValidate = true;
@@ -406,12 +428,12 @@
         clearTimeout(timer);
         updateActions();
         error.hidden = true;
-        status.textContent = 'Сохранение объявления…';
+        status.textContent = ui('Сохранение объявления…');
         try {
             const response = await fetch(form.action, { method: 'POST', redirect: 'error', body: new FormData(form),
                 headers: { Accept: 'application/json', 'X-CSRF-Token': document.querySelector('meta[name="favorites-csrf-token"]').content } });
             const result = response.headers.get('Content-Type')?.includes('application/json')
-                ? await response.json() : { error: 'Не удалось сохранить объявление. Проверьте подключение и войдите в аккаунт.' };
+                ? await response.json() : { error: ui('Не удалось сохранить объявление. Проверьте подключение и войдите в аккаунт.') };
             if (!response.ok) {
                 let field = result.field && byName(result.field);
                 if (!field && /фотограф|загруз/i.test(result.error || '')) show(3);
@@ -426,21 +448,23 @@
                     feedback.dataset.editorFieldError = '';
                     feedback.textContent = result.error;
                     field.after(feedback);
-                    field.focus();
+                    if (result.field === 'delivery') shipping?.focus();
+                    else if (field === category && category.hidden) form.querySelector('[data-category-open]').focus();
+                    else field.focus();
                 }
                 throw new Error(result.error || 'Не удалось сохранить объявление.');
             }
             const created = /^\/my-listings\?created=(\d+)$/.exec(result.redirect || '');
             const edit = /^\/listings\/\d+\/edit$/.test(result.redirect || '') ? result.redirect : null;
-            if (!created && !edit) throw new Error('Не удалось подтвердить сохранение.');
+            if (!created && !edit) throw new Error(ui('Не удалось подтвердить сохранение.'));
             if (!changedElsewhere) try { localStorage.removeItem(storageKey); } catch { /* Storage may be unavailable. */ }
             dirty = false;
-            status.textContent = 'Сохранено';
+            status.textContent = ui('Сохранено');
             location.assign((created ? '/listings/' + created[1] + '/edit' : edit) + '?step=preview');
         } catch (failure) {
             saving = false;
-            status.textContent = 'Ошибка сохранения';
-            error.textContent = failure.message === 'Failed to fetch' ? 'Соединение прервалось. Проверьте, сохранилось ли объявление, прежде чем отправить форму снова.' : failure.message;
+            status.textContent = ui('Ошибка сохранения');
+            error.textContent = failure.message === 'Failed to fetch' ? (window.EuroMarketText?.("Соединение прервалось. Проверьте, сохранилось ли объявление, прежде чем отправить форму снова.") ?? "Соединение прервалось. Проверьте, сохранилось ли объявление, прежде чем отправить форму снова.") : failure.message;
             error.hidden = false;
             updateActions();
         }

@@ -1,4 +1,5 @@
 (() => {
+    const ui = window.EuroMarketText ?? (value => value);
     const page = document.querySelector('[data-chat-id]');
     if (!page) return;
     const endpoint = '/api/messages/' + page.dataset.chatId;
@@ -25,7 +26,7 @@
         });
         const result = await response.json().catch(() => ({}));
         if (response.status === 401 || response.status === 403) expired = true;
-        if (!response.ok) throw new Error(result.error || 'Обновите страницу и повторите действие.');
+        if (!response.ok) throw new Error(result.error || ui('Обновите страницу и повторите действие.'));
         return result;
     }
 
@@ -45,7 +46,7 @@
         if (message.mine) {
             const receipt = document.createElement('span');
             receipt.dataset.receipt = '';
-            receipt.textContent = message.readAt ? 'Прочитано' : 'Отправлено';
+            receipt.textContent = message.readAt ? ui('Прочитано') : ui('Отправлено');
             meta.append(receipt);
         }
         article.append(text, meta);
@@ -75,7 +76,7 @@
                 result.messages.forEach(render);
                 for (const item of result.messages) cursor = Math.max(cursor, item.id);
                 history.querySelectorAll('[data-mine="true"]').forEach(item => {
-                    if (Number(item.dataset.messageId) <= result.readThrough) item.querySelector('[data-receipt]').textContent = 'Прочитано';
+                    if (Number(item.dataset.messageId) <= result.readThrough) item.querySelector('[data-receipt]').textContent = ui('Прочитано');
                 });
                 more = result.hasMore;
                 if (seen.size > oldSize && !atBottom) newMessages.hidden = false;
@@ -84,7 +85,7 @@
             await markRead();
             status.textContent = '';
         } catch (error) {
-            status.textContent = error.message || 'Нет связи. Повторяем загрузку…';
+            status.textContent = error.message || ui('Нет связи. Повторяем загрузку…');
         } finally {
             loading = false;
         }
@@ -131,7 +132,7 @@
             }
             button.disabled = true;
             textarea.disabled = true;
-            button.textContent = 'Отправка…';
+            button.textContent = ui('Отправка…');
             try {
                 const result = await api(endpoint, pending);
                 render(result.message);
@@ -143,11 +144,11 @@
                 refresh();
             } catch (error) {
                 status.textContent = '';
-                window.EuroMarketToast.show(error.message || 'Не удалось отправить сообщение.', 'error');
+                window.EuroMarketToast.show(error.message || ui('Не удалось отправить сообщение.'), 'error');
             } finally {
                 button.disabled = false;
                 textarea.disabled = false;
-                button.textContent = 'Отправить';
+                button.textContent = ui('Отправить');
             }
         });
     }

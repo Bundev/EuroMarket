@@ -6,12 +6,12 @@ document.addEventListener('submit', async event => {
     if (button.disabled) return;
     const photos = form.elements.photos.files;
     if (photos.length > 5 || [...photos].some(photo => photo.size > 2 * 1024 * 1024)) {
-        window.EuroMarketToast.show('Можно приложить до пяти фотографий, по 2 МБ каждая.', 'error');
+        window.EuroMarketToast.show((window.EuroMarketText?.("Можно приложить до пяти фотографий, по 2 МБ каждая.") ?? "Можно приложить до пяти фотографий, по 2 МБ каждая."), 'error');
         return;
     }
     const label = button.textContent;
     button.disabled = true;
-    button.textContent = 'Отправка…';
+    button.textContent = (window.EuroMarketText?.("Отправка…") ?? "Отправка…");
     try {
         const response = await fetch(form.action, {
             method: 'POST',
@@ -24,14 +24,14 @@ document.addEventListener('submit', async event => {
         });
         const result = await response.json();
         if (!response.ok) {
-            window.EuroMarketToast.show(result.error || 'Не удалось открыть спор.', 'error');
+            window.EuroMarketToast.show(result.error || (window.EuroMarketText?.("Не удалось открыть спор.") ?? "Не удалось открыть спор."), 'error');
         } else if (typeof result.redirect === 'string' && /^\/disputes\/[1-9]\d{0,9}$/.test(result.redirect)) {
             location.assign(result.redirect);
         } else {
             throw new Error('Unexpected dispute response');
         }
     } catch {
-        window.EuroMarketToast.show('Не удалось отправить обращение. Обновите страницу и попробуйте снова.', 'error');
+        window.EuroMarketToast.show((window.EuroMarketText?.("Не удалось отправить обращение. Обновите страницу и попробуйте снова.") ?? "Не удалось отправить обращение. Обновите страницу и попробуйте снова."), 'error');
     } finally {
         button.disabled = false;
         button.textContent = label;

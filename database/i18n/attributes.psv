@@ -1,0 +1,54 @@
+field|part|source|en|uk|de|pl|fr|es|it
+car_brand|label||Make|Марка|Marke|Marka|Marque|Marca|Marca
+car_model|label||Model|Модель|Modell|Model|Modèle|Modelo|Modello
+car_year|label||Year of manufacture|Рік випуску|Baujahr|Rok produkcji|Année de fabrication|Año de fabricación|Anno di produzione
+car_mileage|label||Mileage|Пробіг|Kilometerstand|Przebieg|Kilométrage|Kilometraje|Chilometraggio
+car_mileage|unit||km|км|km|km|km|km|km
+car_fuel|label||Fuel type|Тип пального|Kraftstoffart|Rodzaj paliwa|Carburant|Combustible|Carburante
+car_fuel|value|Бензин|Petrol|Бензин|Benzin|Benzyna|Essence|Gasolina|Benzina
+car_fuel|value|Дизель|Diesel|Дизель|Diesel|Diesel|Diesel|Diésel|Diesel
+car_fuel|value|Газ|Gas|Газ|Gas|Gaz|Gaz|Gas|Gas
+car_fuel|value|Гибрид|Hybrid|Гібрид|Hybrid|Hybryda|Hybride|Híbrido|Ibrido
+car_fuel|value|Электро|Electric|Електро|Elektro|Elektryczny|Électrique|Eléctrico|Elettrico
+car_fuel|value|Другое|Other|Інше|Sonstiges|Inne|Autre|Otro|Altro
+car_gearbox|label||Transmission|Коробка передач|Getriebe|Skrzynia biegów|Boîte de vitesses|Cambio|Cambio
+car_gearbox|value|Механическая|Manual|Механічна|Schaltgetriebe|Manualna|Manuelle|Manual|Manuale
+car_gearbox|value|Автоматическая|Automatic|Автоматична|Automatik|Automatyczna|Automatique|Automático|Automatico
+car_gearbox|value|Робот|Automated manual|Роботизована|Automatisiertes Schaltgetriebe|Zautomatyzowana|Robotisée|Robotizado|Robotizzato
+car_gearbox|value|Вариатор|CVT|Варіатор|Stufenloses Getriebe|Bezstopniowa|À variation continue|Variador continuo|A variazione continua
+condition|label||Condition|Стан|Zustand|Stan|État|Estado|Condizioni
+condition|value|new|New|Нове|Neu|Nowy|Neuf|Nuevo|Nuovo
+condition|value|like_new|Like new|Як нове|Wie neu|Jak nowy|Comme neuf|Como nuevo|Come nuovo
+condition|value|good|Good|Добрий|Gut|Dobry|Bon état|Buen estado|Buone condizioni
+condition|value|fair|Fair|Задовільний|Akzeptabel|Zadowalający|État correct|Estado aceptable|Condizioni discrete
+condition|value|parts|For parts / not working|На запчастини / несправне|Defekt / für Ersatzteile|Uszkodzony / na części|Hors service / pour pièces|Averiado / para piezas|Guasto / per ricambi
+condition|value|repair|Needs repair|Потребує ремонту|Reparaturbedürftig|Wymaga naprawy|À réparer|Necesita reparación|Da riparare
+condition|hint|new|The item has never been used.|Товар не використовували.|Der Artikel wurde nie benutzt.|Przedmiot nigdy nie był używany.|L’article n’a jamais été utilisé.|El artículo nunca se ha usado.|L’articolo non è mai stato usato.
+condition|hint|like_new|Hardly any signs of use.|Майже немає слідів використання.|Kaum Gebrauchsspuren.|Prawie bez śladów użytkowania.|Presque aucune trace d’utilisation.|Casi sin señales de uso.|Quasi nessun segno d’uso.
+condition|hint|good|Works properly with minor signs of use.|Справний, є незначні сліди використання.|Funktionsfähig mit leichten Gebrauchsspuren.|Sprawny, z lekkimi śladami użytkowania.|Fonctionne correctement avec de légères traces d’usage.|Funciona correctamente y tiene leves señales de uso.|Funziona correttamente con lievi segni d’uso.
+condition|hint|fair|Works but has noticeable wear or defects.|Працює, але має помітне зношення чи дефекти.|Funktionsfähig, aber mit deutlichen Gebrauchsspuren oder Mängeln.|Działa, ale ma widoczne ślady zużycia lub wady.|Fonctionne, mais présente une usure visible ou des défauts.|Funciona, pero tiene desgaste visible o defectos.|Funziona, ma presenta segni evidenti di usura o difetti.
+condition|hint|parts|The item does not work or is sold for parts.|Товар не працює або продається на запчастини.|Der Artikel ist defekt oder wird als Ersatzteilspender verkauft.|Przedmiot nie działa lub jest sprzedawany na części.|L’article ne fonctionne pas ou est vendu pour pièces.|El artículo no funciona o se vende para piezas.|L’articolo non funziona o viene venduto per ricambi.
+condition|hint|repair|Describe the repair that is needed.|Зазначте, який ремонт потрібен.|Beschreiben Sie die erforderliche Reparatur.|Opisz, jaka naprawa jest potrzebna.|Indiquez la réparation nécessaire.|Describe qué reparación necesita.|Descrivi la riparazione necessaria.
+device_brand|label||Brand|Бренд|Marke|Marka|Marque|Marca|Marca
+device_model|label||Model|Модель|Modell|Model|Modèle|Modelo|Modello
+device_storage|label||Storage|Пам’ять|Speicher|Pamięć|Stockage|Almacenamiento|Memoria
+device_storage|unit||GB|ГБ|GB|GB|Go|GB|GB
+device_color|label||Colour|Колір|Farbe|Kolor|Couleur|Color|Colore
+device_warranty|label||Warranty|Гарантія|Garantie|Gwarancja|Garantie|Garantía|Garanzia
+device_warranty|value|Есть|Yes|Є|Ja|Tak|Oui|Sí|Sì
+device_warranty|value|Нет|No|Немає|Nein|Nie|Non|No|No
+property_type|label||Property type|Тип нерухомості|Immobilienart|Rodzaj nieruchomości|Type de bien|Tipo de inmueble|Tipo di immobile
+property_type|value|Квартира|Apartment|Квартира|Wohnung|Mieszkanie|Appartement|Piso|Appartamento
+property_type|value|Дом|House|Будинок|Haus|Dom|Maison|Casa|Casa
+property_type|value|Комната|Room|Кімната|Zimmer|Pokój|Chambre|Habitación|Stanza
+property_type|value|Коммерческая|Commercial property|Комерційна нерухомість|Gewerbeimmobilie|Nieruchomość komercyjna|Local commercial|Local comercial|Immobile commerciale
+property_type|value|Участок|Land plot|Земельна ділянка|Grundstück|Działka|Terrain|Terreno|Terreno
+property_type|value|Другое|Other|Інше|Sonstiges|Inne|Autre|Otro|Altro
+property_area|label||Area|Площа|Fläche|Powierzchnia|Surface|Superficie|Superficie
+property_area|unit||m²|м²|m²|m²|m²|m²|m²
+property_rooms|label||Rooms|Кімнати|Zimmer|Pokoje|Pièces|Habitaciones|Stanze
+property_floor|label||Floor|Поверх|Etage|Piętro|Étage|Planta|Piano
+property_condition|label||Property condition|Стан нерухомості|Zustand der Immobilie|Stan nieruchomości|État du bien|Estado del inmueble|Condizioni dell’immobile
+property_condition|value|С ремонтом|Renovated|З ремонтом|Renoviert|Po remoncie|Rénové|Reformado|Ristrutturato
+property_condition|value|Без ремонта|Unrenovated|Без ремонту|Unrenoviert|Bez remontu|Non rénové|Sin reformar|Non ristrutturato
+property_condition|value|Требует ремонта|Needs renovation|Потребує ремонту|Renovierungsbedürftig|Do remontu|À rénover|Para reformar|Da ristrutturare

@@ -2,6 +2,7 @@ const model = require('../models/follow.model');
 const { flash } = require('../middleware/toasts');
 const logError = require('../services/logError');
 const { searchListings } = require('../models/listing.model');
+const cardCategories = require('../services/cardCategories');
 const { listingPath } = require('../services/seo');
 
 const feedPath = '/following/feed';
@@ -18,10 +19,10 @@ function requestedPage(input) {
 
 async function change(req, res) {
     const actor = Number(req.session.user?.id);
-    if (!actor) return res.status(401).json({ error: 'Войдите в аккаунт, чтобы управлять подписками.' });
+    if (!actor) return res.status(401).json({ error: (res.locals.tr?.('followSignIn') ?? 'Войдите в аккаунт, чтобы управлять подписками.') });
     const sellerId = Number(req.params.id);
     if (!/^[1-9]\d{0,9}$/.test(req.params.id) || sellerId > 4294967295) {
-        return res.status(400).json({ error: 'Некорректный профиль продавца.' });
+        return res.status(400).json({ error: (res.locals.tr?.('invalidSellerProfile') ?? 'Некорректный профиль продавца.') });
     }
     try {
         await model.change(sellerId, actor, req.method === 'PUT');
@@ -29,7 +30,7 @@ async function change(req, res) {
     } catch (error) {
         if ([400, 401, 404].includes(error.status)) return res.status(error.status).json({ error: error.message });
         if (['ER_LOCK_DEADLOCK', 'ER_LOCK_WAIT_TIMEOUT'].includes(error.code)) {
-            return res.status(409).json({ error: 'Повторите действие.' });
+            return res.status(409).json({ error: (res.locals.tr?.('retryAction') ?? 'Повторите действие.') });
         }
         logError('Ошибка изменения подписки:', error);
         res.status(500).json({ error: 'Не удалось изменить подписку.' });
@@ -58,6 +59,7 @@ async function feed(req, res) {
         return query.size ? feedPath + '?' + query : feedPath;
     };
     res.render('pages/following-feed', {
+        cardCategory: result.listings.length ? await cardCategories(undefined,res.locals.contentLocale?.language) : null,
         ...result, hasFollows, sort, sorts: feedSorts, feedPath, linkTo, listingPath,
         headerCountryAction: feedPath, headerCountrySort: sort === 'newest' ? '' : sort
     });
@@ -65,7 +67,7 @@ async function feed(req, res) {
 
 async function settings(req, res) {
     const value = req.body?.notify_followed_sellers;
-    if (!['on', 'off'].includes(value)) return res.status(400).send('Выберите настройку уведомлений.');
+    if (!['on', 'off'].includes(value)) return res.status(400).send((res.locals.tr?.('selectNotificationSetting') ?? 'Выберите настройку уведомлений.'));
     await model.setNotifications(req.session.user.id, value === 'on');
     flash(req, 'success', value === 'on' ? 'Уведомления о новых объявлениях включены' : 'Уведомления о новых объявлениях отключены');
     res.redirect(303, '/following');

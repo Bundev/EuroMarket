@@ -9,24 +9,46 @@ function parseId(value) {
 }
 
 async function page(req, res) {
-    res.render('pages/notifications', await model.list(req.session.user.id, parseId(req.query.page) || 1));
+    const result = await model.list(req.session.user.id, parseId(req.query.page) || 1);
+    res.render('pages/notifications', localizedItems(result, res.locals));
 }
 
 async function latest(req, res) {
     const result = await model.list(req.session.user.id, 1, 5);
-    res.json({ items: result.items, unread: await model.count(req.session.user.id) });
+    res.json({ items: localizedItems(result, res.locals).items, unread: await model.count(req.session.user.id) });
+}
+
+function localizedItems(result, { uiText, tr }) {
+    if (!uiText || !tr) return result;
+    return { ...result, items: result.items.map(item => ({ ...item, text: notificationText(item, uiText, tr) })) };
+}
+
+function notificationText({ type, text }, uiText, tr) {
+    const expiryPrefix = 'Срок публикации скоро истечёт: ';
+    if (type === 'listing_status' && text.startsWith(expiryPrefix)) {
+        return tr('listingExpiringSoon', { title: text.slice(expiryPrefix.length) });
+    }
+    if (type === 'deal') {
+        const request = /^Новый запрос на покупку «(.*)» · ([0-9]+(?:\.[0-9]+)?) ([A-Z]{3})$/su.exec(text);
+        if (request) return tr('purchaseRequestNotification', { title: request[1], price: request[2], currency: request[3] });
+    }
+    if (type === 'deal' || type === 'listing_status') {
+        const suffix = /( №[0-9]+| · [0-9]+(?:\.[0-9]+)? [A-Z]{3})$/u.exec(text);
+        if (suffix) return uiText(text.slice(0, suffix.index)) + suffix[0];
+    }
+    return uiText(text);
 }
 
 async function read(req, res) {
     const id = parseId(req.params.id);
-    if (!id || !await model.read(req.session.user.id, id)) return res.status(404).json({ error: 'Уведомление не найдено.' });
+    if (!id || !await model.read(req.session.user.id, id)) return res.status(404).json({ error: (res.locals.tr?.('notificationNotFound') ?? "Уведомление не найдено.") });
     res.json({ unread: await model.count(req.session.user.id) });
 }
 
 async function readAll(req, res) {
     const value = req.body?.up_to;
     const id = typeof value === 'number' || typeof value === 'string' ? parseId(String(value)) : null;
-    if (!id) return res.status(400).json({ error: 'Обновите список уведомлений.' });
+    if (!id) return res.status(400).json({ error: (res.locals.tr?.('reloadNotifications') ?? 'Обновите список уведомлений.') });
     await model.readAll(req.session.user.id, id);
     res.json({ unread: await model.count(req.session.user.id) });
 }
@@ -58,7 +80,7 @@ async function open(req, res) {
         permitted = row && ((row.status === 'active' && !row.is_expired && !row.moderation_locked && row.seller_status === 'active') ||
             Number(row.user_id) === Number(req.session.user.id));
     }
-    if (!permitted) return res.status(404).send('Уведомление или связанная страница больше недоступны.');
+    if (!permitted) return res.status(404).send((res.locals.tr?.('notificationTargetUnavailable') ?? 'Уведомление или связанная страница больше недоступны.'));
     res.redirect(deal ? '/deals/' + deal[1] : link);
 }
 

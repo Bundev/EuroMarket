@@ -9,7 +9,7 @@ async function requireAdmin(req, res, next) {
             "SELECT id, name FROM users WHERE id = ? AND role = 'admin' AND status = 'active'",
             [req.session.user.id]
         );
-        if (!rows.length) return res.status(403).send('Доступ запрещён.');
+        if (!rows.length) return res.status(403).send(res.locals.tr?.('forbidden') || 'Доступ запрещён.');
         res.locals.admin = rows[0];
         if (req.method === 'GET') {
             res.locals.adminCounts = await require('../models/admin.model').counters();

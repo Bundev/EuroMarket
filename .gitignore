@@ -8,3 +8,4 @@ uploads/*
 !uploads/.gitkeep
 .storage/
 public/uploads/listings/
+public/images/carriers/*.webp

@@ -19,7 +19,7 @@ router.post(
     '/listings',
     contactCsrf,
     requireAuth,
-    uploadListing.array('images', 10),
+    uploadListing.array('images', 10, 17),
     listingController.store
 );
 router.get('/listings/:id', listingController.show);
@@ -34,7 +34,7 @@ router.post(
     '/listings/:id/edit',
     contactCsrf,
     requireAuth,
-    uploadListing.array('images', 10, 18),
+    uploadListing.array('images', 10, 19),
     listingController.update
 );
 

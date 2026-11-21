@@ -4,26 +4,91 @@ const categoryModel = require('../models/category.model');
 const searchFilters = require('../services/searchFilters');
 const seo = require('../services/seo');
 const breadcrumbs = require('../services/breadcrumbs');
+const cardCategories = require('../services/cardCategories');
 const attributes = require('../services/listingAttributes');
 const savedSearches = require('../models/savedSearch.model');
+const smart = require('../services/smartSearch');
+const suggestionsModel = require('../models/search.model');
+const translations = require('../models/translations.model');
+const translationTerms = require('../models/translationTerms.model');
+
+async function suggestions(req, res) {
+    res.set('Cache-Control', 'private, no-store');
+    const raw = req.query.q;
+    if (typeof raw !== 'string' || raw.length > 100 || /\p{Cc}/u.test(raw) ||
+        (req.query.country !== undefined && req.query.country_id !== undefined)) {
+        return res.status(400).json({ error:(res.locals.tr?.('invalidSearchRequest') ?? 'Некорректный запрос.'), suggestions:[] });
+    }
+    const query = smart.normalize(raw);
+    if (query.length < 2) return res.json({ suggestions:[] });
+    if (query.length > 100 || smart.tokenize(query).length > 8) return res.status(400).json({ error:(res.locals.tr?.('queryTooLong') ?? "Запрос слишком длинный."), suggestions:[] });
+    const countries = res.locals.countries;
+    const countryCode = req.query.country;
+    const countryParam = req.query.country_id;
+    const country = countryCode !== undefined
+        ? countries.find(item => item.code === countryCode)
+        : countryParam !== undefined
+            ? countries.find(item => String(item.id) === countryParam)
+            : res.locals.selectedCountryInfo;
+    if ((!country && countryCode !== undefined && countryCode !== 'all') ||
+        (!country && countryParam !== undefined && countryParam !== '')) {
+        return res.status(400).json({ error:(res.locals.tr?.('searchInvalidCountry') ?? 'Некорректная страна.'), suggestions:[] });
+    }
+    const countryId = country?.id ?? null;
+    try {
+        const [categories, brands, cities] = await Promise.all([
+            categoryModel.getAllCategories({ includeInactive:true }),
+            suggestionsModel.brandValues(query, countryId),
+            suggestionsModel.cities(query, countryId)
+        ]);
+        const countryQuery = new URLSearchParams({ country_id: countryId ?? '' });
+        const searchUrl = search => res.locals.localPath('/search') + '?' + new URLSearchParams({ search, country_id: countryId ?? '' });
+        const localizedCategories = await translations.localizeCategories(categories,res.locals.contentLocale?.language);
+        const concept = require('../services/searchConcepts')(query,await translationTerms.equivalents());
+        const categorySuggestions = smart.categoryIndex(localizedCategories)
+            .filter(({ item }) => smart.normalize(item.name).includes(query) || item.slug === concept?.slug)
+            .slice(0, 3).map(({ item, label }) => ({ kind:'category', label, url:res.locals.localPath(seo.categoryPath(item.slug)) + '?' + countryQuery }));
+        const citySuggestions = cities.slice(0, 2).map(city => ({ kind:'city', label:city.name, detail:city.country,
+            url:res.locals.localPath('/search') + '?' + new URLSearchParams({ country_id:city.country_id, city_id:city.id }) }));
+        const phrase = smart.popular.filter(label => smart.normalize(label).startsWith(query)).slice(0, 2)
+            .map(label => ({ kind:'query', label, url:searchUrl(label) }));
+        if (!phrase.length) phrase.push({ kind:'query', label:raw.trim(), url:searchUrl(raw.trim()) });
+        const used = new Set(phrase.map(item => smart.normalize(item.label)));
+        const brandSuggestions = brands.filter(label => {
+            const text = smart.normalize(label);
+            if (used.has(text)) return false;
+            used.add(text);
+            return true;
+        }).slice(0, 3).map(label => ({ kind:'brand', label, url:searchUrl(label) }));
+        return res.json({ suggestions:[...phrase, ...categorySuggestions, ...brandSuggestions, ...citySuggestions] });
+    } catch (error) {
+        logError('Ошибка поисковых подсказок:', error);
+        return res.status(503).json({ error:'Подсказки временно недоступны.', suggestions:[] });
+    }
+}
 
 async function searchPage(req, res) {
     try {
-        const categoryTree = await categoryModel.getAllCategories({ includeInactive: true });
+        const categoryTree = await translations.localizeCategories(await categoryModel.getAllCategories({ includeInactive: true }),res.locals.contentLocale?.language);
         const categories = categoryTree.filter(item => item.is_active);
         const category = req.params.slug
             ? categories.find(item => item.slug === req.params.slug)
             : null;
         if (req.params.slug && !category) {
-            return res.status(404).send('Категория не найдена');
+            const alias = await categoryModel.findAlias(req.params.slug);
+            if (alias) {
+                const queryAt = req.originalUrl.indexOf('?');
+                return res.redirect(301, res.locals.localPath(seo.categoryPath(alias)) + (queryAt >= 0 ? req.originalUrl.slice(queryAt) : ''));
+            }
+            return res.status(404).send((res.locals.tr?.('categoryNotFound') ?? 'Категория не найдена'));
         }
         const isFavoritesPage = req.path === '/favorites';
         const editId = req.query.edit_saved;
         const editingSearch = !category && !isFavoritesPage && typeof editId === 'string' && /^[1-9]\d{0,19}$/.test(editId) &&
             req.session.user && await savedSearches.find(req.session.user.id, editId);
         if (editId !== undefined && !editingSearch) return res.sendStatus(404);
-        const searchAction = isFavoritesPage ? '/favorites' :
-            category ? '/category/' + encodeURIComponent(category.slug) : '/search';
+        const canonicalAction = isFavoritesPage ? '/favorites' : category ? seo.categoryPath(category.slug) : '/search';
+        const searchAction = res.locals.localPath(canonicalAction);
         const { filters, currencies, locationError, filterError: criteriaError } =
             await searchFilters.parse(req.query, res.locals.countries, categories, category);
         if (locationError) return res.status(400).send(locationError);
@@ -32,7 +97,7 @@ async function searchPage(req, res) {
         const navigation = selectedCategory
             ? categoryModel.getCategoryNavigation(selectedCategory, categories)
             : { categoryIds: null, subcategories: [] };
-        const sort = req.query.sort ?? 'newest';
+        const sort = !search && req.query.sort === 'relevance' ? 'newest' : req.query.sort ?? (search ? 'relevance' : 'newest');
         filters.sort = sort;
         filters.categoryIds = navigation.categoryIds;
         if (isFavoritesPage) filters.favoriteUserId = req.session.user.id;
@@ -60,13 +125,16 @@ async function searchPage(req, res) {
         const requestedPage = Number.isSafeInteger(parsedPage) ? parsedPage : 1;
         const result = filterError
             ? { listings: [], total: 0, page: 1, totalPages: 0 }
-            : await listingModel.searchListings(filters, requestedPage);
+            : await listingModel.searchListings({ ...filters, smartPlan:search ? smart.searchPlan(search, categoryTree,
+                await translationTerms.equivalents()) : null }, requestedPage);
 
         const isCleanCategory = Boolean(category && !filterError && !search && countryId === null &&
             cityId === null && !currency && minPrice === null && maxPrice === null && sort === 'newest' &&
             Object.keys(req.query).every(key => key === 'page' || /^(?:utm_[a-z_]+|gclid|fbclid)$/.test(key)) &&
             (pageInput === undefined || String(result.page) === pageInput));
-        const categoryLink = slug => seo.categoryPath(slug) + (countryId !== null ? '?country_id=' + countryId : '');
+        const categoryLink = slug => res.locals.localPath(seo.categoryPath(slug)) + (countryId !== null ? '?country_id=' + countryId : '');
+        const byId = new Map(categoryTree.map(item => [item.id,item]));
+        const parent = category && byId.get(category.parent_id);
         if (category) {
             const label = seo.plain(category.name, 80);
             const titleLabel = categories.some(item => item.id !== category.id && seo.plain(item.name, 80) === label)
@@ -77,9 +145,10 @@ async function searchPage(req, res) {
                 name: item.name, path: index === items.length - 1 ? seo.pagedPath(searchAction, result.page) : seo.categoryPath(item.slug)
             })));
             seo.apply(res, {
-                path: seo.pagedPath(searchAction, result.page),
-                title: `${titleLabel}${pageLabel} — объявления в Европе | EuroMarket`,
-                description: `Объявления категории «${label}» на EuroMarket, раздел ${category.slug}${pageLabel}. Каталог предложений по странам Европы.`,
+                path: seo.pagedPath(canonicalAction, result.page),
+                title: category.seoTitle || (category.translated ? titleLabel + pageLabel + ' | EuroMarket' : `${titleLabel}${pageLabel} — объявления в Европе | EuroMarket`),
+                description: category.seoDescription || (category.translated ? category.description || label : `Объявления категории «${label}» на EuroMarket, раздел ${category.slug}${pageLabel}. Каталог предложений по странам Европы.`),
+                languages: isCleanCategory ? await translations.categoryLanguages(category.id) : [],
                 indexable: isCleanCategory
             });
         }
@@ -88,6 +157,18 @@ async function searchPage(req, res) {
         if (editingSearch) query.set('edit_saved', editingSearch.id);
         query.set('sort', sort);
         if (category && countryId === null) query.set('country_id', '');
+        let correction = null;
+        if (search && !filterError && result.total < 2 && !isFavoritesPage) {
+            const token = smart.tokenize(search).find(value => value.length >= 4);
+            const brandWords = token ? await suggestionsModel.brandValues(token.slice(0, 2), countryId).catch(() => []) : [];
+            const label = smart.correction(search, categoryTree, brandWords);
+            if (label) {
+                const corrected = new URLSearchParams(query);
+                corrected.set('search', label);
+                correction = { label, href:searchAction + '?' + corrected };
+            }
+        }
+        const chips = buildChips({ query, searchAction, category, selectedCategory, filters, countries:res.locals.countries });
         const pageUrl = page => {
             if (isCleanCategory) return seo.pagedPath(searchAction, page);
             const params = new URLSearchParams(query);
@@ -107,10 +188,15 @@ async function searchPage(req, res) {
         }
 
         res.status(filterError ? 400 : 200).render('pages/search', {
+            cardCategory: await cardCategories(categoryTree),
             ...filters,
             category,
+            correction,
+            chips,
+            parentCategory: parent?.is_active ? parent : null,
+            categoryCounts: !isFavoritesPage ? await categoryModel.listingCounts(categoryTree, { countryId }) : new Map(),
             categoryLink,
-            listingPath: seo.listingPath,
+            listingPath: listing => res.locals.localPath(seo.listingPath(listing)),
             isFavoritesPage,
             saveFields: !isFavoritesPage && !filterError ? searchFilters.params(filters) : null,
             editingSearch,
@@ -119,6 +205,7 @@ async function searchPage(req, res) {
             minPriceInput: typeof req.query.min_price === 'string' ? req.query.min_price : '',
             maxPriceInput: typeof req.query.max_price === 'string' ? req.query.max_price : '',
             categories,
+            categoryLabel: item => categoryModel.getCategoryAncestors(item, byId).filter(node => node.is_active).map(node => node.name).join(' / '),
             attributeGroups,
             attributeQuery,
             currencies,
@@ -134,4 +221,31 @@ async function searchPage(req, res) {
     }
 }
 
-module.exports = { searchPage };
+function buildChips({ query, searchAction, category, selectedCategory, filters, countries }) {
+    const { countryId, cityId, cityName, currency, minPrice, maxPrice, search } = filters;
+    const attrKeys = [...new Set([...query.keys()].filter(key => key.startsWith('attr_')))];
+    const entries = [
+        countryId !== null && ['Страна: ' + countries.find(item => Number(item.id) === countryId)?.name, ['country_id','city_id']],
+        cityId !== null && ['Город: ' + cityName, ['city_id']],
+        selectedCategory && ['Категория: ' + selectedCategory.name, ['category_id',...attrKeys]],
+        currency && ['Валюта: ' + currency, ['currency','min_price','max_price']],
+        minPrice !== null && ['От ' + minPrice + ' ' + currency, ['min_price']],
+        maxPrice !== null && ['До ' + maxPrice + ' ' + currency, ['max_price']],
+        ...(filters.attributeFilters || []).map(constraint => {
+            const key = 'attr_' + constraint.key;
+            return [attributes.labels([constraint])[0], [key,key + '_min',key + '_max']];
+        })
+    ].filter(Boolean);
+    const href = (params, path = searchAction) => path + (params.size ? '?' + params : '');
+    return {
+        items: entries.map(([label, keys]) => {
+            const remaining = new URLSearchParams(query);
+            keys.forEach(key => remaining.delete(key));
+            if (keys.includes('currency') && remaining.get('sort')?.startsWith('price_')) remaining.delete('sort');
+            return { label, href:href(remaining, category && keys.includes('category_id') ? '/search' : searchAction) };
+        }),
+        reset: href(new URLSearchParams(search ? { search } : {}), category ? '/search' : searchAction)
+    };
+}
+
+module.exports = { searchPage, suggestions };

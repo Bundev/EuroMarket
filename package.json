@@ -5,6 +5,7 @@
   "main": "index.js",
   "scripts": {
     "test": "node tests/run.js",
+    "test:i18n": "node tests/i18n-audit.js",
     "start": "node index.js",
     "dev": "nodemon index.js"
   },

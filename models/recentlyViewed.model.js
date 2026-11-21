@@ -47,11 +47,11 @@ async function hasEntries(userId) {
 
 async function preview(userId, excludedListingId = null) {
     const [rows] = await db.execute(
-        `SELECT recent.id,recent.title,recent.price,recent.currency,
+        `SELECT recent.id,recent.title,recent.price,recent.currency,recent.category_id,
                 (SELECT li.image_path FROM listing_images li WHERE li.listing_id=recent.id
                  ORDER BY li.sort_order, li.id LIMIT 1) AS main_image
          FROM (
-             SELECT l.id,l.title,l.price,l.currency,v.id AS view_id
+             SELECT l.id,l.title,l.price,l.currency,l.category_id,v.id AS view_id
              FROM recently_viewed v JOIN listings l ON l.id=v.listing_id
              JOIN users seller ON seller.id=l.user_id AND seller.status='active'
              WHERE v.user_id=? AND l.status='active' AND (l.expires_at IS NULL OR l.expires_at>UTC_TIMESTAMP(3)) AND l.moderation_locked=0

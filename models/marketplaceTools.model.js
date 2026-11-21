@@ -7,7 +7,7 @@ const listingMetrics = `l.views,
     (SELECT COUNT(*) FROM favorites f WHERE f.listing_id=l.id) AS favorites,
     (SELECT COUNT(*) FROM conversations c WHERE c.listing_id=l.id) AS contacts`;
 
-async function comparison(ids) {
+async function comparison(ids, presentation) {
     if (!ids.length) return [];
     const [rows] = await db.execute(
         `SELECT l.id,l.title,l.item_condition,l.price,l.currency,c.id AS category_id,c.name AS category,
@@ -18,7 +18,7 @@ async function comparison(ids) {
          LEFT JOIN cities ci ON ci.id=l.city_id
          WHERE l.status='active' AND (l.expires_at IS NULL OR l.expires_at>UTC_TIMESTAMP(3)) AND l.moderation_locked=0 AND l.id IN (${ids.map(() => '?').join(',')})`, ids);
     const values = await attributes.load(rows.map(row => row.id), db, true);
-    const byId = new Map(rows.map(row => [row.id, { ...row, characteristics: attributes.formatted(values.get(row.id), row.item_condition) }]));
+    const byId = new Map(rows.map(row => [row.id, { ...row, characteristics: attributes.formatted(values.get(row.id), row.item_condition,presentation) }]));
     return ids.map(id => byId.get(id)).filter(Boolean);
 }
 

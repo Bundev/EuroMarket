@@ -35,6 +35,7 @@ async function run() {
         const country = (await db.query("SELECT id FROM countries WHERE code='DE'"))[0][0]?.id || (await db.query("INSERT INTO countries(code,name,currency,language) VALUES ('DE','Germany','EUR','de')"))[0].insertId;
         const category = (await db.execute("INSERT INTO categories(slug,name) VALUES (?,'Toast fixture')", ['toast-' + stamp]))[0].insertId;
         const app = express(); app.set('view engine', 'ejs'); app.set('views', path.resolve(__dirname, '../views'));
+        app.set('trust proxy', 'loopback');
         app.use(express.json()); app.use(express.urlencoded({ extended: false }));
         app.use(require('../middleware/toasts'));
         app.use(session({ name: 'euromarket.sid', secret: crypto.randomBytes(32).toString('hex'), resave: false, saveUninitialized: false }));
@@ -42,17 +43,22 @@ async function run() {
         app.use(require('../middleware/publicAssets')); app.use(require('../middleware/pageContext'));
         app.post('/test-escaped', (req, res) => res.status(400).send('<img src=x onerror="alert(1)">'));
         app.post('/test-json-error', (req, res) => res.set('Retry-After', '7').status(429).json({ error: 'Повторите попытку позже.' }));
-        for (const route of ['home', 'auth', 'profile', 'listing', 'search', 'favorite', 'message', 'notification', 'admin']) app.use(require('../routes/' + route + '.routes'));
+        for (const route of ['locale', 'home', 'auth', 'profile', 'listing', 'search', 'favorite', 'message', 'notification', 'admin']) app.use(require('../routes/' + route + '.routes'));
         server = await new Promise(resolve => { const value = app.listen(0, '127.0.0.1', () => resolve(value)); });
         const base = 'http://127.0.0.1:' + server.address().port;
         const seeds = html => [...html.matchAll(/data-toast-id="([^"]+)" data-toast-type="([^"]+)">([^<]*)<\/span>/g)].map(match => ({ id: match[1], type: match[2], text: match[3] }));
         async function request(user, url, body, expected = 200, json = false) {
             if (body !== undefined && ['/login','/register'].includes(url) && !user.token) await request(user, '/login');
-            const response = await fetch(base + url, { method: body === undefined ? 'GET' : 'POST', redirect: 'manual', headers: { cookie: user.cookie, ...(body instanceof FormData ? (json ? { Accept: 'application/json' } : {}) : { 'Content-Type': json ? 'application/json' : 'application/x-www-form-urlencoded' }), 'X-CSRF-Token': user.token },
+            const response = await fetch(base + url, { method: body === undefined ? 'GET' : 'POST', redirect: 'manual', headers: { cookie: user.cookie, ...(user.source ? { 'X-Forwarded-For': user.source } : {}), ...(body instanceof FormData ? (json ? { Accept: 'application/json' } : {}) : { 'Content-Type': json ? 'application/json' : 'application/x-www-form-urlencoded' }), 'X-CSRF-Token': user.token },
                 ...(body === undefined ? {} : { body: body instanceof FormData ? body : json ? JSON.stringify(body) : new URLSearchParams(body) }) });
             const text = await response.text();
-            assert.equal(response.status, expected, url + ': ' + text);
-            if (response.headers.get('set-cookie')) user.cookie = response.headers.get('set-cookie').split(';')[0];
+            assert.equal(response.status, expected, url + ': ' + (seeds(text)[0]?.text || text.slice(0, 250)));
+            const cookies = new Map(user.cookie.split('; ').filter(Boolean).map(pair => [pair.split('=')[0], pair]));
+            for (const header of response.headers.getSetCookie()) {
+                const pair = header.split(';')[0];
+                cookies.set(pair.split('=')[0], pair);
+            }
+            user.cookie = [...cookies.values()].join('; ');
             const token = text.match(/name="favorites-csrf-token" content="([a-f0-9]{64})"/); if (token) user.token = token[1];
             return { response, text, toasts: seeds(text) };
         }
@@ -215,6 +221,91 @@ async function run() {
         const jsonError = await request(guest, '/test-json-error', {}, 429, true);
         assert.match(jsonError.response.headers.get('content-type'), /application\/json/); assert.equal(JSON.parse(jsonError.text).error, 'Повторите попытку позже.');
         checks.push('inline form errors retained; HTML/JSON content types and statuses preserved');
+        const i18n = require('../services/i18n');
+        const { escapeXML } = require('ejs');
+        for (const [index, language] of i18n.keys.entries()) {
+            const actor = { cookie: '', token: '', source: '192.0.2.' + (index + 1) };
+            const translated = key => i18n.translate(language, key);
+            const localizedError = async (url, body, status, key) => {
+                const result = await request(actor, url, body, status);
+                assert.equal(result.response.headers.get('content-language'), language, url);
+                assert.equal(result.toasts[0]?.text, escapeXML(translated(key)), url);
+            };
+            const account = { name: 'Locale fixture', email: language + '-' + stamp + '@example.invalid', password };
+            await request(actor, '/login');
+            await request(actor, '/locale', { language, return_to: '/login' }, 303);
+            await localizedError('/register', { ...account, email: 'invalid-' + language }, 400, 'authRegisterInvalid');
+            await localizedError('/register', { ...account, name: '' }, 400, 'authRegisterInvalid');
+            await request(actor, '/register', account, 303);
+            await once(actor, '/login', escapeXML(translated('authRegistrationAccepted')));
+            await localizedError('/login', { email: account.email, password: 'incorrect' }, 401, 'authInvalid');
+            await localizedError('/login', { email: '', password: '' }, 401, 'authInvalid');
+            const login = await request(actor, '/login', { email: account.email, password }, 302);
+            assert.equal(login.response.headers.get('location'), '/');
+            const profile = await once(actor, '/profile', escapeXML(translated('authSignedIn')));
+            assert.equal(profile.response.headers.get('content-language'), language);
+            await localizedError('/profile', { name: '' }, 400, 'profileNameLength');
+            await localizedError('/profile/phone', { phone: 'invalid' }, 400, 'profilePhoneFormat');
+            await request(actor, '/profile', { name: 'Updated locale fixture' }, 303);
+            await once(actor, '/profile', escapeXML(translated('profileNameSaved')));
+            const draft = { title: 'Locale draft ' + language, description: 'Fixture', price: 10, country_id: country, category_id: category };
+            await localizedError('/listings', { ...draft, title: '' }, 400, 'listingCheckFields');
+            await localizedError('/listings', { ...draft, delivery: '{' }, 400, 'deliveryConditionsInvalid');
+            await request(actor, '/listings', draft, 302);
+            await once(actor, '/my-listings', escapeXML(translated('listingCreated')));
+            const [[created]] = await db.execute('SELECT id,user_id,status FROM listings WHERE title=?', [draft.title]);
+            assert.equal(created.status, 'draft');
+            await request(actor, '/listings/' + created.id + '/edit', { ...draft, price: 12 }, 302);
+            await once(actor, '/listings/' + created.id, escapeXML(translated('listingSaved')));
+            const [[edited]] = await db.execute('SELECT price FROM listings WHERE id=?', [created.id]);
+            assert.equal(Number(edited.price), 12);
+            const filtered = await request(actor, '/search?search=Locale&currency=EUR&min_price=2');
+            assert.equal(filtered.response.headers.get('content-language'), language);
+            assert.ok(filtered.text.includes('<option value="EUR" selected>EUR</option>'));
+            assert.match(filtered.text, /name="min_price"[^>]*value="2"/);
+            const reset = await request(actor, '/search');
+            assert.equal(reset.response.headers.get('content-language'), language);
+            assert.match(reset.text, /name="min_price"[^>]*value=""/);
+            const [insert] = await db.execute(
+                "INSERT INTO notifications(user_id,event_key,type,text,link) VALUES (?,?,'deal',?,'/my-listings')",
+                [created.user_id,'locale:' + stamp + ':' + language,i18n.translate('ru','listingApprovedPublished')]
+            );
+            const expiryTitle = '<i>Locale fixture</i>';
+            const [expiry] = await db.execute(
+                "INSERT INTO notifications(user_id,event_key,type,text,link) VALUES (?,?,'listing_status',?,'/my-listings')",
+                [created.user_id,'expiry:' + stamp + ':' + language, 'Срок публикации скоро истечёт: ' + expiryTitle]
+            );
+            const expectedExpiry = i18n.translate(language, 'listingExpiringSoon', { title: expiryTitle });
+            const translatedEvents = new Map();
+            for (const event of [
+                { name: 'purchase', type: 'deal', text: 'Новый запрос на покупку «' + expiryTitle + '» · 10.00 EUR',
+                    expected: i18n.translate(language, 'purchaseRequestNotification', { title: expiryTitle, price: '10.00', currency: 'EUR' }) },
+                { name: 'dispute', type: 'deal', text: 'Открыт спор по сделке №123',
+                    expected: translated('disputeOpenedNotice') + ' №123' },
+                { name: 'offer', type: 'listing_status', text: 'Новое предложение цены · 10.00 EUR',
+                    expected: translated('newOfferNotice') + ' · 10.00 EUR' }
+            ]) {
+                const [notice] = await db.execute(
+                    "INSERT INTO notifications(user_id,event_key,type,text,link) VALUES (?,?,?,?,'/my-listings')",
+                    [created.user_id, event.name + ':' + stamp + ':' + language, event.type, event.text]
+                );
+                translatedEvents.set(Number(notice.insertId), event.expected);
+            }
+            const notices = JSON.parse((await request(actor, '/api/notifications')).text);
+            assert.equal(notices.items.find(item => Number(item.id) === insert.insertId)?.text, translated('listingApprovedPublished'));
+            assert.equal(notices.items.find(item => Number(item.id) === expiry.insertId)?.text, expectedExpiry);
+            const notificationsPage = (await request(actor, '/notifications')).text;
+            assert.ok(notificationsPage.includes(escapeXML(translated('listingApprovedPublished'))));
+            assert.ok(notificationsPage.includes(escapeXML(expectedExpiry)));
+            assert.ok(!notificationsPage.includes(expiryTitle));
+            for (const [id, expected] of translatedEvents) {
+                assert.equal(notices.items.find(item => Number(item.id) === id)?.text, expected);
+                assert.ok(notificationsPage.includes(escapeXML(expected)));
+            }
+            const marked = await request(actor, '/api/notifications/' + insert.insertId + '/read', {}, 200, true);
+            assert.equal(JSON.parse(marked.text).unread, notices.unread - 1);
+        }
+        checks.push('eight locales: registration, login, profile, drafts, search, notification delivery and read');
         let limited;
         for (let i = 0; i <= 120; i++) {
             const response = await fetch(base + '/login', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', cookie: guest.cookie, 'X-CSRF-Token': guest.token }, body: 'email=&password=' });

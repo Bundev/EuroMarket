@@ -5,6 +5,9 @@ const reviews = require('../controllers/review.controller');
 const listingModeration = require('../controllers/listingModeration.controller');
 const disputes = require('../controllers/dispute.controller');
 const trust = require('../controllers/sellerTrust.controller');
+const delivery = require('../controllers/deliveryCarrier.controller');
+const categories = require('../controllers/adminCategory.controller');
+const translations = require('../controllers/translation.controller');
 const requireAdmin = require('../middleware/admin');
 const requireAuth = require('../middleware/auth');
 const csrf = require('../middleware/contactCsrf');
@@ -12,9 +15,9 @@ const { createPhoneLimiter } = require('../middleware/phoneRateLimit');
 const handle = fn => async (req, res, next) => {
     try { await fn(req, res, next); }
     catch (error) {
-        if ([400, 403, 404, 409].includes(error.status)) return res.status(error.status).send(error.message);
+        if ([400, 403, 404, 409].includes(error.status)) return res.status(error.status).send(res.locals.uiText?.(error.message) ?? error.message);
         if (['ER_LOCK_DEADLOCK','ER_LOCK_WAIT_TIMEOUT','ER_CHECKREAD'].includes(error.code)) {
-            return res.status(409).send('Данные изменились. Обновите страницу и повторите проверку.');
+            return res.status(409).send(res.locals.tr?.('dataChangedReviewAgain') ?? 'Данные изменились. Обновите страницу и повторите проверку.');
         }
         logError('Ошибка модерации:', error);
         res.status(500).send('Не удалось выполнить действие. Обновите страницу и повторите попытку.');
@@ -22,6 +25,14 @@ const handle = fn => async (req, res, next) => {
 };
 router.use('/admin', (req, res, next) => req.method === 'POST' ? csrf(req, res, next) : next(), requireAdmin);
 router.get('/admin', handle(controller.page));
+router.get('/admin/translations', handle(translations.page));
+router.post('/admin/translations', handle(translations.save));
+router.get('/admin/categories', handle(categories.list));
+router.get(['/admin/categories/new','/admin/categories/:id'], handle(categories.editor));
+router.post(['/admin/categories','/admin/categories/:id'], handle(categories.save));
+router.get('/admin/delivery', handle(delivery.index));
+router.get(['/admin/delivery/new','/admin/delivery/:id'], handle(delivery.editor));
+router.post(['/admin/delivery','/admin/delivery/:id'], createPhoneLimiter({ limit: 30, keyFor: req => String(req.session.user.id) }), handle(delivery.save));
 router.get('/admin/users/:id', handle(controller.user));
 router.get('/admin/moderation', handle(listingModeration.queue));
 router.post('/admin/moderation/:id', handle(listingModeration.decide));

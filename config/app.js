@@ -17,9 +17,11 @@ module.exports = function createApp({ settings, trustedProxies, sessionMiddlewar
     app.use(express.json());
     app.use(require('../middleware/toasts'));
     app.use(sessionMiddleware);
+    app.use(require('../middleware/locale').route);
     app.use('/uploads/listings', require('../services/listingImages').serve);
     app.use(require('../middleware/authProtection'));
     app.use(require('../middleware/pageContext'));
+    app.use(require('../routes/locale.routes'));
 
     app.use(require('../routes/home.routes'));
     app.use(require('../routes/auth.routes'));

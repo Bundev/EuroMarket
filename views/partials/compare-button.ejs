@@ -3,5 +3,5 @@
          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M4 7h16m-4-4 4 4-4 4M20 17H4m4-4-4 4 4 4"/>
     </svg>
-    <span data-compare-label>Сравнить</span>
+    <span data-compare-label><%= typeof tr === 'function' ? tr('compareAction') : "Сравнить" %></span>
 </button>

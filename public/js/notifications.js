@@ -1,4 +1,5 @@
 (() => {
+    const ui = window.EuroMarketText ?? (value => value);
     const dropdown = document.querySelector('.header-notifications');
     const latest = document.querySelector('[data-notification-latest]');
     const token = document.querySelector('meta[name="favorites-csrf-token"]').content;
@@ -22,20 +23,22 @@
             ...(body === undefined ? {} : { body: JSON.stringify(body) })
         });
         const data = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(data.error || (response.status === 401 ? 'Войдите в аккаунт, чтобы открыть уведомления.' : 'Не удалось обновить уведомления.'));
+        if (!response.ok) throw new Error(data.error || ui(response.status === 401
+            ? 'Войдите в аккаунт, чтобы открыть уведомления.'
+            : 'Не удалось обновить уведомления.'));
         return data;
     }
     async function load() {
         if (loading) return;
         loading = true;
         const version = revision;
-        error('Загрузка…');
+        error(ui('Загрузка…'));
         try {
             const data = await api('/api/notifications');
             if (version !== revision) return;
             counter(data.unread);
             latest.replaceChildren();
-            if (!data.items.length) latest.textContent = 'Уведомлений пока нет.';
+            if (!data.items.length) latest.textContent = (window.EuroMarketText?.("Уведомлений пока нет.") ?? "Уведомлений пока нет.");
             data.items.forEach(item => {
                 const row = document.createElement('article');
                 row.className = 'notification-item' + (item.read_at ? '' : ' notification-unread');
@@ -46,14 +49,14 @@
                 link.textContent = item.text;
                 const date = document.createElement('div');
                 date.className = 'small text-muted';
-                date.textContent = new Date(item.created_at).toLocaleString('ru-RU');
+                date.textContent = new Date(item.created_at).toLocaleString(document.documentElement.lang || 'ru');
                 row.append(link, date);
                 if (!item.read_at) {
                     const button = document.createElement('button');
                     button.type = 'button';
                     button.className = 'btn btn-sm btn-link';
                     button.dataset.notificationRead = item.id;
-                    button.textContent = 'Отметить прочитанным';
+                    button.textContent = (window.EuroMarketText?.("Отметить прочитанным") ?? "Отметить прочитанным");
                     row.append(button);
                 }
                 latest.append(row);

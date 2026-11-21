@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="<%= typeof contentLocale === 'undefined' ? 'ru' : contentLocale.language %>">
 <head>
-    <%- include('../partials/head', { pageTitle: 'Рекомендации' }) %>
+    <%- include('../partials/head', { pageTitle: (typeof tr === 'function' ? tr('recommendations') : 'Рекомендации') }) %>
     <script src="/js/listing-view.js"></script>
 </head>
 <body>
@@ -11,25 +11,25 @@
     <% if (user) { %><%- include('../partials/account-nav', { activeAccountPage: '/recommendations' }) %><% } %>
     <main class="account-content">
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-            <h1 class="h3 mb-0">Рекомендации</h1>
+            <h1 class="h3 mb-0"><%= typeof tr === 'function' ? tr('recommendations') : 'Рекомендации' %></h1>
             <% if (listings.length) { %><%- include('../partials/listing-view-toggle') %><% } %>
         </div>
-        <p class="text-muted"><%= selectedCountryInfo?.name || 'Все страны' %> · Объявлений: <%= total %></p>
+        <p class="text-muted"><%= selectedCountryInfo?.name || 'Все страны' %> <%= typeof tr === 'function' ? tr('recommendationListingsCount') : "· Объявлений:" %> <%= total %></p>
         <% if (listings.length) { %>
             <form method="get" action="/recommendations" class="d-flex flex-wrap align-items-end gap-2 mb-3">
-                <div><label for="recommend-sort" class="form-label">Сортировка</label>
+                <div><label for="recommend-sort" class="form-label"><%= typeof tr === 'function' ? tr('sort') : 'Сортировка' %></label>
                     <select class="form-select" id="recommend-sort" name="sort">
-                        <option value="relevance" <%= sort === 'relevance' ? 'selected' : '' %>>По релевантности</option>
-                        <option value="newest" <%= sort === 'newest' ? 'selected' : '' %>>По новизне</option>
+                        <option value="relevance" <%= sort === 'relevance' ? 'selected' : '' %>><%= typeof tr === 'function' ? tr('relevance') : 'По релевантности' %></option>
+                        <option value="newest" <%= sort === 'newest' ? 'selected' : '' %>><%= typeof tr === 'function' ? tr('sortByNewest') : 'По новизне' %></option>
                     </select>
                 </div>
-                <button class="btn btn-outline-primary" type="submit">Применить</button>
+                <button class="btn btn-outline-primary" type="submit"><%= typeof tr === 'function' ? tr('apply') : 'Применить' %></button>
             </form>
             <div class="search-results-list">
                 <% for (const listing of listings) { %><%- include('../partials/search-listing-card', { listing }) %><% } %>
             </div>
             <%- include('../partials/account-pagination', { page, totalPages, linkTo }) %>
-        <% } else { %><p>Пока нет подходящих объявлений.</p><% } %>
+        <% } else { %><p><%= typeof tr === 'function' ? tr('noMatchingListings') : 'Пока нет подходящих объявлений.' %></p><% } %>
     </main>
 </div>
 </body>

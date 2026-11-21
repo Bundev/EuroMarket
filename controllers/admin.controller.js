@@ -3,6 +3,7 @@ const model = require('../models/admin.model');
 const categoryModel = require('../models/category.model');
 const reasons = require('../config/reportReasons');
 const { flash } = require('../middleware/toasts');
+const cardCategories = require('../services/cardCategories');
 
 function id(value) {
     if (typeof value !== 'string' || !/^[1-9]\d*$/.test(value)) return null;
@@ -10,7 +11,7 @@ function id(value) {
     return Number.isSafeInteger(n) && n <= 4294967295 ? n : null;
 }
 function text(value, max) { return typeof value === 'string' ? value.trim().slice(0, max) : ''; }
-function invalid(res) { return res.status(400).send('Проверьте параметры запроса.'); }
+function invalid(res) { return res.status(400).send((res.locals.tr?.('checkRequestParameters') ?? 'Проверьте параметры запроса.')); }
 
 async function page(req, res) {
     const section = req.params.section || 'dashboard';
@@ -27,7 +28,9 @@ async function page(req, res) {
         if ((status && !['draft','active','sold','archived','pending_review','rejected'].includes(status)) || (country && !id(country)) || (category && !id(category))) return invalid(res);
         const filters = { status, country, category, search: text(req.query.search, 100) };
         for (const [key, value] of Object.entries(filters)) query.set(key, value);
-        data = { ...await model.listings(filters, page), filters, categories: await categoryModel.getAllCategories() };
+        const tree = await categoryModel.getAllCategories({ includeInactive: true });
+        data = { ...await model.listings(filters, page), filters, categories: tree.filter(item => item.is_active),
+            cardCategory: await cardCategories(tree) };
     } else if (section === 'reports') {
         const status = text(req.query.status, 20);
         if (status && !['open','accepted','rejected'].includes(status)) return invalid(res);
@@ -42,7 +45,7 @@ async function page(req, res) {
 
 async function user(req, res) {
     const userId = id(req.params.id), row = userId && await model.user(userId);
-    if (!row) return res.status(404).send('Пользователь не найден.');
+    if (!row) return res.status(404).send((res.locals.tr?.('adminUserNotFound') ?? 'Пользователь не найден.'));
     res.render('admin/user', { profile: row, requestKey: crypto.randomUUID() });
 }
 
@@ -73,7 +76,7 @@ async function report(req, res) {
     const listing = id(req.params.id), reason = req.body?.reason, comment = req.body?.comment ?? '';
     if (!listing || typeof reason !== 'string' || !Object.hasOwn(reasons, reason) || typeof comment !== 'string' || comment.trim().length > 1000) return invalid(res);
     const created = await model.createReport(req.session.user.id, listing, reason, comment.trim());
-    if (!created) return res.status(404).send('Объявление недоступно или принадлежит вам.');
+    if (!created) return res.status(404).send((res.locals.tr?.('listingReportUnavailable') ?? "Объявление недоступно или принадлежит вам."));
     flash(req, 'success', 'Жалоба передана на рассмотрение.');
     res.redirect(303, '/listings/' + listing);
 }

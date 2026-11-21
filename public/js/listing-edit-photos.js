@@ -36,7 +36,7 @@
         for (const file of selected) {
             if (!allowedTypes.includes(file.type) ||
                 file.size > maxSize) {
-                window.EuroMarketToast.show('Разрешены JPG, PNG, WebP до 5 МБ', 'warning');
+                window.EuroMarketToast.show((window.EuroMarketText?.("Разрешены JPG, PNG, WebP до 5 МБ") ?? "Разрешены JPG, PNG, WebP до 5 МБ"), 'warning');
                 return;
             }
         }
@@ -105,7 +105,7 @@
     if (maxFiles === 0) {
         zone.style.display = 'none';
         button.disabled = true;
-        count.textContent = 'Достигнут лимит: 10 фото';
+        count.textContent = (window.EuroMarketText?.("Достигнут лимит: 10 фото") ?? "Достигнут лимит: 10 фото");
     }
 
     window.addEventListener('pagehide', clearPreview);

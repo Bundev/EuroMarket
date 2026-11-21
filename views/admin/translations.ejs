@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="<%= contentLocale.language %>">
+<head><%- include('../partials/head',{pageTitle:(typeof tr === 'function' ? tr('translations') : 'Переводы')}) %></head>
+<body>
+<%- include('../partials/toasts') %>
+<%- include('../partials/header') %>
+<main class="container py-4">
+    <%- include('nav',{section:'translations'}) %>
+    <h1 class="h3"><%= typeof tr === 'function' ? tr('translations') : 'Переводы' %></h1>
+    <%- include('./translation-nav') %>
+    <form method="get" class="card card-body mb-3">
+        <input type="hidden" name="kind" value="<%= kind %>">
+        <label for="translation-id" class="form-label"><%= kind === 'listing' ? tr('listingIdentifier') : 'Категория' %></label>
+        <% if (kind === 'listing') { %><input class="form-control" id="translation-id" name="id" inputmode="numeric" value="<%= id || '' %>" required>
+        <% } else { %><select class="form-select" id="translation-id" name="id" required>
+            <% for (const item of categories) { %><option value="<%= item.id %>" <%= id === item.id ? 'selected' : '' %>><%= item.name %> · <%= item.id %></option><% } %>
+        </select><% } %>
+        <label for="translation-language" class="form-label mt-2"><%= tr('language') %></label>
+        <select class="form-select" id="translation-language" name="language">
+            <% for (const [code,label] of Object.entries(languages)) { %><option value="<%= code %>" <%= language === code ? 'selected' : '' %>><%= label %></option><% } %>
+        </select>
+        <button class="btn btn-outline-primary align-self-start mt-3"><%= typeof tr === 'function' ? tr('open') : 'Открыть' %></button>
+    </form>
+    <% if (source) { %>
+        <section class="card card-body mb-3"><h2 class="h5"><%= source.name %></h2><p class="text-break"><%= source.description %></p>
+            <small><%= current ? current.status || tr('translationExists') : tr('translationMissing') %></small>
+        </section>
+        <form method="post" class="card card-body" action="/admin/translations">
+            <input type="hidden" name="_csrf" value="<%= favoritesCsrfToken %>">
+            <input type="hidden" name="kind" value="<%= kind %>"><input type="hidden" name="id" value="<%= id %>">
+            <input type="hidden" name="language" value="<%= language %>"><input type="hidden" name="request_key" value="<%= key %>">
+            <input type="hidden" name="source_hash" value="<%= hash %>">
+            <label for="translation-name" class="form-label"><%= typeof tr === 'function' ? tr('listingTitle') : 'Название' %></label>
+            <input class="form-control" id="translation-name" name="name" value="<%= current?.name || '' %>" maxlength="<%= kind === 'listing' ? 200 : 150 %>">
+            <label for="translation-description" class="form-label mt-2"><%= typeof tr === 'function' ? tr('description') : 'Описание' %></label>
+            <textarea class="form-control" id="translation-description" name="description" rows="5"><%= current?.description || '' %></textarea>
+            <% if (kind === 'category') { %>
+                <label for="translation-seo-title" class="form-label mt-2">SEO title</label><input class="form-control" id="translation-seo-title" name="seo_title" maxlength="160" value="<%= current?.seo_title || '' %>">
+                <label for="translation-seo-description" class="form-label mt-2">SEO description</label><textarea class="form-control" id="translation-seo-description" name="seo_description" maxlength="255"><%= current?.seo_description || '' %></textarea>
+            <% } else { %>
+                <label for="translation-status" class="form-label mt-2"><%= typeof tr === 'function' ? tr('status') : 'Статус' %></label><select class="form-select" id="translation-status" name="status">
+                    <% for (const status of ['ready','pending','failed']) { %><option <%= current?.status === status ? 'selected' : '' %>><%= status %></option><% } %></select>
+                <label for="translation-source" class="form-label mt-2"><%= typeof tr === 'function' ? tr('sourceLanguage') : "Язык оригинала" %></label><select class="form-select" id="translation-source" name="source_locale"><option value=""><%= typeof tr === 'function' ? tr('detectLanguage') : "Определить, если возможно" %></option>
+                    <% for (const [code,label] of Object.entries(languages)) { %><option value="<%= code %>" <%= current?.source_locale === code ? 'selected' : '' %>><%= label %></option><% } %></select>
+            <% } %>
+            <button class="btn btn-primary align-self-start mt-3"><%= typeof tr === 'function' ? tr('save') : 'Сохранить' %></button>
+        </form>
+    <% } %>
+</main>
+</body></html>

@@ -1,4 +1,5 @@
 (() => {
+    const ui = window.EuroMarketText ?? (value => value);
     const token = document.querySelector('meta[name="favorites-csrf-token"]')?.content;
     document.querySelectorAll('[data-follow-seller]').forEach(button => {
         button.addEventListener('click', async () => {
@@ -11,14 +12,14 @@
                 });
                 const result = await response.json();
                 if (!response.ok) {
-                    window.EuroMarketToast.show(result.error || 'Не удалось изменить подписку.', 'error', {
+                    window.EuroMarketToast.show(result.error || ui('Не удалось изменить подписку.'), 'error', {
                         action: response.status === 401 ? { href: '/login' } : undefined
                     });
                     return;
                 }
                 button.setAttribute('aria-pressed', String(result.following));
                 button.textContent = result.following ? button.dataset.followingLabel : button.dataset.followLabel;
-                button.title = result.following ? 'Отписаться от продавца' : 'Подписаться на продавца';
+                button.title = result.following ? ui('Отписаться от продавца') : ui('Подписаться на продавца');
                 button.classList.toggle('btn-primary', !result.following);
                 button.classList.toggle('btn-outline-primary', result.following);
                 const count = document.querySelector('[data-follower-count]');
@@ -33,7 +34,7 @@
                 }
                 window.EuroMarketToast.show(result.following ? 'Подписка оформлена' : 'Подписка отменена', 'success');
             } catch {
-                window.EuroMarketToast.show('Не удалось изменить подписку. Повторите попытку.', 'error');
+                window.EuroMarketToast.show(ui('Не удалось изменить подписку. Повторите попытку.'), 'error');
             } finally {
                 button.disabled = false;
             }

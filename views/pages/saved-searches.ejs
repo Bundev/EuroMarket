@@ -1,26 +1,26 @@
 <!DOCTYPE html>
-<html lang="ru">
-<head><%- include('../partials/head', { pageTitle: 'Сохранённые поиски' }) %></head>
+<html lang="<%= typeof contentLocale === 'undefined' ? 'ru' : contentLocale.language %>">
+<head><%- include('../partials/head', { pageTitle: (typeof tr === 'function' ? tr('savedSearches') : 'Сохранённые поиски') }) %></head>
 <body>
 <%- include('../partials/toasts') %>
 <%- include('../partials/header') %>
 <div class="container py-4 account-layout">
     <%- include('../partials/account-nav', { activeAccountPage: '/saved-searches' }) %>
     <main class="account-content">
-        <h1 class="h3 mb-3">Сохранённые поиски</h1>
+        <h1 class="h3 mb-3"><%= typeof tr === 'function' ? tr('savedSearches') : 'Сохранённые поиски' %></h1>
         <% if (!searches) { %>
             <form class="card card-body" method="post" action="/saved-searches">
-                <h2 class="h5">Сохранить поиск</h2>
-                <p><a href="<%= pendingUrl %>">Посмотреть выбранные фильтры</a></p>
+                <h2 class="h5"><%= typeof tr === 'function' ? tr('saveSearch') : 'Сохранить поиск' %></h2>
+                <p><a href="<%= pendingUrl %>"><%= typeof tr === 'function' ? tr('viewSelectedFilters') : "Посмотреть выбранные фильтры" %></a></p>
                 <input type="hidden" name="_csrf" value="<%= favoritesCsrfToken %>">
                 <%- include('../partials/saved-search-fields', { fields: pendingFields }) %>
-                <label class="form-label" for="pending-search-name">Название поиска</label>
+                <label class="form-label" for="pending-search-name"><%= typeof tr === 'function' ? tr('searchName') : 'Название поиска' %></label>
                 <input class="form-control mb-3" id="pending-search-name" name="name" value="<%= pendingName %>" maxlength="100" required>
-                <div><button class="btn btn-primary" type="submit">Сохранить поиск</button></div>
+                <div><button class="btn btn-primary" type="submit"><%= typeof tr === 'function' ? tr('saveSearch') : 'Сохранить поиск' %></button></div>
             </form>
         <% } else if (!searches.length) { %>
-            <p>Выберите фильтры в каталоге и сохраните поиск.</p>
-            <a class="btn btn-primary" href="/search">Открыть поиск</a>
+            <p><%= typeof tr === 'function' ? tr('saveSearchHint') : "Выберите фильтры в каталоге и сохраните поиск." %></p>
+            <a class="btn btn-primary" href="/search"><%= typeof tr === 'function' ? tr('openSearch') : 'Открыть поиск' %></a>
         <% } else { %>
             <% for (const search of searches) {
                 const location = [search.countryName, search.cityName].filter(Boolean).join(', ');
@@ -30,26 +30,26 @@
             %>
                 <article class="card card-body mb-3" aria-labelledby="saved-title-<%= search.id %>">
                     <h2 class="h5" id="saved-title-<%= search.id %>"><%= search.name %></h2>
-                    <p class="text-muted"><%= filters.length ? filters.join(' · ') : 'Все объявления' %></p>
+                    <p class="text-muted"><%= filters.length ? filters.join(' · ') : tr('allListings') %></p>
                     <% if (search.attributeLabels.length) { %>
                         <ul class="list-unstyled d-flex flex-wrap gap-2">
                             <% for (const label of search.attributeLabels) { %><li class="badge text-bg-light text-break text-wrap"><%= label %></li><% } %>
                         </ul>
                     <% } %>
-                    <% if (search.stale) { %><p class="text-danger">Условия устарели. Обновите их, чтобы возобновить подбор.</p><% } %>
-                    <p class="d-flex flex-wrap gap-3"><a href="/saved-searches/<%= search.id %>/open">Открыть поиск</a>
-                        <a href="/saved-searches/<%= search.id %>/open?edit=1">Изменить условия</a></p>
+                    <% if (search.stale) { %><p class="text-danger"><%= typeof tr === 'function' ? tr('searchCriteriaOutdated') : "Условия устарели. Обновите их, чтобы возобновить подбор." %></p><% } %>
+                    <p class="d-flex flex-wrap gap-3"><a href="/saved-searches/<%= search.id %>/open"><%= typeof tr === 'function' ? tr('openSearch') : 'Открыть поиск' %></a>
+                        <a href="/saved-searches/<%= search.id %>/open?edit=1"><%= typeof tr === 'function' ? tr('editSearchCriteria') : "Изменить условия" %></a></p>
                     <form method="post" action="/saved-searches/<%= search.id %>">
                         <input type="hidden" name="_csrf" value="<%= favoritesCsrfToken %>">
-                        <label class="form-label" for="saved-name-<%= search.id %>">Название поиска</label>
+                        <label class="form-label" for="saved-name-<%= search.id %>"><%= typeof tr === 'function' ? tr('searchName') : 'Название поиска' %></label>
                         <input class="form-control mb-3" id="saved-name-<%= search.id %>" name="name" value="<%= search.name %>" maxlength="100" required>
                         <div class="form-check form-switch mb-3">
                             <input class="form-check-input" type="checkbox" role="switch" id="saved-notify-<%= search.id %>" name="notify" value="1" <%= search.notify ? 'checked' : '' %>>
-                            <label class="form-check-label" for="saved-notify-<%= search.id %>">Уведомлять о новых объявлениях</label>
+                            <label class="form-check-label" for="saved-notify-<%= search.id %>"><%= typeof tr === 'function' ? tr('notifyNewListings') : "Уведомлять о новых объявлениях" %></label>
                         </div>
                         <div class="d-flex flex-wrap gap-2">
-                            <button class="btn btn-outline-primary" type="submit" name="intent" value="update">Сохранить изменения</button>
-                            <button class="btn btn-outline-danger" type="submit" name="intent" value="delete" formnovalidate>Удалить поиск</button>
+                            <button class="btn btn-outline-primary" type="submit" name="intent" value="update"><%= typeof tr === 'function' ? tr('saveChanges') : "Сохранить изменения" %></button>
+                            <button class="btn btn-outline-danger" type="submit" name="intent" value="delete" formnovalidate><%= typeof tr === 'function' ? tr('deleteSearch') : "Удалить поиск" %></button>
                         </div>
                     </form>
                 </article>

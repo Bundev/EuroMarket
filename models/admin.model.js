@@ -28,6 +28,8 @@ async function counters() {
                 (SELECT COUNT(*) FROM review_reports WHERE resolved_at IS NULL) AS reviewReports,
                 (SELECT COUNT(*) FROM deal_disputes WHERE status IN (?,?)) AS disputes,
                 (SELECT COUNT(*) FROM reviews WHERE moderation_status='pending') AS reviews,
+                (SELECT COUNT(*) FROM delivery_carriers) AS delivery,
+                (SELECT COUNT(*) FROM categories) AS categories,
                 (SELECT COUNT(*) FROM admin_logs) AS logs`, openStatuses
     );
     const counts = Object.fromEntries(Object.entries(row).map(([key, value]) => [key, Number(value)]));

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="ru">
-<head><%- include('../partials/head', { pageTitle: 'Сделка №' + deal.id }) %></head>
+<html lang="<%= typeof contentLocale === 'undefined' ? 'ru' : contentLocale.language %>">
+<head><%- include('../partials/head', { pageTitle: (typeof tr === 'function' ? tr('dealNumberPrefix') : 'Сделка №') + deal.id }) %></head>
 <body class="bg-light">
 <%- include('../partials/toasts') %>
 <%- include('../partials/header') %>
@@ -8,71 +8,71 @@
     <%- include('../partials/account-nav', { activeAccountPage: '/my-purchases' }) %>
     <main class="account-content deal-detail">
         <% if (side === 'admin') { %>
-            <a class="d-inline-block mb-3" href="/admin">← Панель администратора</a>
+            <a class="d-inline-block mb-3" href="/admin"><%= typeof tr === 'function' ? tr('backToAdmin') : "← Панель администратора" %></a>
         <% } else { %>
             <a class="d-inline-block mb-3" href="<%= side === 'seller' ? '/my-purchases?side=seller' : '/my-purchases' %>">
-                ← <%= side === 'seller' ? 'К продажам' : 'К покупкам' %>
+                ← <%= side === 'seller' ? tr('backToSales') : tr('backToPurchases') %>
             </a>
         <% } %>
-        <h1 class="h3 mb-3">Сделка №<%= deal.id %></h1>
+        <h1 class="h3 mb-3"><%= typeof tr === 'function' ? tr('dealNumberPrefix') : "Сделка №" %><%= deal.id %></h1>
         <div class="deal-detail-grid">
             <section class="card card-body gap-3" aria-labelledby="deal-product">
                 <div class="deal-product-photo">
                     <% if (product?.image) { %>
-                        <img src="<%= product.image %>" alt="Фото товара" decoding="async">
+                        <img src="<%= product.image %>" alt="<%= typeof tr === 'function' ? tr('itemPhoto') : "Фото товара" %>" decoding="async">
                     <% } else { %>
-                        <span class="text-muted">Фото недоступно</span>
+                        <span class="text-muted"><%= typeof tr === 'function' ? tr('imageUnavailable') : "Фото недоступно" %></span>
                     <% } %>
                 </div>
                 <div>
-                    <h2 id="deal-product" class="h5"><%= product?.title || 'Объявление недоступно' %></h2>
-                    <% if (product) { %><a href="/listings/<%= deal.listing_id %>">Открыть объявление</a><% } %>
+                    <h2 id="deal-product" class="h5"><%= product?.title || tr('unavailableListing') %></h2>
+                    <% if (product) { %><a href="/listings/<%= deal.listing_id %>"><%= typeof tr === 'function' ? tr('openListing') : 'Открыть объявление' %></a><% } %>
                 </div>
                 <dl class="row gy-2 mb-0">
-                    <dt class="col-sm-5">Цена сделки</dt>
+                    <dt class="col-sm-5"><%= typeof tr === 'function' ? tr('dealPrice') : "Цена сделки" %></dt>
                     <dd class="col-sm-7 mb-0 fw-semibold"><%= deal.price %> <%= deal.currency %></dd>
-                    <dt class="col-sm-5">Продавец</dt>
+                    <dt class="col-sm-5"><%= typeof tr === 'function' ? tr('seller') : 'Продавец' %></dt>
                     <dd class="col-sm-7 mb-0"><%= deal.seller_name %></dd>
-                    <dt class="col-sm-5">Покупатель</dt>
+                    <dt class="col-sm-5"><%= typeof tr === 'function' ? tr('buyer') : 'Покупатель' %></dt>
                     <dd class="col-sm-7 mb-0"><%= deal.buyer_name %></dd>
                 </dl>
                 <% if (deal.conversation_id) { %>
-                    <div><a class="btn btn-outline-primary" href="/messages/<%= deal.conversation_id %>">Открыть переписку</a></div>
+                    <div><a class="btn btn-outline-primary" href="/messages/<%= deal.conversation_id %>"><%= typeof tr === 'function' ? tr('openConversation') : "Открыть переписку" %></a></div>
                 <% } %>
             </section>
             <section class="card card-body" aria-labelledby="deal-progress" data-deal-status="<%= deal.status %>">
-                <h2 id="deal-progress" class="h5">Статус и история</h2>
-                <p><span class="badge text-wrap text-start <%= deal.status === 'completed' ? 'text-bg-success' : 'text-bg-secondary' %>"><%= statusLabel %></span></p>
+                <h2 id="deal-progress" class="h5"><%= typeof tr === 'function' ? tr('dealStatusHistory') : "Статус и история" %></h2>
+                <p><span class="badge text-wrap text-start <%= deal.status === 'completed' ? 'text-bg-success' : 'text-bg-secondary' %>"><%= uiText(statusLabel) %></span></p>
                 <% if (!available && ['requested', 'accepted'].includes(deal.status)) { %>
-                    <p class="text-danger">Сделка приостановлена из-за ограничения объявления или аккаунта.</p>
+                    <p class="text-danger"><%= typeof tr === 'function' ? tr('dealRestrictedNotice') : "Сделка приостановлена из-за ограничения объявления или аккаунта." %></p>
                 <% } %>
                 <% if (side !== 'admin' && deal.status === 'accepted' && actions.some(([action]) => action === 'confirm')) { %>
-                    <p class="small text-muted">Подтверждайте сделку после передачи товара.</p>
+                    <p class="small text-muted"><%= typeof tr === 'function' ? tr('dealConfirmAfterHandover') : "Подтверждайте сделку после передачи товара." %></p>
                 <% } %>
                 <%- include('../partials/deal-actions', { deal, actions }) %>
                 <div class="border-top mt-3 pt-3">
                     <% if (dispute) { %>
-                        <p class="mb-2">Спор <a href="/disputes/<%= dispute.id %>">№<%= dispute.id %></a> · <%= disputeStatuses[dispute.status] %></p>
-                        <% if (activeDispute) { %><p class="text-muted mb-2">Подтверждение и отмена сделки доступны после закрытия спора.</p><% } %>
+                        <p class="mb-2"><%= typeof tr === 'function' ? tr('dispute') : "Спор" %> <a href="/disputes/<%= dispute.id %>">№<%= dispute.id %></a> · <%= uiText(disputeStatuses[dispute.status]) %></p>
+                        <% if (activeDispute) { %><p class="text-muted mb-2"><%= typeof tr === 'function' ? tr('dealDisputeRestriction') : "Подтверждение и отмена сделки доступны после закрытия спора." %></p><% } %>
                     <% } %>
                     <% if (disputeKey) { %>
                         <details>
-                            <summary class="text-primary"><%= dispute ? 'Открыть новый спор' : 'Открыть спор' %></summary>
+                            <summary class="text-primary"><%= dispute ? tr('openNewDispute') : tr('openDispute') %></summary>
                             <form class="mt-3" action="/deals/<%= deal.id %>/disputes" method="post" enctype="multipart/form-data" data-dispute-upload>
                                 <input type="hidden" name="request_key" value="<%= disputeKey %>">
-                                <label class="form-label" for="dispute-reason">Причина</label>
+                                <label class="form-label" for="dispute-reason"><%= typeof tr === 'function' ? tr('reason') : 'Причина' %></label>
                                 <select id="dispute-reason" name="reason" class="form-select mb-3" required>
-                                    <option value="">Выберите причину</option>
-                                    <% for (const [value, label] of Object.entries(reasons)) { %><option value="<%= value %>"><%= label %></option><% } %>
+                                    <option value=""><%= typeof tr === 'function' ? tr('selectReason') : "Выберите причину" %></option>
+                                    <% for (const [value, label] of Object.entries(reasons)) { %><option value="<%= value %>"><%= uiText(label) %></option><% } %>
                                 </select>
-                                <label class="form-label" for="dispute-body">Опишите проблему</label>
+                                <label class="form-label" for="dispute-body"><%= typeof tr === 'function' ? tr('describeProblem') : "Опишите проблему" %></label>
                                 <textarea id="dispute-body" name="body" class="form-control mb-3" rows="4" maxlength="2000" required></textarea>
-                                <label class="form-label" for="dispute-photos">Фотографии</label>
+                                <label class="form-label" for="dispute-photos"><%= typeof tr === 'function' ? tr('photos') : 'Фотографии' %></label>
                                 <input id="dispute-photos" name="photos" class="form-control" type="file" multiple
                                        accept="image/jpeg,image/png,image/webp" aria-describedby="dispute-photo-help">
-                                <p id="dispute-photo-help" class="form-text">До 5 файлов JPEG, PNG или WebP, по 2 МБ каждый.</p>
-                                <button class="btn btn-primary" type="submit">Отправить обращение</button>
-                                <noscript><p class="form-text">Для отправки обращения включите JavaScript.</p></noscript>
+                                <p id="dispute-photo-help" class="form-text"><%= typeof tr === 'function' ? tr('disputeFileLimits') : "До 5 файлов JPEG, PNG или WebP, по 2 МБ каждый." %></p>
+                                <button class="btn btn-primary" type="submit"><%= typeof tr === 'function' ? tr('submitDispute') : "Отправить обращение" %></button>
+                                <noscript><p class="form-text"><%= typeof tr === 'function' ? tr('disputeJsRequired') : "Для отправки обращения включите JavaScript." %></p></noscript>
                             </form>
                         </details>
                     <% } %>
@@ -80,7 +80,7 @@
                 <ol class="deal-timeline border-top list-unstyled mt-3 mb-0 pt-3">
                     <% for (const [key, label, date] of events) { %>
                         <li data-deal-event="<%= key %>">
-                            <strong><%= label %></strong>
+                            <strong><%= uiText(label) %></strong>
                             <time class="d-block small text-muted" datetime="<%= date.toISOString() %>"><%= date.toLocaleString('ru-RU', { dateStyle: 'medium', timeStyle: 'short' }) %></time>
                         </li>
                     <% } %>

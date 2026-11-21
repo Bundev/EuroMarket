@@ -8,9 +8,9 @@ const { createPhoneLimiter } = require('../middleware/phoneRateLimit');
 const handle = action => async (req, res) => {
     try { await action(req, res); }
     catch (error) {
-        if ([400, 403, 404, 409].includes(error.status)) return res.status(error.status).send(error.message);
+        if ([400, 403, 404, 409].includes(error.status)) return res.status(error.status).send(res.locals.uiText?.(error.message) ?? error.message);
         if (['ER_DUP_ENTRY', 'ER_CHECKREAD', 'ER_LOCK_DEADLOCK', 'ER_LOCK_WAIT_TIMEOUT'].includes(error.code)) {
-            return res.status(409).send('Сделка изменилась. Обновите страницу и повторите действие.');
+            return res.status(409).send(res.locals.tr?.('dealChangedRetry') ?? 'Сделка изменилась. Обновите страницу и повторите действие.');
         }
         logError('Ошибка сделки:', error);
         res.status(500).send('Не удалось обработать сделку.');

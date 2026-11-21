@@ -11,7 +11,7 @@ function id(value) {
 
 async function page(req, res) {
     const sellerId = id(req.params.id);
-    if (!sellerId) return res.status(404).send('Продавец не найден.');
+    if (!sellerId) return res.status(404).send((res.locals.tr?.('sellerNotFound') ?? 'Продавец не найден.'));
     res.set('Cache-Control', 'no-store');
     const data = await reviews.list(sellerId, id(req.query.page) || 1);
     res.locals.pageBreadcrumbs = require('../services/breadcrumbs').trail(
@@ -31,7 +31,7 @@ async function save(req, res) {
     const { rating, comment = '', mode } = req.body || {};
     if (!dealId || !['create', 'edit'].includes(mode) || typeof rating !== 'string' || !/^[1-5]$/.test(rating) ||
         typeof comment !== 'string' || comment.length > 1500) {
-        return res.status(400).send('Укажите от 1 до 5 звёзд и комментарий не длиннее 1500 символов.');
+        return res.status(400).send(res.locals.tr?.('reviewInputInvalid') ?? 'Укажите от 1 до 5 звёзд и комментарий не длиннее 1500 символов.');
     }
     await reviews.save(dealId, req.session.user.id, Number(rating), comment.trim(), mode === 'edit');
     flash(req, 'success', 'Отзыв отправлен на модерацию.');
@@ -41,7 +41,7 @@ async function save(req, res) {
 async function report(req, res) {
     const dealId = id(req.params.id);
     const reason = typeof req.body?.reason === 'string' ? req.body.reason.trim() : '';
-    if (!dealId || !reason || reason.length > 500) return res.status(400).send('Укажите причину жалобы длиной до 500 символов.');
+    if (!dealId || !reason || reason.length > 500) return res.status(400).send(res.locals.tr?.('reviewReportReasonLimit') ?? 'Укажите причину жалобы длиной до 500 символов.');
     const sellerId = await reviews.report(dealId, req.session.user.id, reason);
     flash(req, 'success', 'Жалоба передана модератору.');
     res.redirect(303, '/users/' + sellerId + '/reviews');
@@ -65,7 +65,7 @@ async function adminComplaintQueue(req, res) {
 
 async function adminComplaints(req, res) {
     const dealId = id(req.params.id);
-    if (!dealId) return res.status(404).send('Отзыв не найден.');
+    if (!dealId) return res.status(404).send((res.locals.tr?.('reviewNotFound') ?? 'Отзыв не найден.'));
     res.render('admin/review-reports', { ...await reviews.complaints(dealId, id(req.query.page) || 1), requestKey: crypto.randomUUID });
 }
 
@@ -77,7 +77,7 @@ async function adminChange(req, res) {
         typeof version !== 'string' || !/^\d{1,10}$/.test(version) || Number(version) > 4294967295 ||
         typeof reason !== 'string' || (mode !== 'approve' && !reason.trim()) || reason.length > 500 ||
         typeof key !== 'string' || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(key)) {
-        return res.status(400).send('Проверьте действие и причину модерации.');
+        return res.status(400).send(res.locals.tr?.('reviewModerationInputInvalid') ?? 'Проверьте действие и причину модерации.');
     }
     await moderateReview(Number(res.locals.admin.id), dealId, Number(version), mode, reason.trim(), key.toLowerCase());
     flash(req, 'success', { approve: 'Отзыв одобрен.', reject: 'Отзыв отклонён.', dismiss: 'Жалобы закрыты.' }[mode]);

@@ -1,6 +1,7 @@
 const { findPublicById } = require('../models/user.model');
 const { ratingFor } = require('../models/review.model');
 const { searchListings } = require('../models/listing.model');
+const cardCategories = require('../services/cardCategories');
 const seo = require('../services/seo');
 const follows = require('../models/follow.model');
 
@@ -19,7 +20,7 @@ async function show(req, res) {
     res.set('Cache-Control', 'private, no-store');
     const sellerId = positiveInteger(req.params.id);
     const seller = sellerId && sellerId <= 4294967295 && await findPublicById(sellerId);
-    if (!seller) return res.status(404).send('Продавец не найден.');
+    if (!seller) return res.status(404).send((res.locals.tr?.('sellerNotFound') ?? 'Продавец не найден.'));
 
     const { sort: sortInput, page: pageInput } = req.query;
     const sort = typeof sortInput === 'string' && Object.hasOwn(sorts, sortInput) ? sortInput : 'newest';
@@ -47,6 +48,7 @@ async function show(req, res) {
     const linkTo = page => sort === 'newest' ? seo.pagedPath(profilePath, page)
         : profilePath + '?' + new URLSearchParams(page === 1 ? { sort } : { sort, page });
     res.render('pages/seller-profile', {
+        cardCategory: await cardCategories(undefined,res.locals.contentLocale?.language),
         seller, rating, follow, ...catalog, sorts, sort, profilePath, linkTo,
         reviewsPath: seo.sellerPath(sellerId), listingPath: seo.listingPath,
         reportReasons: require('../models/sellerReport.model').reasons

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="<%= typeof contentLocale === 'undefined' ? 'ru' : contentLocale.language %>">
+<head><%- include('../partials/head', { pageTitle: typeof tr === 'function' ? tr('deliveryCarriers') : 'Службы доставки' }) %></head>
+<body class="bg-light">
+<%- include('../partials/toasts') %>
+<%- include('../partials/header') %>
+<main class="container py-4 admin-page">
+    <%- include('nav', { section: 'delivery' }) %>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h1 class="h3 mb-0"><%= typeof tr === 'function' ? tr('deliveryCarriers') : 'Службы доставки' %></h1>
+        <a class="btn btn-primary" href="/admin/delivery/new"><%= typeof tr === 'function' ? tr('addCarrier') : 'Добавить перевозчика' %></a>
+    </div>
+    <form method="get" class="row g-2 align-items-end mb-3">
+        <div class="col-md"><label class="form-label" for="carrier-search"><%= typeof tr === 'function' ? tr('carrierNameOrCode') : 'Название или код' %></label>
+            <input class="form-control" id="carrier-search" name="search" type="search" maxlength="100" value="<%= search %>"></div>
+        <div class="col-md"><label class="form-label" for="carrier-country"><%= typeof tr === 'function' ? tr('country') : 'Страна' %></label>
+            <select class="form-select" id="carrier-country" name="country"><option value=""><%= typeof tr === 'function' ? tr('allCountries') : 'Все страны' %></option>
+                <% for (const item of countries) { %><option value="<%= item.code %>" <%= item.code === country ? 'selected' : '' %>><%= item.name %></option><% } %>
+            </select></div>
+        <div class="col-md"><label class="form-label" for="carrier-status"><%= typeof tr === 'function' ? tr('status') : 'Статус' %></label>
+            <select class="form-select" id="carrier-status" name="status">
+                <option value=""><%= typeof tr === 'function' ? tr('allStatuses') : 'Все статусы' %></option><option value="active" <%= status === 'active' ? 'selected' : '' %>><%= typeof tr === 'function' ? tr('enabled') : 'Активен' %></option>
+                <option value="inactive" <%= status === 'inactive' ? 'selected' : '' %>><%= typeof tr === 'function' ? tr('disabled') : 'Отключён' %></option>
+            </select></div>
+        <div class="col-md-auto"><button class="btn btn-outline-primary"><%= typeof tr === 'function' ? tr('apply') : 'Применить' %></button></div>
+    </form>
+    <% if (!items.length) { %>
+        <p class="admin-record"><%= typeof tr === 'function' ? tr('noCarrierMatches') : "Перевозчики по этим условиям не найдены." %></p>
+    <% } else { %>
+        <table class="table align-middle carrier-table">
+            <thead><tr><th scope="col"><%= typeof tr === 'function' ? tr('carrier') : 'Перевозчик' %></th><th scope="col"><%= typeof tr === 'function' ? tr('code') : "Код" %></th><th scope="col"><%= typeof tr === 'function' ? tr('countries') : "Страны" %></th><th scope="col"><%= typeof tr === 'function' ? tr('status') : 'Статус' %></th><th scope="col"><%= typeof tr === 'function' ? tr('actions') : "Действия" %></th></tr></thead>
+            <tbody>
+                <% for (const item of items) { %>
+                    <tr>
+                        <th scope="row"><%- include('../partials/carrier-label', { carrier: { name: item.name, logoUrl: logoUrl(item.logo_file) } }) %></th>
+                        <td><code><%= item.code %></code></td>
+                        <td><%= item.is_universal ? 'Все страны' : item.origins.map(origin => origin.name || origin.country_code).join(', ') || tr('countriesNotSpecified') %></td>
+                        <td><%- include('status', { tone: item.is_active ? 'success' : 'secondary', label: item.is_active ? 'Активен' : 'Отключён' }) %></td>
+                        <td><a class="btn btn-sm btn-outline-primary" href="/admin/delivery/<%= item.id %>"><%= typeof tr === 'function' ? tr('configure') : "Настроить" %><span class="visually-hidden"> <%= item.name %></span></a></td>
+                    </tr>
+                <% } %>
+            </tbody>
+        </table>
+    <% } %>
+    <%- include('../partials/account-pagination', { page, totalPages, linkTo }) %>
+</main>
+<script src="/js/carrier-label.js" defer></script>
+</body>
+</html>

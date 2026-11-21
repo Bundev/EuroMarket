@@ -1,1 +1,1 @@
-<% if (verified) { %><span class="badge text-bg-success text-wrap" title="Телефон подтверждён">✓ Телефон подтверждён</span><% } %>
+<% if (verified) { %><span class="badge text-bg-success text-wrap" title="<%= typeof tr === 'function' ? tr('verifiedPhoneLabel') : "Телефон подтверждён" %>"><%= typeof tr === 'function' ? tr('verifiedPhoneBadge') : "✓ Телефон подтверждён" %></span><% } %>

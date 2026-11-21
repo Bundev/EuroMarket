@@ -10,7 +10,7 @@ function reply(req, res, status, message) {
 }
 
 function notFound(req, res) {
-    return reply(req, res, 404, 'Страница не найдена.');
+    return reply(req, res, 404, res.locals.tr?.('notFound') || 'Страница не найдена.');
 }
 
 function handleError(error, req, res, next) {
@@ -23,7 +23,7 @@ function handleError(error, req, res, next) {
     }
     res.set('X-Error-Id', reference);
     const status = [400, 413, 415].includes(error.status) ? error.status : 500;
-    return reply(req, res, status, status === 500 ? 'Внутренняя ошибка сервера.' : 'Не удалось обработать запрос.');
+    return reply(req, res, status, status === 500 ? res.locals.tr?.('serverError') || 'Внутренняя ошибка сервера.' : 'Не удалось обработать запрос.');
 }
 
 module.exports = { notFound, handleError };

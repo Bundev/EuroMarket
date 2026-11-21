@@ -1,4 +1,5 @@
 const db = require('../config/db');
+const { tokenize } = require('./smartSearch');
 
 function parseId(value) {
     if (value === undefined || value === '') return null;
@@ -29,12 +30,16 @@ async function parse(input, countries, categories, category) {
     } else if (countryId !== null && !countries.some(country => Number(country.id) === countryId)) {
         locationError = 'Страна не найдена';
     } else if (cityId !== null) {
-        const [[city]] = await db.execute('SELECT id FROM cities WHERE id=? AND country_id=? AND is_active=1', [cityId, countryId]);
+        const [[city]] = await db.execute('SELECT id,name FROM cities WHERE id=? AND country_id=? AND is_active=1', [cityId, countryId]);
         if (!city) locationError = 'Некорректный город';
+        else filters.cityName = city.name;
     }
 
     let filterError = '';
-    if (categoryId !== null && !categories.some(category => Number(category.id) === categoryId)) {
+    if (input.search !== undefined && (typeof input.search !== 'string' || input.search.length > 100 ||
+        tokenize(search).length > 8 || /[\p{Cc}]/u.test(input.search))) {
+        filterError = 'Введите до 100 символов и не больше восьми слов.';
+    } else if (categoryId !== null && !categories.some(category => Number(category.id) === categoryId)) {
         filterError = 'Выберите категорию из списка.';
     } else if (Number.isNaN(minPrice) || Number.isNaN(maxPrice)) {
         filterError = 'Укажите неотрицательную цену (до 10 цифр и 2 знаков после запятой).';

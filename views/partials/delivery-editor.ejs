@@ -1,0 +1,49 @@
+<% if (typeof deliveryEditor !== 'undefined') { %>
+<section class="delivery-editor mt-3" data-delivery-editor data-catalog="<%= JSON.stringify(deliveryEditor.catalog) %>"
+    data-saved-carriers="<%= JSON.stringify(deliveryEditor.values.flatMap(option => option.carrierEntries)) %>"
+    aria-labelledby="editor-delivery-title" hidden>
+    <h3 class="h6" id="editor-delivery-title" tabindex="-1"><%= typeof tr === 'function' ? tr('delivery') : 'Доставка' %></h3>
+    <p class="form-text mt-0"><%= typeof tr === 'function' ? tr('deliveryEditorPrivacyHelp') : "Укажите доступные способы. Перевозчики в списке приведены для выбора. Уточните у службы, подходит ли она для вашей отправки. Не указывайте частный адрес самовывоза в публичных условиях." %></p>
+    <input type="hidden" name="delivery" value="<%= JSON.stringify(deliveryEditor.values.map(({ carrierEntries, ...option }) => option)) %>">
+    <p class="small text-warning-emphasis mb-2" data-delivery-notice aria-live="polite" hidden></p>
+    <% for (const [method, label] of Object.entries(deliveryEditor.methods)) { %>
+        <% const methodLabel = typeof uiText === 'function' ? uiText(label) : label; %>
+        <fieldset class="delivery-method p-2 mt-2" data-delivery-method="<%= method %>" data-delivery-label="<%= methodLabel %>">
+            <legend class="float-none w-auto fs-6 mb-0">
+                <label class="d-inline-flex gap-2 align-items-center">
+                    <input type="checkbox" class="form-check-input mt-0" data-delivery-enabled> <%= methodLabel %>
+                </label>
+            </legend>
+            <div class="row g-2 mt-1" data-delivery-fields hidden>
+                <div class="col-sm-6">
+                    <label class="form-label" for="delivery-price-<%= method %>"><%= typeof tr === 'function' ? tr('deliveryCost') : 'Стоимость' %></label>
+                    <select class="form-select" id="delivery-price-<%= method %>" data-delivery-price>
+                    <% for (const [type, caption] of Object.entries(deliveryEditor.prices)) { %>
+                        <option value="<%= type %>" <%= type === 'negotiable' ? 'selected' : '' %>><%= typeof uiText === 'function' ? uiText(caption) : caption %></option>
+                    <% } %>
+                    </select>
+                </div>
+                <div class="col-sm-6" data-delivery-amount-wrap hidden>
+                    <label class="form-label" for="delivery-amount-<%= method %>"><%= typeof tr === 'function' ? tr('amount') : "Сумма" %> <span data-delivery-currency></span></label>
+                    <input class="form-control" id="delivery-amount-<%= method %>" inputmode="decimal" maxlength="13"
+                        pattern="(0|[1-9][0-9]{0,9})([.,][0-9]{1,2})?" data-delivery-amount>
+                </div>
+                <% if (method !== 'pickup') { %>
+                    <fieldset class="col-12">
+                        <legend class="form-label fs-6 mb-1"><%= typeof tr === 'function' ? tr('carriersLabel') : "Перевозчики" %><%= method === 'city' ? ' (необязательно)' : '' %></legend>
+                        <div class="delivery-carriers" data-delivery-carriers></div>
+                    </fieldset>
+                <% } %>
+                <div class="col-12">
+                    <label class="form-label" for="delivery-estimate-<%= method %>"><%= typeof tr === 'function' ? tr('estimatedDays') : 'Срок (необязательно)' %></label>
+                    <input class="form-control" id="delivery-estimate-<%= method %>" maxlength="80" data-delivery-estimate>
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="delivery-terms-<%= method %>"><%= typeof tr === 'function' ? tr('deliveryTerms') : 'Условия (необязательно)' %></label>
+                    <textarea class="form-control" id="delivery-terms-<%= method %>" rows="2" maxlength="500" data-delivery-terms></textarea>
+                </div>
+            </div>
+        </fieldset>
+    <% } %>
+</section>
+<% } %>

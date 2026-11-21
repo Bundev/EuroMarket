@@ -24,7 +24,7 @@ async function show(req, res) {
     const dealId = id(req.params.id);
     const userId = Number(req.session.user.id);
     const deal = dealId && await deals.findDetails(dealId, userId);
-    if (!deal) return res.status(404).send('Сделка не найдена.');
+    if (!deal) return res.status(404).send((res.locals.tr?.('dealNotFound') ?? 'Сделка не найдена.'));
     if (req.path.startsWith('/my-purchases/')) return res.redirect('/deals/' + dealId);
     const dispute = await disputes.latestForDeal(dealId);
     const activeDispute = dispute && disputes.openStatuses.includes(dispute.status);
@@ -46,11 +46,11 @@ async function show(req, res) {
 
 async function start(req, res) {
     const listingId = id(req.params.id);
-    if (!listingId) return res.status(404).send('Объявление не найдено.');
+    if (!listingId) return res.status(404).send(res.locals.tr?.('listingNotFoundSentence') ?? 'Объявление не найдено.');
     const requestKey = req.body?.purchase_request_key;
     if (typeof requestKey !== 'string' ||
         !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestKey)) {
-        return res.status(400).send('Обновите страницу и повторите запрос на покупку.');
+        return res.status(400).send((res.locals.tr?.('purchaseRetry') ?? 'Обновите страницу и повторите запрос на покупку.'));
     }
     const dealId = await deals.requestPurchase(listingId, Number(req.session.user.id), requestKey.toLowerCase());
     flash(req, 'success', 'Запрос на покупку отправлен продавцу');
@@ -60,7 +60,7 @@ async function start(req, res) {
 async function change(req, res) {
     const dealId = id(req.params.id), action = req.body?.action;
     if (!dealId || !['accept', 'decline', 'confirm', 'cancel'].includes(action)) {
-        return res.status(400).send('Выберите допустимое действие.');
+        return res.status(400).send((res.locals.tr?.('selectValidAction') ?? 'Выберите допустимое действие.'));
     }
     const message = await deals.transition(dealId, Number(req.session.user.id), action);
     flash(req, 'success', message);

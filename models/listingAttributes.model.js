@@ -23,9 +23,9 @@ async function replace(id, values, connection) {
     await connection.query('INSERT INTO listing_attributes(listing_id,field_key,text_value,number_value) VALUES ?', [rows]);
 }
 
-function formatted(values = new Map(), legacyCondition) {
-    const fields = [...values].map(([key, value]) => display(key, value)).filter(Boolean);
-    if (legacyCondition && !values.has('condition') && !values.has('property_condition')) fields.push(display('condition', legacyCondition));
+function formatted(values = new Map(), legacyCondition, presentation) {
+    const fields = [...values].map(([key, value]) => display(key, value,presentation)).filter(Boolean);
+    if (legacyCondition && !values.has('condition') && !values.has('property_condition')) fields.push(display('condition', legacyCondition,presentation));
     return fields;
 }
 
