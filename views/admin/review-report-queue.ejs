@@ -3,9 +3,9 @@
 <head><%- include('../partials/head', { pageTitle: typeof tr === 'function' ? tr('reviewReports') : 'Жалобы на отзывы' }) %></head>
 <body class="bg-light">
 <%- include('../partials/toasts') %>
-<%- include('../partials/header') %>
-<main class="container py-4 admin-page">
-    <%- include('nav', { section: 'reports' }) %>
+<%- include('../partials/header', { adminHeader: true }) %>
+<%- include('layout-start',{section:'reports'}) %>
+
     <h1 class="h3 mb-3"><%= typeof tr === 'function' ? tr('reviewReports') : "Жалобы на отзывы" %></h1>
     <%- include('report-nav', { reportType: 'reviewReports' }) %>
     <% if (!items.length) { %><p class="admin-record"><%= typeof tr === 'function' ? tr('noOpenReviewReports') : "Открытых жалоб на отзывы нет." %></p><% } %>
@@ -17,5 +17,6 @@
     <% } %>
     <%- include('../partials/account-pagination', { page, totalPages, linkTo: value => '/admin/reports/reviews?page=' + value }) %>
 </main>
+</div>
 </body>
 </html>

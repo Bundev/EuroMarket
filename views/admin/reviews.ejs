@@ -3,9 +3,9 @@
 <head><%- include('../partials/head', { pageTitle: typeof tr === 'function' ? tr('reviewModeration') : 'Модерация отзывов' }) %></head>
 <body class="bg-light">
 <%- include('../partials/toasts') %>
-<%- include('../partials/header') %>
-<main class="container py-4 admin-page">
-    <%- include('nav', { section: 'reviews' }) %>
+<%- include('../partials/header', { adminHeader: true }) %>
+<%- include('layout-start',{section:'reviews'}) %>
+
     <h1 class="h3 mb-3"><%= typeof tr === 'function' ? tr('reviewModeration') : "Модерация отзывов" %></h1>
     <% if (detail) { %>
         <a class="d-inline-block mb-3" href="/admin/reviews"><%= typeof tr === 'function' ? tr('backToReviews') : "Назад к списку отзывов" %></a>
@@ -13,13 +13,13 @@
         <nav class="admin-tabs mb-3" aria-label="<%= typeof tr === 'function' ? tr('reviewStatus') : "Статус отзывов" %>">
             <% for (const [status, label] of Object.entries(filters)) { %>
                 <a class="admin-tab<%= filter === status ? ' is-current' : '' %>" href="/admin/reviews?filter=<%= status %>" <% if (filter === status) { %>aria-current="page"<% } %>>
-                    <%= label %> <span class="badge text-bg-light" data-review-count="<%= status %>"><%= counts[status] %></span>
+                    <%= tr(label) %> <span class="badge text-bg-light" data-review-count="<%= status %>"><%= counts[status] %></span>
                 </a>
             <% } %>
         </nav>
         <% if (!reviews.length) { %><p class="admin-record"><%= ({
-            pending: 'Нет отзывов, ожидающих проверки.', all: 'Отзывов пока нет.',
-            approved: 'Одобренных отзывов пока нет.', rejected: 'Отклонённых отзывов пока нет.'
+            pending: tr('reviewsAwaitingEmpty'), all: tr('reviewsEmpty'),
+            approved: tr('reviewsApprovedEmpty'), rejected: tr('reviewsRejectedEmpty')
         })[filter] %></p><% } %>
     <% } %>
     <% for (const review of reviews) { %>
@@ -28,7 +28,7 @@
             <div class="d-flex align-items-start justify-content-between flex-wrap gap-2 mb-2">
                 <h2 class="h6 mb-0"><%= typeof tr === 'function' ? tr('reviewNumber') : "Отзыв №" %><%= review.deal_id %></h2>
                 <%- include('status', { tone: status === 'approved' ? 'success' : status === 'rejected' ? 'danger' : 'warning',
-                    label: {pending:tr('awaitingModeration'),approved:tr('reviewApprovedStatus'),rejected:'Отклонён'}[status] }) %>
+                    label: {pending:tr('awaitingModeration'),approved:tr('reviewApprovedStatus'),rejected:tr('disputeRejectedStatus')}[status] }) %>
             </div>
             <p class="small text-muted"><time datetime="<%= review.created_at.toISOString() %>"><%= review.created_at.toLocaleString('ru-RU') %></time>
                 · <a href="/deals/<%= review.deal_id %>"><%= typeof tr === 'function' ? tr('dealNumberPrefix') : "Сделка №" %><%= review.deal_id %></a>
@@ -59,5 +59,6 @@
         <%- include('../partials/account-pagination', { page, totalPages, linkTo: value => '/admin/reviews?filter=' + filter + '&page=' + value }) %>
     <% } %>
 </main>
+</div>
 </body>
 </html>

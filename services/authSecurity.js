@@ -20,11 +20,11 @@ function createAuthSecurity({ store, secret, policy = limits, sourceFor = req =>
         res.set('Cache-Control', 'no-store');
         if (error.status === 429) {
             res.set('Retry-After', String(error.retryAfter || 1));
-            return res.status(429).send('Слишком много попыток. Подождите немного и повторите попытку.');
+            return res.status(429).send(res.locals?.tr?.('authAttemptLimited') ?? 'Слишком много попыток. Подождите немного и повторите попытку.');
         }
         logError('AUTH_PROTECTION_UNAVAILABLE', error);
         res.set('Retry-After', '5');
-        return res.status(503).send('Вход и регистрация временно недоступны. Повторите попытку позже.');
+        return res.status(503).send(res.locals?.tr?.('authServiceUnavailable') ?? 'Вход и регистрация временно недоступны. Повторите попытку позже.');
     }
     async function guard(req, res, next, registration) {
         if (req.authProtection === (registration ? 'register' : 'login')) return next();

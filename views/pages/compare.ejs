@@ -34,7 +34,7 @@
         <% const fields = new Map(listings.flatMap(item => item.characteristics.map(field => [field.key, field.label])));
         const rows = [
             ['Цена', item => Number(item.price).toLocaleString('ru-RU') + ' ' + item.currency],
-            ['Местоположение', item => [item.city, item.country].filter(Boolean).join(', ')],
+            [tr('listingLocation'), item => [item.city, countryName(item.country_code, item.country)].filter(Boolean).join(', ')],
             ['Категория', item => item.category]
         ];
         for (const [key, label] of fields) rows.push([label,
@@ -73,7 +73,7 @@
                             <th scope="row" class="compare-row-label"><%= label %>
                                 <% if (differs) { %><span class="compare-difference-label"><%= typeof tr === 'function' ? tr('comparisonDifferent') : "Различается" %></span><% } %>
                             </th>
-                            <% for (const text of values) { %><td class="compare-description"><%= text ?? 'Не указано' %></td><% } %>
+                            <% for (const text of values) { %><td class="compare-description"><%= text ?? tr('notSpecifiedValue') %></td><% } %>
                         </tr>
                     <% } %>
                 </tbody>

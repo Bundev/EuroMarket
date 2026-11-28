@@ -4,6 +4,7 @@ const logError = require('../services/logError');
 const { searchListings } = require('../models/listing.model');
 const cardCategories = require('../services/cardCategories');
 const { listingPath } = require('../services/seo');
+const { translate } = require('../services/i18n');
 
 const feedPath = '/following/feed';
 const feedSorts = Object.freeze({
@@ -28,12 +29,12 @@ async function change(req, res) {
         await model.change(sellerId, actor, req.method === 'PUT');
         res.json(await model.summary(sellerId, actor));
     } catch (error) {
-        if ([400, 401, 404].includes(error.status)) return res.status(error.status).json({ error: error.message });
+        if ([400, 401, 404].includes(error.status)) return res.status(error.status).json({ error: res.locals.uiText?.(error.message) ?? error.message });
         if (['ER_LOCK_DEADLOCK', 'ER_LOCK_WAIT_TIMEOUT'].includes(error.code)) {
             return res.status(409).json({ error: (res.locals.tr?.('retryAction') ?? 'Повторите действие.') });
         }
         logError('Ошибка изменения подписки:', error);
-        res.status(500).json({ error: 'Не удалось изменить подписку.' });
+        res.status(500).json({ error: res.locals?.tr?.('followFailed') ?? translate('ru', 'followFailed') });
     }
 }
 

@@ -1,0 +1,105 @@
+[
+  {
+    "name": "C1",
+    "closed": 10,
+    "remaining": 161,
+    "ordinary_exit": 0,
+    "strict_exit": 1,
+    "review": 154,
+    "keys": 1040,
+    "changed": [
+      "views/admin/reviews.ejs",
+      "views/pages/listing-show.ejs",
+      "views/partials/header.ejs",
+      "public/js/admin-delivery.js",
+      "services/i18n.js"
+    ],
+    "checks": [
+      "JavaScript syntax",
+      "EJS compile where changed",
+      "ordinary and strict audit",
+      "six auditor regressions"
+    ]
+  },
+  {
+    "name": "C2",
+    "closed": 20,
+    "remaining": 151,
+    "ordinary_exit": 0,
+    "strict_exit": 1,
+    "review": 150,
+    "keys": 1044,
+    "changed": [
+      "public/js/delivery-editor.js",
+      "public/js/header.js",
+      "public/js/message-counter.js",
+      "services/i18n.js"
+    ],
+    "checks": [
+      "JavaScript syntax",
+      "EJS compile where changed",
+      "ordinary and strict audit",
+      "six auditor regressions"
+    ]
+  },
+  {
+    "name": "C3",
+    "closed": 30,
+    "remaining": 141,
+    "ordinary_exit": 0,
+    "strict_exit": 1,
+    "review": 146,
+    "keys": 1047,
+    "changed": [
+      "controllers/dispute.controller.js",
+      "controllers/listing.controller.js",
+      "services/i18n.js"
+    ],
+    "checks": [
+      "JavaScript syntax",
+      "EJS compile where changed",
+      "ordinary and strict audit",
+      "six auditor regressions"
+    ]
+  },
+  {
+    "name": "C4",
+    "closed": 40,
+    "remaining": 131,
+    "ordinary_exit": 0,
+    "strict_exit": 1,
+    "review": 139,
+    "keys": 1052,
+    "changed": [
+      "controllers/review.controller.js",
+      "views/admin/reviews.ejs",
+      "services/i18n.js"
+    ],
+    "checks": [
+      "JavaScript syntax",
+      "EJS compile where changed",
+      "ordinary and strict audit",
+      "six auditor regressions"
+    ]
+  },
+  {
+    "name": "C5",
+    "closed": 50,
+    "remaining": 121,
+    "ordinary_exit": 0,
+    "strict_exit": 1,
+    "review": 132,
+    "keys": 1054,
+    "changed": [
+      "controllers/savedSearch.controller.js",
+      "controllers/search.controller.js",
+      "services/i18n.js"
+    ],
+    "checks": [
+      "JavaScript syntax",
+      "EJS compile where changed",
+      "ordinary and strict audit",
+      "six auditor regressions"
+    ]
+  }
+]

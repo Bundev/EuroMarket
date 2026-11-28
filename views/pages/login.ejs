@@ -27,7 +27,7 @@
                 <div class="card-body p-4">
 
                     <h2 class="text-center mb-4">
-                        <%= typeof tr === 'function' && contentLocale.language !== 'ru' ? tr('signInTitle') : 'Вход в EuroMarket' %>
+                        <%= typeof tr === 'function' && contentLocale.language !== 'ru' ? tr('signInTitle') : tr('signInBrandTitle') %>
                     </h2>
 
                     <form action="/login" method="POST">
@@ -70,7 +70,7 @@
                     <p class="text-center mt-3 mb-0">
                         <%= typeof tr === 'function' ? tr('noAccountQuestion') : "Нет аккаунта?" %>
                         <a href="/register">
-                            <%= typeof tr === 'function' ? tr('register') : 'Зарегистрироваться' %>
+                            <%= typeof tr === 'function' ? tr('register') : tr('registerAction') %>
                         </a>
                     </p>
 

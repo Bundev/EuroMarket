@@ -4,8 +4,7 @@
 <body>
 <%- include('../partials/toasts') %>
 <%- include('../partials/header') %>
-<div class="container py-4 account-layout">
-    <%- include('../partials/account-nav', { activeAccountPage: '/saved-searches' }) %>
+<%- include('../partials/account-layout-start',{activeAccountPage:'/saved-searches'}) %>
     <main class="account-content">
         <h1 class="h3 mb-3"><%= typeof tr === 'function' ? tr('savedSearches') : 'Сохранённые поиски' %></h1>
         <% if (!searches) { %>
@@ -23,9 +22,9 @@
             <a class="btn btn-primary" href="/search"><%= typeof tr === 'function' ? tr('openSearch') : 'Открыть поиск' %></a>
         <% } else { %>
             <% for (const search of searches) {
-                const location = [search.countryName, search.cityName].filter(Boolean).join(', ');
-                const price = [search.minPrice != null && 'от ' + Number(search.minPrice).toLocaleString('ru-RU'),
-                    search.maxPrice != null && 'до ' + Number(search.maxPrice).toLocaleString('ru-RU'), search.currency].filter(Boolean).join(' ');
+                const location = [countryName(search.countryCode, search.countryName), search.cityName].filter(Boolean).join(', ');
+                const price = [search.minPrice != null && tr('savedSearchPriceFrom', { price: Number(search.minPrice).toLocaleString(contentLocale.language) }),
+                    search.maxPrice != null && tr('savedSearchPriceTo', { price: Number(search.maxPrice).toLocaleString(contentLocale.language) }), search.currency].filter(Boolean).join(' ');
                 const filters = [search.search && '«' + search.search + '»', location, search.categoryName, price].filter(Boolean);
             %>
                 <article class="card card-body mb-3" aria-labelledby="saved-title-<%= search.id %>">

@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="<%=contentLocale.language%>">
+<head><%- include('../partials/head',{pageTitle:tr('statistics')}) %></head>
+<body>
+<%- include('../partials/toasts') %><%- include('../partials/header') %>
+<% const labels={views:'listingViews',visitors:'analyticsVisitors',favorites:'analyticsFavorites',removed:'analyticsRemoved',phones:'analyticsPhones',contacts:'analyticsContacts',buyers:'analyticsBuyers',conversion:'analyticsConversion'};
+   const chartKeys=['views','visitors','favorites','phones','contacts'];
+   const topKeys=['views','favorites','phones','contacts'];
+   const route=item?'/analytics/listings/'+item.id:'/analytics';
+   const locale=contentLocale.language, digits=new Intl.NumberFormat(locale,{maximumFractionDigits:1}),
+         percent=new Intl.NumberFormat(locale,{style:'percent',maximumFractionDigits:1}),
+         signed=new Intl.NumberFormat(locale,{style:'percent',maximumFractionDigits:1,signDisplay:'exceptZero'}),
+         dayFormat=new Intl.DateTimeFormat(locale,{timeZone:'UTC',dateStyle:'medium'});
+   const value=(key,n)=>n==null?'—':key==='conversion'?percent.format(n/100):digits.format(n);
+   const day=value=>dayFormat.format(new Date(value.length===10?value+'T00:00:00Z':value));
+   const href=(id)=>'/analytics/listings/'+id+'?'+query;
+   const statusText=row=>tr(row.moderation_locked?'modHidden':statuses[row.status]);
+   const statusTone=row=>row.moderation_locked?'danger':({active:'success',pending_review:'warning',rejected:'danger',sold:'primary',draft:'secondary',archived:'secondary'})[row.status];
+%>
+<%- include('../partials/account-layout-start',{activeAccountPage:'/analytics'}) %>
+    <main class="account-content analytics-page">
+        <% if(item){ %><a href="/analytics?<%=query%>"><%=tr('back')%></a><% } %>
+        <h1 class="h3"><%=tr('statistics')%></h1>
+        <% if(item){ %>
+        <section class="analytics-panel analytics-listing">
+            <% if(item.image){ %><img src="<%=item.image%>" alt=""><% } %>
+            <div><h2 class="h5"><%=item.title%></h2>
+                <% if(item.currency&&item.price!=null){ %><strong><%=money(item.price,item.currency)%></strong><% } %>
+                <p class="mb-1"><span class="analytics-listing-status" data-tone="<%=statusTone(item)%>"><%=statusText(item)%></span> · <%=tr('publication')%> <%= item.published_at ? day(String(item.published_at).slice(0,10)) : '—'%></p>
+                <p class="mb-1"><%=tr('analyticsSaved')%> · <%=digits.format(item.saved)%></p>
+                <p class="mb-2"><%=tr('analyticsLegacy')%> · <%=digits.format(item.legacy_views)%></p>
+                <% if(editable){ %><a href="/listings/<%=item.id%>/edit" class="btn btn-sm btn-outline-primary"><%=tr('edit')%></a><% } %>
+            </div>
+        </section>
+        <% } %>
+        <form action="<%=route%>" method="get" class="analytics-panel analytics-filters" data-analytics-filters>
+            <% const applied=[filters.q,filters.status,filters.category,filters.sort,period.top!=='views'].filter(Boolean).length; %>
+            <div class="analytics-period-bar">
+                <label class="analytics-period-select"><%=tr('analyticsPeriod')%>
+                    <select name="period" class="form-select">
+                        <% for(const option of ['1','7','30','90','custom']) { %>
+                            <option value="<%=option%>" <%=option===period.period?'selected':''%>><%=option==='1'?tr('analyticsToday'):option==='custom'?tr('analyticsCustom'):tr('analyticsDays',{count:option})%></option>
+                        <% } %>
+                    </select>
+                </label>
+                <div class="analytics-filter-actions">
+                    <% if(!item){ %><%- include('../partials/filter-toggle',{panelId:'analytics-advanced',applied}) %><% } %>
+                    <button class="btn btn-primary"><%=tr('apply')%></button>
+                </div>
+            </div>
+            <fieldset class="analytics-date-fields" data-analytics-dates>
+                <legend class="visually-hidden"><%=tr('analyticsCustom')%></legend>
+                <label><%=tr('overviewFrom')%><input name="from" class="form-control" type="date" min="<%=period.minimum%>" max="<%=period.today%>" value="<%=period.start%>"></label>
+                <label><%=tr('overviewTo')%><input name="to" class="form-control" type="date" min="<%=period.minimum%>" max="<%=period.today%>" value="<%=period.last%>"></label>
+            </fieldset>
+            <% if(filterError){ %><p class="alert alert-danger py-2 mb-0" role="alert" data-filter-error><%=filterError%></p><% } %>
+            <% if(!item){ %>
+                <div class="filter-disclosure" id="analytics-advanced">
+                    <div class="filter-disclosure-inner">
+                        <div class="analytics-advanced-fields">
+                            <label><%=tr('listingTitle')%><input name="q" class="form-control" maxlength="100" value="<%=filters.q%>"></label>
+                            <label><%=tr('status')%><select name="status" class="form-select"><option value=""><%=tr('all')%></option>
+                                <% for(const [key,label] of Object.entries(statuses)){ %><option value="<%=key%>" <%=filters.status===key?'selected':''%>><%=tr(label)%></option><% } %>
+                            </select></label>
+                            <label><%=tr('category')%><select name="category" class="form-select"><option value=""><%=tr('all')%></option>
+                                <% if(filters.category && !categories.some(category=>String(category.id)===filters.category)){ %>
+                                    <option value="<%=filters.category%>" selected>#<%=filters.category%></option>
+                                <% } %>
+                                <% for(const category of categories){ %><option value="<%=category.id%>" <%=filters.category===String(category.id)?'selected':''%>><%=category.name%></option><% } %>
+                            </select></label>
+                            <label><%=tr('sort')%><select name="sort" class="form-select"><option value=""><%=tr('newest')%></option>
+                                <% for(const [key,label] of Object.entries(labels)){ %><option value="<%=key%>" <%=filters.sort===key?'selected':''%>><%=tr(label)%></option><% } %>
+                            </select></label>
+                            <label><%=tr('analyticsTop')%><select name="top" class="form-select">
+                                <% for(const key of topKeys){ %><option value="<%=key%>" <%=period.top===key?'selected':''%>><%=tr(labels[key])%></option><% } %>
+                            </select></label>
+                            <a class="btn btn-outline-secondary" href="/analytics<%=resetQuery.size?'?'+resetQuery:''%>"><%=tr('filterReset')%></a>
+                        </div>
+                    </div>
+                </div>
+            <% } else { %>
+                <% for(const [field,value] of Object.entries({...filters,top:period.top})){ if(value){ %><input type="hidden" name="<%=field%>" value="<%=value%>"><% } } %>
+            <% } %>
+        </form>
+        <% if(!filterError){ %>
+        <p class="text-muted small"><%= day(period.start) %> – <%= day(period.last) %> (UTC)</p>
+        <section class="analytics-kpis" aria-describedby="analytics-scope">
+            <% for(const [key,label] of Object.entries(labels)){ const graph=chartKeys.includes(key);
+                const delta=previous?.[key] > 0 && totals[key]!=null ? (totals[key]-previous[key])/previous[key] : null; %>
+                <div class="analytics-panel analytics-metric" data-kind="<%=key%>">
+                    <% if(graph){ %><button type="button" class="analytics-metric-button" data-graph="<%=key%>" aria-pressed="<%=key==='views'%>" aria-controls="analytics-chart"><%=tr(label)%></button>
+                    <% } else { %><span><%=tr(label)%></span><% } %>
+                    <strong><%=value(key,totals[key])%></strong>
+                    <small class="text-muted"><%=tr('analyticsPrevious')%> · <%= value(key,previous?.[key]) %><% if(delta!==null){ %> · <%=signed.format(delta)%><% } %></small>
+                </div>
+            <% } %>
+        </section>
+        <p class="small text-muted" id="analytics-scope"><%=tr('analyticsScope')%></p>
+        <section class="analytics-panel" id="analytics-chart" data-series="<%=JSON.stringify(series)%>">
+            <h2 class="h5" data-chart-title><%=tr(labels.views)%></h2>
+            <canvas aria-hidden="true"></canvas><output class="small text-muted" data-chart-point></output>
+            <details><summary><%=tr('analyticsDaily')%></summary>
+                <div class="table-responsive analytics-table" tabindex="0" role="region" aria-label="<%=tr('analyticsDaily')%>">
+                    <table class="table table-sm mb-0"><thead><tr><th scope="col">UTC</th><% for(const key of chartKeys){ %><th scope="col"><%=tr(labels[key])%></th><% } %></tr></thead>
+                        <tbody><% for(const point of series){ %><tr><th scope="row"><%=day(point.day)%></th><% for(const key of chartKeys){ %><td><%=value(key,point[key])%></td><% } %></tr><% } %></tbody></table>
+                </div>
+            </details>
+        </section>
+        <% if(!Object.values(totals).some(Boolean)){ %><p class="text-muted"><%=tr('analyticsEmpty')%></p><% } %>
+        <% if(listings){ %>
+            <section class="analytics-panel"><h2 class="h5"><%=tr('analyticsTop')%> · <%=tr(labels[period.top])%></h2>
+                <% if(!listings.top.length){ %><p class="text-muted mb-0"><%=tr('analyticsEmpty')%></p><% } %>
+                <% for(const row of listings.top){ %><div class="analytics-ranking"><a href="<%=href(row.id)%>"><%=row.title%></a><strong><%=value(period.top,Number(row[period.top]))%></strong></div><% } %>
+            </section>
+            <h2 class="h5"><%=tr('statsPerListing')%></h2>
+            <% if(!listings.items.length){ %><p class="text-muted"><%=tr('noRecords')%></p><% } else { %>
+                <% const columns=[...chartKeys,'conversion']; %>
+                <div class="table-responsive analytics-table analytics-performance analytics-panel p-0" tabindex="0" role="region" aria-label="<%=tr('statsPerListing')%>">
+                    <table class="table align-middle mb-0" role="table">
+                        <thead class="table-light" role="rowgroup"><tr role="row">
+                            <th scope="col" role="columnheader" class="analytics-performance-name"><%=tr('listing')%></th>
+                            <th scope="col" role="columnheader"><%=tr('status')%></th>
+                            <% for(const key of columns){ %><th scope="col" role="columnheader" class="analytics-performance-number"><%=tr(labels[key])%></th><% } %>
+                            <th scope="col" role="columnheader" class="analytics-performance-actions"><%=tr('actions')%></th>
+                        </tr></thead>
+                        <tbody role="rowgroup"><% for(const row of listings.items){ %><tr role="row">
+                            <th scope="row" role="rowheader" class="analytics-performance-name">
+                                <a class="analytics-performance-link" href="<%=href(row.id)%>" title="<%=row.title%>">
+                                    <% if(row.image){ %><img class="analytics-performance-photo" loading="lazy" width="64" height="64" src="<%=row.image%>" alt="">
+                                    <% } else { %><span class="analytics-performance-photo analytics-performance-placeholder" aria-hidden="true"><%=tr('noPhoto')%></span><% } %>
+                                    <span class="analytics-performance-title"><%=row.title%></span>
+                                </a>
+                            </th>
+                            <td role="cell" class="analytics-performance-status"><span class="analytics-listing-status" data-tone="<%=statusTone(row)%>"><%=statusText(row)%></span></td>
+                            <% for(const key of columns){ %><td role="cell" class="analytics-performance-number">
+                                <span class="analytics-performance-label" aria-hidden="true"><%=tr(labels[key])%></span><strong><%=value(key,row[key])%></strong>
+                            </td><% } %>
+                            <td role="cell" class="analytics-performance-actions"><a class="btn btn-sm btn-outline-primary" href="<%=href(row.id)%>" title="<%=tr('listingStats')%>" aria-label="<%=tr('listingStats')%> · <%=row.title%>"><%=tr('open')%></a></td>
+                        </tr><% } %></tbody></table>
+                </div>
+                <%- include('../partials/account-pagination',{page:listings.page,totalPages:listings.totalPages,linkTo:p=>'/analytics?'+new URLSearchParams({...Object.fromEntries(query),page:p})}) %>
+            <% } %>
+        <% } %>
+        <% } %>
+    </main>
+</div>
+<script src="/js/analytics-filters.js" defer></script>
+<script src="/js/filter-disclosure.js" defer></script>
+<script src="/js/analytics.js" defer></script>
+</body></html>

@@ -30,7 +30,7 @@ function forRequest(req) {
     if (Object.hasOwn(sections, path)) return trail({ name: sections[path], path });
     if (/^\/listings\/\d+\/edit$/.test(path)) return section('/my-listings', 'Редактирование объявления');
     if (path === '/listings/create') return section('/my-listings', 'Новое объявление');
-    if (path === '/seller-stats') return section('/my-listings', 'Статистика');
+    if (path === '/seller-stats') return section('/profile', 'Статистика продавца');
     if (path === '/following/feed') return section('/following', 'Лента подписок');
     if (path === '/saved-searches/new') return section('/saved-searches', 'Новый поиск');
     if (/^\/messages\/\d+$/.test(path)) return section('/messages', 'Диалог');
@@ -49,7 +49,8 @@ function forRequest(req) {
         const parent = '/admin/' + match[1];
         const items = section('/admin', admin[match[1]]);
         items[2].path = parent;
-        if (path !== parent) items.push({ name: match[2] ? 'Жалобы на отзыв' : match[1] === 'reviews' ? 'Отзыв' : 'Карточка пользователя', path });
+        if (path !== parent) items.push({ name: match[2] ? 'Жалобы на отзыв' : match[1] === 'reviews' ? 'Отзыв' :
+            match[1] === 'moderation' ? 'Проверка объявления' : 'Карточка пользователя', path });
         return items;
     }
     return [];

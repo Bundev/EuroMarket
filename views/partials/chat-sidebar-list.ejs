@@ -1,0 +1,28 @@
+<% const stamp=new Intl.DateTimeFormat(contentLocale.language,{timeZone:'UTC',dateStyle:'medium',timeStyle:'short'});
+   const short=new Intl.DateTimeFormat(contentLocale.language,{timeZone:'UTC',month:'short',day:'numeric'});
+   const clock=new Intl.DateTimeFormat(contentLocale.language,{timeZone:'UTC',hour:'numeric',minute:'2-digit'});
+   const digits=new Intl.NumberFormat(contentLocale.language);
+   const dayMs=86400000, today=Math.floor(Date.now()/dayMs); %>
+<% if(!conversations.length){ %>
+    <div class="chat-placeholder">
+        <p><%=tr(q||filter?'chatNoMatches':'noConversations')%></p>
+        <% if(!q&&!filter){ %><a href="/search" class="btn btn-sm btn-outline-primary"><%=tr('findListings')%></a><% } %>
+    </div>
+<% } %>
+<% for(const row of conversations){ const time=new Date(row.last_created_at); const active=Number(selected)===Number(row.id); %>
+    <a class="chat-dialog<%=row.unread?' chat-dialog-unread':''%>" href="<%=url(row.id)%>" data-conversation-id="<%=row.id%>" <%=active?'aria-current=page':''%>>
+        <span class="chat-avatar" aria-hidden="true"><%=row.other_name.trim().split(/\s+/).slice(0,2).map(word=>Array.from(word)[0]||'').join('').toLocaleUpperCase(contentLocale.language)%></span>
+        <div class="chat-dialog-copy">
+            <div class="chat-dialog-top"><strong><%=row.other_name%></strong><time datetime="<%=time.toISOString()%>" title="<%=stamp.format(time)%> UTC"><%=Math.floor(time/dayMs)===today?clock.format(time):short.format(time)%></time></div>
+            <div class="chat-dialog-listing"><% if(row.listing_image){ %><img src="<%=row.listing_image%>" loading="lazy" alt=""><% } %><span><%=row.listing_title%></span></div>
+            <div class="chat-dialog-bottom"><span><%=row.last_body||tr('messagesEmptyTitle')%></span><% if(row.unread){ %><span class="badge rounded-pill text-bg-primary" aria-label="<%=tr('unreadMessagesLabel',{count:row.unread})%>"><%=row.unread>99?'99+':digits.format(row.unread)%></span><% } %></div>
+        </div>
+    </a>
+<% } %>
+<% if(pages>1){ %>
+    <nav class="chat-dialog-pagination" aria-label="<%=tr('conversationPages')%>">
+        <% if(page>1){ %><a href="<%=url(selected,page-1)%>"><%=tr('back')%></a><% } %>
+        <span><%=digits.format(page)%> / <%=digits.format(pages)%></span>
+        <% if(page<pages){ %><a href="<%=url(selected,page+1)%>"><%=tr('next')%></a><% } %>
+    </nav>
+<% } %>

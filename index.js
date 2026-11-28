@@ -34,6 +34,7 @@ async function start() {
             await db.query('SELECT published_at,expires_at,expired_at,bumped_at,approved_version FROM listings LIMIT 0');
             await db.query('SELECT user_id,request_key,fingerprint,result FROM listing_lifecycle_requests LIMIT 0');
             await db.query('SELECT preferred_locale FROM users LIMIT 0');
+            await db.query('SELECT listing_id,visitor_id,event_type,occurred_at FROM listing_analytics_events LIMIT 0');
             await db.query('SELECT category_id,locale FROM category_translations LIMIT 0');
             await db.query('SELECT listing_id,locale,status FROM listing_translations LIMIT 0');
             const [[notificationType]] = await db.query(

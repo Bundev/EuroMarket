@@ -1,12 +1,23 @@
-<form method="post" action="/admin/moderation/<%= item.id %>" class="mt-3">
+<% const compact = typeof compactFormId === 'string'; %>
+<form method="post" action="/admin/moderation/<%= item.id %>" class="mt-3" <% if(compact){ %>id="<%=compactFormId%>"<% } %>>
     <input type="hidden" name="_csrf" value="<%= favoritesCsrfToken %>">
     <input type="hidden" name="version" value="<%= item.review_version %>">
     <input type="hidden" name="request_key" value="<%= key %>">
+    <% if(typeof back==='string'){ %><input type="hidden" name="back" value="<%=back%>"><% } %>
+    <% if(typeof reasons!=='undefined'){ %>
+        <label class="form-label" for="review-code-<%=item.id%>"><%=tr('reason')%></label>
+        <select class="form-select mb-2" id="review-code-<%=item.id%>" name="code">
+            <% for(const [value,label] of Object.entries(reasons)){ %><option value="<%=value%>" <%=value==='other'?'selected':''%>><%=tr(label)%></option><% } %>
+        </select>
+    <% } %>
     <label class="form-label" for="review-reason-<%= item.id %>"><%= typeof tr === 'function' ? tr('rejectReason') : 'Причина отклонения' %></label>
-    <textarea class="form-control mb-2" id="review-reason-<%= item.id %>" name="reason" maxlength="450" rows="2"
+    <textarea class="form-control mb-2" id="review-reason-<%= item.id %>" name="reason" maxlength="450" rows="2" <%=compact?'required':''%>
               placeholder="<%= typeof tr === 'function' ? tr('requiredIfRejected') : "Обязательно при отклонении" %>"></textarea>
+    <label class="form-label" for="review-internal-<%=item.id%>"><%=tr('accountBlockInternal')%></label>
+    <textarea class="form-control mb-2" id="review-internal-<%=item.id%>" name="internal" maxlength="1000" rows="2"></textarea>
     <div class="d-flex flex-wrap gap-2">
-        <button class="btn btn-primary" name="mode" value="approve" <%= Number(item.moderation_locked) || item.seller_status !== 'active' ? 'disabled' : '' %>><%= typeof tr === 'function' ? tr('approve') : 'Одобрить' %></button>
-        <button class="btn btn-outline-danger" name="mode" value="reject" data-confirm="Отклонить объявление?"><%= typeof tr === 'function' ? tr('reject') : 'Отклонить' %></button>
+        <% if(!compact){ %><button class="btn btn-primary" name="mode" value="approve" <%= Number(item.moderation_locked) || item.seller_status !== 'active' ? 'disabled' : '' %>><%= typeof tr === 'function' ? tr('approve') : 'Одобрить' %></button><% } %>
+        <button class="btn btn-outline-danger" name="mode" value="reject" <% if(!compact){ %>data-confirm="Отклонить объявление?"<% } %>><%= typeof tr === 'function' ? tr('reject') : 'Отклонить' %></button>
+        <button class="btn btn-outline-warning" name="mode" value="correct"><%=tr('modRequestCorrection')%></button>
     </div>
 </form>

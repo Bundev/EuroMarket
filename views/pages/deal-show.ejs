@@ -1,62 +1,101 @@
-<!DOCTYPE html>
-<html lang="<%= typeof contentLocale === 'undefined' ? 'ru' : contentLocale.language %>">
-<head><%- include('../partials/head', { pageTitle: (typeof tr === 'function' ? tr('dealNumberPrefix') : 'Сделка №') + deal.id }) %></head>
+<!doctype html>
+<html lang="<%=contentLocale.language%>">
+<head><%- include('../partials/head',{pageTitle:tr('dealNumberPrefix')+deal.id}) %></head>
 <body class="bg-light">
-<%- include('../partials/toasts') %>
-<%- include('../partials/header') %>
-<div class="container py-4 account-layout deal-account-layout">
-    <%- include('../partials/account-nav', { activeAccountPage: '/my-purchases' }) %>
-    <main class="account-content deal-detail">
-        <% if (side === 'admin') { %>
-            <a class="d-inline-block mb-3" href="/admin"><%= typeof tr === 'function' ? tr('backToAdmin') : "← Панель администратора" %></a>
-        <% } else { %>
-            <a class="d-inline-block mb-3" href="<%= side === 'seller' ? '/my-purchases?side=seller' : '/my-purchases' %>">
-                ← <%= side === 'seller' ? tr('backToSales') : tr('backToPurchases') %>
-            </a>
+<%- include('../partials/toasts') %><%- include('../partials/header',{adminHeader:side==='admin'}) %>
+<% if(side==='admin'){ %><%- include('../admin/layout-start',{section:null,contentClass:'deal-detail purchase-detail'}) %>
+<% } else { %><%- include('../partials/account-layout-start',{withSidebar:false}) %>
+    <main class="account-content deal-detail purchase-detail">
+<% } %>
+<% const icon = name=>include('../partials/account-menu-icon',{name});
+   const back = side==='admin'?'/admin':side==='seller'?'/my-purchases?side=seller':'/my-purchases';
+   const stages = [['purchaseRequestCreated',true],['purchaseRequestAccepted',deal.status!=='requested'],
+       ['dealStageHandover',Boolean(deal.seller_confirmed_at&&deal.buyer_confirmed_at||deal.status==='completed')],
+       ['dealCompleteStatus',deal.status==='completed']];
+   const stage = deal.status==='completed'?4:deal.status==='accepted'?3:1;
+%>
+        <header class="purchase-detail-heading">
+            <a class="btn btn-sm btn-outline-secondary" href="<%=back%>"><%=tr(side==='admin'?'backToAdmin':side==='seller'?'backToSales':'backToPurchases')%></a>
+            <div class="purchase-item-top">
+                <h1 class="h3 mb-0"><%=tr('dealNumberPrefix')%><%=deal.id%></h1>
+                <%- include('../partials/purchase-status',{deal,activeDispute,needsDecision:false,statusLabel}) %>
+            </div>
+        </header>
+        <% if(['requested','accepted','completed'].includes(deal.status)){ %>
+            <ol class="purchase-panel purchase-stages" aria-label="<%=tr('dealStatusHistory')%>">
+                <% for(const [index,[label,done]] of stages.entries()){ %>
+                    <li class="<%=done?'is-done':''%>" <% if(index===stage-1){ %>aria-current="step"<% } %>>
+                        <span aria-hidden="true"><%=done?'✓':number(index+1)%></span><%=tr(label)%>
+                    </li>
+                <% } %>
+            </ol>
         <% } %>
-        <h1 class="h3 mb-3"><%= typeof tr === 'function' ? tr('dealNumberPrefix') : "Сделка №" %><%= deal.id %></h1>
-        <div class="deal-detail-grid">
-            <section class="card card-body gap-3" aria-labelledby="deal-product">
-                <div class="deal-product-photo">
-                    <% if (product?.image) { %>
-                        <img src="<%= product.image %>" alt="<%= typeof tr === 'function' ? tr('itemPhoto') : "Фото товара" %>" decoding="async">
-                    <% } else { %>
-                        <span class="text-muted"><%= typeof tr === 'function' ? tr('imageUnavailable') : "Фото недоступно" %></span>
+        <div class="purchase-detail-grid">
+            <div class="purchase-detail-stack">
+                <section class="purchase-panel" aria-labelledby="deal-product">
+                    <div class="purchase-product-image">
+                        <% if(product?.image){ %><img src="<%=product.image%>" alt="<%=tr('itemPhoto')%>" decoding="async"><% } else { %><%- icon('listings') %><span><%=tr('imageUnavailable')%></span><% } %>
+                    </div>
+                    <h2 id="deal-product"><%=product?.title||tr('unavailableListing')%></h2>
+                    <% if(product){ %><a href="/listings/<%=deal.listing_id%>"><%=tr('openListing')%></a><% } %>
+                </section>
+                <section class="purchase-panel">
+                    <h2><%- icon('truck') %><%=tr('delivery')%></h2>
+                    <% if(deliveryOptions.length){ %>
+                        <p class="purchase-muted mb-2"><%=tr('dealListingDelivery')%></p>
+                        <ul class="list-unstyled mb-0 purchase-delivery-options">
+                            <% for(const option of deliveryOptions){ %><li>
+                                <strong><%=uiText(deliveryMethods[option.method])%></strong>
+                                <span><%=option.priceType==='fixed'?money(option.amount,deal.listing_currency):tr(option.priceType==='free'?'free':'negotiable')%></span>
+                                <% for(const carrier of option.carrierEntries){ %><%- include('../partials/carrier-label',{carrier}) %><% } %>
+                                <% if(option.estimate){ %><p class="purchase-muted mb-1"><%=tr('estimatedDelivery')%> <%=option.estimate%></p><% } %>
+                                <% if(option.terms){ %><p class="mb-0 purchase-copy"><%=option.terms%></p><% } %>
+                            </li><% } %>
+                        </ul>
+                    <% } else { %><p class="purchase-muted mb-0"><%=tr('deliveryAskSeller')%></p><% } %>
+                </section>
+                <section class="purchase-panel" aria-labelledby="deal-progress">
+                    <h2 id="deal-progress"><%- icon('history') %><%=tr('dealStatusHistory')%></h2>
+                    <ol class="deal-timeline list-unstyled mb-0">
+                        <% for(const [key,label,instant] of events){ %>
+                            <li data-deal-event="<%=key%>">
+                                <strong><%=tr(label)%></strong>
+                                <time class="d-block purchase-muted" datetime="<%=instant.toISOString()%>"><%=instant.toLocaleString(contentLocale.language,{dateStyle:'medium',timeStyle:'short'})%></time>
+                            </li>
+                        <% } %>
+                    </ol>
+                </section>
+            </div>
+            <div class="purchase-detail-stack">
+                <section class="purchase-panel">
+                    <h2><%- icon('purchases') %><%=tr('dealPrice')%></h2>
+                    <strong class="purchase-detail-price"><%=deal.price%> <%=deal.currency%></strong>
+                    <p class="purchase-muted mb-0 mt-2"><%=tr('arrangeHandover')%></p>
+                </section>
+                <section class="purchase-panel">
+                    <h2><%- icon('following') %><%=tr('seller')%></h2>
+                    <dl class="purchase-participants"><div><dt><%=tr('seller')%></dt><dd><%=deal.seller_name%></dd></div>
+                        <div><dt><%=tr('buyer')%></dt><dd><%=deal.buyer_name%></dd></div></dl>
+                    <%- include('../partials/purchase-conversation',{deal,side,available,visibleListing:Boolean(product)}) %>
+                </section>
+                <section class="purchase-panel" data-deal-status="<%=deal.status%>">
+                    <h2><%- icon('administration') %><%=tr('actions')%></h2>
+                    <% if(!available && ['requested','accepted'].includes(deal.status)){ %><p class="text-danger small"><%=tr('dealRestrictedNotice')%></p><% } %>
+                    <% if(side!=='admin' && deal.status==='accepted' && actions.some(([action])=>action==='confirm')){ %><p class="purchase-muted"><%=tr('dealConfirmAfterHandover')%></p><% } %>
+                    <%- include('../partials/deal-actions',{deal,actions}) %>
+                    <% if(side!=='admin'){ %><a class="btn btn-sm btn-outline-secondary mt-2" href="/support/new"><%=tr('supportTitle')%></a><% } %>
+                    <% if(user && side==='buyer' && deal.status==='completed' && deal.buyer_confirmed_at && deal.seller_confirmed_at && deal.completed_at){ %>
+                        <%- include('../partials/review-form',{deal}) %>
                     <% } %>
-                </div>
-                <div>
-                    <h2 id="deal-product" class="h5"><%= product?.title || tr('unavailableListing') %></h2>
-                    <% if (product) { %><a href="/listings/<%= deal.listing_id %>"><%= typeof tr === 'function' ? tr('openListing') : 'Открыть объявление' %></a><% } %>
-                </div>
-                <dl class="row gy-2 mb-0">
-                    <dt class="col-sm-5"><%= typeof tr === 'function' ? tr('dealPrice') : "Цена сделки" %></dt>
-                    <dd class="col-sm-7 mb-0 fw-semibold"><%= deal.price %> <%= deal.currency %></dd>
-                    <dt class="col-sm-5"><%= typeof tr === 'function' ? tr('seller') : 'Продавец' %></dt>
-                    <dd class="col-sm-7 mb-0"><%= deal.seller_name %></dd>
-                    <dt class="col-sm-5"><%= typeof tr === 'function' ? tr('buyer') : 'Покупатель' %></dt>
-                    <dd class="col-sm-7 mb-0"><%= deal.buyer_name %></dd>
-                </dl>
-                <% if (deal.conversation_id) { %>
-                    <div><a class="btn btn-outline-primary" href="/messages/<%= deal.conversation_id %>"><%= typeof tr === 'function' ? tr('openConversation') : "Открыть переписку" %></a></div>
-                <% } %>
-            </section>
-            <section class="card card-body" aria-labelledby="deal-progress" data-deal-status="<%= deal.status %>">
-                <h2 id="deal-progress" class="h5"><%= typeof tr === 'function' ? tr('dealStatusHistory') : "Статус и история" %></h2>
-                <p><span class="badge text-wrap text-start <%= deal.status === 'completed' ? 'text-bg-success' : 'text-bg-secondary' %>"><%= uiText(statusLabel) %></span></p>
-                <% if (!available && ['requested', 'accepted'].includes(deal.status)) { %>
-                    <p class="text-danger"><%= typeof tr === 'function' ? tr('dealRestrictedNotice') : "Сделка приостановлена из-за ограничения объявления или аккаунта." %></p>
-                <% } %>
-                <% if (side !== 'admin' && deal.status === 'accepted' && actions.some(([action]) => action === 'confirm')) { %>
-                    <p class="small text-muted"><%= typeof tr === 'function' ? tr('dealConfirmAfterHandover') : "Подтверждайте сделку после передачи товара." %></p>
-                <% } %>
-                <%- include('../partials/deal-actions', { deal, actions }) %>
-                <div class="border-top mt-3 pt-3">
-                    <% if (dispute) { %>
-                        <p class="mb-2"><%= typeof tr === 'function' ? tr('dispute') : "Спор" %> <a href="/disputes/<%= dispute.id %>">№<%= dispute.id %></a> · <%= uiText(disputeStatuses[dispute.status]) %></p>
-                        <% if (activeDispute) { %><p class="text-muted mb-2"><%= typeof tr === 'function' ? tr('dealDisputeRestriction') : "Подтверждение и отмена сделки доступны после закрытия спора." %></p><% } %>
+                </section>
+                <% if(dispute || disputeKey){ %><section class="purchase-panel" id="deal-dispute">
+                    <h2><%- icon('scales') %><%=tr('dispute')%></h2>
+                    <% if(dispute){ %>
+                        <p class="mb-2"><a href="/disputes/<%=dispute.id%>">№<%=dispute.id%></a> · <%=uiText(disputeStatuses[dispute.status])%></p>
+                        <% if(activeDispute){ %><p class="purchase-muted mb-0"><%=tr('dealDisputeRestriction')%></p><% } %>
                     <% } %>
                     <% if (disputeKey) { %>
-                        <details>
+                        <details <%=openDisputeForm?'open':''%>>
                             <summary class="text-primary"><%= dispute ? tr('openNewDispute') : tr('openDispute') %></summary>
                             <form class="mt-3" action="/deals/<%= deal.id %>/disputes" method="post" enctype="multipart/form-data" data-dispute-upload>
                                 <input type="hidden" name="request_key" value="<%= disputeKey %>">
@@ -76,19 +115,11 @@
                             </form>
                         </details>
                     <% } %>
-                </div>
-                <ol class="deal-timeline border-top list-unstyled mt-3 mb-0 pt-3">
-                    <% for (const [key, label, date] of events) { %>
-                        <li data-deal-event="<%= key %>">
-                            <strong><%= uiText(label) %></strong>
-                            <time class="d-block small text-muted" datetime="<%= date.toISOString() %>"><%= date.toLocaleString('ru-RU', { dateStyle: 'medium', timeStyle: 'short' }) %></time>
-                        </li>
-                    <% } %>
-                </ol>
-            </section>
+                </section><% } %>
+            </div>
         </div>
     </main>
 </div>
-<% if (disputeKey) { %><script src="/js/dispute-upload.js" defer></script><% } %>
+<% if(disputeKey){ %><script src="/js/dispute-upload.js" defer></script><% } %>
 </body>
 </html>

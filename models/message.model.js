@@ -1,4 +1,7 @@
 const db = require('../config/db');
+const publicListing = "l.status='active' AND l.moderation_locked=0 AND (l.expires_at IS NULL OR l.expires_at>UTC_TIMESTAMP(3)) AND seller.status='active'";
+const listingPreview = `CASE WHEN ${publicListing} THEN 1 ELSE 0 END AS listing_public,
+    CASE WHEN ${publicListing} THEN (SELECT i.image_path FROM listing_images i WHERE i.listing_id=l.id ORDER BY i.sort_order,i.id LIMIT 1) END AS listing_image`;
 
 async function unreadCount(userId) {
     const [[row]] = await db.execute(
@@ -25,10 +28,13 @@ async function start(userId, listingId) {
 
 async function getConversation(id, userId) {
     const [rows] = await db.execute(
-        `SELECT c.id, c.listing_id, c.listing_title, l.status AS listing_status,
-                other.name AS other_name, other.status = 'active' AS can_send
+        `SELECT c.id, c.listing_id, c.listing_title, l.status AS listing_status, ${listingPreview},
+                CASE WHEN ${publicListing} THEN l.price END AS listing_price,
+                CASE WHEN ${publicListing} THEN l.currency END AS listing_currency,
+                other.id AS other_id, other.name AS other_name, other.status = 'active' AS can_send
          FROM conversations c
          LEFT JOIN listings l ON l.id = c.listing_id
+         JOIN users seller ON seller.id=c.seller_id
          JOIN users other ON other.id = CASE WHEN c.buyer_id = ? THEN c.seller_id ELSE c.buyer_id END
          WHERE c.id = ? AND (c.buyer_id = ? OR c.seller_id = ?)`,
         [userId, id, userId, userId]
@@ -36,26 +42,33 @@ async function getConversation(id, userId) {
     return rows[0] || null;
 }
 
-async function listConversations(userId, page = 1) {
+async function listConversations(userId, page = 1, {q='',filter=''} = {}) {
+    const from = `FROM conversations c
+         JOIN users other ON other.id = CASE WHEN c.buyer_id = ? THEN c.seller_id ELSE c.buyer_id END`;
+    const where = ['(c.buyer_id = ? OR c.seller_id = ?)'];
+    const params = [userId,userId,userId];
+    if(q){ where.push('(LOCATE(?,other.name)>0 OR LOCATE(?,c.listing_title)>0)'); params.push(q,q); }
+    if(filter==='buying'||filter==='selling'){ where.push((filter==='buying'?'c.buyer_id':'c.seller_id')+'=?'); params.push(userId); }
+    if(filter==='unread'){ where.push('EXISTS (SELECT 1 FROM messages u WHERE u.conversation_id=c.id AND u.sender_id<>? AND u.read_at IS NULL)'); params.push(userId); }
+    const predicate = ' WHERE '+where.join(' AND ');
     const [[count]] = await db.execute(
-        'SELECT COUNT(*) AS total FROM conversations WHERE buyer_id = ? OR seller_id = ?',
-        [userId, userId]
+        'SELECT COUNT(*) AS total '+from+predicate,params
     );
     const pages = Math.max(1, Math.ceil(Number(count.total) / 20));
     page = Math.min(page, pages);
     const [rows] = await db.execute(
-        `SELECT c.id, c.listing_title, c.listing_id, l.status AS listing_status, other.name AS other_name,
-             last_message.body AS last_body, last_message.created_at AS last_created_at,
+        `SELECT c.id, c.listing_title, c.listing_id, ${listingPreview}, other.name AS other_name,
+             last_message.body AS last_body, COALESCE(last_message.created_at,c.created_at) AS last_created_at,
              (SELECT COUNT(*) FROM messages unread WHERE unread.conversation_id = c.id
                  AND unread.sender_id <> ? AND unread.read_at IS NULL) AS unread
-         FROM conversations c
+         ${from}
          LEFT JOIN listings l ON l.id = c.listing_id
-         JOIN users other ON other.id = CASE WHEN c.buyer_id = ? THEN c.seller_id ELSE c.buyer_id END
+         JOIN users seller ON seller.id=c.seller_id
          LEFT JOIN messages last_message ON last_message.id =
              (SELECT MAX(recent.id) FROM messages recent WHERE recent.conversation_id = c.id)
-         WHERE c.buyer_id = ? OR c.seller_id = ?
-         ORDER BY COALESCE(last_message.id, 0) DESC, c.id DESC LIMIT ? OFFSET ?`,
-        [userId, userId, userId, userId, 20, (page - 1) * 20]
+         ${predicate}
+         ORDER BY COALESCE(last_message.created_at,c.created_at) DESC, c.id DESC LIMIT ? OFFSET ?`,
+        [userId,...params,20,(page-1)*20]
     );
     return { conversations: rows, page, pages };
 }
@@ -89,8 +102,8 @@ async function history(conversationId, userId, { after = null, before = null } =
 
 async function send(conversationId, userId, body, clientKey) {
     await db.execute(
-        `INSERT INTO messages (conversation_id, sender_id, body, client_key)
-         SELECT c.id, ?, ?, ? FROM conversations c
+        `INSERT INTO messages (conversation_id, sender_id, body, client_key, created_at)
+         SELECT c.id, ?, ?, ?, UTC_TIMESTAMP(3) FROM conversations c
          JOIN users buyer ON buyer.id = c.buyer_id AND buyer.status = 'active'
          JOIN users seller ON seller.id = c.seller_id AND seller.status = 'active'
          WHERE c.id = ? AND (c.buyer_id = ? OR c.seller_id = ?)

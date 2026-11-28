@@ -36,7 +36,7 @@ window.EuroMarketDeliveryEditor = (form, category, country) => {
         const validIds = new Set(available.map(item => item.id));
         const entries = [...available, ...ids.filter(id => !validIds.has(id)).map(id => ({
             id, logoUrl: entriesById.get(id)?.logoUrl,
-            name: (entriesById.get(id)?.name || ui('Ранее выбранная служба')) + ' (недоступна, снимите отметку)'
+            name: ui('{carrier} (недоступна, снимите отметку)', { carrier: entriesById.get(id)?.name || ui('Ранее выбранная служба') })
         }))];
         group.carriers.replaceChildren(...entries.map(item => {
             const label = document.createElement('label');
@@ -109,7 +109,7 @@ window.EuroMarketDeliveryEditor = (form, category, country) => {
         if (countryChanged) {
             notice.textContent = incompatible
                 ? ui('Выберите перевозчиков для новой страны и проверьте стоимость: суммы не пересчитаны.')
-                : 'Проверьте стоимость доставки для новой страны. Суммы не пересчитаны.';
+                : ui('Проверьте стоимость доставки для новой страны. Суммы не пересчитаны.');
             notice.hidden = !options.length;
         }
         apply(options);

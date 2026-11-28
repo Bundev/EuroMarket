@@ -1,0 +1,72 @@
+[
+  {
+    "checkpoint": "C1",
+    "closed": 10,
+    "remaining": 61,
+    "ordinary_exit": 0,
+    "strict_exit": 1,
+    "review": 100,
+    "keys": 1082,
+    "regressions": 6,
+    "files": [
+      "views/pages/seller-profile.ejs",
+      "views/admin/seller-reports.ejs",
+      "services/i18n.js"
+    ]
+  },
+  {
+    "checkpoint": "C2",
+    "closed": 20,
+    "remaining": 51,
+    "ordinary_exit": 0,
+    "strict_exit": 1,
+    "review": 93,
+    "keys": 1088,
+    "regressions": 6,
+    "files": [
+      "middleware/httpSecurity.js",
+      "middleware/uploadDispute.js",
+      "services/authSecurity.js",
+      "services/i18n.js"
+    ]
+  },
+  {
+    "checkpoint": "C3",
+    "closed": 30,
+    "remaining": 41,
+    "ordinary_exit": 0,
+    "strict_exit": 1,
+    "review": 93,
+    "keys": 1088,
+    "regressions": 6,
+    "files": []
+  },
+  {
+    "checkpoint": "C4",
+    "closed": 40,
+    "remaining": 31,
+    "ordinary_exit": 0,
+    "strict_exit": 1,
+    "review": 88,
+    "keys": 1092,
+    "regressions": 6,
+    "files": [
+      "services/i18n.js"
+    ]
+  },
+  {
+    "checkpoint": "C5",
+    "closed": 50,
+    "remaining": 21,
+    "ordinary_exit": 0,
+    "strict_exit": 1,
+    "review": 85,
+    "keys": 1095,
+    "regressions": 6,
+    "files": [
+      "views/pages/listing-show.ejs",
+      "views/admin/panel.ejs",
+      "services/i18n.js"
+    ]
+  }
+]

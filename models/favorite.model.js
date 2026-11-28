@@ -15,13 +15,13 @@ async function getUserFavorites(userId) {
 
 async function addFavorite(userId, listingId) {
     // INSERT ... SELECT проверяет доступность в том же запросе, что и запись.
-    await db.execute(
-        `INSERT INTO favorites (user_id, listing_id)
+    const [result] = await db.execute(
+        `INSERT IGNORE INTO favorites (user_id, listing_id)
          SELECT ?, l.id FROM listings l JOIN users u ON u.id=l.user_id AND u.status='active'
-         WHERE l.id = ? AND l.status = 'active' AND (l.expires_at IS NULL OR l.expires_at>UTC_TIMESTAMP(3)) AND l.moderation_locked=0
-         ON DUPLICATE KEY UPDATE listing_id = VALUES(listing_id)`,
+         WHERE l.id = ? AND l.status = 'active' AND (l.expires_at IS NULL OR l.expires_at>UTC_TIMESTAMP(3)) AND l.moderation_locked=0`,
         [userId, listingId]
     );
+    if (result.affectedRows) await require('./listingAnalytics.model').favorite(listingId,userId,'favorite_add');
     const [rows] = await db.execute(
         `SELECT f.listing_id
          FROM favorites f JOIN listings l ON l.id = f.listing_id
@@ -33,10 +33,11 @@ async function addFavorite(userId, listingId) {
 }
 
 async function removeFavorite(userId, listingId) {
-    await db.execute(
+    const [result] = await db.execute(
         'DELETE FROM favorites WHERE user_id = ? AND listing_id = ?',
         [userId, listingId]
     );
+    if (result.affectedRows) await require('./listingAnalytics.model').favorite(listingId,userId,'favorite_remove');
 }
 
 module.exports = { getUserFavorites, addFavorite, removeFavorite };

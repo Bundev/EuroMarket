@@ -17,7 +17,7 @@ async function brandValues(query, countryId) {
 
 async function cities(query, countryId) {
     const [rows] = await db.execute(
-        `SELECT ci.id,ci.name,ci.country_id,co.name AS country
+        `SELECT ci.id,ci.name,ci.country_id,co.code AS country_code,co.name AS country
          FROM cities ci JOIN countries co ON co.id=ci.country_id AND co.is_active=1
          WHERE ci.is_active=1 AND ci.name LIKE ? ESCAPE '!' ${countryId == null ? '' : 'AND ci.country_id=?'}
          ORDER BY ci.name,ci.id LIMIT 4`, [like(query) + '%', ...(countryId == null ? [] : [countryId])]);

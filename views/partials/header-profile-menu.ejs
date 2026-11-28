@@ -1,0 +1,15 @@
+<% const entries=[
+    ['/profile','profile','profile'],['/my-listings','listings','listings'],
+    ['/analytics','statistics','analytics'],['/support','supportTitle','support']
+]; if(user.role==='admin') entries.push(['/admin','administration','administration']); %>
+<div class="header-user-menu header-profile-menu">
+    <div class="header-profile-heading"><span class="header-profile-avatar" aria-hidden="true"><%=initials%></span><strong title="<%=user.name%>"><%=user.name%></strong></div>
+    <% for(const [href,label,icon] of entries){ %>
+        <% if(href==='/admin'){ %><hr class="header-profile-divider"><% } %>
+        <a href="<%=href%>"><%- include('account-menu-icon',{name:icon}) %><%=tr(label)%></a>
+    <% } %>
+    <form action="/logout" method="post">
+        <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+        <button type="submit" class="header-logout"><%- include('account-menu-icon',{name:'logout'}) %><%=tr('logout')%></button>
+    </form>
+</div>

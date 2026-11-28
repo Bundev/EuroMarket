@@ -1,0 +1,19 @@
+{
+  "name": "search_concept_boundary",
+  "status": "PARTIAL",
+  "primary_id": "770650ae66edbd159440d34a",
+  "implementation": [
+    "services/searchConcepts.js",
+    "services/smartSearch.js",
+    "controllers/search.controller.js",
+    "controllers/translation.controller.js",
+    "models/listing.model.js"
+  ],
+  "paths": {
+    "machine": "termsFor → searchPlan.candidateParams/textParams → listing.model parameterized SQL",
+    "suggestions": "slugFor → category lookup → suggestion.label",
+    "admin": "slugs → option values and validation",
+    "client": "suggestion.label with canonical URL"
+  },
+  "remaining": "Возврат termsFor → spread в callback searchPlan → SQL не доказан статически для всех потребителей."
+}

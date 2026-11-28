@@ -1,16 +1,20 @@
-<nav class="account-nav" aria-label="<%= typeof tr === 'function' ? tr('account') : 'Личный кабинет' %>">
-    <% for (const [href, label] of [
-        ['/profile', 'Мой профиль'], ['/my-listings', 'Мои объявления'],
-        ['/my-purchases', 'Мои покупки'], ['/favorites', 'Избранное'], ['/following', 'Подписки'],
-        ['/following/feed', 'Лента подписок'], ['/saved-searches', 'Сохранённые поиски'],
-        ['/recently-viewed', 'Недавно просмотренные'],
-        ['/recommendations', 'Рекомендации'],
-        ['/seller-stats', 'Статистика продавца'],
-        ['/offers', 'Предложения цены'],
-        ['/compare', 'Сравнение'],
-        ['/messages', 'Сообщения'], ['/notifications', 'Уведомления']
-    ]) { %>
-        <a class="nav-link <%= href === activeAccountPage ? 'active' : '' %>"
-           aria-current="<%= href === activeAccountPage ? 'page' : 'false' %>" href="<%= href %>"><%= typeof uiText === 'function' ? uiText(label) : label %></a>
+<% const groups = [
+    [['/profile','profile','profile'],['/my-listings','listings','listings'],
+     ['/analytics','statistics','analytics'],['/offers','priceOffers','offers']],
+    [['/following','following','following'],['/following/feed','followingFeed','feed'],
+     ['/saved-searches','savedSearches','bookmark'],['/recently-viewed','recentlyViewed','history'],
+     ['/recommendations','recommendations','recommendations']],
+    [['/support','supportTitle','support']]
+]; %>
+<nav class="account-nav" aria-label="<%=tr('account')%>">
+    <% for(const group of groups){ %>
+        <div class="account-nav-group">
+            <% for(const [href,label,icon] of group){
+                const current = href===activeAccountPage || href==='/analytics' && activeAccountPage==='/seller-stats'; %>
+                <a class="nav-link<%=current?' active':''%>" href="<%=href%>" <% if(current){ %>aria-current="page"<% } %>>
+                   <%- include('account-menu-icon',{name:icon}) %><span><%=tr(label)%></span>
+                </a>
+            <% } %>
+        </div>
     <% } %>
 </nav>

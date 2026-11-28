@@ -1,0 +1,30 @@
+{
+  "syntax": "PASS",
+  "ejs": "PASS",
+  "ordinary_audit": 0,
+  "strict_audit": 1,
+  "auditor_regressions": 6,
+  "localized_https_breadcrumbs_report_labels": {
+    "status": "PASS",
+    "locales": 8,
+    "fallback": "ru"
+  },
+  "integration": {
+    "account": "PASS",
+    "auth-security": "PASS",
+    "listing-images": "PASS",
+    "production": "PASS",
+    "admin": "PASS",
+    "database": "euromarket_test"
+  },
+  "diff_check": "PASS",
+  "full_integration": "DEFERRED",
+  "eight_language_http": "DEFERRED",
+  "chrome": "DEFERRED",
+  "auth_response": {
+    "status": "PASS",
+    "locales": 8,
+    "without_locals": "PASS",
+    "retry_after": "PASS"
+  }
+}

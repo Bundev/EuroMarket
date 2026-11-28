@@ -22,6 +22,7 @@ async function run() {
         assert.equal((await db.query('SELECT DATABASE() AS name'))[0][0].name, 'euromarket_test');
         const applyMigrations = require('./apply-migrations');
         const migrations = ['011_deal_notifications.sql', '012_deal_events.sql', '013_deal_disputes.sql', '014_seller_follows.sql', '015_saved_searches.sql', '016_recently_viewed.sql', '017_listing_price_history.sql', '018_price_negotiations.sql', '019_fix_price_history_currency_collation.sql', '020_seller_trust.sql', '021_listing_attributes.sql', '022_saved_search_attributes.sql', '023_listing_lifecycle.sql'];
+        migrations.push('033_listing_analytics.sql');
         await applyMigrations(db, migrations);
         await applyMigrations(db, migrations);
         let rejectedEvent;
@@ -94,7 +95,7 @@ async function run() {
         });
         app.use(require('../middleware/pageContext'));
         app.use(require('../routes/locale.routes'));
-        for (const route of ['home','search','savedSearch','auth','profile','follow','listing','recentlyViewed','marketplaceTools','negotiation','deal','dispute','review','message','favorite','notification','admin']) {
+        for (const route of ['home','search','savedSearch','auth','profile','follow','listing','recentlyViewed','marketplaceTools','analytics','negotiation','deal','dispute','review','message','favorite','notification','admin']) {
             app.use(require('../routes/' + route + '.routes'));
         }
         server = await new Promise(resolve => { const local = app.listen(0,'127.0.0.1',() => resolve(local)); });
@@ -121,7 +122,8 @@ async function run() {
         const profile = (await request(seller,'/profile',200)).html;
         const publicProfile = '/users/' + seller.id;
         assert.match(profile,/New profile name/);
-        assert.ok(profile.includes('href="' + publicProfile + '">Открыть мой публичный профиль</a>'));
+        assert.ok(profile.includes('class="btn btn-sm btn-outline-primary profile-public-link" href="' + publicProfile + '"'));
+        assert.match(profile,/Открыть мой публичный профиль<\/a>/);
         assert.doesNotMatch(profile,/Unique account purchase/);
         const unratedProfile = (await request({}, '/users/' + buyer.id, 200)).html;
         assert.match(unratedProfile, /Нет оценок \(0\)/);
@@ -137,7 +139,7 @@ async function run() {
         assert.match((await request(seller,'/my-listings?status=archived',200)).html,/Archived test/);
         const cardMetrics = html => Array.from(html.matchAll(/<dd class="seller-metric-value">(\d+)<\/dd>/g),
             match => Number(match[1]));
-        assert.deepEqual(cardMetrics((await request(seller, '/my-listings?status=archived&q=Archived+test', 200)).html), [0, 0, 0]);
+        assert.deepEqual(cardMetrics((await request(seller, '/my-listings?status=archived&q=Archived+test', 200)).html), [0, 0, 0, 0]);
         assert.doesNotMatch((await request(buyer,'/my-listings',200)).html,/Unique account purchase/);
         assert.doesNotMatch((await request(seller,'/my-purchases',200)).html,/Historical sold/);
 
@@ -190,6 +192,15 @@ async function run() {
         assert.ok(buyerView.includes(photoPath));
         assert.deepEqual(events(buyerView), ['requested']);
         assert.doesNotMatch((await request(buyer, requested.link, 200)).html, /Запрос на покупку отправлен продавцу/);
+        const purchaseList = (await request(buyer,'/my-purchases?status=progress&period=30&sort=oldest&q='+encodeURIComponent('#'+a.id),200)).html;
+        assert.match(purchaseList,/aria-current="page">Мои покупки<\/li>/);
+        assert.match(purchaseList,/data-filter-toggle hidden aria-controls="purchase-advanced"/);
+        assert.match(purchaseList,/aria-label="Активные фильтры: 2"/);
+        assert.match(purchaseList,new RegExp('id="deal-'+a.id+'" data-deal-status="requested"'));
+        assert.ok(purchaseList.includes(photoPath));
+        assert.doesNotMatch((await request(buyer,'/my-purchases?status=completed',200)).html,/data-deal-status="requested"/);
+        assert.doesNotMatch((await request(other,'/my-purchases?q='+a.id,200)).html,/data-deal-status=/);
+        await request(buyer,'/my-purchases?status=unknown',400);
         const chat = await request(buyer, '/messages/start', 303, { listing_id: item });
         const chatPath = chat.headers.get('location');
         assert.match(chatPath, /^\/messages\/[0-9]+$/);
@@ -829,10 +840,58 @@ async function run() {
         const countViewPath = '/api/listing-views/' + candidate;
         await request(buyer, countViewPath, 403, {}, '');
         await request(seller, countViewPath, 204, {});
-        await request(buyer, countViewPath, 204, {});
-        await request(buyer, countViewPath, 204, {});
+        const viewRedirect = await request(buyer,candidatePath,301);
+        const viewPage = await request(buyer,viewRedirect.headers.get('location'),200);
+        const ticket = viewPage.html.match(/data-ticket="([^"]+)"/)[1];
+        const view = () => fetch(base + countViewPath,{method:'POST',headers:{cookie:buyer.cookie,'X-CSRF-Token':buyer.token,'X-Listing-View':ticket}});
+        assert.deepEqual((await Promise.all([view(),view()])).map(response=>response.status),[204,204]);
         const [[counted]] = await db.execute('SELECT views FROM listings WHERE id=?', [candidate]);
         assert.equal(counted.views, 1);
+        const analyticsUrl = '/api/analytics/listings/' + candidate;
+        const report = async () => JSON.parse((await request(seller,analyticsUrl+'?period=7',200)).html);
+        await request(buyer,analyticsUrl,404);
+        await request({},analyticsUrl,302);
+        await request(seller,analyticsUrl+'?period=custom&from=2025-02-30&to=2025-03-10',400);
+        const started = await request(buyer,'/messages/start',303,{listing_id:candidate});
+        const conversationId = started.headers.get('location').split('/').at(-1);
+        for (const body of ['First inquiry','Follow-up']) await request(buyer,'/api/messages/'+conversationId,200,{body,client_key:crypto.randomUUID()});
+        await request(buyer,'/api/listings/'+candidate+'/phone',403,{},'');
+        for (const method of ['PUT','DELETE','DELETE','PUT']) {
+            const response = await fetch(base+'/api/favorites/'+candidate,{method,headers:{cookie:buyer.cookie,'X-CSRF-Token':buyer.token}});
+            assert.equal(response.status,200);
+        }
+        await request(buyer,'/api/listings/'+candidate+'/phone',200,{});
+        await request(buyer,'/api/listings/'+candidate+'/phone',200,{});
+        let stats;
+        for (let attempt=0; attempt<10; attempt++) {
+            stats = await report();
+            if (stats.totals.phones) break;
+            await new Promise(resolve=>setTimeout(resolve,30));
+        }
+        assert.deepEqual(stats.totals,{views:1,visitors:1,favorites:1,removed:1,phones:1,contacts:1,buyers:1,conversion:100});
+        assert.equal(stats.series.reduce((sum,point)=>sum+point.views,0),1);
+        const utcToday = new Date().toISOString().slice(0,10);
+        const singleDay = JSON.parse((await request(seller,analyticsUrl+`?period=custom&from=${utcToday}&to=${utcToday}`,200)).html);
+        assert.equal(singleDay.series.length,1);
+        assert.equal(singleDay.series[0].day,utcToday);
+        assert.equal(singleDay.totals.views,1);
+        const ninetyDays = JSON.parse((await request(seller,analyticsUrl+'?period=90',200)).html);
+        assert.equal(ninetyDays.previous,null);
+        const analyticsPage = (await request(seller,'/analytics?period=7&q=Current&sort=conversion&top=contacts',200)).html;
+        assert.match(analyticsPage,/Current version/);
+        assert.match(analyticsPage,/href="\/profile">Мой профиль<\/a>/);
+        assert.match(analyticsPage,/aria-current="page">Статистика продавца<\/li>/);
+        assert.match(analyticsPage,/aria-label="Активные фильтры: 3"/);
+        assert.match(analyticsPage,/href="\/analytics\?period=7">Сбросить фильтры/);
+        const detailPage = (await request(seller,'/analytics/listings/'+candidate+'?period=7&q=Current',200)).html;
+        assert.match(detailPage,/aria-current="page">Current version<\/li>/);
+        assert.match(detailPage,/name="q" value="Current"/);
+        const invalidAnalytics = (await request(seller,'/analytics?period=custom&from=2025-02-30&to=2025-03-10&q=Current',400)).html;
+        assert.match(invalidAnalytics,/data-filter-error/);
+        assert.match(invalidAnalytics,/name="q"[^>]*value="Current"/);
+        assert.doesNotMatch(invalidAnalytics,/id="analytics-chart"/);
+        assert.doesNotMatch(JSON.stringify(stats),/visitor_id|visitor_key|phone_public/);
+        await request(buyer, alertPath, 303, { enabled: 'yes' });
         await request({}, '/seller-stats', 302);
         assert.match((await request(seller, '/seller-stats', 200)).html, /Current version/);
         assert.doesNotMatch((await request(buyer, '/seller-stats?user_id=' + seller.id, 200)).html, /Current version/);
@@ -857,13 +916,15 @@ async function run() {
         await start(buyer,candidate,303);
         await request(buyer, '/messages/start', 303, { listing_id: candidate });
         const ownerCardPath = '/my-listings?q=' + encodeURIComponent('Current version');
-        assert.deepEqual(cardMetrics((await request(seller, ownerCardPath + '&status=active', 200)).html), [1, 1, 1]);
+        assert.deepEqual(cardMetrics((await request(seller, ownerCardPath + '&status=active', 200)).html), [1, 1, 1, 1]);
         assert.deepEqual(cardMetrics((await request(buyer, ownerCardPath + '&user_id=' + seller.id, 200)).html), []);
         await recordView(buyer, candidate);
         assert.ok((await historyIds(buyer)).includes(candidate));
         await request(seller,candidatePath + '/edit',302,{ ...edit('Private pending edit'), price: '30', attr_condition: 'like_new' });
         assert.equal((await currentReview()).status,'pending_review');
-        assert.deepEqual(cardMetrics((await request(seller, '/my-listings?status=pending_review&q=Private+pending+edit', 200)).html), [1, 1, 1]);
+        assert.deepEqual(cardMetrics((await request(seller, '/my-listings?status=pending_review&q=Private+pending+edit', 200)).html), [1, 1, 1, 1]);
+        await view();
+        assert.deepEqual((await report()).totals,stats.totals);
         assert.doesNotMatch((await request({}, comparePath, 200)).html, /Private pending edit|Current version/);
         const priceHistory = async () => (await db.execute('SELECT price,is_drop FROM listing_price_history WHERE listing_id=? ORDER BY id', [candidate]))[0];
         assert.deepEqual(await priceHistory(), [{ price: '35.00', is_drop: 0 }]);
@@ -1688,7 +1749,11 @@ async function run() {
         const categoryBranchPage = '/category/' + branchData.slug;
         const catalogHtml = (await request(buyer, categoryBranchPage + '?country_id=' + country, 200)).html;
         assert.ok(cardIds(catalogHtml).includes(newCatalogListing));
-        assert.match(catalogHtml, /Catalog mobile-devices \(1\)/);
+        assert.match(catalogHtml, /Catalog mobile-devices<\/span><strong>1<\/strong>/);
+        assert.match(catalogHtml, /data-filter-toggle hidden aria-controls="category-advanced"/);
+        assert.match(catalogHtml, /aria-label="Активные фильтры: 1"/);
+        assert.ok(catalogHtml.includes('href="'+categoryBranchPage+'">Сбросить фильтры'));
+        assert.doesNotMatch(catalogHtml,/Убрать фильтр: Категория:/);
         assert.match(catalogHtml, /&lt;b&gt;Public description&lt;\/b&gt;/);
         assert.match((await request(buyer, '/search?category_id=' + catalogBranch, 200)).html, /Third-level catalog fixture/);
         const categoryEditor = (await request(seller, '/listings/' + newCatalogListing + '/edit', 200)).html;
@@ -1851,8 +1916,9 @@ async function run() {
         const queuePath = '/admin/moderation?country=' + country + '&category=' + category;
         const pageOne = (await request(admin,queuePath,200)).html;
         const pageTwo = (await request(admin,queuePath + '&page=2',200)).html;
+        const [[pendingQueue]] = await db.execute("SELECT COUNT(*) AS total FROM listings WHERE country_id=? AND category_id=? AND status='pending_review'", [country, category]);
         assert.equal((pageOne.match(/data-moderation-listing=/g) || []).length,20);
-        assert.equal((pageTwo.match(/data-moderation-listing=/g) || []).length,1);
+        assert.equal((pageTwo.match(/data-moderation-listing=/g) || []).length, Math.min(20, Number(pendingQueue.total) - 20));
         assert.match(pageOne,/data-admin-count="moderation"[^>]*>[1-9]\d*</);
         console.log('Pre-moderation checks passed: status transitions, stale review, concurrency, visibility, notifications and reservation.');
         console.log('SEO checks passed: metadata, breadcrumbs, redirects, XML, robots, noindex, pagination, JSON-LD and CSP header.');
@@ -1866,6 +1932,7 @@ async function run() {
         console.log('Recently viewed passed: public-only views, CSRF, isolation, opt-out, favorites, concurrent 100-item cap and pagination.');
     } finally {
         if (server) { server.closeAllConnections(); await new Promise(resolve=>server.close(resolve)); }
+        for (const { id } of users) await db.execute("UPDATE users SET status='active' WHERE id=? AND status='blocked'", [id]);
         if (newCatalogListing) await db.execute('UPDATE listings SET category_id=? WHERE id=?', [category,newCatalogListing]);
         if (smartListings.length) await db.query('UPDATE listings SET category_id=?,city_id=NULL WHERE id IN (?)', [category,smartListings]);
         if (smartCities.length) await db.query('DELETE FROM cities WHERE id IN (?)', [smartCities]);

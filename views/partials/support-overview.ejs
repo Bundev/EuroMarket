@@ -1,0 +1,46 @@
+<% const totals=Object.fromEntries(stats.map(row=>[row.status,Number(row.total)]));
+   const count=keys=>keys.reduce((sum,key)=>sum+(totals[key]||0),0);
+   const number=new Intl.NumberFormat(contentLocale.language);
+   const icons={account:'profile',appeal:'administration',listing:'listings',moderation:'administration',deal:'purchases',payment:'offers',delivery:'purchases',fraud:'administration',report:'notifications',suggestion:'feed'}; %>
+<div class="support-overview">
+    <header class="support-overview-head">
+        <div><h1 class="h3 mb-1"><%=tr('supportTitle')%></h1><p class="text-muted mb-0"><%=tr('supportIntro')%></p></div>
+        <a class="btn btn-primary" href="/support/new"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> <%=tr('supportCreate')%></a>
+    </header>
+    <div class="support-kpis">
+        <% for(const [href,label,value,active] of [
+            ['/support','supportAllTickets',count(statuses),!filters.bucket&&!filters.status&&!filters.q&&!filters.category&&!filters.priority],
+            ['/support?bucket=active','supportOpenTickets',count(['open','in_progress','waiting_user','waiting_support']),filters.bucket==='active'&&!filters.status],
+            ['/support?status=waiting_user','supportStatusWaitingUser',count(['waiting_user']),filters.status==='waiting_user'],
+            ['/support?status=closed','supportStatusClosed',count(['closed']),filters.status==='closed']
+        ]){ %><a href="<%=href%>" class="support-kpi" <% if(active){ %>aria-current="page"<% } %>><span><%=tr(label)%></span><strong><%=number.format(value)%></strong></a><% } %>
+    </div>
+    <form class="support-filters" action="/support" method="get" data-support-filters>
+        <label><%=tr('search')%><input type="search" name="q" maxlength="100" class="form-control" value="<%=filters.q%>" placeholder="<%=tr('supportSearchTicket')%>"></label>
+        <% for(const [field,label,values] of [['status','status',statuses],['category','category',categories],['priority','supportPriority',priorities]]){ %>
+            <label><%=tr(label)%><select class="form-select" name="<%=field%>"><option value=""><%=tr('all')%></option>
+                <% if(field==='status'){ %><option value="active" <%=filters.bucket==='active'&&!filters.status?'selected':''%>><%=tr('supportOpenTickets')%></option><% } %>
+                <% for(const value of values){ %><option value="<%=value%>" <%=filters[field]===value?'selected':''%>><%=supportLabel(field,value)%></option><% } %>
+            </select></label>
+        <% } %>
+        <div class="support-filter-actions"><button class="btn btn-outline-primary"><%=tr('find')%></button><a class="btn btn-link" href="/support"><%=tr('filterReset')%></a></div>
+    </form>
+    <% if(!items.length){ %><div class="support-empty"><%- include('account-menu-icon',{name:'support'}) %><p class="mb-0"><%=tr(filters.q||filters.status||filters.bucket||filters.category||filters.priority?'noRecords':'supportEmpty')%></p></div><% } %>
+    <div class="support-ticket-list">
+        <% for(const item of items){ %><article class="support-ticket">
+            <span class="support-ticket-icon"><%- include('account-menu-icon',{name:icons[item.category]||'support'}) %></span>
+            <div class="support-ticket-copy">
+                <small>SUP-<%=item.created_at.getUTCFullYear()%>-<%=String(item.id).padStart(6,'0')%> · <%=supportLabel('category',item.category)%></small>
+                <h2><a href="/support/<%=item.id%>"><%=item.subject%></a></h2>
+                <div class="support-ticket-meta">
+                    <span class="support-chip" data-status="<%=item.status%>"><%=supportLabel('status',item.status)%></span>
+                    <span class="support-chip" data-priority="<%=item.priority%>"><%=supportLabel('priority',item.priority)%></span>
+                    <% if(item.unread){ %><span class="support-chip" data-status="open"><%=tr('supportUnread',{count:item.unread})%></span><% } %>
+                </div>
+                <small><%=tr('listingCreatedAt')%> <%=date(item.created_at)%> · <%=tr('modUpdated')%> <%=date(item.updated_at)%></small>
+            </div>
+            <a class="btn btn-sm btn-outline-primary" href="/support/<%=item.id%>"><%=tr('supportOpenTicket')%></a>
+        </article><% } %>
+    </div>
+    <%- include('account-pagination',{page,totalPages:pages,linkTo:pageUrl}) %>
+</div>

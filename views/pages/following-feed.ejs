@@ -7,14 +7,13 @@
 <body>
 <%- include('../partials/toasts') %>
 <%- include('../partials/header') %>
-<div class="container py-4 account-layout">
-    <%- include('../partials/account-nav', { activeAccountPage: feedPath }) %>
+<%- include('../partials/account-layout-start',{activeAccountPage:feedPath}) %>
     <main class="account-content">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
             <h1 class="h3 mb-0"><%= typeof tr === 'function' ? tr('followingFeed') : 'Лента подписок' %></h1>
             <% if (listings.length) { %><%- include('../partials/listing-view-toggle') %><% } %>
         </div>
-        <p class="text-muted"><%= selectedCountryInfo?.name || 'Все страны' %> <%= typeof tr === 'function' ? tr('feedListingsCount') : "· объявлений:" %> <%= total %></p>
+        <p class="text-muted"><%= selectedCountryInfo ? countryName(selectedCountryInfo.code, selectedCountryInfo.name) : tr('allCountries') %> <%= typeof tr === 'function' ? tr('feedListingsCount') : "· объявлений:" %> <%= total %></p>
 
         <% if (listings.length) { %>
             <form action="<%= feedPath %>" method="get" class="d-flex flex-wrap align-items-end gap-2 mb-3">

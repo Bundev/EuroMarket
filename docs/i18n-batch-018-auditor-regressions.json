@@ -1,0 +1,167 @@
+{
+  "status": "PASS",
+  "command": "node tests/i18n-audit.regression.js",
+  "existing": {
+    "passed": 15
+  },
+  "new_cases": [
+    {
+      "name": "localDiagnostic",
+      "exit": 0,
+      "raw": 1,
+      "active": 0,
+      "status": "PASS"
+    },
+    {
+      "name": "aliasedDiagnostic",
+      "exit": 0,
+      "raw": 1,
+      "active": 0,
+      "status": "PASS"
+    },
+    {
+      "name": "nestedDiagnostic",
+      "exit": 0,
+      "raw": 1,
+      "active": 0,
+      "status": "PASS"
+    },
+    {
+      "name": "equality",
+      "exit": 0,
+      "raw": 1,
+      "active": 0,
+      "status": "PASS"
+    },
+    {
+      "name": "mixed",
+      "exit": 1,
+      "raw": 1,
+      "active": 1,
+      "status": "PASS"
+    },
+    {
+      "name": "branch",
+      "exit": 1,
+      "raw": 1,
+      "active": 1,
+      "status": "PASS"
+    },
+    {
+      "name": "knownAlias",
+      "exit": 1,
+      "raw": 1,
+      "active": 1,
+      "status": "PASS"
+    },
+    {
+      "name": "innerHtml",
+      "exit": 1,
+      "raw": 1,
+      "active": 1,
+      "status": "PASS"
+    },
+    {
+      "name": "arbitraryCall",
+      "exit": 1,
+      "raw": 1,
+      "active": 1,
+      "status": "PASS"
+    },
+    {
+      "name": "shadowedLogger",
+      "exit": 1,
+      "raw": 1,
+      "active": 1,
+      "status": "PASS"
+    },
+    {
+      "name": "replacedLogger",
+      "exit": 1,
+      "raw": 1,
+      "active": 1,
+      "status": "PASS"
+    },
+    {
+      "name": "dynamicProperty",
+      "exit": 1,
+      "raw": 1,
+      "active": 1,
+      "status": "PASS"
+    },
+    {
+      "name": "unknownExport",
+      "exit": 1,
+      "raw": 1,
+      "active": 1,
+      "status": "PASS"
+    },
+    {
+      "name": "localReturn",
+      "exit": 1,
+      "raw": 1,
+      "active": 1,
+      "status": "PASS"
+    },
+    {
+      "name": "localParameter",
+      "exit": 1,
+      "raw": 1,
+      "active": 1,
+      "status": "PASS"
+    },
+    {
+      "name": "localDiagnosticParameter",
+      "exit": 0,
+      "raw": 1,
+      "active": 0,
+      "status": "PASS"
+    },
+    {
+      "name": "recursiveCall",
+      "exit": 1,
+      "raw": 1,
+      "active": 1,
+      "status": "PASS"
+    },
+    {
+      "name": "fakeTranslator",
+      "exit": 1,
+      "raw": 1,
+      "active": 1,
+      "status": "PASS"
+    },
+    {
+      "name": "importedLoggerMutation",
+      "exit": 1,
+      "raw": 1,
+      "active": 1,
+      "status": "PASS"
+    },
+    {
+      "name": "malformedJs",
+      "exit": 1,
+      "raw": 0,
+      "active": 0,
+      "status": "PASS"
+    },
+    {
+      "name": "malformedEjs",
+      "exit": 1,
+      "raw": 0,
+      "active": 0,
+      "status": "PASS"
+    },
+    {
+      "name": "idCollision",
+      "exit": 1,
+      "raw": 2,
+      "active": 0,
+      "status": "PASS"
+    }
+  ],
+  "additional": {
+    "invalid_catalog_scenarios": 3
+  },
+  "coverage_limit": "Нет полного набора P/N и браузерного или межмодульного анализа произвольных экспортов."
+}

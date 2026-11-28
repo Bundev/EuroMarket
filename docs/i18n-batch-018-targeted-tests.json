@@ -1,0 +1,29 @@
+{
+  "status": "PASS",
+  "db_integration": {
+    "host": "127.0.0.1",
+    "port": 64334,
+    "database": "euromarket_test",
+    "privileges": "PASS",
+    "suite": "account",
+    "exit_code": 0
+  },
+  "city_http": {
+    "status": "PASS",
+    "db": "STUB",
+    "locales": 8,
+    "requests": 24,
+    "statuses": [
+      200,
+      400,
+      500
+    ]
+  },
+  "attribute_matrix": 296,
+  "country_matrix": 80,
+  "regressions": {
+    "existing": 15,
+    "new": 22
+  },
+  "diff_check": "PASS"
+}

@@ -1,0 +1,18 @@
+{
+  "status": "PASS",
+  "db": {
+    "host": "127.0.0.1",
+    "database": "euromarket_test",
+    "privileges": "PASS",
+    "suites": {
+      "toasts": 0
+    }
+  },
+  "toasts_checks": 20,
+  "node_tests": 13,
+  "attribute_matrix": 296,
+  "country_matrix": 80,
+  "search_plan_cases": 12,
+  "http_requests": 16,
+  "migrations_executed": false
+}

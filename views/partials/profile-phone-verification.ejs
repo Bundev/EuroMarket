@@ -1,0 +1,20 @@
+<h3 class="h6"><%=tr('phoneVerification')%></h3>
+<% if(contact.phone_verified_at){ %>
+    <%- include('verified-phone',{verified:true}) %>
+<% } else if(!contact.phone){ %>
+    <p class="profile-muted mb-0"><%=tr('savePhoneFirst')%></p>
+<% } else { %>
+    <p class="profile-muted mb-2"><%=tr('smsExpiryHint')%></p>
+    <form action="/profile/phone/verification/send" method="post" class="mb-3">
+        <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+        <button class="btn btn-sm btn-outline-primary"><%=tr('sendSmsCode')%></button>
+    </form>
+    <form action="/profile/phone/verification/confirm" method="post">
+        <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+        <label for="phone-code" class="form-label"><%=tr('verificationCode')%></label>
+        <div class="profile-inline">
+            <input id="phone-code" class="form-control" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+            <button class="btn btn-primary"><%=tr('verifyPhone')%></button>
+        </div>
+    </form>
+<% } %>

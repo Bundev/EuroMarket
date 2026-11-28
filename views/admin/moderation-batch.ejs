@@ -1,0 +1,13 @@
+<!doctype html><html lang="<%=contentLocale.language%>">
+<head><%- include('../partials/head',{pageTitle:tr('modBatchTitle')}) %></head>
+<body>
+<%- include('../partials/header',{adminHeader:true}) %>
+<%- include('layout-start',{section:'moderation'}) %>
+        <a href="/admin/moderation"><%=tr('reviewQueue')%></a>
+        <h1 class="h3 mt-2"><%=tr('modBatchTitle')%></h1>
+        <ul class="list-group">
+            <% for(const row of results){ %><li class="list-group-item"><a href="/admin/moderation/<%=row.listingId%>">#<%=row.listingId%></a> · <%=tr(row.result)%></li><% } %>
+        </ul>
+    </main>
+</div>
+</body></html>

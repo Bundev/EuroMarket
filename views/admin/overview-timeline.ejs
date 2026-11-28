@@ -1,0 +1,21 @@
+<section class="admin-overview-card">
+    <h2><%=tr(title)%></h2>
+    <% if(!series.some(point=>keys.some(key=>point[key]>0))){ %><p class="admin-overview-muted"><%=tr('analyticsEmpty')%></p><% } else { %>
+        <div class="admin-overview-timeline" data-overview-chart data-points="<%=JSON.stringify(series.map(point=>[point.day,...keys.map(key=>point[key])]))%>"
+            data-labels="<%=JSON.stringify(keys.map(key=>tr(labels[key])))%>">
+            <ul class="admin-overview-chart-legend">
+                <% for(const [index,key] of keys.entries()){ %><li><span class="admin-overview-dot admin-overview-series-<%=index%>"></span><%=tr(labels[key])%></li><% } %>
+            </ul>
+            <canvas tabindex="0" aria-label="<%=tr(title)%>"></canvas>
+            <output aria-live="polite" class="admin-overview-tooltip"></output>
+        </div>
+        <details>
+            <summary><%=tr('analyticsDaily')%></summary>
+            <div class="table-responsive admin-overview-chart-data">
+                <table class="table table-sm mb-0"><thead><tr><th scope="col">UTC</th><% for(const key of keys){ %><th scope="col"><%=tr(labels[key])%></th><% } %></tr></thead>
+                    <tbody><% for(const point of series){ %><tr><th scope="row"><%=day(point.day)%></th><% for(const key of keys){ %><td><%=numberOrDash(point[key])%></td><% } %></tr><% } %></tbody>
+                </table>
+            </div>
+        </details>
+    <% } %>
+</section>

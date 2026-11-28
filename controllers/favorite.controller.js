@@ -1,3 +1,4 @@
+const { translate } = require('../services/i18n');
 const logError = require('../services/logError');
 const favoriteModel = require('../models/favorite.model');
 
@@ -23,7 +24,7 @@ async function change(req, res) {
         res.json({ listingId, isFavorite: req.method === 'PUT' });
     } catch (error) {
         logError('Ошибка изменения избранного:', error);
-        res.status(500).json({ error: 'Не удалось изменить избранное. Повторите попытку.' });
+        res.status(500).json({ error: (res.locals?.tr?.('failedFavorite') ?? translate('ru', 'failedFavorite')) });
     }
 }
 

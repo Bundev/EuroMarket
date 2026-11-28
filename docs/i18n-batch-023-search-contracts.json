@@ -1,0 +1,15 @@
+{
+  "primary_id": "770650ae66edbd159440d34a",
+  "status": "PARTIAL",
+  "definitions": "services/searchConcepts.js",
+  "output_paths": {
+    "identifiers": "slugFor → categories/suggestions",
+    "term_values": "termsFor → for-of → Set → SQL plan parameters → listing.model",
+    "public": "query label and canonical URL"
+  },
+  "removed_ambiguity": [
+    "token map callback",
+    "spread of termsFor return"
+  ],
+  "remaining": "Статический анализ не доказывает проход экспортированного массива через for-of, Set, пересечение с потребителями и SQL-исполнение."
+}

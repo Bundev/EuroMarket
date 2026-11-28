@@ -1,0 +1,1849 @@
+{
+  "ordinary": {
+    "command": "node tests/i18n-audit.js --json",
+    "exit_code": 0
+  },
+  "strict": {
+    "command": "node tests/i18n-audit.js --strict --json",
+    "exit_code": 1,
+    "report": {
+      "files": 221,
+      "keys": 1099,
+      "locales": 8,
+      "unknown": [],
+      "unused": [
+        "original",
+        "cancel",
+        "delete",
+        "noListings",
+        "invalidAttributeValue",
+        "requiredAttributeValue",
+        "invalidAttributeRange",
+        "tooManyAttributeValues",
+        "attributesNoLongerAvailable",
+        "invalidSavedAttributes",
+        "reviewFilterApproved",
+        "reviewFilterRejected",
+        "httpsRequired",
+        "signInToMessage",
+        "messageSeller",
+        "messageProvider",
+        "signInMessageProvider",
+        "phoneVerificationSms",
+        "listingAccountBlockedReason",
+        "categoryAuditReason",
+        "vehicleCondition"
+      ],
+      "placeholderFindings": [],
+      "methodology": "Interface percentages cover dictionary keys and distinct high-confidence strings only. Strings tagged review need human classification. Catalog coverage is for the standard seed; custom production data was not queried.",
+      "coverage": {
+        "en": {
+          "dictionaryTranslated": 1099,
+          "confirmedUntranslated": 0,
+          "measuredPercent": 100
+        },
+        "uk": {
+          "dictionaryTranslated": 1099,
+          "confirmedUntranslated": 0,
+          "measuredPercent": 100
+        },
+        "de": {
+          "dictionaryTranslated": 1099,
+          "confirmedUntranslated": 0,
+          "measuredPercent": 100
+        },
+        "pl": {
+          "dictionaryTranslated": 1099,
+          "confirmedUntranslated": 0,
+          "measuredPercent": 100
+        },
+        "fr": {
+          "dictionaryTranslated": 1099,
+          "confirmedUntranslated": 0,
+          "measuredPercent": 100
+        },
+        "es": {
+          "dictionaryTranslated": 1099,
+          "confirmedUntranslated": 0,
+          "measuredPercent": 100
+        },
+        "it": {
+          "dictionaryTranslated": 1099,
+          "confirmedUntranslated": 0,
+          "measuredPercent": 100
+        },
+        "ru": {
+          "dictionaryTranslated": 1099,
+          "confirmedUntranslated": 0,
+          "measuredPercent": 100
+        }
+      },
+      "dataCoverage": {
+        "en": {
+          "catalogNames": {
+            "total": 95,
+            "shipped": 19,
+            "shippedPercent": 20,
+            "prepared": 95,
+            "preparedPercent": 100
+          },
+          "attributeLabelsValuesHintsUnits": {
+            "total": 53,
+            "prepared": 53,
+            "preparedPercent": 100,
+            "originalLocale": false
+          }
+        },
+        "uk": {
+          "catalogNames": {
+            "total": 95,
+            "shipped": 19,
+            "shippedPercent": 20,
+            "prepared": 95,
+            "preparedPercent": 100
+          },
+          "attributeLabelsValuesHintsUnits": {
+            "total": 53,
+            "prepared": 53,
+            "preparedPercent": 100,
+            "originalLocale": false
+          }
+        },
+        "de": {
+          "catalogNames": {
+            "total": 95,
+            "shipped": 19,
+            "shippedPercent": 20,
+            "prepared": 95,
+            "preparedPercent": 100
+          },
+          "attributeLabelsValuesHintsUnits": {
+            "total": 53,
+            "prepared": 53,
+            "preparedPercent": 100,
+            "originalLocale": false
+          }
+        },
+        "pl": {
+          "catalogNames": {
+            "total": 95,
+            "shipped": 19,
+            "shippedPercent": 20,
+            "prepared": 95,
+            "preparedPercent": 100
+          },
+          "attributeLabelsValuesHintsUnits": {
+            "total": 53,
+            "prepared": 53,
+            "preparedPercent": 100,
+            "originalLocale": false
+          }
+        },
+        "fr": {
+          "catalogNames": {
+            "total": 95,
+            "shipped": 19,
+            "shippedPercent": 20,
+            "prepared": 95,
+            "preparedPercent": 100
+          },
+          "attributeLabelsValuesHintsUnits": {
+            "total": 53,
+            "prepared": 53,
+            "preparedPercent": 100,
+            "originalLocale": false
+          }
+        },
+        "es": {
+          "catalogNames": {
+            "total": 95,
+            "shipped": 19,
+            "shippedPercent": 20,
+            "prepared": 95,
+            "preparedPercent": 100
+          },
+          "attributeLabelsValuesHintsUnits": {
+            "total": 53,
+            "prepared": 53,
+            "preparedPercent": 100,
+            "originalLocale": false
+          }
+        },
+        "it": {
+          "catalogNames": {
+            "total": 95,
+            "shipped": 19,
+            "shippedPercent": 20,
+            "prepared": 95,
+            "preparedPercent": 100
+          },
+          "attributeLabelsValuesHintsUnits": {
+            "total": 53,
+            "prepared": 53,
+            "preparedPercent": 100,
+            "originalLocale": false
+          }
+        },
+        "ru": {
+          "catalogNames": {
+            "total": 95,
+            "shipped": 95,
+            "shippedPercent": 100,
+            "prepared": 95,
+            "preparedPercent": 100
+          },
+          "attributeLabelsValuesHintsUnits": {
+            "total": 53,
+            "prepared": 53,
+            "preparedPercent": 100,
+            "originalLocale": true
+          }
+        }
+      },
+      "confirmedDistinct": 0,
+      "measuredSourceStrings": 1099,
+      "requiresReview": 80,
+      "falsePositives": 0,
+      "categories": {
+        "technical": 70,
+        "dynamic": 6,
+        "client": 1,
+        "server": 73
+      },
+      "unresolved": [
+        {
+          "file": "public/js/listing-create-location.js",
+          "line": 76,
+          "kind": "literal",
+          "text": "Ошибка загрузки городов",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "0fdf6ff66006b825df5299ca",
+          "reason": "Matched the audit rule for technical.",
+          "existingKey": "cityLoadError"
+        },
+        {
+          "file": "public/js/listing-create-photos.js",
+          "line": 70,
+          "kind": "literal",
+          "text": "${selected.length} выбрано",
+          "category": "dynamic",
+          "assessment": "review",
+          "id": "4c83cd37327ef6c1608c6db5",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "public/js/listing-edit-photos.js",
+          "line": 32,
+          "kind": "literal",
+          "text": "Можно добавить ещё максимум ${maxFiles} фото",
+          "category": "dynamic",
+          "assessment": "review",
+          "id": "88748ebf89cafbf740a40615",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "public/js/listing-edit-photos.js",
+          "line": 66,
+          "kind": "literal",
+          "text": "${selected.length} выбрано",
+          "category": "dynamic",
+          "assessment": "review",
+          "id": "a99d00cd5fad9aae1dc153c0",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "public/js/search-location.js",
+          "line": 24,
+          "kind": "literal",
+          "text": "Ошибка загрузки",
+          "category": "client",
+          "assessment": "review",
+          "id": "c2fcdabf6d0f12e36d1a8224",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "controllers/auth.controller.js",
+          "line": 10,
+          "kind": "literal",
+          "text": "Если адрес доступен для регистрации, аккаунт создан. <a href=\"/login\">Перейти ко входу</a>",
+          "category": "server",
+          "assessment": "review",
+          "id": "33fb9816556779d03ee59cf4",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "controllers/auth.controller.js",
+          "line": 99,
+          "kind": "literal",
+          "text": "Ошибка сессии:",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "4ee706592666dc58ac9fdd81",
+          "reason": "Matched the audit rule for technical."
+        },
+        {
+          "file": "controllers/auth.controller.js",
+          "line": 100,
+          "kind": "literal",
+          "text": "Ошибка сервера",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "772c13174758dc33034fab21",
+          "reason": "Matched the audit rule for technical.",
+          "existingKey": "serverErrorShort"
+        },
+        {
+          "file": "controllers/auth.controller.js",
+          "line": 114,
+          "kind": "literal",
+          "text": "Ошибка сохранения сессии:",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "f7fd86c7bf101834ad0f787a",
+          "reason": "Matched the audit rule for technical."
+        },
+        {
+          "file": "controllers/auth.controller.js",
+          "line": 115,
+          "kind": "literal",
+          "text": "Ошибка сервера",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "d4f91e178906c8a60cc36de9",
+          "reason": "Matched the audit rule for technical.",
+          "existingKey": "serverErrorShort"
+        },
+        {
+          "file": "controllers/auth.controller.js",
+          "line": 132,
+          "kind": "literal",
+          "text": "Ошибка выхода:",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "bb11cbd752aa7309fd69dd8f",
+          "reason": "Matched the audit rule for technical."
+        },
+        {
+          "file": "controllers/auth.controller.js",
+          "line": 133,
+          "kind": "literal",
+          "text": "Ошибка сервера",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "89356d2313e14f335ed0bde1",
+          "reason": "Matched the audit rule for technical.",
+          "existingKey": "serverErrorShort"
+        },
+        {
+          "file": "controllers/favorite.controller.js",
+          "line": 25,
+          "kind": "literal",
+          "text": "Ошибка изменения избранного:",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "2061565f3c7ced3b2da2eca1",
+          "reason": "Matched the audit rule for technical."
+        },
+        {
+          "file": "controllers/favorite.controller.js",
+          "line": 26,
+          "kind": "literal",
+          "text": "Не удалось изменить избранное. Повторите попытку.",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "309b84fb8f43fb78bcdc2c9e",
+          "reason": "Matched the audit rule for technical."
+        },
+        {
+          "file": "controllers/follow.controller.js",
+          "line": 35,
+          "kind": "literal",
+          "text": "Ошибка изменения подписки:",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "c449f0ac565ac72aaf69be8f",
+          "reason": "Matched the audit rule for technical."
+        },
+        {
+          "file": "controllers/home.controller.js",
+          "line": 37,
+          "kind": "literal",
+          "text": "объявления в Европе",
+          "category": "server",
+          "assessment": "review",
+          "id": "7742dd2662522382c45915de",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "controllers/home.controller.js",
+          "line": 38,
+          "kind": "literal",
+          "text": "Покупайте и продавайте на EuroMarket.",
+          "category": "server",
+          "assessment": "review",
+          "id": "9e7b9b8bf480ca3e1ecdc985",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "controllers/home.controller.js",
+          "line": 53,
+          "kind": "literal",
+          "text": "Ошибка главной страницы:",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "71a2d365682916c8bd598813",
+          "reason": "Matched the audit rule for technical."
+        },
+        {
+          "file": "controllers/home.controller.js",
+          "line": 54,
+          "kind": "literal",
+          "text": "Ошибка сервера",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "357159d60b43747760167c81",
+          "reason": "Matched the audit rule for technical.",
+          "existingKey": "serverErrorShort"
+        },
+        {
+          "file": "controllers/listing.controller.js",
+          "line": 73,
+          "kind": "literal",
+          "text": "Ошибка загрузки формы:",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "6ed596aad6d2c8da68cc4d00",
+          "reason": "Matched the audit rule for technical."
+        },
+        {
+          "file": "controllers/listing.controller.js",
+          "line": 74,
+          "kind": "literal",
+          "text": "Ошибка сервера",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "50246ecd7556e95aefab5c42",
+          "reason": "Matched the audit rule for technical.",
+          "existingKey": "serverErrorShort"
+        },
+        {
+          "file": "controllers/listing.controller.js",
+          "line": 174,
+          "kind": "literal",
+          "text": "Ошибка создания объявления:",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "62aa2829ebe201d06dc94f98",
+          "reason": "Matched the audit rule for technical."
+        },
+        {
+          "file": "controllers/listing.controller.js",
+          "line": 303,
+          "kind": "literal",
+          "text": "Ошибка загрузки объявления:",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "4e1d8a6654b5e58eebbd0472",
+          "reason": "Matched the audit rule for technical."
+        },
+        {
+          "file": "controllers/listing.controller.js",
+          "line": 304,
+          "kind": "literal",
+          "text": "Ошибка сервера",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "7ff1eb7bbc6884bdb4a65a48",
+          "reason": "Matched the audit rule for technical.",
+          "existingKey": "serverErrorShort"
+        },
+        {
+          "file": "controllers/listing.controller.js",
+          "line": 351,
+          "kind": "literal",
+          "text": "Ошибка открытия редактора:",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "6ff992c4a1e48276a61fa220",
+          "reason": "Matched the audit rule for technical."
+        },
+        {
+          "file": "controllers/listing.controller.js",
+          "line": 352,
+          "kind": "literal",
+          "text": "Ошибка сервера",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "61c2d8fbf2ec17a40fe76412",
+          "reason": "Matched the audit rule for technical.",
+          "existingKey": "serverErrorShort"
+        },
+        {
+          "file": "controllers/listing.controller.js",
+          "line": 497,
+          "kind": "literal",
+          "text": "Ошибка обновления объявления:",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "8b4eef8d96240aadb084dd10",
+          "reason": "Matched the audit rule for technical."
+        },
+        {
+          "file": "controllers/listing.controller.js",
+          "line": 498,
+          "kind": "literal",
+          "text": "Ошибка сервера",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "05b97fdb0536e4a06e3b968f",
+          "reason": "Matched the audit rule for technical.",
+          "existingKey": "serverErrorShort"
+        },
+        {
+          "file": "controllers/listing.controller.js",
+          "line": 542,
+          "kind": "literal",
+          "text": "Ошибка удаления фотографии:",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "cdd86b62742a1295c27e5644",
+          "reason": "Matched the audit rule for technical."
+        },
+        {
+          "file": "controllers/listing.controller.js",
+          "line": 543,
+          "kind": "literal",
+          "text": "Ошибка сервера",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "7c8d35a702c4f417d9eeabfc",
+          "reason": "Matched the audit rule for technical.",
+          "existingKey": "serverErrorShort"
+        },
+        {
+          "file": "controllers/listing.controller.js",
+          "line": 572,
+          "kind": "literal",
+          "text": "Ошибка загрузки фотографий:",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "dffb73d4a799ad38d4ec48fc",
+          "reason": "Matched the audit rule for technical."
+        },
+        {
+          "file": "controllers/listing.controller.js",
+          "line": 615,
+          "kind": "literal",
+          "text": "Ошибка публикации:",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "2bd165407460cbc2e8e6b355",
+          "reason": "Matched the audit rule for technical."
+        },
+        {
+          "file": "controllers/listing.controller.js",
+          "line": 650,
+          "kind": "literal",
+          "text": "Ошибка снятия с публикации:",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "6ccaa82709ad284091dac0fb",
+          "reason": "Matched the audit rule for technical."
+        },
+        {
+          "file": "controllers/listing.controller.js",
+          "line": 651,
+          "kind": "literal",
+          "text": "Ошибка сервера",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "f2e4deae8eb1435b3389269e",
+          "reason": "Matched the audit rule for technical.",
+          "existingKey": "serverErrorShort"
+        },
+        {
+          "file": "controllers/listing.controller.js",
+          "line": 682,
+          "kind": "literal",
+          "text": "Ошибка изменения статуса:",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "b4e85e543ed722e56598ad5d",
+          "reason": "Matched the audit rule for technical."
+        },
+        {
+          "file": "controllers/listing.controller.js",
+          "line": 683,
+          "kind": "literal",
+          "text": "Ошибка сервера",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "88e8f66c1f849b415cf140ef",
+          "reason": "Matched the audit rule for technical.",
+          "existingKey": "serverErrorShort"
+        },
+        {
+          "file": "controllers/listingLifecycle.controller.js",
+          "line": 21,
+          "kind": "literal",
+          "text": "Новый срок до",
+          "category": "server",
+          "assessment": "review",
+          "id": "288b187d70b1dcd9cf0ea1da",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "controllers/listingLifecycle.controller.js",
+          "line": 24,
+          "kind": "literal",
+          "text": "Обработано: ${result.done}. Пропущено: ${skipped}.",
+          "category": "dynamic",
+          "assessment": "review",
+          "id": "b7d98c26f7d22ed61fe3cb36",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "controllers/notification.controller.js",
+          "line": 27,
+          "kind": "literal",
+          "text": "Срок публикации скоро истечёт:",
+          "category": "server",
+          "assessment": "review",
+          "id": "ef96fbb186c8afd570e2f25d",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "controllers/phone.controller.js",
+          "line": 17,
+          "kind": "literal",
+          "text": "Ошибка получения контакта:",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "1782964a2b0e59e55bbe3939",
+          "reason": "Matched the audit rule for technical."
+        },
+        {
+          "file": "controllers/phone.controller.js",
+          "line": 18,
+          "kind": "literal",
+          "text": "Не удалось загрузить контакт.",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "563730368c8047e0bb651d0b",
+          "reason": "Matched the audit rule for technical."
+        },
+        {
+          "file": "controllers/profile.controller.js",
+          "line": 23,
+          "kind": "literal",
+          "text": "Ошибка сессии:",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "7259b49a354e40e134f73369",
+          "reason": "Matched the audit rule for technical."
+        },
+        {
+          "file": "controllers/profile.controller.js",
+          "line": 24,
+          "kind": "literal",
+          "text": "Ошибка сервера",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "b76d82a02506010334b86c9c",
+          "reason": "Matched the audit rule for technical.",
+          "existingKey": "serverErrorShort"
+        },
+        {
+          "file": "controllers/profile.controller.js",
+          "line": 35,
+          "kind": "literal",
+          "text": "Ошибка профиля:",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "1bccd7ebca2e2a5369022c43",
+          "reason": "Matched the audit rule for technical."
+        },
+        {
+          "file": "controllers/profile.controller.js",
+          "line": 36,
+          "kind": "literal",
+          "text": "Ошибка сервера",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "bea3901dc163f231729ad2d5",
+          "reason": "Matched the audit rule for technical.",
+          "existingKey": "serverErrorShort"
+        },
+        {
+          "file": "controllers/profile.controller.js",
+          "line": 65,
+          "kind": "literal",
+          "text": "Ошибка настроек контакта:",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "88c39e57acd668127fa49661",
+          "reason": "Matched the audit rule for technical."
+        },
+        {
+          "file": "controllers/profile.controller.js",
+          "line": 66,
+          "kind": "literal",
+          "text": "Не удалось сохранить настройки контакта.",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "4f1eec266407e07cd986c9a8",
+          "reason": "Matched the audit rule for technical."
+        },
+        {
+          "file": "controllers/search.controller.js",
+          "line": 65,
+          "kind": "literal",
+          "text": "Ошибка поисковых подсказок:",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "7d76e0741b207bca2a202aa9",
+          "reason": "Matched the audit rule for technical."
+        },
+        {
+          "file": "controllers/search.controller.js",
+          "line": 66,
+          "kind": "literal",
+          "text": "Подсказки временно недоступны.",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "8c8f8f966b21d3df7b120aba",
+          "reason": "Matched the audit rule for technical."
+        },
+        {
+          "file": "controllers/search.controller.js",
+          "line": 219,
+          "kind": "literal",
+          "text": "Ошибка поиска:",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "27b4729fdfb51791f4dff353",
+          "reason": "Matched the audit rule for technical."
+        },
+        {
+          "file": "controllers/search.controller.js",
+          "line": 220,
+          "kind": "literal",
+          "text": "Ошибка поиска объявлений",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "8a9d065e1e139668ce9e7bd2",
+          "reason": "Matched the audit rule for technical."
+        },
+        {
+          "file": "routes/admin.routes.js",
+          "line": 22,
+          "kind": "literal",
+          "text": "Ошибка модерации:",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "ded67449973ccc1ddb257876",
+          "reason": "Matched the audit rule for technical."
+        },
+        {
+          "file": "routes/admin.routes.js",
+          "line": 23,
+          "kind": "literal",
+          "text": "Не удалось выполнить действие. Обновите страницу и повторите попытку.",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "e27a5a49fa66c5c51b86a0bd",
+          "reason": "Matched the audit rule for technical."
+        },
+        {
+          "file": "routes/city.routes.js",
+          "line": 23,
+          "kind": "literal",
+          "text": "Ошибка получения городов:",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "819ec3e235067f5efc0b5f6d",
+          "reason": "Matched the audit rule for technical."
+        },
+        {
+          "file": "routes/deal.routes.js",
+          "line": 15,
+          "kind": "literal",
+          "text": "Ошибка сделки:",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "eee0d63a541a841eae2a5962",
+          "reason": "Matched the audit rule for technical."
+        },
+        {
+          "file": "routes/deal.routes.js",
+          "line": 16,
+          "kind": "literal",
+          "text": "Не удалось обработать сделку.",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "64fa075ea61f9786c15503f0",
+          "reason": "Matched the audit rule for technical."
+        },
+        {
+          "file": "routes/dispute.routes.js",
+          "line": 22,
+          "kind": "literal",
+          "text": "Ошибка обработки спора:",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "e628cdc15f7594c1997c868d",
+          "reason": "Matched the audit rule for technical."
+        },
+        {
+          "file": "routes/dispute.routes.js",
+          "line": 23,
+          "kind": "literal",
+          "text": "Действие по спору не выполнено. Повторите попытку позже.",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "2367048ad45911b450be87bc",
+          "reason": "Matched the audit rule for technical."
+        },
+        {
+          "file": "routes/message.routes.js",
+          "line": 10,
+          "kind": "literal",
+          "text": "Ошибка переписки:",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "0b3c056e4fc314d74352bdbb",
+          "reason": "Matched the audit rule for technical."
+        },
+        {
+          "file": "routes/message.routes.js",
+          "line": 11,
+          "kind": "literal",
+          "text": "Не удалось загрузить переписку. Повторите попытку.",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "3eaf2dbf4697859a137c1144",
+          "reason": "Matched the audit rule for technical."
+        },
+        {
+          "file": "routes/notification.routes.js",
+          "line": 9,
+          "kind": "literal",
+          "text": "Ошибка уведомлений:",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "b854c90cac2c791b3a231e0c",
+          "reason": "Matched the audit rule for technical."
+        },
+        {
+          "file": "routes/notification.routes.js",
+          "line": 10,
+          "kind": "literal",
+          "text": "Не удалось загрузить уведомления.",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "744ad8ab4151dd0e37b61e4a",
+          "reason": "Matched the audit rule for technical."
+        },
+        {
+          "file": "models/deal.model.js",
+          "line": 63,
+          "kind": "literal",
+          "text": "Новый запрос на покупку «${listing.title}» · ${price} ${listing.currency}",
+          "category": "dynamic",
+          "assessment": "review",
+          "id": "e2e32727ca89b4a192275e73",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "models/deliveryCarrier.model.js",
+          "line": 89,
+          "kind": "literal",
+          "text": "Ошибка очистки логотипа:",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "b97d899a48a6a6a50a79c571",
+          "reason": "Matched the audit rule for technical."
+        },
+        {
+          "file": "models/listingLifecycle.model.js",
+          "line": 90,
+          "kind": "literal",
+          "text": "Срок публикации скоро истечёт:",
+          "category": "server",
+          "assessment": "review",
+          "id": "0a06386792ce35d6941173f5",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "models/publicationJob.model.js",
+          "line": 51,
+          "kind": "literal",
+          "text": "Новое объявление по сохранённому поиску: «${listing.title}» · ${listing.price} ${listing.currency}",
+          "category": "dynamic",
+          "assessment": "review",
+          "id": "2138e309efad71f75a296d23",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "models/publicationJob.model.js",
+          "line": 84,
+          "kind": "literal",
+          "text": "Новое объявление продавца: «",
+          "category": "server",
+          "assessment": "review",
+          "id": "026ea880a25d5d1df4b3eb7d",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "middleware/admin.js",
+          "line": 19,
+          "kind": "literal",
+          "text": "Ошибка проверки администратора:",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "27598df1dde0cecfac4b4d42",
+          "reason": "Matched the audit rule for technical."
+        },
+        {
+          "file": "middleware/admin.js",
+          "line": 20,
+          "kind": "literal",
+          "text": "Повторите попытку позже.",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "b3c3a9176236b6a7fc5f383f",
+          "reason": "Matched the audit rule for technical.",
+          "existingKey": "tryLater"
+        },
+        {
+          "file": "middleware/httpErrors.js",
+          "line": 18,
+          "kind": "literal",
+          "text": "Ошибка запроса",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "299c81e307f6a265abae1bf8",
+          "reason": "Matched the audit rule for technical."
+        },
+        {
+          "file": "middleware/uploadDispute.js",
+          "line": 22,
+          "kind": "literal",
+          "text": "Загрузка прервана.",
+          "category": "server",
+          "assessment": "review",
+          "id": "ac3cf45b498f53378cc6ad3c",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "middleware/uploadDispute.js",
+          "line": 44,
+          "kind": "literal",
+          "text": "Можно приложить до пяти фотографий размером до 2 МБ каждая.",
+          "category": "server",
+          "assessment": "review",
+          "id": "2c329091173e1e852ce0c6fd",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "middleware/uploadListing.js",
+          "line": 26,
+          "kind": "literal",
+          "text": "Разрешены только JPEG, PNG и WebP.",
+          "category": "server",
+          "assessment": "review",
+          "id": "9160c4fe46b068443be5afcc",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "services/listingAttributes.js",
+          "line": 4,
+          "kind": "literal",
+          "text": "Новое",
+          "category": "server",
+          "assessment": "review",
+          "id": "795e191975e46882a3c3610c",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "services/listingAttributes.js",
+          "line": 4,
+          "kind": "literal",
+          "text": "Товар не использовался.",
+          "category": "server",
+          "assessment": "review",
+          "id": "cf0c596ddb2576a81d2bca7d",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "services/listingAttributes.js",
+          "line": 4,
+          "kind": "literal",
+          "text": "Новое",
+          "category": "server",
+          "assessment": "review",
+          "id": "33232d4cde879e75d77ff673",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "services/listingAttributes.js",
+          "line": 5,
+          "kind": "literal",
+          "text": "Как новое",
+          "category": "server",
+          "assessment": "review",
+          "id": "b295bf005d0e4e4052c88e71",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "services/listingAttributes.js",
+          "line": 5,
+          "kind": "literal",
+          "text": "Почти без следов использования.",
+          "category": "server",
+          "assessment": "review",
+          "id": "3beb578bdfa21e4c4cfccdda",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "services/listingAttributes.js",
+          "line": 5,
+          "kind": "literal",
+          "text": "Как новое",
+          "category": "server",
+          "assessment": "review",
+          "id": "2f6a3b00d28244c2b94225e8",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "services/listingAttributes.js",
+          "line": 6,
+          "kind": "literal",
+          "text": "Хорошее",
+          "category": "server",
+          "assessment": "review",
+          "id": "151c57f829a7d48d0ab42a58",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "services/listingAttributes.js",
+          "line": 6,
+          "kind": "literal",
+          "text": "Исправен, есть небольшие следы использования.",
+          "category": "server",
+          "assessment": "review",
+          "id": "1c7f403158bdddc3ea7d2c7b",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "services/listingAttributes.js",
+          "line": 6,
+          "kind": "literal",
+          "text": "Хорошее",
+          "category": "server",
+          "assessment": "review",
+          "id": "f4e859bd624d52c2165a6ff8",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "services/listingAttributes.js",
+          "line": 7,
+          "kind": "literal",
+          "text": "Удовлетворительное",
+          "category": "server",
+          "assessment": "review",
+          "id": "c35f1fc84a4a990243c80e60",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "services/listingAttributes.js",
+          "line": 7,
+          "kind": "literal",
+          "text": "Работает, но есть заметный износ или дефекты.",
+          "category": "server",
+          "assessment": "review",
+          "id": "31c51e615225ef54bd9b9c63",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "services/listingAttributes.js",
+          "line": 7,
+          "kind": "literal",
+          "text": "Удовлетворительное",
+          "category": "server",
+          "assessment": "review",
+          "id": "28e4de33260394b99f804a8c",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "services/listingAttributes.js",
+          "line": 8,
+          "kind": "literal",
+          "text": "На запчасти / неисправное",
+          "category": "server",
+          "assessment": "review",
+          "id": "3068984727cea36e775b797d",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "services/listingAttributes.js",
+          "line": 8,
+          "kind": "literal",
+          "text": "Товар не работает или продаётся на детали.",
+          "category": "server",
+          "assessment": "review",
+          "id": "b62bbc943a8a429ba57a90f7",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "services/listingAttributes.js",
+          "line": 8,
+          "kind": "literal",
+          "text": "На запчасти / неисправное",
+          "category": "server",
+          "assessment": "review",
+          "id": "07b9075d2e8c3f0327af6a06",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "services/listingAttributes.js",
+          "line": 9,
+          "kind": "literal",
+          "text": "Требует ремонта",
+          "category": "server",
+          "assessment": "review",
+          "id": "ac3e1b15cce1f0686820e185",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "services/listingAttributes.js",
+          "line": 9,
+          "kind": "literal",
+          "text": "Укажите, какой ремонт необходим.",
+          "category": "server",
+          "assessment": "review",
+          "id": "a92f88e04d9336cf9380bea5",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "services/listingAttributes.js",
+          "line": 9,
+          "kind": "literal",
+          "text": "Требует ремонта",
+          "category": "server",
+          "assessment": "review",
+          "id": "385d843539624b2b543883c7",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "services/listingAttributes.js",
+          "line": 22,
+          "kind": "literal",
+          "text": "км",
+          "category": "server",
+          "assessment": "review",
+          "id": "06e9e053ab6fb4dfcbfcf566",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "services/listingAttributes.js",
+          "line": 23,
+          "kind": "literal",
+          "text": "Газ",
+          "category": "server",
+          "assessment": "review",
+          "id": "2a09f7a3c89eb50d29e7560e",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "services/listingAttributes.js",
+          "line": 23,
+          "kind": "literal",
+          "text": "Гибрид",
+          "category": "server",
+          "assessment": "review",
+          "id": "ecb2b2ee2aadcbec3fab1b4b",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "services/listingAttributes.js",
+          "line": 23,
+          "kind": "literal",
+          "text": "Электро",
+          "category": "server",
+          "assessment": "review",
+          "id": "d7d14b0f2366ec0eefeab8a0",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "services/listingAttributes.js",
+          "line": 24,
+          "kind": "literal",
+          "text": "Коробка передач",
+          "category": "server",
+          "assessment": "review",
+          "id": "a33002220354fa2249bf48f9",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "services/listingAttributes.js",
+          "line": 24,
+          "kind": "literal",
+          "text": "Механическая",
+          "category": "server",
+          "assessment": "review",
+          "id": "36895408b2118a8e23300c43",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "services/listingAttributes.js",
+          "line": 24,
+          "kind": "literal",
+          "text": "Автоматическая",
+          "category": "server",
+          "assessment": "review",
+          "id": "c3910266778d200eb176d97e",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "services/listingAttributes.js",
+          "line": 24,
+          "kind": "literal",
+          "text": "Робот",
+          "category": "server",
+          "assessment": "review",
+          "id": "1d5f11591c14c942325ae1f8",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "services/listingAttributes.js",
+          "line": 24,
+          "kind": "literal",
+          "text": "Вариатор",
+          "category": "server",
+          "assessment": "review",
+          "id": "ce9cc26b88aa5e5d42c08d45",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "services/listingAttributes.js",
+          "line": 28,
+          "kind": "literal",
+          "text": "ГБ",
+          "category": "server",
+          "assessment": "review",
+          "id": "0a9e0b720ed656fa0749ff6b",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "services/listingAttributes.js",
+          "line": 28,
+          "kind": "literal",
+          "text": "Цвет",
+          "category": "server",
+          "assessment": "review",
+          "id": "b9dcc8ed2d5b4334ff94299c",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "services/listingAttributes.js",
+          "line": 29,
+          "kind": "literal",
+          "text": "Гарантия",
+          "category": "server",
+          "assessment": "review",
+          "id": "25f64e0a8a5e279b7a8bdc3f",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "services/listingAttributes.js",
+          "line": 29,
+          "kind": "literal",
+          "text": "Есть",
+          "category": "server",
+          "assessment": "review",
+          "id": "68d7f8d3c007982fc7067810",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "services/listingAttributes.js",
+          "line": 32,
+          "kind": "literal",
+          "text": "Тип недвижимости",
+          "category": "server",
+          "assessment": "review",
+          "id": "0778bd4aa9bdca12f2934647",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "services/listingAttributes.js",
+          "line": 32,
+          "kind": "literal",
+          "text": "Квартира",
+          "category": "server",
+          "assessment": "review",
+          "id": "813620b5b89759e78ae63b29",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "services/listingAttributes.js",
+          "line": 32,
+          "kind": "literal",
+          "text": "Дом",
+          "category": "server",
+          "assessment": "review",
+          "id": "e572c3fd3a380eaf74c2100a",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "services/listingAttributes.js",
+          "line": 32,
+          "kind": "literal",
+          "text": "Комната",
+          "category": "server",
+          "assessment": "review",
+          "id": "66efed2303a3c19d5fa2f771",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "services/listingAttributes.js",
+          "line": 32,
+          "kind": "literal",
+          "text": "Коммерческая",
+          "category": "server",
+          "assessment": "review",
+          "id": "f9af149043e0ccacde34e5e8",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "services/listingAttributes.js",
+          "line": 32,
+          "kind": "literal",
+          "text": "Участок",
+          "category": "server",
+          "assessment": "review",
+          "id": "fdbc6e7f4ffec2f4bbf54713",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "services/listingAttributes.js",
+          "line": 33,
+          "kind": "literal",
+          "text": "м²",
+          "category": "server",
+          "assessment": "review",
+          "id": "4f06f574ade0a11520cf32a3",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "services/listingAttributes.js",
+          "line": 34,
+          "kind": "literal",
+          "text": "Этаж",
+          "category": "server",
+          "assessment": "review",
+          "id": "1aa5b52a5a7cf751c60865ec",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "services/listingAttributes.js",
+          "line": 35,
+          "kind": "literal",
+          "text": "Состояние",
+          "category": "server",
+          "assessment": "review",
+          "id": "d368c1fda39a07993cc1835d",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "services/listingAttributes.js",
+          "line": 35,
+          "kind": "literal",
+          "text": "С ремонтом",
+          "category": "server",
+          "assessment": "review",
+          "id": "36d117a7eeb272566308b11f",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "services/listingAttributes.js",
+          "line": 35,
+          "kind": "literal",
+          "text": "Без ремонта",
+          "category": "server",
+          "assessment": "review",
+          "id": "654e68530bb2ca95468efeab",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "services/listingAttributes.js",
+          "line": 35,
+          "kind": "literal",
+          "text": "Требует ремонта",
+          "category": "server",
+          "assessment": "review",
+          "id": "cb5695df3081461cb99d155e",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "services/listingImages.js",
+          "line": 155,
+          "kind": "literal",
+          "text": "Недопустимый путь фотографии.",
+          "category": "server",
+          "assessment": "review",
+          "id": "b9b6eae44e7e4dd7fe0d30ae",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "services/listingImages.js",
+          "line": 160,
+          "kind": "literal",
+          "text": "Недопустимая фотография.",
+          "category": "server",
+          "assessment": "review",
+          "id": "78018b23a7dd2f8624528a6a",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "services/listingImages.js",
+          "line": 167,
+          "kind": "literal",
+          "text": "Фотография отсутствует. Попросите продавца загрузить её повторно.",
+          "category": "server",
+          "assessment": "review",
+          "id": "3c51366d15caf255e0739fe6",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "services/logError.js",
+          "line": 2,
+          "kind": "literal",
+          "text": "Несовместимые правила сортировки MariaDB при сравнении строк.",
+          "category": "server",
+          "assessment": "review",
+          "id": "ebde0afc9a915466859c0d26",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "services/logError.js",
+          "line": 3,
+          "kind": "literal",
+          "text": "В схеме MariaDB отсутствует ожидаемый столбец.",
+          "category": "server",
+          "assessment": "review",
+          "id": "06ec0501c008cc6cdd7b9812",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "services/logError.js",
+          "line": 4,
+          "kind": "literal",
+          "text": "В схеме MariaDB отсутствует ожидаемая таблица.",
+          "category": "server",
+          "assessment": "review",
+          "id": "c8af925958ff6dcf9d7ba3b7",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "services/logError.js",
+          "line": 5,
+          "kind": "literal",
+          "text": "Конфликт блокировок MariaDB.",
+          "category": "server",
+          "assessment": "review",
+          "id": "a8d2013fe1d013af0b14e630",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "services/logError.js",
+          "line": 6,
+          "kind": "literal",
+          "text": "Истекло время ожидания блокировки MariaDB.",
+          "category": "server",
+          "assessment": "review",
+          "id": "e1ced425fc51c769fe6c17cd",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "services/logError.js",
+          "line": 7,
+          "kind": "literal",
+          "text": "Изменение отклонено правилом MariaDB.",
+          "category": "server",
+          "assessment": "review",
+          "id": "2ebe7bb4e39605cd2d7852c1",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "services/logError.js",
+          "line": 8,
+          "kind": "literal",
+          "text": "Значение превышает размер столбца MariaDB.",
+          "category": "server",
+          "assessment": "review",
+          "id": "6062d3b69bb96f0e22053595",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "services/logError.js",
+          "line": 16,
+          "kind": "literal",
+          "text": "Сбой операции. Исходное сообщение скрыто.",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "6fbb9507a4ce03564e56611a",
+          "reason": "Matched the audit rule for technical."
+        },
+        {
+          "file": "services/publicationWorker.js",
+          "line": 14,
+          "kind": "literal",
+          "text": "Ошибка обработки сроков объявлений:",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "de1afbffbae1d1cd8ba6d19b",
+          "reason": "Matched the audit rule for technical."
+        },
+        {
+          "file": "services/publicationWorker.js",
+          "line": 22,
+          "kind": "literal",
+          "text": "Ошибка очереди публикаций:",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "39fd54363b1f7003bdbc9a4d",
+          "reason": "Matched the audit rule for technical."
+        },
+        {
+          "file": "services/searchConcepts.js",
+          "line": 3,
+          "kind": "literal",
+          "text": "автомобиль",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "770650ae66edbd159440d34a",
+          "reason": "Matched the audit rule for technical."
+        },
+        {
+          "file": "services/searchConcepts.js",
+          "line": 3,
+          "kind": "literal",
+          "text": "автомобіль",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "1a0bb4a0000542899684c5bf",
+          "reason": "Matched the audit rule for technical."
+        },
+        {
+          "file": "services/searchConcepts.js",
+          "line": 4,
+          "kind": "literal",
+          "text": "квартира",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "8c0d92103e50fd00e1a361be",
+          "reason": "Matched the audit rule for technical."
+        },
+        {
+          "file": "services/searchConcepts.js",
+          "line": 5,
+          "kind": "literal",
+          "text": "смартфон",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "1d38d38576574b30eb257120",
+          "reason": "Matched the audit rule for technical."
+        },
+        {
+          "file": "services/searchConcepts.js",
+          "line": 5,
+          "kind": "literal",
+          "text": "телефон",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "3815ffe3c0f311c9142699ed",
+          "reason": "Matched the audit rule for technical."
+        },
+        {
+          "file": "services/searchConcepts.js",
+          "line": 6,
+          "kind": "literal",
+          "text": "велосипед",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "74ca06e37798f129498de7e8",
+          "reason": "Matched the audit rule for technical."
+        },
+        {
+          "file": "services/searchConcepts.js",
+          "line": 7,
+          "kind": "literal",
+          "text": "ноутбук",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "fab8460b2ab98fbf030dfa3d",
+          "reason": "Matched the audit rule for technical."
+        },
+        {
+          "file": "services/smartSearch.js",
+          "line": 9,
+          "kind": "literal",
+          "text": "ноутбук",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "0f2ec16f546a40b1fd7667ca",
+          "reason": "Matched the audit rule for technical."
+        },
+        {
+          "file": "services/smartSearch.js",
+          "line": 9,
+          "kind": "literal",
+          "text": "смартфон",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "1050e567aa50e37b0eebc43d",
+          "reason": "Matched the audit rule for technical."
+        },
+        {
+          "file": "services/smartSearch.js",
+          "line": 9,
+          "kind": "literal",
+          "text": "квартира",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "49dc8d3078113ea840375040",
+          "reason": "Matched the audit rule for technical."
+        },
+        {
+          "file": "services/smartSearch.js",
+          "line": 9,
+          "kind": "literal",
+          "text": "сантехник",
+          "category": "technical",
+          "assessment": "excluded",
+          "id": "7351daa46f8cd07b698ec624",
+          "reason": "Matched the audit rule for technical."
+        },
+        {
+          "file": "config/countries.js",
+          "line": 5,
+          "kind": "literal",
+          "text": "Германия",
+          "category": "server",
+          "assessment": "review",
+          "id": "27ac57d0f7d74404a29e98fd",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "config/countries.js",
+          "line": 11,
+          "kind": "literal",
+          "text": "Польша",
+          "category": "server",
+          "assessment": "review",
+          "id": "9487933c8f2efd367502ee87",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "config/countries.js",
+          "line": 17,
+          "kind": "literal",
+          "text": "Франция",
+          "category": "server",
+          "assessment": "review",
+          "id": "b047a3bf95e8370e5c4cc7f5",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "config/countries.js",
+          "line": 23,
+          "kind": "literal",
+          "text": "Испания",
+          "category": "server",
+          "assessment": "review",
+          "id": "57f43e67468bd56ed24c17c5",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "config/countries.js",
+          "line": 29,
+          "kind": "literal",
+          "text": "Италия",
+          "category": "server",
+          "assessment": "review",
+          "id": "f3b491bfabbea75f6f758b1b",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "config/countries.js",
+          "line": 35,
+          "kind": "literal",
+          "text": "Нидерланды",
+          "category": "server",
+          "assessment": "review",
+          "id": "8034d58b560c635571c21e58",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "config/countries.js",
+          "line": 41,
+          "kind": "literal",
+          "text": "Чехия",
+          "category": "server",
+          "assessment": "review",
+          "id": "f80d7b17cc9d894914b8da0e",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "config/countries.js",
+          "line": 47,
+          "kind": "literal",
+          "text": "Австрия",
+          "category": "server",
+          "assessment": "review",
+          "id": "90a0cc9c097d757b2a9f9a1d",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "config/countries.js",
+          "line": 53,
+          "kind": "literal",
+          "text": "Бельгия",
+          "category": "server",
+          "assessment": "review",
+          "id": "50eefc8ead00958a247a778b",
+          "reason": "The execution context needs manual verification."
+        },
+        {
+          "file": "config/countries.js",
+          "line": 59,
+          "kind": "literal",
+          "text": "Украина",
+          "category": "server",
+          "assessment": "review",
+          "id": "e929f76c9d47747ce62d3f49",
+          "reason": "The execution context needs manual verification."
+        }
+      ],
+      "baseline": {
+        "count": 0,
+        "notReproduced": 0,
+        "items": []
+      }
+    }
+  },
+  "active_count": 80,
+  "git": {
+    "status": [
+      "M controllers/auth.controller.js",
+      " M controllers/dispute.controller.js",
+      " M controllers/follow.controller.js",
+      " M controllers/listing.controller.js",
+      " M controllers/notification.controller.js",
+      " M controllers/review.controller.js",
+      " M controllers/savedSearch.controller.js",
+      " M controllers/search.controller.js",
+      " M controllers/seller.controller.js",
+      " M controllers/sellerTrust.controller.js",
+      " M docs/I18N_AUDIT_SUMMARY.md",
+      " M docs/I18N_FINAL_REPORT.md",
+      " M docs/I18N_PROGRESS.md",
+      " M docs/MULTILINGUAL.md",
+      " M docs/i18n-audit-report.json",
+      " M docs/i18n-bulk-classification.json",
+      " M middleware/httpSecurity.js",
+      " M middleware/locale.js",
+      " M middleware/uploadDispute.js",
+      " M middleware/uploadListing.js",
+      " M models/admin.model.js",
+      " M models/adminCategory.model.js",
+      " M models/deal.model.js",
+      " M models/phoneVerification.model.js",
+      " M public/js/admin-delivery.js",
+      " M public/js/delivery-editor.js",
+      " M public/js/header.js",
+      " M public/js/message-counter.js",
+      " M services/authSecurity.js",
+      " M services/i18n.js",
+      " M services/listingAttributes.js",
+      " M services/phoneSms.js",
+      " M views/admin/category-edit.ejs",
+      " M views/admin/delivery-edit.ejs",
+      " M views/admin/panel.ejs",
+      " M views/admin/report-nav.ejs",
+      " M views/admin/reviews.ejs",
+      " M views/admin/seller-reports.ejs",
+      " M views/pages/compare.ejs",
+      " M views/pages/home.ejs",
+      " M views/pages/listing-show.ejs",
+      " M views/pages/login.ejs",
+      " M views/pages/messages.ejs",
+      " M views/pages/my-listings.ejs",
+      " M views/pages/my-purchases.ejs",
+      " M views/pages/offer.ejs",
+      " M views/pages/register.ejs",
+      " M views/pages/saved-searches.ejs",
+      " M views/pages/seller-profile.ejs",
+      " M views/pages/seller-reviews.ejs",
+      " M views/partials/attribute-fields.ejs",
+      " M views/partials/delivery-editor.ejs",
+      " M views/partials/follow-button.ejs",
+      " M views/partials/header.ejs",
+      " M views/partials/listing-editor.ejs",
+      " M views/partials/offer-status.ejs",
+      "?? docs/I18N_BATCH_009.md",
+      "?? docs/I18N_BATCH_010.md",
+      "?? docs/I18N_BATCH_011.md",
+      "?? docs/I18N_BATCH_012.md",
+      "?? docs/I18N_BATCH_013.md",
+      "?? docs/I18N_BATCH_014.md",
+      "?? docs/I18N_BATCH_015.md",
+      "?? docs/i18n-audit-before-batch-009.json",
+      "?? docs/i18n-audit-before-batch-010.json",
+      "?? docs/i18n-audit-before-batch-011.json",
+      "?? docs/i18n-audit-before-batch-012.json",
+      "?? docs/i18n-audit-before-batch-013.json",
+      "?? docs/i18n-audit-before-batch-014.json",
+      "?? docs/i18n-audit-before-batch-015.json",
+      "?? docs/i18n-batch-009-checkpoints.json",
+      "?? docs/i18n-batch-009-chrome.json",
+      "?? docs/i18n-batch-009-reconciliation.json",
+      "?? docs/i18n-batch-009-state.json",
+      "?? docs/i18n-batch-009-strict-review.json",
+      "?? docs/i18n-batch-010-checkpoints.json",
+      "?? docs/i18n-batch-010-chrome.json",
+      "?? docs/i18n-batch-010-reconciliation.json",
+      "?? docs/i18n-batch-010-state.json",
+      "?? docs/i18n-batch-010-strict-review.json",
+      "?? docs/i18n-batch-011-checkpoints.json",
+      "?? docs/i18n-batch-011-chrome.json",
+      "?? docs/i18n-batch-011-http.json",
+      "?? docs/i18n-batch-011-reconciliation.json",
+      "?? docs/i18n-batch-011-state.json",
+      "?? docs/i18n-batch-011-strict-review.json",
+      "?? docs/i18n-batch-012-checkpoints.json",
+      "?? docs/i18n-batch-012-reconciliation.json",
+      "?? docs/i18n-batch-012-state.json",
+      "?? docs/i18n-batch-012-strict-review.json",
+      "?? docs/i18n-batch-013-checkpoints.json",
+      "?? docs/i18n-batch-013-reconciliation.json",
+      "?? docs/i18n-batch-013-state.json",
+      "?? docs/i18n-batch-013-strict-review.json",
+      "?? docs/i18n-batch-013-targeted-tests.json",
+      "?? docs/i18n-batch-014-checkpoints.json",
+      "?? docs/i18n-batch-014-reconciliation.json",
+      "?? docs/i18n-batch-014-state.json",
+      "?? docs/i18n-batch-014-strict-review.json",
+      "?? docs/i18n-batch-014-targeted-tests.json",
+      "?? docs/i18n-batch-015-checkpoints.json",
+      "?? docs/i18n-batch-015-reconciliation.json",
+      "?? docs/i18n-batch-015-state.json",
+      "?? docs/i18n-batch-015-strict-review.json",
+      "?? docs/i18n-batch-015-targeted-tests.json"
+    ],
+    "diff_stat": "controllers/auth.controller.js         |     2 +-\n controllers/dispute.controller.js      |    10 +-\n controllers/follow.controller.js       |     2 +-\n controllers/listing.controller.js      |    32 +-\n controllers/notification.controller.js |     6 +\n controllers/review.controller.js       |    10 +-\n controllers/savedSearch.controller.js  |     8 +-\n controllers/search.controller.js       |    28 +-\n controllers/seller.controller.js       |     9 +-\n controllers/sellerTrust.controller.js  |     4 +-\n docs/I18N_AUDIT_SUMMARY.md             |    16 +\n docs/I18N_FINAL_REPORT.md              |    28 +\n docs/I18N_PROGRESS.md                  |    28 +\n docs/MULTILINGUAL.md                   |    16 +\n docs/i18n-audit-report.json            | 17987 ++-----------------------------\n docs/i18n-bulk-classification.json     | 15151 ++++++++++++++++++++++++--\n middleware/httpSecurity.js             |     7 +-\n middleware/locale.js                   |     3 +\n middleware/uploadDispute.js            |     6 +-\n middleware/uploadListing.js            |     6 +-\n models/admin.model.js                  |     3 +-\n models/adminCategory.model.js          |     4 +-\n models/deal.model.js                   |     2 +-\n models/phoneVerification.model.js      |     4 +-\n public/js/admin-delivery.js            |     2 +-\n public/js/delivery-editor.js           |     4 +-\n public/js/header.js                    |     2 +-\n public/js/message-counter.js           |     2 +-\n services/authSecurity.js               |     4 +-\n services/i18n.js                       |   132 +-\n services/listingAttributes.js          |    42 +-\n services/phoneSms.js                   |     6 +-\n views/admin/category-edit.ejs          |     2 +-\n views/admin/delivery-edit.ejs          |     2 +-\n views/admin/panel.ejs                  |    12 +-\n views/admin/report-nav.ejs             |     2 +-\n views/admin/reviews.ejs                |     8 +-\n views/admin/seller-reports.ejs         |     4 +-\n views/pages/compare.ejs                |     4 +-\n views/pages/home.ejs                   |     6 +-\n views/pages/listing-show.ejs           |    10 +-\n views/pages/login.ejs                  |     4 +-\n views/pages/messages.ejs               |     2 +-\n views/pages/my-listings.ejs            |     6 +-\n views/pages/my-purchases.ejs           |     2 +-\n views/pages/offer.ejs                  |     2 +-\n views/pages/register.ejs               |     2 +-\n views/pages/saved-searches.ejs         |     4 +-\n views/pages/seller-profile.ejs         |     2 +-\n views/pages/seller-reviews.ejs         |     2 +-\n views/partials/attribute-fields.ejs    |     8 +-\n views/partials/delivery-editor.ejs     |     2 +-\n views/partials/follow-button.ejs       |     6 +-\n views/partials/header.ejs              |     2 +-\n views/partials/listing-editor.ejs      |     2 +-\n views/partials/offer-status.ejs        |     2 +-\n 56 files changed, 15657 insertions(+), 18007 deletions(-)",
+    "diff_check": 0
+  }
+}

@@ -1,0 +1,1180 @@
+{
+  "status": "PARTIAL",
+  "items": [
+    {
+      "mutation_id": "MUT-SET-01",
+      "origin_batch": 24,
+      "fixture": "setToEjs",
+      "baseline_result": {
+        "command": "node tests/i18n-audit.regression.js setMembership",
+        "strict_exit": 0,
+        "classification": "technical",
+        "raw_ids": [
+          "9ceb9d56064dd61d701f47dd"
+        ],
+        "active_ids": [],
+        "evidence": {
+          "version": 6,
+          "classification": "technical",
+          "dependencies": {
+            "controllers/fixture.js": "7b019d267b3c184f9848ec4a47dfb41a9accdc8afd22da35a261a210b1657366"
+          },
+          "paths": [
+            {
+              "kind": "technical",
+              "sink": "set_membership",
+              "offset": 44,
+              "via": [
+                {
+                  "file": "controllers/fixture.js",
+                  "node": "Literal",
+                  "offset": 24
+                },
+                {
+                  "file": "controllers/fixture.js",
+                  "node": "ArrayExpression",
+                  "offset": 23,
+                  "fieldPath": [
+                    "0"
+                  ],
+                  "collection": "array"
+                },
+                {
+                  "file": "controllers/fixture.js",
+                  "node": "NewExpression",
+                  "offset": 15,
+                  "collection": "set"
+                },
+                {
+                  "file": "controllers/fixture.js",
+                  "node": "Identifier",
+                  "offset": 44,
+                  "collection": "set"
+                }
+              ]
+            }
+          ]
+        },
+        "status": "PASS"
+      },
+      "expected_detection": "ACTIVE or strict failure",
+      "actual_detection": "unknown",
+      "active_ids": [
+        "9ceb9d56064dd61d701f47dd"
+      ],
+      "strict_exit": 1,
+      "invalidation_result": "BLOCKS_STRICT",
+      "status": "PASS"
+    },
+    {
+      "mutation_id": "MUT-SET-02",
+      "origin_batch": 24,
+      "fixture": "setToJson",
+      "baseline_result": {
+        "command": "node tests/i18n-audit.regression.js setMembership",
+        "strict_exit": 0,
+        "classification": "technical",
+        "raw_ids": [
+          "9ceb9d56064dd61d701f47dd"
+        ],
+        "active_ids": [],
+        "evidence": {
+          "version": 6,
+          "classification": "technical",
+          "dependencies": {
+            "controllers/fixture.js": "7b019d267b3c184f9848ec4a47dfb41a9accdc8afd22da35a261a210b1657366"
+          },
+          "paths": [
+            {
+              "kind": "technical",
+              "sink": "set_membership",
+              "offset": 44,
+              "via": [
+                {
+                  "file": "controllers/fixture.js",
+                  "node": "Literal",
+                  "offset": 24
+                },
+                {
+                  "file": "controllers/fixture.js",
+                  "node": "ArrayExpression",
+                  "offset": 23,
+                  "fieldPath": [
+                    "0"
+                  ],
+                  "collection": "array"
+                },
+                {
+                  "file": "controllers/fixture.js",
+                  "node": "NewExpression",
+                  "offset": 15,
+                  "collection": "set"
+                },
+                {
+                  "file": "controllers/fixture.js",
+                  "node": "Identifier",
+                  "offset": 44,
+                  "collection": "set"
+                }
+              ]
+            }
+          ]
+        },
+        "status": "PASS"
+      },
+      "expected_detection": "ACTIVE or strict failure",
+      "actual_detection": "user",
+      "active_ids": [
+        "9ceb9d56064dd61d701f47dd"
+      ],
+      "strict_exit": 1,
+      "invalidation_result": "BLOCKS_STRICT",
+      "status": "PASS"
+    },
+    {
+      "mutation_id": "MUT-SET-03",
+      "origin_batch": 24,
+      "fixture": "setToDom",
+      "baseline_result": {
+        "command": "node tests/i18n-audit.regression.js setMembership",
+        "strict_exit": 0,
+        "classification": "technical",
+        "raw_ids": [
+          "9ceb9d56064dd61d701f47dd"
+        ],
+        "active_ids": [],
+        "evidence": {
+          "version": 6,
+          "classification": "technical",
+          "dependencies": {
+            "controllers/fixture.js": "7b019d267b3c184f9848ec4a47dfb41a9accdc8afd22da35a261a210b1657366"
+          },
+          "paths": [
+            {
+              "kind": "technical",
+              "sink": "set_membership",
+              "offset": 44,
+              "via": [
+                {
+                  "file": "controllers/fixture.js",
+                  "node": "Literal",
+                  "offset": 24
+                },
+                {
+                  "file": "controllers/fixture.js",
+                  "node": "ArrayExpression",
+                  "offset": 23,
+                  "fieldPath": [
+                    "0"
+                  ],
+                  "collection": "array"
+                },
+                {
+                  "file": "controllers/fixture.js",
+                  "node": "NewExpression",
+                  "offset": 15,
+                  "collection": "set"
+                },
+                {
+                  "file": "controllers/fixture.js",
+                  "node": "Identifier",
+                  "offset": 44,
+                  "collection": "set"
+                }
+              ]
+            }
+          ]
+        },
+        "status": "PASS"
+      },
+      "expected_detection": "ACTIVE or strict failure",
+      "actual_detection": "user",
+      "active_ids": [
+        "9ceb9d56064dd61d701f47dd"
+      ],
+      "strict_exit": 1,
+      "invalidation_result": "BLOCKS_STRICT",
+      "status": "PASS"
+    },
+    {
+      "mutation_id": "MUT-SET-04",
+      "origin_batch": 24,
+      "fixture": "setCallback",
+      "baseline_result": {
+        "command": "node tests/i18n-audit.regression.js setMembership",
+        "strict_exit": 0,
+        "classification": "technical",
+        "raw_ids": [
+          "9ceb9d56064dd61d701f47dd"
+        ],
+        "active_ids": [],
+        "evidence": {
+          "version": 6,
+          "classification": "technical",
+          "dependencies": {
+            "controllers/fixture.js": "7b019d267b3c184f9848ec4a47dfb41a9accdc8afd22da35a261a210b1657366"
+          },
+          "paths": [
+            {
+              "kind": "technical",
+              "sink": "set_membership",
+              "offset": 44,
+              "via": [
+                {
+                  "file": "controllers/fixture.js",
+                  "node": "Literal",
+                  "offset": 24
+                },
+                {
+                  "file": "controllers/fixture.js",
+                  "node": "ArrayExpression",
+                  "offset": 23,
+                  "fieldPath": [
+                    "0"
+                  ],
+                  "collection": "array"
+                },
+                {
+                  "file": "controllers/fixture.js",
+                  "node": "NewExpression",
+                  "offset": 15,
+                  "collection": "set"
+                },
+                {
+                  "file": "controllers/fixture.js",
+                  "node": "Identifier",
+                  "offset": 44,
+                  "collection": "set"
+                }
+              ]
+            }
+          ]
+        },
+        "status": "PASS"
+      },
+      "expected_detection": "ACTIVE or strict failure",
+      "actual_detection": "unknown",
+      "active_ids": [
+        "9ceb9d56064dd61d701f47dd"
+      ],
+      "strict_exit": 1,
+      "invalidation_result": "BLOCKS_STRICT",
+      "status": "PASS"
+    },
+    {
+      "mutation_id": "MUT-SET-05",
+      "origin_batch": 24,
+      "fixture": "setAddEscape",
+      "baseline_result": {
+        "command": "node tests/i18n-audit.regression.js setMembership",
+        "strict_exit": 0,
+        "classification": "technical",
+        "raw_ids": [
+          "9ceb9d56064dd61d701f47dd"
+        ],
+        "active_ids": [],
+        "evidence": {
+          "version": 6,
+          "classification": "technical",
+          "dependencies": {
+            "controllers/fixture.js": "7b019d267b3c184f9848ec4a47dfb41a9accdc8afd22da35a261a210b1657366"
+          },
+          "paths": [
+            {
+              "kind": "technical",
+              "sink": "set_membership",
+              "offset": 44,
+              "via": [
+                {
+                  "file": "controllers/fixture.js",
+                  "node": "Literal",
+                  "offset": 24
+                },
+                {
+                  "file": "controllers/fixture.js",
+                  "node": "ArrayExpression",
+                  "offset": 23,
+                  "fieldPath": [
+                    "0"
+                  ],
+                  "collection": "array"
+                },
+                {
+                  "file": "controllers/fixture.js",
+                  "node": "NewExpression",
+                  "offset": 15,
+                  "collection": "set"
+                },
+                {
+                  "file": "controllers/fixture.js",
+                  "node": "Identifier",
+                  "offset": 44,
+                  "collection": "set"
+                }
+              ]
+            }
+          ]
+        },
+        "status": "PASS"
+      },
+      "expected_detection": "ACTIVE or strict failure",
+      "actual_detection": "unknown",
+      "active_ids": [
+        "9ceb9d56064dd61d701f47dd"
+      ],
+      "strict_exit": 1,
+      "invalidation_result": "BLOCKS_STRICT",
+      "status": "PASS"
+    },
+    {
+      "mutation_id": "MUT-SET-06",
+      "origin_batch": 24,
+      "fixture": "setShadowed",
+      "baseline_result": {
+        "command": "node tests/i18n-audit.regression.js setMembership",
+        "strict_exit": 0,
+        "classification": "technical",
+        "raw_ids": [
+          "9ceb9d56064dd61d701f47dd"
+        ],
+        "active_ids": [],
+        "evidence": {
+          "version": 6,
+          "classification": "technical",
+          "dependencies": {
+            "controllers/fixture.js": "7b019d267b3c184f9848ec4a47dfb41a9accdc8afd22da35a261a210b1657366"
+          },
+          "paths": [
+            {
+              "kind": "technical",
+              "sink": "set_membership",
+              "offset": 44,
+              "via": [
+                {
+                  "file": "controllers/fixture.js",
+                  "node": "Literal",
+                  "offset": 24
+                },
+                {
+                  "file": "controllers/fixture.js",
+                  "node": "ArrayExpression",
+                  "offset": 23,
+                  "fieldPath": [
+                    "0"
+                  ],
+                  "collection": "array"
+                },
+                {
+                  "file": "controllers/fixture.js",
+                  "node": "NewExpression",
+                  "offset": 15,
+                  "collection": "set"
+                },
+                {
+                  "file": "controllers/fixture.js",
+                  "node": "Identifier",
+                  "offset": 44,
+                  "collection": "set"
+                }
+              ]
+            }
+          ]
+        },
+        "status": "PASS"
+      },
+      "expected_detection": "ACTIVE or strict failure",
+      "actual_detection": "unknown",
+      "active_ids": [
+        "9ceb9d56064dd61d701f47dd"
+      ],
+      "strict_exit": 1,
+      "invalidation_result": "BLOCKS_STRICT",
+      "status": "PASS"
+    },
+    {
+      "mutation_id": "MUT-SET-07",
+      "origin_batch": 24,
+      "fixture": "setAddReplaced",
+      "baseline_result": {
+        "command": "node tests/i18n-audit.regression.js setMembership",
+        "strict_exit": 0,
+        "classification": "technical",
+        "raw_ids": [
+          "9ceb9d56064dd61d701f47dd"
+        ],
+        "active_ids": [],
+        "evidence": {
+          "version": 6,
+          "classification": "technical",
+          "dependencies": {
+            "controllers/fixture.js": "7b019d267b3c184f9848ec4a47dfb41a9accdc8afd22da35a261a210b1657366"
+          },
+          "paths": [
+            {
+              "kind": "technical",
+              "sink": "set_membership",
+              "offset": 44,
+              "via": [
+                {
+                  "file": "controllers/fixture.js",
+                  "node": "Literal",
+                  "offset": 24
+                },
+                {
+                  "file": "controllers/fixture.js",
+                  "node": "ArrayExpression",
+                  "offset": 23,
+                  "fieldPath": [
+                    "0"
+                  ],
+                  "collection": "array"
+                },
+                {
+                  "file": "controllers/fixture.js",
+                  "node": "NewExpression",
+                  "offset": 15,
+                  "collection": "set"
+                },
+                {
+                  "file": "controllers/fixture.js",
+                  "node": "Identifier",
+                  "offset": 44,
+                  "collection": "set"
+                }
+              ]
+            }
+          ]
+        },
+        "status": "PASS"
+      },
+      "expected_detection": "ACTIVE or strict failure",
+      "actual_detection": "unknown",
+      "active_ids": [
+        "9ceb9d56064dd61d701f47dd"
+      ],
+      "strict_exit": 1,
+      "invalidation_result": "BLOCKS_STRICT",
+      "status": "PASS"
+    },
+    {
+      "mutation_id": "MUT-SET-08",
+      "origin_batch": 24,
+      "fixture": "setAliasMutation",
+      "baseline_result": {
+        "command": "node tests/i18n-audit.regression.js setMembership",
+        "strict_exit": 0,
+        "classification": "technical",
+        "raw_ids": [
+          "9ceb9d56064dd61d701f47dd"
+        ],
+        "active_ids": [],
+        "evidence": {
+          "version": 6,
+          "classification": "technical",
+          "dependencies": {
+            "controllers/fixture.js": "7b019d267b3c184f9848ec4a47dfb41a9accdc8afd22da35a261a210b1657366"
+          },
+          "paths": [
+            {
+              "kind": "technical",
+              "sink": "set_membership",
+              "offset": 44,
+              "via": [
+                {
+                  "file": "controllers/fixture.js",
+                  "node": "Literal",
+                  "offset": 24
+                },
+                {
+                  "file": "controllers/fixture.js",
+                  "node": "ArrayExpression",
+                  "offset": 23,
+                  "fieldPath": [
+                    "0"
+                  ],
+                  "collection": "array"
+                },
+                {
+                  "file": "controllers/fixture.js",
+                  "node": "NewExpression",
+                  "offset": 15,
+                  "collection": "set"
+                },
+                {
+                  "file": "controllers/fixture.js",
+                  "node": "Identifier",
+                  "offset": 44,
+                  "collection": "set"
+                }
+              ]
+            }
+          ]
+        },
+        "status": "PASS"
+      },
+      "expected_detection": "ACTIVE or strict failure",
+      "actual_detection": "unknown",
+      "active_ids": [
+        "9ceb9d56064dd61d701f47dd"
+      ],
+      "strict_exit": 1,
+      "invalidation_result": "BLOCKS_STRICT",
+      "status": "PASS"
+    },
+    {
+      "mutation_id": "MUT-SET-09",
+      "origin_batch": 24,
+      "fixture": null,
+      "baseline_result": {
+        "command": "node tests/i18n-audit.regression.js setMembership",
+        "strict_exit": 0,
+        "classification": "technical",
+        "raw_ids": [
+          "9ceb9d56064dd61d701f47dd"
+        ],
+        "active_ids": [],
+        "evidence": {
+          "version": 6,
+          "classification": "technical",
+          "dependencies": {
+            "controllers/fixture.js": "7b019d267b3c184f9848ec4a47dfb41a9accdc8afd22da35a261a210b1657366"
+          },
+          "paths": [
+            {
+              "kind": "technical",
+              "sink": "set_membership",
+              "offset": 44,
+              "via": [
+                {
+                  "file": "controllers/fixture.js",
+                  "node": "Literal",
+                  "offset": 24
+                },
+                {
+                  "file": "controllers/fixture.js",
+                  "node": "ArrayExpression",
+                  "offset": 23,
+                  "fieldPath": [
+                    "0"
+                  ],
+                  "collection": "array"
+                },
+                {
+                  "file": "controllers/fixture.js",
+                  "node": "NewExpression",
+                  "offset": 15,
+                  "collection": "set"
+                },
+                {
+                  "file": "controllers/fixture.js",
+                  "node": "Identifier",
+                  "offset": 44,
+                  "collection": "set"
+                }
+              ]
+            }
+          ]
+        },
+        "status": "PASS"
+      },
+      "expected_detection": "ACTIVE or strict failure",
+      "actual_detection": null,
+      "active_ids": [],
+      "strict_exit": null,
+      "invalidation_result": "NOT_RUN",
+      "status": "NOT_RUN"
+    },
+    {
+      "mutation_id": "MUT-SET-10",
+      "origin_batch": 24,
+      "fixture": "setIteratorMutation",
+      "baseline_result": {
+        "command": "node tests/i18n-audit.regression.js setMembership",
+        "strict_exit": 0,
+        "classification": "technical",
+        "raw_ids": [
+          "9ceb9d56064dd61d701f47dd"
+        ],
+        "active_ids": [],
+        "evidence": {
+          "version": 6,
+          "classification": "technical",
+          "dependencies": {
+            "controllers/fixture.js": "7b019d267b3c184f9848ec4a47dfb41a9accdc8afd22da35a261a210b1657366"
+          },
+          "paths": [
+            {
+              "kind": "technical",
+              "sink": "set_membership",
+              "offset": 44,
+              "via": [
+                {
+                  "file": "controllers/fixture.js",
+                  "node": "Literal",
+                  "offset": 24
+                },
+                {
+                  "file": "controllers/fixture.js",
+                  "node": "ArrayExpression",
+                  "offset": 23,
+                  "fieldPath": [
+                    "0"
+                  ],
+                  "collection": "array"
+                },
+                {
+                  "file": "controllers/fixture.js",
+                  "node": "NewExpression",
+                  "offset": 15,
+                  "collection": "set"
+                },
+                {
+                  "file": "controllers/fixture.js",
+                  "node": "Identifier",
+                  "offset": 44,
+                  "collection": "set"
+                }
+              ]
+            }
+          ]
+        },
+        "status": "PASS"
+      },
+      "expected_detection": "ACTIVE or strict failure",
+      "actual_detection": "unknown",
+      "active_ids": [
+        "9ceb9d56064dd61d701f47dd"
+      ],
+      "strict_exit": 1,
+      "invalidation_result": "BLOCKS_STRICT",
+      "status": "PASS"
+    },
+    {
+      "mutation_id": "MUT-SET-11",
+      "origin_batch": 24,
+      "fixture": "setUnsafeBranch",
+      "baseline_result": {
+        "command": "node tests/i18n-audit.regression.js setMembership",
+        "strict_exit": 0,
+        "classification": "technical",
+        "raw_ids": [
+          "9ceb9d56064dd61d701f47dd"
+        ],
+        "active_ids": [],
+        "evidence": {
+          "version": 6,
+          "classification": "technical",
+          "dependencies": {
+            "controllers/fixture.js": "7b019d267b3c184f9848ec4a47dfb41a9accdc8afd22da35a261a210b1657366"
+          },
+          "paths": [
+            {
+              "kind": "technical",
+              "sink": "set_membership",
+              "offset": 44,
+              "via": [
+                {
+                  "file": "controllers/fixture.js",
+                  "node": "Literal",
+                  "offset": 24
+                },
+                {
+                  "file": "controllers/fixture.js",
+                  "node": "ArrayExpression",
+                  "offset": 23,
+                  "fieldPath": [
+                    "0"
+                  ],
+                  "collection": "array"
+                },
+                {
+                  "file": "controllers/fixture.js",
+                  "node": "NewExpression",
+                  "offset": 15,
+                  "collection": "set"
+                },
+                {
+                  "file": "controllers/fixture.js",
+                  "node": "Identifier",
+                  "offset": 44,
+                  "collection": "set"
+                }
+              ]
+            }
+          ]
+        },
+        "status": "PASS"
+      },
+      "expected_detection": "ACTIVE or strict failure",
+      "actual_detection": "user",
+      "active_ids": [
+        "9ceb9d56064dd61d701f47dd"
+      ],
+      "strict_exit": 1,
+      "invalidation_result": "BLOCKS_STRICT",
+      "status": "PASS"
+    },
+    {
+      "mutation_id": "MUT-SET-12",
+      "origin_batch": 24,
+      "fixture": "setAsyncMutation",
+      "baseline_result": {
+        "command": "node tests/i18n-audit.regression.js setMembership",
+        "strict_exit": 0,
+        "classification": "technical",
+        "raw_ids": [
+          "9ceb9d56064dd61d701f47dd"
+        ],
+        "active_ids": [],
+        "evidence": {
+          "version": 6,
+          "classification": "technical",
+          "dependencies": {
+            "controllers/fixture.js": "7b019d267b3c184f9848ec4a47dfb41a9accdc8afd22da35a261a210b1657366"
+          },
+          "paths": [
+            {
+              "kind": "technical",
+              "sink": "set_membership",
+              "offset": 44,
+              "via": [
+                {
+                  "file": "controllers/fixture.js",
+                  "node": "Literal",
+                  "offset": 24
+                },
+                {
+                  "file": "controllers/fixture.js",
+                  "node": "ArrayExpression",
+                  "offset": 23,
+                  "fieldPath": [
+                    "0"
+                  ],
+                  "collection": "array"
+                },
+                {
+                  "file": "controllers/fixture.js",
+                  "node": "NewExpression",
+                  "offset": 15,
+                  "collection": "set"
+                },
+                {
+                  "file": "controllers/fixture.js",
+                  "node": "Identifier",
+                  "offset": 44,
+                  "collection": "set"
+                }
+              ]
+            }
+          ]
+        },
+        "status": "PASS"
+      },
+      "expected_detection": "ACTIVE or strict failure",
+      "actual_detection": "unknown",
+      "active_ids": [
+        "9ceb9d56064dd61d701f47dd"
+      ],
+      "strict_exit": 1,
+      "invalidation_result": "BLOCKS_STRICT",
+      "status": "PASS"
+    },
+    {
+      "mutation_id": "MUT-SET-13",
+      "origin_batch": 24,
+      "fixture": null,
+      "baseline_result": {
+        "command": "node tests/i18n-audit.regression.js setMembership",
+        "strict_exit": 0,
+        "classification": "technical",
+        "raw_ids": [
+          "9ceb9d56064dd61d701f47dd"
+        ],
+        "active_ids": [],
+        "evidence": {
+          "version": 6,
+          "classification": "technical",
+          "dependencies": {
+            "controllers/fixture.js": "7b019d267b3c184f9848ec4a47dfb41a9accdc8afd22da35a261a210b1657366"
+          },
+          "paths": [
+            {
+              "kind": "technical",
+              "sink": "set_membership",
+              "offset": 44,
+              "via": [
+                {
+                  "file": "controllers/fixture.js",
+                  "node": "Literal",
+                  "offset": 24
+                },
+                {
+                  "file": "controllers/fixture.js",
+                  "node": "ArrayExpression",
+                  "offset": 23,
+                  "fieldPath": [
+                    "0"
+                  ],
+                  "collection": "array"
+                },
+                {
+                  "file": "controllers/fixture.js",
+                  "node": "NewExpression",
+                  "offset": 15,
+                  "collection": "set"
+                },
+                {
+                  "file": "controllers/fixture.js",
+                  "node": "Identifier",
+                  "offset": 44,
+                  "collection": "set"
+                }
+              ]
+            }
+          ]
+        },
+        "status": "PASS"
+      },
+      "expected_detection": "ACTIVE or strict failure",
+      "actual_detection": null,
+      "active_ids": [],
+      "strict_exit": null,
+      "invalidation_result": "NOT_RUN",
+      "status": "NOT_RUN"
+    },
+    {
+      "mutation_id": "MUT-SET-14",
+      "origin_batch": 24,
+      "fixture": null,
+      "baseline_result": {
+        "command": "node tests/i18n-audit.regression.js setMembership",
+        "strict_exit": 0,
+        "classification": "technical",
+        "raw_ids": [
+          "9ceb9d56064dd61d701f47dd"
+        ],
+        "active_ids": [],
+        "evidence": {
+          "version": 6,
+          "classification": "technical",
+          "dependencies": {
+            "controllers/fixture.js": "7b019d267b3c184f9848ec4a47dfb41a9accdc8afd22da35a261a210b1657366"
+          },
+          "paths": [
+            {
+              "kind": "technical",
+              "sink": "set_membership",
+              "offset": 44,
+              "via": [
+                {
+                  "file": "controllers/fixture.js",
+                  "node": "Literal",
+                  "offset": 24
+                },
+                {
+                  "file": "controllers/fixture.js",
+                  "node": "ArrayExpression",
+                  "offset": 23,
+                  "fieldPath": [
+                    "0"
+                  ],
+                  "collection": "array"
+                },
+                {
+                  "file": "controllers/fixture.js",
+                  "node": "NewExpression",
+                  "offset": 15,
+                  "collection": "set"
+                },
+                {
+                  "file": "controllers/fixture.js",
+                  "node": "Identifier",
+                  "offset": 44,
+                  "collection": "set"
+                }
+              ]
+            }
+          ]
+        },
+        "status": "PASS"
+      },
+      "expected_detection": "ACTIVE or strict failure",
+      "actual_detection": null,
+      "active_ids": [],
+      "strict_exit": null,
+      "invalidation_result": "NOT_RUN",
+      "status": "NOT_RUN"
+    },
+    {
+      "mutation_id": "MUT-SET-15",
+      "origin_batch": 24,
+      "fixture": null,
+      "baseline_result": {
+        "command": "node tests/i18n-audit.regression.js setMembership",
+        "strict_exit": 0,
+        "classification": "technical",
+        "raw_ids": [
+          "9ceb9d56064dd61d701f47dd"
+        ],
+        "active_ids": [],
+        "evidence": {
+          "version": 6,
+          "classification": "technical",
+          "dependencies": {
+            "controllers/fixture.js": "7b019d267b3c184f9848ec4a47dfb41a9accdc8afd22da35a261a210b1657366"
+          },
+          "paths": [
+            {
+              "kind": "technical",
+              "sink": "set_membership",
+              "offset": 44,
+              "via": [
+                {
+                  "file": "controllers/fixture.js",
+                  "node": "Literal",
+                  "offset": 24
+                },
+                {
+                  "file": "controllers/fixture.js",
+                  "node": "ArrayExpression",
+                  "offset": 23,
+                  "fieldPath": [
+                    "0"
+                  ],
+                  "collection": "array"
+                },
+                {
+                  "file": "controllers/fixture.js",
+                  "node": "NewExpression",
+                  "offset": 15,
+                  "collection": "set"
+                },
+                {
+                  "file": "controllers/fixture.js",
+                  "node": "Identifier",
+                  "offset": 44,
+                  "collection": "set"
+                }
+              ]
+            }
+          ]
+        },
+        "status": "PASS"
+      },
+      "expected_detection": "ACTIVE or strict failure",
+      "actual_detection": null,
+      "active_ids": [],
+      "strict_exit": null,
+      "invalidation_result": "NOT_RUN",
+      "status": "NOT_RUN"
+    },
+    {
+      "mutation_id": "MUT-OBJ-01",
+      "origin_batch": 24,
+      "fixture": null,
+      "baseline_result": null,
+      "expected_detection": "ACTIVE or strict failure",
+      "actual_detection": null,
+      "active_ids": [],
+      "strict_exit": null,
+      "invalidation_result": "NOT_RUN",
+      "status": "NOT_RUN"
+    },
+    {
+      "mutation_id": "MUT-OBJ-02",
+      "origin_batch": 24,
+      "fixture": null,
+      "baseline_result": null,
+      "expected_detection": "ACTIVE or strict failure",
+      "actual_detection": null,
+      "active_ids": [],
+      "strict_exit": null,
+      "invalidation_result": "NOT_RUN",
+      "status": "NOT_RUN"
+    },
+    {
+      "mutation_id": "MUT-OBJ-03",
+      "origin_batch": 24,
+      "fixture": "nestedFieldWrite",
+      "baseline_result": null,
+      "expected_detection": "ACTIVE or strict failure",
+      "actual_detection": "unknown",
+      "active_ids": [
+        "6268708f17ca1cf434b1fc95"
+      ],
+      "strict_exit": 1,
+      "invalidation_result": "BLOCKS_STRICT",
+      "status": "PASS"
+    },
+    {
+      "mutation_id": "MUT-OBJ-04",
+      "origin_batch": 24,
+      "fixture": null,
+      "baseline_result": null,
+      "expected_detection": "ACTIVE or strict failure",
+      "actual_detection": null,
+      "active_ids": [],
+      "strict_exit": null,
+      "invalidation_result": "NOT_RUN",
+      "status": "NOT_RUN"
+    },
+    {
+      "mutation_id": "MUT-OBJ-05",
+      "origin_batch": 24,
+      "fixture": null,
+      "baseline_result": null,
+      "expected_detection": "ACTIVE or strict failure",
+      "actual_detection": null,
+      "active_ids": [],
+      "strict_exit": null,
+      "invalidation_result": "NOT_RUN",
+      "status": "NOT_RUN"
+    },
+    {
+      "mutation_id": "MUT-OBJ-06",
+      "origin_batch": 24,
+      "fixture": null,
+      "baseline_result": null,
+      "expected_detection": "ACTIVE or strict failure",
+      "actual_detection": null,
+      "active_ids": [],
+      "strict_exit": null,
+      "invalidation_result": "NOT_RUN",
+      "status": "NOT_RUN"
+    },
+    {
+      "mutation_id": "MUT-OBJ-07",
+      "origin_batch": 24,
+      "fixture": "nestedFieldDynamic",
+      "baseline_result": null,
+      "expected_detection": "ACTIVE or strict failure",
+      "actual_detection": "unknown",
+      "active_ids": [
+        "6268708f17ca1cf434b1fc95"
+      ],
+      "strict_exit": 1,
+      "invalidation_result": "BLOCKS_STRICT",
+      "status": "PASS"
+    },
+    {
+      "mutation_id": "MUT-OBJ-08",
+      "origin_batch": 24,
+      "fixture": null,
+      "baseline_result": null,
+      "expected_detection": "ACTIVE or strict failure",
+      "actual_detection": null,
+      "active_ids": [],
+      "strict_exit": null,
+      "invalidation_result": "NOT_RUN",
+      "status": "NOT_RUN"
+    },
+    {
+      "mutation_id": "MUT-OBJ-09",
+      "origin_batch": 24,
+      "fixture": null,
+      "baseline_result": null,
+      "expected_detection": "ACTIVE or strict failure",
+      "actual_detection": null,
+      "active_ids": [],
+      "strict_exit": null,
+      "invalidation_result": "NOT_RUN",
+      "status": "NOT_RUN"
+    },
+    {
+      "mutation_id": "MUT-OBJ-10",
+      "origin_batch": 24,
+      "fixture": null,
+      "baseline_result": null,
+      "expected_detection": "ACTIVE or strict failure",
+      "actual_detection": null,
+      "active_ids": [],
+      "strict_exit": null,
+      "invalidation_result": "NOT_RUN",
+      "status": "NOT_RUN"
+    },
+    {
+      "mutation_id": "MUT-OBJ-11",
+      "origin_batch": 24,
+      "fixture": null,
+      "baseline_result": null,
+      "expected_detection": "ACTIVE or strict failure",
+      "actual_detection": null,
+      "active_ids": [],
+      "strict_exit": null,
+      "invalidation_result": "NOT_RUN",
+      "status": "NOT_RUN"
+    },
+    {
+      "mutation_id": "MUT-OBJ-12",
+      "origin_batch": 24,
+      "fixture": "nestedFieldJson",
+      "baseline_result": null,
+      "expected_detection": "ACTIVE or strict failure",
+      "actual_detection": "user",
+      "active_ids": [
+        "6268708f17ca1cf434b1fc95"
+      ],
+      "strict_exit": 1,
+      "invalidation_result": "BLOCKS_STRICT",
+      "status": "PASS"
+    },
+    {
+      "mutation_id": "MUT-OBJ-13",
+      "origin_batch": 24,
+      "fixture": "nestedFieldDom",
+      "baseline_result": null,
+      "expected_detection": "ACTIVE or strict failure",
+      "actual_detection": "user",
+      "active_ids": [
+        "6268708f17ca1cf434b1fc95"
+      ],
+      "strict_exit": 1,
+      "invalidation_result": "BLOCKS_STRICT",
+      "status": "PASS"
+    },
+    {
+      "mutation_id": "MUT-OBJ-14",
+      "origin_batch": 24,
+      "fixture": null,
+      "baseline_result": null,
+      "expected_detection": "ACTIVE or strict failure",
+      "actual_detection": null,
+      "active_ids": [],
+      "strict_exit": null,
+      "invalidation_result": "NOT_RUN",
+      "status": "NOT_RUN"
+    },
+    {
+      "mutation_id": "MUT-OBJ-15",
+      "origin_batch": 24,
+      "fixture": null,
+      "baseline_result": null,
+      "expected_detection": "ACTIVE or strict failure",
+      "actual_detection": null,
+      "active_ids": [],
+      "strict_exit": null,
+      "invalidation_result": "NOT_RUN",
+      "status": "NOT_RUN"
+    },
+    {
+      "mutation_id": "MUT-OBJ-16",
+      "origin_batch": 24,
+      "fixture": null,
+      "baseline_result": null,
+      "expected_detection": "ACTIVE or strict failure",
+      "actual_detection": null,
+      "active_ids": [],
+      "strict_exit": null,
+      "invalidation_result": "NOT_RUN",
+      "status": "NOT_RUN"
+    }
+  ],
+  "other_passed": [
+    "raw DTO hint substitution in EJS on seven non-Russian locales",
+    "preserved order of SQL parameters across 12 production searchPlan calls"
+  ],
+  "remaining": [
+    "прочие строки MUT-SET и MUT-OBJ",
+    "полные пакеты мутаций словаря, локали, поискового контракта, технических данных и межмодульной инвалидации"
+  ]
+}

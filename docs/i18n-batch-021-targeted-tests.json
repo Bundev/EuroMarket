@@ -1,0 +1,23 @@
+{
+  "status": "PASS",
+  "isolated_db": {
+    "host": "127.0.0.1",
+    "database": "euromarket_test",
+    "privileges": "PASS",
+    "suites": {
+      "toasts": 0
+    }
+  },
+  "migrations_executed": false,
+  "boundary_tests": 5,
+  "attribute_and_country_tests": 4,
+  "attribute_combinations": 296,
+  "country_combinations": 80,
+  "toasts_integration_checks": 20,
+  "loopback": {
+    "locales": 8,
+    "queries": "STUB_ON_BOUNDARY_TEST",
+    "csrf_rejected_before_database_call": true
+  },
+  "external_calls": "NO_CALLS"
+}

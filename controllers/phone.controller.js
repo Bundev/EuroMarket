@@ -1,3 +1,4 @@
+const { translate } = require('../services/i18n');
 const logError = require('../services/logError');
 const listingModel = require('../models/listing.model');
 
@@ -13,9 +14,10 @@ async function reveal(req, res) {
             return res.status(404).json({ error: (res.locals.tr?.('phoneUnavailable') ?? 'Телефон недоступен.') });
         }
         res.json({ phone });
+        void require('../models/listingAnalytics.model').phone(id,req.session.user?.id);
     } catch (error) {
         logError('Ошибка получения контакта:', error);
-        res.status(500).json({ error: 'Не удалось загрузить контакт.' });
+        res.status(500).json({ error: (res.locals?.tr?.('phoneLoadFailed') ?? translate('ru', 'phoneLoadFailed')) });
     }
 }
 

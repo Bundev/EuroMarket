@@ -1,6 +1,8 @@
 const db = require('../config/db');
 const transaction = require('../config/transaction');
 const { enqueue } = require('./publicationJob.model');
+const { translate } = require('../services/i18n');
+const restrictions = require('./accountRestriction.model');
 
 function fail(message, status = 409) {
     const error = new Error(message);
@@ -8,11 +10,11 @@ function fail(message, status = 409) {
     throw error;
 }
 
-async function paginate(select, from, params, page) {
+async function paginate(select, from, params, page, order = 'id DESC', orderParams = []) {
     const [[count]] = await db.execute('SELECT COUNT(*) AS total ' + from, params);
     const pages = Math.max(1, Math.ceil(Number(count.total) / 20));
     page = Math.min(page, pages);
-    const [items] = await db.execute(select + ' ' + from + ' ORDER BY id DESC LIMIT ? OFFSET ?', [...params, 20, (page - 1) * 20]);
+    const [items] = await db.execute(select + ' ' + from + ' ORDER BY ' + order + ' LIMIT ? OFFSET ?', [...params, ...orderParams, 20, (page - 1) * 20]);
     return { items, page, pages, total: Number(count.total) };
 }
 
@@ -20,7 +22,11 @@ async function counters() {
     const { openStatuses } = require('./dispute.model');
     const [[row]] = await db.execute(
         `SELECT (SELECT COUNT(*) FROM users) AS users,
+                (SELECT COUNT(*) FROM users WHERE status='active') AS activeUsers,
+                (SELECT COUNT(*) FROM users WHERE status='blocked') AS blockedUsers,
+                (SELECT COUNT(*) FROM users WHERE created_at >= UTC_TIMESTAMP() - INTERVAL 7 DAY) AS newUsers,
                 (SELECT COUNT(*) FROM listings) AS listings,
+                (SELECT COUNT(*) FROM listings WHERE status='rejected') AS rejectedListings,
                 (SELECT COUNT(*) FROM listings WHERE status='active') AS active,
                 (SELECT COUNT(*) FROM listings WHERE status='pending_review') AS moderation,
                 (SELECT COUNT(*) FROM reports WHERE status='open') AS listingReports,
@@ -30,6 +36,7 @@ async function counters() {
                 (SELECT COUNT(*) FROM reviews WHERE moderation_status='pending') AS reviews,
                 (SELECT COUNT(*) FROM delivery_carriers) AS delivery,
                 (SELECT COUNT(*) FROM categories) AS categories,
+                (SELECT COUNT(*) FROM support_tickets WHERE status IN ('open','waiting_support')) AS support,
                 (SELECT COUNT(*) FROM admin_logs) AS logs`, openStatuses
     );
     const counts = Object.fromEntries(Object.entries(row).map(([key, value]) => [key, Number(value)]));
@@ -38,14 +45,35 @@ async function counters() {
     return counts;
 }
 
-async function users(search, page) {
-    return paginate('SELECT id,name,email,role,status,created_at', 'FROM users WHERE name LIKE ? OR email LIKE ?', ['%' + search + '%', '%' + search + '%'], page);
+async function users(filters, page) {
+    const { search = '', userId, role, status, registered, sort } = typeof filters === 'string' ? { search: filters } : filters;
+    const params = ['%' + search + '%', '%' + search + '%'];
+    const clauses = ['(name LIKE ? OR email LIKE ?' + (userId ? ' OR id=?' : '') + ')'];
+    if (userId) params.push(userId);
+    if (role) { clauses.push('role=?'); params.push(role); }
+    if (status) { clauses.push('status=?'); params.push(status); }
+    if (registered) { clauses.push('created_at >= ? AND created_at < DATE_ADD(?, INTERVAL 1 DAY)'); params.push(registered, registered); }
+    const order = sort === 'name' ? 'name ASC, id DESC' : 'created_at DESC, id DESC';
+    const result = await paginate('SELECT id,name,email,role,status,created_at, block_reason, account_block_until, account_block_hidden', 'FROM users WHERE ' + clauses.join(' AND '),
+        params, page, userId ? '(id=?) DESC, ' + order : order, userId ? [userId] : []);
+    if (result.items.length) {
+        const ids = result.items.map(item => item.id);
+        const [counts] = await db.execute(`SELECT user_id, COUNT(*) AS total FROM listings WHERE user_id IN (${ids.map(() => '?').join(',')}) GROUP BY user_id`, ids);
+        const byUser = new Map(counts.map(row => [Number(row.user_id), Number(row.total)]));
+        for (const item of result.items) item.listings_count = byUser.get(Number(item.id)) || 0;
+    }
+    return result;
 }
 
 async function user(id) {
     const [rows] = await db.execute(
-        `SELECT id,name,email,role,status,block_reason,created_at,
-           (SELECT COUNT(*) FROM listings WHERE user_id=users.id) AS listings_count
+        `SELECT id,name,email,role,status,created_at,${restrictions.fields},
+           CASE WHEN phone_public THEN phone ELSE NULL END AS public_phone,
+           phone_verified_at IS NOT NULL AS phone_verified,
+           (SELECT COUNT(*) FROM listings WHERE user_id=users.id) AS listings_count,
+           (SELECT COUNT(*) FROM deals WHERE buyer_id=users.id OR seller_id=users.id) AS deals_count,
+           (SELECT COUNT(*) FROM seller_reports WHERE seller_id=users.id) AS reports_count,
+           (SELECT COUNT(*) FROM deals d JOIN reviews r ON r.deal_id=d.id WHERE d.seller_id=users.id) AS reviews_count
          FROM users WHERE id=?`, [id]
     );
     return rows[0] || null;
@@ -57,7 +85,10 @@ async function listings(filters, page) {
         if (filters[key]) { clauses.push(column + ' = ?'); params.push(filters[key]); }
     }
     if (filters.search) { clauses.push('title LIKE ?'); params.push('%' + filters.search + '%'); }
-    return paginate('SELECT id,title,user_id,status,country_id,category_id,moderation_locked,moderation_reason',
+    if (filters.user) { clauses.push('user_id=?'); params.push(filters.user); }
+    return paginate(`SELECT id,title,user_id,status,country_id,category_id,price,currency,moderation_locked,moderation_reason,
+        (SELECT u.name FROM users u WHERE u.id=listings.user_id) AS owner_name,
+        (SELECT image_path FROM listing_images i WHERE i.listing_id=listings.id ORDER BY i.sort_order,i.id LIMIT 1) AS image`,
         'FROM listings WHERE ' + clauses.join(' AND '), params, page);
 }
 
@@ -70,12 +101,13 @@ async function reports(status, page) {
     );
 }
 
-async function logs(page) {
-    return paginate('SELECT id,admin_name,action,target_id,reason,before_state,after_state,created_at', 'FROM admin_logs', [], page);
+async function logs(page, userId) {
+    const filter = userId ? " WHERE target_id=? AND action IN ('user_active','user_blocked','user_role')" : '';
+    return paginate('SELECT id,admin_name,action,target_id,reason,before_state,after_state,created_at', 'FROM admin_logs' + filter, userId ? [userId] : [], page);
 }
 
-async function mutate(actorId, action, targetId, reason, key, work) {
-    return transaction(async connection => {
+async function mutate(actorId, action, targetId, reason, key, work, existingConnection) {
+    const execute = async connection => {
         const [admins] = await connection.execute("SELECT id,name FROM users WHERE id=? AND role='admin' AND status='active' FOR UPDATE", [actorId]);
         if (!admins.length) fail('Доступ запрещён.', 403);
         const [previous] = await connection.execute('SELECT admin_id,action,target_id,reason FROM admin_logs WHERE action_key=? FOR UPDATE', [key]);
@@ -90,24 +122,33 @@ async function mutate(actorId, action, targetId, reason, key, work) {
             'INSERT INTO admin_logs(admin_id,admin_name,action_key,action,target_id,reason,before_state,after_state) VALUES (?,?,?,?,?,?,?,?)',
             [actorId, admins[0].name, key, action, targetId, reason, JSON.stringify(before), JSON.stringify(after)]
         );
-    });
+    };
+    return existingConnection ? execute(existingConnection) : transaction(execute);
 }
 
-async function setUserStatus(actorId, targetId, status, reason, key) {
+async function setUserStatus(actorId, targetId, status, reason, key, { code = 'other', duration = 'permanent', internal = '', connection: existingConnection, expectedBlock = null } = {}) {
     if (actorId === targetId && status === 'blocked') fail('Нельзя заблокировать собственную учётную запись.', 400);
     return mutate(actorId, 'user_' + status, targetId, reason, key, async connection => {
-        const [rows] = await connection.execute('SELECT status FROM users WHERE id=? FOR UPDATE', [targetId]);
+        const [rows] = await connection.execute('SELECT role,status,' + restrictions.fields + ' FROM users WHERE id=? FOR UPDATE', [targetId]);
         if (!rows.length) fail('Пользователь не найден.', 404);
-        if (rows[0].status === status) fail('Статус пользователя уже изменён.');
-        await connection.execute('UPDATE users SET status=?,block_reason=? WHERE id=?', [status, status === 'blocked' ? reason : null, targetId]);
+        const before = rows[0];
+        if (expectedBlock && (before.account_block_id !== expectedBlock || before.status !== 'blocked')) fail('supportTransition');
+        if (before.status === status) fail('Статус пользователя уже изменён.');
+        if (status === 'blocked' && before.role === 'admin') fail(translate('ru', 'accountBlockAdminForbidden'), 403);
         if (status === 'blocked') {
+            const [[{ total }]] = await connection.execute(`SELECT COUNT(*) AS total FROM listings WHERE user_id=? AND status='active'
+                AND moderation_locked=0 AND (expires_at IS NULL OR expires_at>UTC_TIMESTAMP(3))`, [targetId]);
             await connection.execute(
-                "UPDATE listings SET status='draft',moderation_locked=1,moderation_reason=? WHERE user_id=? AND status IN ('active','pending_review')",
-                [('Аккаунт заблокирован: ' + reason).slice(0, 500), targetId]
+                "UPDATE users SET status='blocked',block_reason=?,account_block_id=?,account_blocked_at=UTC_TIMESTAMP(3),account_block_until=DATE_ADD(UTC_TIMESTAMP(3), INTERVAL ? DAY),account_block_code=?,account_block_hidden=? WHERE id=?",
+                [reason, key, restrictions.durations[duration], code, total, targetId]
             );
+        } else {
+            await connection.execute("UPDATE users SET status='active',block_reason=NULL,account_block_until=NULL WHERE id=?", [targetId]);
         }
-        return { before: rows[0], after: { status } };
-    });
+        await restrictions.notice(connection, targetId, status === 'blocked' ? key : before.account_block_id || key, status === 'active');
+        const [[after]] = await connection.execute('SELECT status,' + restrictions.fields + ' FROM users WHERE id=?', [targetId]);
+        return { before, after: { ...after, internal } };
+    }, existingConnection);
 }
 
 async function moderateListing(actorId, listingId, mode, reason, key) {
@@ -175,29 +216,52 @@ async function moderateReview(actorId, dealId, version, mode, reason, key) {
     });
 }
 
-async function decideListing(actorId, listingId, version, mode, reason, key, photosChecked) {
+async function decideListing(actorId, listingId, version, mode, reason, key, photosChecked, { code = null, internal = '' } = {}) {
     const [[owner]] = await db.execute('SELECT user_id FROM listings WHERE id=?', [listingId]);
     if (!owner) fail('Объявление не найдено.', 404);
     return mutate(actorId, 'listing_review_' + mode + '_v' + version, listingId, reason, key, async connection => {
         const [[seller]] = await connection.execute('SELECT status FROM users WHERE id=? FOR UPDATE', [owner.user_id]);
         const [[listing]] = await connection.execute(
-            'SELECT user_id,status,moderation_locked,review_version,subscription_announcement_pending FROM listings WHERE id=? FOR UPDATE', [listingId]
+            'SELECT user_id,status,moderation_locked,review_version,subscription_announcement_pending,expired_at,COALESCE(expires_at<=UTC_TIMESTAMP(3),0) AS is_expired FROM listings WHERE id=? FOR UPDATE', [listingId]
         );
         if (!listing || listing.user_id !== owner.user_id || listing.status !== 'pending_review' || Number(listing.review_version) !== version) {
             fail('Версия объявления изменилась. Откройте его повторно и проверьте содержимое.');
         }
-        if (mode === 'approve' && (listing.moderation_locked || seller?.status !== 'active')) {
+        if (mode === 'approve' && (listing.moderation_locked || listing.expired_at || listing.is_expired || seller?.status !== 'active')) {
             fail('Объявление или аккаунт продавца ограничены.');
         }
         if (mode === 'approve' && !photosChecked) fail('Откройте актуальную версию объявления и повторите проверку.');
         const status = mode === 'approve' ? 'active' : 'rejected';
-        await connection.execute('UPDATE listings SET status=?,review_reason=?,subscription_announcement_pending=? WHERE id=?',
-            [status, mode === 'reject' ? reason : null, mode === 'reject' && Boolean(listing.subscription_announcement_pending), listingId]);
+        const rejected = mode !== 'approve';
+        await connection.execute('UPDATE listings SET status=?,review_reason=?,review_reason_code=?,review_outcome=?,review_decided_at=UTC_TIMESTAMP(3),subscription_announcement_pending=? WHERE id=?',
+            [status, rejected ? reason : null, rejected ? code : null, mode === 'correct' ? 'correction' : rejected ? 'rejected' : null, rejected && Boolean(listing.subscription_announcement_pending), listingId]);
+        if (mode === 'correct') await connection.execute('UPDATE notifications SET text=LEFT(?,500) WHERE user_id=? AND event_key=?',
+            [translate('ru','modCorrectionNotification',{reason}),listing.user_id,'listing-review:'+listingId+':'+version]);
         if (mode === 'approve' && listing.subscription_announcement_pending) {
             await enqueue(connection, listingId, listing.user_id, version);
         }
-        return { before: { status: listing.status, version }, after: { status, version } };
+        return { before: { status: listing.status, version }, after: { status, version, mode, code, internal } };
     });
 }
 
-module.exports = { counters, users, user, listings, reports, logs, mutate, setUserStatus, moderateListing, decideReport, createReport, moderateReview, decideListing };
+async function setUserRole(actorId, targetId, { role, expectedRole, reason, key, verifiedHash }) {
+    if (actorId === targetId) fail('adminRoleSelf', 403);
+    if (!['user','admin'].includes(role)) fail('checkRequestParameters', 400);
+    return mutate(actorId, 'user_role', targetId, reason, key, async connection => {
+        if (role === 'admin') {
+            const [[actor]] = await connection.execute('SELECT password_hash FROM users WHERE id=? FOR UPDATE', [actorId]);
+            if (!verifiedHash || actor.password_hash !== verifiedHash) fail('adminRolePasswordInvalid', 403);
+        }
+        const [[target]] = await connection.execute('SELECT role FROM users WHERE id=? FOR UPDATE', [targetId]);
+        if (!target) fail('adminUserNotFound', 404);
+        if (target.role !== expectedRole || target.role === role) fail('dataChangedReviewAgain');
+        // mutate() holds the acting active administrator's row lock, so at least one remains.
+        await connection.execute('UPDATE users SET role=? WHERE id=?', [role, targetId]);
+        const roleLabel = role === 'admin' ? 'adminRoleAdministrator' : 'adminRoleUser';
+        await require('./notification.model').insertEvent(connection, targetId, `user-role:${role}:${key}`,
+            translate('ru', 'adminRoleNotice', { role: translate('ru', roleLabel) }), '/profile', 'listing_status');
+        return { before: { role: target.role }, after: { role } };
+    });
+}
+
+module.exports = { counters, users, user, listings, reports, logs, mutate, setUserRole, setUserStatus, moderateListing, decideReport, createReport, moderateReview, decideListing };

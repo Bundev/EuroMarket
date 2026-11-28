@@ -1,0 +1,7 @@
+{
+  "id": "cf0c596ddb2576a81d2bca7d",
+  "status": "ACTIVE",
+  "path": "listingAttributes.option.hint → attributeTextFor → presentAttributeGroups → attribute-fields.ejs",
+  "verified": "8 localized render combinations; direct nested field mutation remains active",
+  "blocker": "Нет полного доказательства связи поля вложенной структуры с EJS и клиентскими потребителями на межмодульной границе."
+}

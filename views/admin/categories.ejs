@@ -3,9 +3,9 @@
 <head><%- include('../partials/head', { pageTitle:(typeof tr === 'function' ? tr('categories') : 'Категории') }) %></head>
 <body class="bg-light">
 <%- include('../partials/toasts') %>
-<%- include('../partials/header') %>
-<main class="container py-4 admin-page">
-    <%- include('nav', { section:'categories' }) %>
+<%- include('../partials/header', { adminHeader: true }) %>
+<%- include('layout-start',{section:'categories'}) %>
+
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
         <h1 class="h3 mb-0"><%= typeof tr === 'function' ? tr('categories') : 'Категории' %></h1><a class="btn btn-primary" href="/admin/categories/new"><%= typeof tr === 'function' ? tr('addCategory') : 'Добавить категорию' %></a>
     </div>
@@ -39,5 +39,6 @@
     </div>
     <%- include('../partials/account-pagination', { page,totalPages,linkTo }) %>
 </main>
+</div>
 </body>
 </html>

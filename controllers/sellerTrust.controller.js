@@ -13,7 +13,9 @@ async function verifyPhone(req, res) {
     const sending = req.path.endsWith('/send');
     const code = req.body?.code;
     if (!sending && (typeof code !== 'string' || !/^\d{6}$/.test(code))) return res.status(400).send((res.locals.tr?.('smsSixDigits') ?? 'Введите шесть цифр из SMS.'));
-    const result = sending ? await verification.sendCode(actor, ip) : await verification.confirm(actor, ip, code);
+    const result = sending
+        ? await verification.sendCode(actor, ip, res.locals.contentLocale?.language)
+        : await verification.confirm(actor, ip, code);
     if (typeof result === 'number') return res.set('Retry-After', String(result)).status(429).send(res.locals.tr?.('tooManyAttemptsTryLater') ?? 'Слишком много попыток. Повторите позже.');
     if (result === 'unavailable') return res.status(503).send((res.locals.tr?.('smsVerificationUnavailable') ?? 'Подтверждение по SMS сейчас недоступно.'));
     if (result === 'invalid') return res.status(422).send((res.locals.tr?.('phoneVerificationFailed') ?? "Не удалось подтвердить телефон. Проверьте номер и код или запросите новый код."));

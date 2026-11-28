@@ -1,5 +1,6 @@
 const { randomUUID } = require('node:crypto');
 const logError = require('../services/logError');
+const { translate } = require('../services/i18n');
 
 function reply(req, res, status, message) {
     res.set('Cache-Control', 'no-store');
@@ -23,7 +24,8 @@ function handleError(error, req, res, next) {
     }
     res.set('X-Error-Id', reference);
     const status = [400, 413, 415].includes(error.status) ? error.status : 500;
-    return reply(req, res, status, status === 500 ? res.locals.tr?.('serverError') || 'Внутренняя ошибка сервера.' : 'Не удалось обработать запрос.');
+    const key = status === 500 ? 'serverError' : 'requestFailed';
+    return reply(req, res, status, res.locals?.tr?.(key) ?? translate('ru', key));
 }
 
 module.exports = { notFound, handleError };

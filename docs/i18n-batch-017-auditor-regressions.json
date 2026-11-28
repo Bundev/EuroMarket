@@ -1,0 +1,126 @@
+{
+  "original": {
+    "passed": 6,
+    "command": "node tests/i18n-audit.regression.js"
+  },
+  "contexts": {
+    "diagnostic": {
+      "before": {
+        "exit": 0,
+        "raw": 1,
+        "active": 0
+      },
+      "after": {
+        "exit": 0,
+        "raw": 1,
+        "active": 0
+      }
+    },
+    "technicalBecameResponse": {
+      "before": {
+        "exit": 1,
+        "raw": 1,
+        "active": 1
+      },
+      "after": {
+        "exit": 1,
+        "raw": 1,
+        "active": 1
+      }
+    },
+    "adjacentResponse": {
+      "before": {
+        "exit": 0,
+        "raw": 2,
+        "active": 0
+      },
+      "after": {
+        "exit": 1,
+        "raw": 2,
+        "active": 1
+      }
+    },
+    "sameLineJson": {
+      "before": {
+        "exit": 0,
+        "raw": 2,
+        "active": 0
+      },
+      "after": {
+        "exit": 1,
+        "raw": 2,
+        "active": 1
+      }
+    },
+    "knownJson": {
+      "before": {
+        "exit": 0,
+        "raw": 0,
+        "active": 0
+      },
+      "after": {
+        "exit": 1,
+        "raw": 1,
+        "active": 1
+      }
+    },
+    "knownTemplate": {
+      "before": {
+        "exit": 0,
+        "raw": 0,
+        "active": 0
+      },
+      "after": {
+        "exit": 1,
+        "raw": 1,
+        "active": 1
+      }
+    },
+    "translatedTemplate": {
+      "before": {
+        "exit": 0,
+        "raw": 0,
+        "active": 0
+      },
+      "after": {
+        "exit": 0,
+        "raw": 0,
+        "active": 0
+      }
+    },
+    "unknownKey": {
+      "before": {
+        "exit": 1,
+        "raw": 0,
+        "active": 0
+      },
+      "after": {
+        "exit": 1,
+        "raw": 0,
+        "active": 0
+      }
+    },
+    "rawAttribute": {
+      "before": {
+        "exit": 1,
+        "raw": 1,
+        "active": 1
+      },
+      "after": {
+        "exit": 1,
+        "raw": 1,
+        "active": 1
+      }
+    }
+  },
+  "attribute_catalog_negative": [
+    "missing locale",
+    "Russian copy in EN",
+    "missing catalog row"
+  ],
+  "attribute_catalog_test": "node --test tests/i18n-attributes.test.js",
+  "policy": {
+    "allowlist": false,
+    "strict_predicate": "any non-excluded match fails; dictionary checks unchanged"
+  }
+}

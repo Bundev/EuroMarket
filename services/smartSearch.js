@@ -1,5 +1,6 @@
 const { getCategoryAncestors } = require('../models/category.model');
-const conceptFor = require('./searchConcepts');
+const { slugFor, termsFor } = require('./searchConcepts');
+const { translate } = require('./i18n');
 
 const aliases = {
     смартфон: ['smartphones'], телефон: ['phones'], ноутбук: ['laptops'], квартира: ['apartments'],
@@ -7,6 +8,9 @@ const aliases = {
 };
 const popular = ['iPhone', 'iPhone 15 Pro', 'Samsung', 'Samsung Galaxy', 'Samsung Galaxy S24', 'Mercedes',
     'BMW', 'BMW X5', 'Volkswagen', 'Volkswagen Golf', 'ноутбук', 'смартфон', 'квартира', 'сантехник'];
+const popularLabels = new Map(['searchLaptopTerm','searchSmartphoneTerm','searchApartmentTerm','searchPlumberTerm']
+    .map(key => [translate('ru', key), key]));
+const popularLabel = (value, language) => popularLabels.has(value) ? translate(language, popularLabels.get(value)) : value;
 const brandFields = "('car_brand','car_model','device_brand','device_model')";
 const normalize = value => value.normalize('NFKC').toLowerCase().replace(/[‐‑‒–—−]/gu, '-').replace(/\s+/gu, ' ').trim();
 const tokenize = value => normalize(value).split(/[\s-]+/u).filter(Boolean);
@@ -24,7 +28,7 @@ function categoryIndex(categories) {
 }
 
 function categoryMatches(token, index, equivalents) {
-    const slugs = [...aliasesFor(token), conceptFor(token,equivalents)?.slug];
+    const slugs = [...aliasesFor(token), slugFor(token,equivalents)];
     return index.filter(({ trail }) => trail.some(item => slugs.includes(item.slug) ||
         tokenize(item.name + ' ' + (item.originalName || '')).some(word => word === token || (token.length >= 3 && word.startsWith(token)))))
         .map(({ item }) => item.id);
@@ -47,11 +51,16 @@ function searchPlan(query, categories, equivalents) {
     const tokens = [...new Set(tokenize(normalized))];
     if (!tokens.length) tokens.push(normalized);
     const index = categoryIndex(categories);
-    const tokensData = tokens.map(token => {
-        const terms = [...new Set([token, ...aliasesFor(token).filter(word => ['vw','volkswagen'].includes(word)),
-            ...(conceptFor(token,equivalents)?.words || [])])].slice(0,10);
-        return { terms, contains: predicates(terms), categoryIds: categoryMatches(token, index,equivalents) };
-    });
+    const tokensData = [];
+    for (const token of tokens) {
+        const candidates = new Set([token]);
+        for (const word of aliasesFor(token)) {
+            if (word === 'vw' || word === 'volkswagen') candidates.add(word);
+        }
+        for (const word of termsFor(token,equivalents)) candidates.add(word);
+        const terms = Array.from(candidates).slice(0,10);
+        tokensData.push({ terms, contains: predicates(terms), categoryIds: categoryMatches(token,index,equivalents) });
+    }
     const terms = [...new Set(tokensData.flatMap(data => data.terms))];
     const categoryIds = [...new Set(tokensData.flatMap(data => data.categoryIds))];
     const words = [...new Set(terms.flatMap(term => term.match(/[\p{L}\p{N}]{2,}/gu) || []))];
@@ -123,4 +132,4 @@ function correction(query, categories, values = []) {
     return fixed.some((token, i) => token !== original[i]) ? fixed.join(' ') : null;
 }
 
-module.exports = { normalize, tokenize, like, categoryIndex, searchPlan, correction, popular, brandFields };
+module.exports = { normalize, tokenize, like, categoryIndex, searchPlan, correction, popular, popularLabel, brandFields };

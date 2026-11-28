@@ -11,6 +11,7 @@ module.exports = function createApp({ settings, trustedProxies, sessionMiddlewar
     app.set('views', path.resolve(__dirname, '../views'));
     app.use(securityHeaders(settings));
     app.use(require('../middleware/publicAssets'));
+    app.use(require('../middleware/accountExpiry'));
     app.use(require('../services/seo').init(settings.publicOrigin));
     app.use(require('../routes/seo.routes'));
     app.use(express.urlencoded({ extended: false }));
@@ -30,6 +31,7 @@ module.exports = function createApp({ settings, trustedProxies, sessionMiddlewar
     app.use(require('../routes/listing.routes'));
     app.use(require('../routes/recentlyViewed.routes'));
     app.use(require('../routes/marketplaceTools.routes'));
+    app.use(require('../routes/analytics.routes'));
     app.use(require('../routes/negotiation.routes'));
     app.use(require('../routes/search.routes'));
     app.use(require('../routes/savedSearch.routes'));
@@ -37,6 +39,7 @@ module.exports = function createApp({ settings, trustedProxies, sessionMiddlewar
     app.use(require('../routes/favorite.routes'));
     app.use(require('../routes/message.routes'));
     app.use(require('../routes/notification.routes'));
+    app.use(require('../routes/support.routes'));
     app.use(require('../routes/admin.routes'));
     app.use(require('../routes/deal.routes'));
     app.use(require('../routes/dispute.routes'));

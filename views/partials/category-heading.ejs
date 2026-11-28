@@ -1,21 +1,33 @@
-<section class="category-heading mb-4" aria-labelledby="category-title">
-    <a class="category-back" href="<%= parentCategory ? categoryLink(parentCategory.slug) : '/#catalog-categories' %>">
-        <svg class="category-svg" width="18" height="18" aria-hidden="true"><use href="/images/category-icons.svg#back"></use></svg>
-        <span><%= parentCategory ? parentCategory.name : 'Все категории' %></span>
-    </a>
+<section class="category-heading" aria-labelledby="category-title">
     <div class="category-heading-main">
-        <%- include('./category-icon', { icon:category.icon }) %>
+        <%- include('./category-icon',{icon:category.icon}) %>
         <div>
-            <h1 id="category-title" class="h2 mb-1"><%= category.name %></h1>
-            <p class="category-count mb-0"><%= typeof tr === 'function' ? tr('activeListings') : 'Активных объявлений:' %> <%= (categoryCounts.get(category.id) || 0).toLocaleString('ru-RU') %></p>
+            <h1 id="category-title"><%=category.name%></h1>
+            <p class="category-count mb-0"><%=tr('activeListings')%> <%=number(categoryCounts.get(category.id)||0)%></p>
         </div>
+        <% if(!parentCategory){ %><a class="category-catalog-link" href="/#catalog-categories"><%=tr('allCategories')%></a><% } %>
     </div>
-    <% if (category.description) { %><p class="category-description mb-0"><%= category.description %></p><% } %>
-    <% if (subcategories.length) { %>
-        <%- include('./category-branches') %>
+    <% if(category.description){ %><details class="category-about">
+        <summary><%=tr('description')%></summary>
+        <p class="mb-0"><%=category.description%></p>
+    </details><% } %>
+    <% if(subcategories.length){ %>
+        <details class="category-subcategory-panel" open>
+            <summary><%=tr('subcategories')%> <span><%=number(subcategories.length)%></span>
+                <svg class="filter-chevron" width="16" height="16" aria-hidden="true"><use href="/images/category-icons.svg#chevron"></use></svg>
+            </summary>
+            <div class="category-subcategory-grid" id="category-subcategories">
+                <% for(const [index,item] of subcategories.entries()){ %>
+                    <a href="<%=categoryLink(item.slug)%>" <% if(index>=8){ %>data-category-extra<% } %>>
+                        <%- include('./category-icon',{icon:item.icon}) %>
+                        <span><%=item.name%></span><strong><%=number(categoryCounts.get(item.id)||0)%></strong>
+                    </a>
+                <% } %>
+            </div>
+            <% if(subcategories.length>8){ %>
+                <button type="button" class="btn btn-sm btn-outline-secondary category-show-all" aria-controls="category-subcategories" aria-expanded="true" data-category-more
+                        data-show="<%=tr('categoryShowAll')%>" data-hide="<%=tr('categoryShowFewer')%>" hidden><%=tr('categoryShowAll')%></button>
+            <% } %>
+        </details>
     <% } %>
-    <% if (!filterError) { %><a href="#category-results" class="category-results-link">
-        <svg class="category-svg" width="18" height="18" aria-hidden="true"><use href="/images/category-icons.svg#down"></use></svg>
-        <%= typeof tr === 'function' ? tr('toListings') : "К объявлениям" %>
-    </a><% } %>
 </section>

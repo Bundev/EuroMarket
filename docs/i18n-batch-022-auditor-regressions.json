@@ -1,0 +1,39 @@
+{
+  "previous": 63,
+  "previous_passed": 63,
+  "new": [
+    {
+      "name": "discardedCaughtError",
+      "status": "PASS"
+    },
+    {
+      "name": "forwardedCaughtError",
+      "status": "PASS"
+    },
+    {
+      "name": "asyncErrorEscape",
+      "status": "PASS"
+    },
+    {
+      "name": "shadowedError",
+      "status": "PASS"
+    },
+    {
+      "name": "searchTermInDirectEjs",
+      "status": "PASS"
+    },
+    {
+      "name": "dictionaryHintInDom",
+      "status": "PASS"
+    },
+    {
+      "name": "replacedGlobalError",
+      "status": "PASS"
+    },
+    {
+      "name": "rawSearchTermMutation",
+      "status": "PASS"
+    }
+  ],
+  "command": "node tests/i18n-audit.regression.js"
+}

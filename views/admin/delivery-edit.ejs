@@ -3,9 +3,9 @@
 <head><%- include('../partials/head', { pageTitle: item ? tr('editCarrierTitle') : tr('newCarrierTitle') }) %></head>
 <body class="bg-light">
 <%- include('../partials/toasts') %>
-<%- include('../partials/header') %>
-<main class="container py-4 admin-page">
-    <%- include('nav', { section: 'delivery' }) %>
+<%- include('../partials/header', { adminHeader: true }) %>
+<%- include('layout-start',{section:'delivery'}) %>
+
     <h1 class="h3 mb-3"><%= item ? tr('editCarrierTitle') : tr('newCarrierTitle') %></h1>
     <form action="/admin/delivery<%= item ? '/' + item.id : '' %>" method="post" enctype="multipart/form-data" class="admin-record carrier-form" data-carrier-form>
         <input type="hidden" name="request_key" value="<%= requestKey %>">
@@ -29,7 +29,7 @@
                     <% for (const country of countries.filter(row => row.is_active || origins.has(row.code))) { %>
                         <div class="carrier-country" data-carrier-country="<%= country.code %>">
                             <label class="d-flex gap-2 align-items-center"><input class="form-check-input mt-0" type="checkbox" data-carrier-enabled <%= origins.has(country.code) ? 'checked' : '' %>>
-                                <span><%= country.name %><%= country.is_active ? '' : ' (отключена)' %></span></label>
+                                <span><%= countryName(country.code, country.name) %><%= country.is_active ? '' : ' (' + tr('categoryIsDisabled') + ')' %></span></label>
                             <label class="d-flex gap-2 align-items-center small"><input class="form-check-input mt-0" type="checkbox" data-carrier-international
                                 <%= origins.get(country.code)?.supports_international ? 'checked' : '' %> <%= origins.has(country.code) ? '' : 'disabled' %>>
                                 <%= typeof tr === 'function' ? tr('internationalShipments') : 'Международные отправления' %></label>
@@ -57,6 +57,7 @@
         <noscript><p><%= typeof tr === 'function' ? tr('saveDirectoryRequiresJs') : "Для сохранения справочника включите JavaScript." %></p></noscript>
     </form>
 </main>
+</div>
 <script src="/js/carrier-label.js" defer></script>
 <script src="/js/admin-delivery.js" defer></script>
 </body>

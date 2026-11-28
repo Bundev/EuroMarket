@@ -1,0 +1,85 @@
+{
+  "contracts": [
+    {
+      "id": "deal_http_error",
+      "input": "Domain Error with status and translationKey",
+      "output": "localized HTTP error; legacy Error.message preserved",
+      "implementation": [
+        "models/deal.model.js",
+        "routes/deal.routes.js"
+      ],
+      "locale": "request res.locals.tr",
+      "keys": "explicit domain keys",
+      "fallback": "ru only without request translator; legacy errors use uiText",
+      "consumers": "deal HTTP handlers",
+      "bypass": "direct Error.message to response",
+      "proof": "HTTP test with actual model failure in 8 locales and CSRF guard"
+    },
+    {
+      "id": "deal_ejs",
+      "input": "action/timeline key, action code and date",
+      "output": "localized label; unchanged action and date",
+      "implementation": [
+        "services/dealView.js",
+        "views/partials/deal-actions.ejs",
+        "views/pages/deal-show.ejs"
+      ],
+      "locale": "request EJS tr",
+      "keys": "existing catalog",
+      "fallback": "application request localization",
+      "consumers": "deal detail and purchase pages",
+      "bypass": "render raw field",
+      "proof": "EJS render with unchanged form values, 8 locales"
+    },
+    {
+      "id": "toast_key",
+      "input": "localized per-request key catalog and explicit success key",
+      "output": "plain text in toast DOM",
+      "implementation": [
+        "middleware/locale.js",
+        "views/partials/toasts.ejs",
+        "public/js/toasts.js"
+      ],
+      "locale": "page locale",
+      "keys": "five public success keys",
+      "fallback": "unknown key produces no toast",
+      "consumers": "chat, follow and favorites",
+      "bypass": "raw message via alternate DOM consumer",
+      "proof": "40 VM DOM checks and real integration flash and CSRF checks"
+    },
+    {
+      "id": "notification_format",
+      "input": "event and message keys",
+      "output": "canonical stored Russian notice, recipient sees localized text with unchanged amount",
+      "implementation": [
+        "models/listing.model.js",
+        "models/listingLifecycle.model.js",
+        "models/deal.model.js",
+        "models/negotiation.model.js",
+        "controllers/notification.controller.js"
+      ],
+      "locale": "ru for storage; request locale at output",
+      "keys": "known event keys",
+      "fallback": "legacy text accepted by recipient formatter",
+      "consumers": "notification lists and polling",
+      "bypass": "return stored text directly without formatter",
+      "proof": "SQL arguments with stub and recipient JSON in 8 locales"
+    },
+    {
+      "id": "db_diagnostic_table",
+      "input": "const lookup table and MariaDB error code",
+      "output": "console.error diagnostic",
+      "implementation": [
+        "services/logError.js",
+        "tests/i18n-source-flow.js"
+      ],
+      "locale": "technical, none",
+      "keys": "database error codes",
+      "fallback": "technical generic diagnostic",
+      "consumers": "console.error",
+      "bypass": "JSON, write, getter or unknown consumer keeps candidate active",
+      "proof": "Acorn: seven stable IDs and six diagnostic regressions"
+    }
+  ],
+  "regressions": "i18n-batch-021-auditor-regressions.json"
+}

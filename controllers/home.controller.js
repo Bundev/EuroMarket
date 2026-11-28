@@ -7,7 +7,7 @@ const seo = require('../services/seo');
 const recommendations = require('../models/recommendation.model');
 const cardCategories = require('../services/cardCategories');
 const { localizeCategories } = require('../models/translations.model');
-const { keys } = require('../services/i18n');
+const { keys, translate } = require('../services/i18n');
 
 function preferences(req, res) {
     return { userId: req.session.user?.id, countryId: res.locals.selectedCountryInfo?.id,
@@ -34,8 +34,8 @@ async function index(req, res) {
         const recommended = await recommendations({ ...preferences(req, res), previewSize: 8 });
         res.set('Cache-Control', 'private, no-store');
         seo.apply(res, {
-            path: '/', title: 'EuroMarket — ' + (res.locals.tr?.('catalog') || 'объявления в Европе'),
-            description: res.locals.tr?.('marketplace') || 'Покупайте и продавайте на EuroMarket.',
+            path: '/', title: 'EuroMarket — ' + (res.locals.tr?.('catalog') ?? translate('ru', 'catalog')),
+            description: res.locals.tr?.('marketplace') ?? translate('ru', 'marketplace'),
             languages: keys,
             indexable: req.query.country === undefined
         });
@@ -51,7 +51,7 @@ async function index(req, res) {
         });
     } catch (error) {
         logError('Ошибка главной страницы:', error);
-        res.status(500).send('Ошибка сервера');
+        res.status(500).send((res.locals?.tr?.('serverErrorShort') ?? translate('ru', 'serverErrorShort')));
     }
 }
 

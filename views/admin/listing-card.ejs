@@ -1,0 +1,46 @@
+<%
+const detail = '/admin/moderation/' + item.id;
+const locked = Boolean(Number(item.moderation_locked));
+const tone = {active:'success',pending_review:'warning',rejected:'danger',draft:'secondary',sold:'primary',archived:'secondary'}[item.status];
+const manageable = locked || ['active','draft','pending_review','rejected'].includes(item.status);
+const action = tr(locked ? 'liftPublicationRestriction' : 'unpublishAndRestrict');
+%>
+<tr>
+    <td class="text-muted">#<%=item.id%></td>
+    <th scope="row"><div class="admin-listing-body">
+        <%- include('moderation-item-part',{part:'thumbnail',item,detail,table:false}) %>
+        <div>
+            <%- include('../partials/card-category',{listing:item,cardCategory}) %>
+            <a class="admin-listing-title" href="<%=detail%>"><%=item.title%></a>
+        </div>
+    </div></th>
+    <td><% if(item.price != null && /^[A-Z]{3}$/.test(item.currency)){ %><strong class="admin-listing-price"><%=money(item.price,item.currency)%></strong><% } %></td>
+    <td>
+        <div class="admin-listing-badges">
+            <%- include('status',{tone,label:tr(listingStatuses[item.status])}) %>
+            <% if(locked){ %><%- include('status',{tone:'danger',label:tr('modHidden')}) %><% } %>
+        </div>
+        <% if(locked && item.moderation_reason){ %><p class="admin-listing-restriction"><%=listingModerationReason(item.moderation_reason)%></p><% } %>
+    </td>
+    <td><a class="admin-listing-owner" href="/admin/users/<%=item.user_id%>"><%=item.owner_name || tr('unavailableUser')%></a></td>
+    <td><div class="admin-listing-actions">
+        <a class="btn btn-sm btn-outline-secondary" href="<%=detail%>" title="<%=tr('modViewShort')%>" aria-label="<%=tr('modViewShort')%>"><%- include('moderation-icon',{type:'view',path:'M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Zm13 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z'}) %></a>
+        <% if(manageable){ %>
+            <button class="btn btn-sm <%=locked?'btn-outline-primary':'btn-outline-danger'%>" type="button" data-admin-listing-dialog="listing-decision-<%=item.id%>" aria-haspopup="dialog" title="<%=action%>" aria-label="<%=action%>"><%- include('moderation-icon',{type:locked?'unlock':'lock',path:locked?'M6 11h12v9H6zM9 11V7a3 3 0 0 1 6 0':'M6 11h12v9H6zM9 11V7a3 3 0 0 1 6 0v4'}) %></button>
+            <dialog class="admin-status-dialog" id="listing-decision-<%=item.id%>" aria-labelledby="listing-decision-title-<%=item.id%>">
+                <h2 class="h5" id="listing-decision-title-<%=item.id%>"><%=action%></h2>
+                <p><%=item.title%></p>
+                <form action="/admin/listings/<%=item.id%>" method="post">
+                    <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+                    <input type="hidden" name="request_key" value="<%=requestKey()%>">
+                    <input type="hidden" name="mode" value="<%=locked?'unblock':'block'%>">
+                    <label class="form-label w-100"><%=tr('decisionReason')%><textarea name="reason" class="form-control" rows="3" maxlength="500" required></textarea></label>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button class="btn btn-outline-secondary" type="button" data-admin-listing-close><%=tr('cancel')%></button>
+                        <button class="btn <%=locked?'btn-primary':'btn-danger'%>"><%=action%></button>
+                    </div>
+                </form>
+            </dialog>
+        <% } %>
+    </div></td>
+</tr>

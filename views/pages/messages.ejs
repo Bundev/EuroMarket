@@ -1,33 +1,32 @@
-<!DOCTYPE html>
-<html lang="<%= typeof contentLocale === 'undefined' ? 'ru' : contentLocale.language %>">
-<head><%- include('../partials/head', { pageTitle: (typeof tr === 'function' ? tr('messages') : 'Сообщения') }) %></head>
+<!doctype html>
+<html lang="<%=contentLocale.language%>">
+<head><%- include('../partials/head',{pageTitle:tr('messages')}) %></head>
 <body>
-<%- include('../partials/toasts') %>
-<%- include('../partials/header') %>
-<main class="container py-4">
-    <h1 class="h3 mb-4"><%= typeof tr === 'function' ? tr('messages') : 'Сообщения' %></h1>
-    <% if (!conversations.length) { %>
-        <p class="text-muted"><%= typeof tr === 'function' ? tr('noConversations') : 'У вас пока нет диалогов. Откройте объявление и напишите продавцу.' %></p>
-        <a href="/search" class="btn btn-primary"><%= typeof tr === 'function' ? tr('findListings') : 'Найти объявления' %></a>
-    <% } %>
-    <div class="list-group">
-        <% conversations.forEach(chat => { %>
-            <a href="/messages/<%= chat.id %>" class="list-group-item list-group-item-action conversation-preview">
-                <div class="d-flex justify-content-between gap-2">
-                    <strong><%= chat.other_name %></strong>
-                    <% if (chat.unread) { %><span class="badge bg-primary"><%= chat.unread %></span><% } %>
-                </div>
-                <div><%= chat.listing_title %></div>
-                <% if (chat.listing_status !== 'active') { %><small class="text-muted"><%= typeof tr === 'function' ? tr('conversationUnavailable') : 'Объявление недоступно, переписка сохранена.' %></small><% } %>
-                <p class="text-muted mb-0 text-truncate"><%= chat.last_body || 'Сообщений пока нет' %></p>
-                <% if (chat.last_created_at) { %><small class="text-muted"><%= new Date(chat.last_created_at).toLocaleString('ru-RU') %></small><% } %>
-            </a>
-        <% }) %>
-    </div>
-    <nav class="d-flex justify-content-between mt-3" aria-label="<%= typeof tr === 'function' ? tr('conversationPages') : "Страницы диалогов" %>">
-        <% if (page > 1) { %><a href="/messages?page=<%= page - 1 %>"><%= typeof tr === 'function' ? tr('back') : 'Назад' %></a><% } %>
-        <% if (page < pages) { %><a href="/messages?page=<%= page + 1 %>"><%= typeof tr === 'function' ? tr('next') : 'Вперёд' %></a><% } %>
-    </nav>
+<%- include('../partials/toasts') %><%- include('../partials/header') %>
+<main class="container chat-page" data-chat-workspace data-chat-id="<%=chat?.id||''%>"
+      data-labels="<%=JSON.stringify({sent:tr('chatSent'),read:tr('readStatus'),sending:tr('sending'),send:tr('send'),offline:tr('chatOffline'),retry:tr('chatSendRetry'),error:tr('reloadAndRetry')})%>">
+    <aside class="chat-sidebar" aria-label="<%=tr('allConversations')%>">
+        <div class="chat-sidebar-head">
+            <h1 class="h4"><%=tr('messages')%></h1>
+            <form class="chat-search" action="<%=chat?'/messages/'+chat.id:'/messages'%>" method="get" role="search">
+                <% if(filter){ %><input type="hidden" name="filter" value="<%=filter%>"><% } %>
+                <input type="search" name="q" class="form-control" maxlength="100" value="<%=q%>" placeholder="<%=tr('chatSearchDialogs')%>" aria-label="<%=tr('chatSearchDialogs')%>">
+                <button class="btn btn-outline-secondary" type="submit" aria-label="<%=tr('search')%>"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg></button>
+            </form>
+            <nav class="chat-filters" aria-label="<%=tr('status')%>">
+                <% for(const [value,label] of [['','all'],['unread','notificationUnread'],['buying','purchasesTab'],['selling','salesTab']]){ %>
+                    <a href="<%=url(selected,1,value)%>" <%=filter===value?'aria-current=page':''%>><%=tr(label)%></a>
+                <% } %>
+            </nav>
+            <p class="chat-feedback" data-chat-inbox-status role="status"></p>
+        </div>
+        <div class="chat-dialog-scroll" data-chat-sidebar><%- include('../partials/chat-sidebar-list') %></div>
+    </aside>
+    <% if(chat){ %><%- include('conversation') %>
+    <% } else { %><section class="chat-thread chat-thread-idle"><div class="chat-placeholder">
+        <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5Z"/></svg>
+        <p><%=tr(conversations.length?'chatChooseDialog':q||filter?'chatNoMatches':'noConversations')%></p>
+    </div></section><% } %>
 </main>
-</body>
-</html>
+<script src="/js/chat.js" defer></script>
+</body></html>

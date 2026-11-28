@@ -4,8 +4,7 @@
 <body>
 <%- include('../partials/toasts') %>
 <%- include('../partials/header') %>
-<div class="container py-4 account-layout">
-    <%- include('../partials/account-nav', { activeAccountPage: '/offers' }) %>
+<%- include('../partials/account-layout-start',{activeAccountPage:'/offers'}) %>
     <main class="account-content">
         <a href="/offers<%= user.id === offer.seller_id ? '?side=received' : '' %>"><%= typeof tr === 'function' ? tr('backToOffers') : "К предложениям" %></a>
         <h1 class="h3 mt-2"><%= offer.listing_title %></h1>
@@ -44,7 +43,7 @@
         </div>
         <h2 class="h5"><%= typeof tr === 'function' ? tr('negotiationHistory') : "История переговоров" %></h2>
         <ol class="list-group">
-            <% const actions = { offered: 'Предложение', countered: 'Встречная цена', accepted: 'Принято', declined: 'Отклонено', converted: 'Запрошена покупка' }; %>
+            <% const actions = { offered: tr('offerEvent'), countered: tr('counterOfferEvent'), accepted: tr('offerAcceptedEvent'), declined: 'Отклонено', converted: tr('offerPurchaseRequested') }; %>
             <% for (const item of history) { %>
                 <li class="list-group-item d-flex flex-wrap justify-content-between gap-2">
                     <span><%= item.actor_id === offer.buyer_id ? 'Покупатель' : 'Продавец' %> · <%= actions[item.action] %> · <%= item.amount %> <%= offer.currency %></span>

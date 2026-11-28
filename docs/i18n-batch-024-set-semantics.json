@@ -1,0 +1,40 @@
+{
+  "status": "PARTIAL",
+  "version": 6,
+  "supported": [
+    "builtin Set with local ArrayExpression",
+    "direct add on a const instance",
+    "has",
+    "Array.from",
+    "array spread",
+    "for-of",
+    "conservative aliases"
+  ],
+  "unresolved": [
+    "delete",
+    "clear",
+    "forEach callback",
+    "unknown iterator or methods",
+    "async mutation",
+    "SQL sink",
+    "cross-module Set ownership"
+  ],
+  "cases": [
+    "setMembership",
+    "setToJson",
+    "setToEjs",
+    "setToDom",
+    "setIteratorConsole",
+    "setAddJson",
+    "setAddEscape",
+    "setAliasJson",
+    "setShadowed",
+    "setMethodMutation",
+    "setAddReplaced",
+    "setAliasMutation",
+    "setIteratorMutation",
+    "setUnsafeBranch",
+    "setAsyncMutation",
+    "setCallback"
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "viewport": 390,
+  "fixture": "actual follow EJS and click handler; mocked fetch",
+  "results": [
+    {
+      "language": "en",
+      "expected": "Following",
+      "domState": "following",
+      "mockedAPI": true
+    },
+    {
+      "language": "uk",
+      "expected": "Ви підписані",
+      "domState": "following",
+      "mockedAPI": true
+    },
+    {
+      "language": "de",
+      "expected": "Sie folgen diesem Konto",
+      "domState": "following",
+      "mockedAPI": true
+    },
+    {
+      "language": "pl",
+      "expected": "Obserwujesz",
+      "domState": "following",
+      "mockedAPI": true
+    },
+    {
+      "language": "fr",
+      "expected": "Abonné",
+      "domState": "following",
+      "mockedAPI": true
+    },
+    {
+      "language": "es",
+      "expected": "Ya sigues esta cuenta",
+      "domState": "following",
+      "mockedAPI": true
+    },
+    {
+      "language": "it",
+      "expected": "Stai seguendo",
+      "domState": "following",
+      "mockedAPI": true
+    },
+    {
+      "language": "ru",
+      "expected": "Вы подписаны",
+      "domState": "following",
+      "mockedAPI": true
+    }
+  ],
+  "matrix": "NOT_TESTED"
+}

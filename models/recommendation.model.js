@@ -94,7 +94,7 @@ async function recommendations({ userId, countryId, historyEnabled, similar, pre
         }
     }
     const [listings] = await db.execute(`${prefix}
-        SELECT l.id,l.title,l.price,l.currency,l.category_id,l.created_at,co.name AS country_name,ci.name AS city_name,
+        SELECT l.id,l.title,l.price,l.currency,l.category_id,l.created_at,co.code AS country_code,co.name AS country_name,ci.name AS city_name,
                (SELECT i.image_path FROM listing_images i WHERE i.listing_id=l.id ORDER BY i.sort_order,i.id LIMIT 1) AS main_image
         ${candidates} JOIN countries co ON co.id=l.country_id LEFT JOIN cities ci ON ci.id=l.city_id
         ${where} ORDER BY ${order} LIMIT ? OFFSET ?`,

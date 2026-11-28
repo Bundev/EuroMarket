@@ -7,7 +7,13 @@ function start() {
     let timer;
     let active;
     let nextLifecycle = 0;
+    let nextAnalytics = 0;
     async function run() {
+        if (Date.now() >= nextAnalytics) {
+            nextAnalytics = Date.now() + 3600000;
+            try { await require('../models/listingAnalytics.model').prune(); }
+            catch (error) { logError('ANALYTICS_RETENTION',error); }
+        }
         if (Date.now() >= nextLifecycle) {
             nextLifecycle = Date.now() + 60000;
             try { await lifecycle.processBatch(); }

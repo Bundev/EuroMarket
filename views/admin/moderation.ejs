@@ -1,47 +1,90 @@
-<!DOCTYPE html>
-<html lang="<%= typeof contentLocale === 'undefined' ? 'ru' : contentLocale.language %>">
-<head><%- include('../partials/head', { pageTitle: typeof tr === 'function' ? tr('reviewQueue') : 'Очередь модерации' }) %></head>
-<body class="bg-light">
-<%- include('../partials/toasts') %>
-<%- include('../partials/header') %>
-<main class="container py-4 admin-page">
-    <%- include('nav', { section: 'moderation' }) %>
-    <h1 class="h3"><%= typeof tr === 'function' ? tr('reviewQueue') : 'Очередь модерации' %></h1>
-    <form action="/admin/moderation" method="get" class="row g-2 mb-4">
-        <div class="col-sm"><label class="form-label" for="moderation-country"><%= typeof tr === 'function' ? tr('country') : 'Страна' %></label>
-            <select class="form-select" name="country" id="moderation-country"><option value=""><%= typeof tr === 'function' ? tr('allCountries') : 'Все страны' %></option>
-                <% for (const item of countries) { %><option value="<%= item.id %>" <%= country === Number(item.id) ? 'selected' : '' %>><%= item.name %></option><% } %>
-            </select>
-        </div>
-        <div class="col-sm"><label class="form-label" for="moderation-category"><%= typeof tr === 'function' ? tr('category') : 'Категория' %></label>
-            <select class="form-select" name="category" id="moderation-category"><option value=""><%= typeof tr === 'function' ? tr('allCategories') : 'Все категории' %></option>
-                <% for (const item of categories) { %><option value="<%= item.id %>" <%= category === Number(item.id) ? 'selected' : '' %>><%= item.name %></option><% } %>
-            </select>
-        </div>
-        <div class="col-sm-auto align-self-end"><button class="btn btn-outline-primary"><%= typeof tr === 'function' ? tr('apply') : 'Применить' %></button></div>
-    </form>
-    <% if (!items.length) { %><p><%= typeof tr === 'function' ? tr('noModerationMatches') : "По этим фильтрам нет объявлений на проверке." %></p><% } %>
-    <% for (const item of items) { %>
-        <article class="admin-record mb-3" data-moderation-listing="<%= item.id %>">
-            <div class="row g-3">
-                <% if (item.image) { %><div class="col-sm-4 col-lg-3"><img class="img-fluid rounded" src="<%= item.image %>" alt="<%= typeof tr === 'function' ? tr('moderationImage') : "Фото объявления" %>" loading="lazy"></div><% } %>
-                <div class="col">
-                    <%- include('../partials/card-category', { listing: item }) %>
-                    <div class="d-flex flex-wrap justify-content-between gap-2 mb-2">
-                        <h2 class="h5 mb-0"><%= item.title %></h2>
-                        <%- include('status', { tone: 'warning', label: tr('awaitingModeration') }) %>
-                    </div>
-                    <p class="fw-semibold mb-1"><%= item.price %> <%= item.currency %></p>
-                    <p class="text-muted mb-1"><%= item.country %> · <%= item.seller %></p>
-                    <p class="text-muted small mb-2"><%= typeof tr === 'function' ? tr('moderationSubmitted') : "Подано" %> <%= item.review_submitted_at ? new Date(item.review_submitted_at).toLocaleString('ru-RU') : '—' %></p>
-                    <p class="review-comment"><%= Array.from(item.description).slice(0, 600).join('') %><%= item.description.length > 600 ? '…' : '' %></p>
-                    <a href="/listings/<%= item.id %>"><%= typeof tr === 'function' ? tr('openFullListing') : 'Открыть полное объявление' %></a>
-                    <%- include('../partials/listing-review-actions', { item, key: requestKey() }) %>
+<!doctype html><html lang="<%= contentLocale.language %>">
+<head><%- include('../partials/head',{pageTitle:tr('reviewQueue')}) %></head>
+<body>
+<%- include('../partials/toasts') %><%- include('../partials/header',{adminHeader:true}) %>
+<%- include('layout-start',{section:'moderation',workspaceClass:'mod-queue-shell'}) %>
+        <% const tabLabels={pending:'awaitingModeration',repeat:'modRepeat',approved:'modApproved',rejected:'listingRejectedTab',correction:'modCorrection',hidden:'modHidden',reports:'openReports'};
+           const sortLabels={waiting:'moderationSubmitted',newest:'newest',oldest:'oldest',updated:'modUpdated',reports:'openReports'};
+           const statusLabels={draft:'listingDraft',active:'modApproved',pending_review:'awaitingModeration',rejected:'listingRejected',sold:'sold',archived:'listingArchived'}; %>
+        <h1 class="h3 mb-3"><%=tr('reviewQueue')%></h1>
+        <nav class="admin-tabs mb-3" aria-label="<%=tr('reviewQueue')%>">
+            <% for(const tab of tabs){ %>
+                <a class="admin-tab<%= filters.tab===tab?' is-current':'' %>" href="<%=link('/admin/moderation',{tab})%>" <%=filters.tab===tab?'aria-current=page':''%>><%=tr(tabLabels[tab])%></a>
+            <% } %>
+        </nav>
+        <form action="/admin/moderation" method="get" class="admin-filters row g-2 mx-0 mb-3">
+            <input name="tab" value="<%=filters.tab%>" type="hidden">
+            <label class="col-12 col-lg-6"><%=tr('modSearch')%><input class="form-control" name="q" value="<%=filters.q%>" maxlength="100"></label>
+            <label class="col-6 col-lg-3"><%=tr('country')%><select class="form-select" name="country"><option value=""><%=tr('allCountries')%></option>
+                <% for(const item of countries){ %><option value="<%=item.id%>" <%=Number(item.id)===filters.country?'selected':''%>><%=countryName(item.code,item.name)%></option><% } %>
+            </select></label>
+            <label class="col-6 col-lg-3"><%=tr('category')%><select class="form-select" name="category"><option value=""><%=tr('allCategories')%></option>
+                <% for(const item of categories){ %><option value="<%=item.id%>" <%=Number(item.id)===filters.category?'selected':''%>><%=item.name%></option><% } %>
+            </select></label>
+            <label class="col-6 col-lg-3"><%=tr('sort')%><select class="form-select" name="sort">
+                <% for(const [value,label] of Object.entries(sortLabels)){ %><option value="<%=value%>" <%=value===filters.sort?'selected':''%>><%=tr(label)%></option><% } %>
+            </select></label>
+            <label class="col-6 col-lg-3"><%=tr('modSellerStatus')%><select class="form-select" name="sellerStatus"><option value=""><%=tr('all')%></option>
+                <% for(const [value,label] of [['active','adminUserActive'],['blocked','adminUserBlocked']]){ %><option value="<%=value%>" <%=value===filters.sellerStatus?'selected':''%>><%=tr(label)%></option><% } %>
+            </select></label>
+            <label class="col-6 col-lg-3"><%=tr('rejectReason')%><select class="form-select" name="reason"><option value=""><%=tr('all')%></option>
+                <% for(const [value,label] of Object.entries(reasons)){ %><option value="<%=value%>" <%=value===filters.reason?'selected':''%>><%=tr(label)%></option><% } %>
+            </select></label>
+            <label class="col-6 col-lg-3"><%=tr('openReports')%><select class="form-select" name="reported"><option value=""><%=tr('all')%></option>
+                <% for(const [value,label] of [['yes','yes'],['no','no']]){ %><option value="<%=value%>" <%=value===filters.reported?'selected':''%>><%=tr(label)%></option><% } %>
+            </select></label>
+            <label class="col-6 col-lg-3"><%=tr('listingCreatedAt')%><input name="created" type="date" class="form-control" value="<%=filters.created%>"></label>
+            <label class="col-6 col-lg-3"><%=tr('modUpdated')%><input name="updated" type="date" class="form-control" value="<%=filters.updated%>"></label>
+            <div class="col-12 d-flex flex-wrap gap-2"><button class="btn btn-primary"><%=tr('apply')%></button><a href="/admin/moderation" class="btn btn-outline-secondary"><%=tr('filterReset')%></a></div>
+        </form>
+        <p class="mb-3"><%=tr('adminTotal')%> <%= total %></p>
+        <% const batchAvailable = ['pending','repeat'].includes(filters.tab) && items.some(item=>item.status==='pending_review'); %>
+        <% if(!items.length){ %><p><%=tr('noRecords')%></p><% } %>
+        <% if(batchAvailable){ %>
+            <form id="modBatch" method="post" action="/admin/moderation/bulk" class="admin-filters mod-batch mb-3" data-limit="10" aria-labelledby="modBatchTitle">
+                <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+                <h2 id="modBatchTitle" class="visually-hidden"><%=tr('modBatchTitle')%></h2>
+                <div class="mod-batch-selection">
+                    <label class="mod-card-choice">
+                        <input class="form-check-input mod-select" type="checkbox" data-mod-page-selection disabled aria-label="<%=tr('modBatchSelectPage',{limit:10})%>">
+                    </label>
+                    <span class="badge text-bg-light" data-mod-count data-label="<%=tr('modBatchSelected',{count:'{count}',limit:10})%>" aria-live="polite"><%=tr('modBatchSelected',{count:0,limit:10})%></span>
                 </div>
-            </div>
-        </article>
-    <% } %>
-    <%- include('../partials/account-pagination', { page, totalPages, linkTo: value => '/admin/moderation?' + new URLSearchParams({ country: country || '', category: category || '', page: value }) }) %>
-</main>
-</body>
-</html>
+                <div class="mod-batch-actions">
+                    <% for(const [mode,label,style,path] of [
+                        ['approve','approve','primary','m5 12 4 4L19 6'],
+                        ['reject','reject','outline-danger','m6 6 12 12M18 6 6 18'],
+                        ['correct','modRequestCorrection','outline-secondary','m4 16 11-11 4 4L8 20H4v-4Zm9-9 4 4']
+                    ]){ %>
+                        <button class="btn btn-sm btn-<%=style%>" type="button" data-mod-dialog="modBatchDialog" data-mod-mode="<%=mode%>" disabled><%-include('moderation-icon',{type:mode,path})%><%=tr(label)%></button>
+                    <% } %>
+                </div>
+            </form>
+            <dialog class="admin-status-dialog mod-decision-dialog" id="modBatchDialog" aria-labelledby="modBatchDialogTitle">
+                <h2 class="h5" id="modBatchDialogTitle" data-mod-dialog-title data-approve="<%=tr('modBatchConfirmApprove')%>" data-reject="<%=tr('reject')%>" data-correct="<%=tr('modRequestCorrection')%>"></h2>
+                <p data-mod-batch-dialog-count></p>
+                <div class="mb-3" data-mod-batch-reason>
+                    <label class="form-label" for="modBatchReason"><%=tr('accountBlockPublic')%></label>
+                    <textarea class="form-control" id="modBatchReason" name="reason" form="modBatch" maxlength="450" rows="3" disabled></textarea>
+                </div>
+                <form method="dialog" class="d-flex gap-2 flex-wrap">
+                    <button class="btn btn-outline-secondary"><%=tr('cancel')%></button>
+                    <% for(const [mode,label] of [['approve','approve'],['reject','reject'],['correct','modRequestCorrection']]){ %>
+                        <button class="btn btn-primary" type="submit" name="mode" value="<%=mode%>" form="modBatch" disabled hidden><%=tr(label)%></button>
+                    <% } %>
+                </form>
+            </dialog>
+        <% } %>
+        <% if(items.length){ %>
+        <div class="table-responsive admin-table mod-queue-table" tabindex="0" role="region" aria-label="<%=tr('modTable')%>">
+            <table class="table align-middle">
+                <thead class="table-light"><tr><th scope="col"><span class="visually-hidden"><%=tr('choose')%></span></th><th scope="col">ID</th><th scope="col"><%=tr('listing')%></th><th scope="col"><%=tr('price')%></th><th scope="col"><%=tr('status')%></th><th scope="col" title="<%=tr('openReports')%>"><%=tr('adminReports')%></th><th scope="col"><%=tr('actions')%></th></tr></thead>
+                <tbody><% for(const item of items){ %><%- include('moderation-item',{item,table:true,statusLabels,batchAvailable}) %><% } %></tbody>
+            </table>
+        </div>
+        <% } %>
+        <%- include('../partials/account-pagination',{page,totalPages,linkTo:value=>link('/admin/moderation',{page:value})}) %>
+    </main>
+</div>
+<script src="/js/moderation-cards.js" defer></script>
+</body></html>

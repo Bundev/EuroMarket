@@ -1,0 +1,6 @@
+{
+  "before_ms": 929,
+  "after_ms": 1029,
+  "scope": "Node startup included; single pair",
+  "deterministic": "PASS"
+}

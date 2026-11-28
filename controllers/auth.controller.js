@@ -7,10 +7,11 @@ const {
     findByEmail,
     verifyPassword
 } = require('../models/user.model');
-const registrationResponse = 'Если адрес доступен для регистрации, аккаунт создан. <a href="/login">Перейти ко входу</a>';
+const { translate } = require('../services/i18n');
 function registered(req, res) {
-    if (!browserRequest(req)) return res.status(201).send(registrationResponse);
-    flash(req, 'success', 'Если адрес доступен для регистрации, аккаунт создан. Теперь можно войти.');
+    const tr = res.locals?.tr ?? (key => translate('ru', key));
+    if (!browserRequest(req)) return res.status(201).send(tr('authRegistrationAccepted') + ' <a href="/login">' + tr('login') + '</a>');
+    flash(req, 'success', translate('ru', 'authRegistrationAccepted'));
     return res.redirect(303, '/login');
 }
 
@@ -86,7 +87,7 @@ async function login(req, res) {
             user ? user.password_hash : dummyHash
         );
 
-        if (!user || !validPassword || user.status !== 'active') {
+        if (!user || !validPassword) {
             await getAuthSecurity().finish(req, false);
             return res.status(401).send(res.locals.tr?.('authInvalid') || 'Неверный email или пароль');
         }
@@ -97,10 +98,17 @@ async function login(req, res) {
         req.session.regenerate((error) => {
             if (error) {
                 logError('Ошибка сессии:', error);
-                return res.status(500).send('Ошибка сервера');
+                return res.status(500).send((res.locals?.tr?.('serverErrorShort') ?? translate('ru', 'serverErrorShort')));
             }
 
             req.session.selectedCountry = selectedCountry;
+            if (user.status !== 'active') {
+                req.session.restrictedUserId = user.id;
+                return req.session.save(error => {
+                    if (error) return res.status(500).send(res.locals.tr('serverErrorShort'));
+                    res.redirect(303, '/account-restriction');
+                });
+            }
             if (pendingSavedSearch) req.session.pendingSavedSearch = pendingSavedSearch;
             req.session.user = {
                 id: user.id,
@@ -112,7 +120,7 @@ async function login(req, res) {
             req.session.save((error) => {
                 if (error) {
                     logError('Ошибка сохранения сессии:', error);
-                    return res.status(500).send('Ошибка сервера');
+                    return res.status(500).send((res.locals?.tr?.('serverErrorShort') ?? translate('ru', 'serverErrorShort')));
                 }
 
                 res.redirect(pendingSavedSearch ? '/saved-searches/new' : '/');
@@ -130,7 +138,7 @@ function logout(req, res) {
     req.session.regenerate((error) => {
         if (error) {
             logError('Ошибка выхода:', error);
-            return res.status(500).send('Ошибка сервера');
+            return res.status(500).send((res.locals?.tr?.('serverErrorShort') ?? translate('ru', 'serverErrorShort')));
         }
 
         req.session.selectedCountry = selectedCountry;

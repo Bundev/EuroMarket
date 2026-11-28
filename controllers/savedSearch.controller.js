@@ -27,7 +27,7 @@ async function create(req, res) {
     filters.sort = sort;
     try {
         filters.attributeQuery = attributes.filters(attributes.fieldsFor(filters.categoryId, categories), req.body || {}).query.toString();
-    } catch (error) { return res.status(400).send(error.message); }
+    } catch (error) { return res.status(400).send(attributes.errorText(error, res.locals)); }
     const editId = req.body?.saved_search_id;
     if (editId !== undefined && (typeof editId !== 'string' || !id(editId) || !req.session.user)) return res.sendStatus(404);
     if (!req.session.user) {
@@ -35,7 +35,7 @@ async function create(req, res) {
         flash(req, 'info', 'Войдите, чтобы сохранить поиск.');
         return res.redirect(303, '/login');
     }
-    const name = req.body?.name === undefined ? filters.search || 'Поиск объявлений' :
+    const name = req.body?.name === undefined ? filters.search || res.locals.tr('listingSearchTitle') :
         typeof req.body.name === 'string' ? req.body.name.trim() : '';
     if (!name || name.length > 100) return res.status(400).send((res.locals.tr?.('savedSearchNameLength') ?? 'Введите название поиска до 100 символов.'));
     const result = await model.create(req.session.user.id, name, filters, editId);
@@ -52,7 +52,7 @@ async function page(req, res) {
     privatePage(res);
     const [searches, categories] = await Promise.all([model.list(req.session.user.id), getAllCategories()]);
     for (const search of searches) {
-        try { search.attributeLabels = attributes.labels(attributes.savedFilters(search.categoryId, categories, search.attributeQuery).constraints); }
+        try { search.attributeLabels = attributes.labels(attributes.savedFilters(search.categoryId, categories, search.attributeQuery).constraints, res.locals); }
         catch { search.attributeLabels = []; search.stale = true; }
     }
     res.render('pages/saved-searches', { searches });
@@ -64,7 +64,7 @@ function pending(req, res) {
     if (!filters) return res.redirect('/saved-searches');
     res.render('pages/saved-searches', {
         searches: null, pendingFields: criteria.params(filters), pendingUrl: criteria.url(filters),
-        pendingName: filters.search || 'Поиск объявлений'
+        pendingName: filters.search || res.locals.tr('listingSearchTitle')
     });
 }
 

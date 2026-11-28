@@ -2,13 +2,15 @@ const db = require('../config/db');
 const { mutate } = require('./admin.model');
 const { getCategoryAncestors, getCategoryNavigation, isServiceCategory } = require('./category.model');
 const { fieldsFor } = require('../services/listingAttributes');
+const { translate } = require('../services/i18n');
 
 const icons = ['🚗','🏠','💼','📱','🛋️','👕','🔧','🧸','⚽','🐾','🏭','📦','💻','📚','🔌','🎵','🛠️','🪴','🚲','🎨'];
 const fail = (status, message) => { throw Object.assign(new Error(message), { status }); };
 
 async function save(actor, id, data) {
     try {
-        await mutate(actor, id ? 'category_update' : 'category_create', id || 0, 'Категория: ' + data.slug, data.key, async connection => {
+        await mutate(actor, id ? 'category_update' : 'category_create', id || 0,
+            translate('ru', 'categoryAuditReason', { slug: data.slug }), data.key, async connection => {
             const [tree] = await connection.query('SELECT * FROM categories ORDER BY id FOR UPDATE');
             const byId = new Map(tree.map(item => [Number(item.id), item]));
             const before = byId.get(id);

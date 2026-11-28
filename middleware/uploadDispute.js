@@ -1,5 +1,6 @@
 const multer = require('multer');
 const { encode } = require('../services/listingImages');
+const { translate } = require('../services/i18n');
 
 const parser = multer({
     storage: multer.memoryStorage(),
@@ -15,7 +16,7 @@ const parser = multer({
 let active = 0;
 module.exports = action => async (req, res) => {
     if (!req.is('multipart/form-data')) return action(req, res, []);
-    if (active >= 2) return res.status(503).send('Загрузка занята. Повторите попытку позже.');
+    if (active >= 2) return res.status(503).send(res.locals.tr?.('uploadBusy') ?? 'Загрузка занята. Повторите попытку позже.');
     active++;
     try {
         await new Promise((resolve, reject) => {
@@ -32,7 +33,7 @@ module.exports = action => async (req, res) => {
         for (const file of req.files) {
             const image = await encode(file.buffer);
             if (image.length > 3 * 1024 * 1024) {
-                return res.status(413).send('Обработанная фотография слишком большая.');
+                return res.status(413).send(res.locals.tr?.('uploadPhotoProcessedTooLarge') ?? 'Обработанная фотография слишком большая.');
             }
             images.push(image);
         }
@@ -41,7 +42,7 @@ module.exports = action => async (req, res) => {
         if (req.aborted) return;
         if (error instanceof multer.MulterError) {
             return res.status(error.code === 'LIMIT_FILE_SIZE' ? 413 : 400)
-                .send('Можно приложить до пяти фотографий размером до 2 МБ каждая.');
+                .send(res.locals?.tr?.('disputeFileLimits') ?? translate('ru', 'disputeFileLimits'));
         }
         throw error;
     } finally {

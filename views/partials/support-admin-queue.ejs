@@ -1,0 +1,42 @@
+<div class="support-admin-queue">
+    <h1 class="h3 mb-3"><%=tr('supportTitle')%></h1>
+    <% const glyphs={open:'notifications',in_progress:'analytics',waiting_user:'profile',waiting_support:'support',resolved:'listings',closed:'history'}; %>
+    <div class="support-kpis"><% for(const value of statuses){
+        const query=new URLSearchParams({...filters,status:value}); %>
+        <a class="support-kpi" href="<%=base+'?'+query%>" <% if(filters.status===value){ %>aria-current="page"<% } %>>
+            <%- include('account-menu-icon',{name:glyphs[value]}) %><span><%=supportLabel('status',value)%></span><strong><%=stats.find(row=>row.status===value)?.total||0%></strong>
+        </a>
+    <% } %></div>
+    <form class="support-filters support-admin-filters" method="get" action="<%=base%>" data-support-filters>
+        <% for(const key of ['date','unread','unassigned']){ if(filters[key]){ %><input type="hidden" name="<%=key%>" value="<%=filters[key]%>"><% } } %>
+        <label><%=tr('search')%><input type="search" name="q" maxlength="100" class="form-control" value="<%=filters.q%>"></label>
+        <% for(const [field,label,options] of [
+            ['status','status',statuses.map(v=>[v,supportLabel('status',v)])],
+            ['category','category',categories.map(v=>[v,supportLabel('category',v)])],
+            ['priority','supportPriority',priorities.map(v=>[v,supportLabel('priority',v)])],
+            ['assigned','supportAssignee',assignees.map(v=>[v.id,v.name])],
+            ['sort','sort',[['active',tr('modUpdated')],['created',tr('newest')],['priority',tr('supportPriority')]]]
+        ]){ %><label><%=tr(label)%><select class="form-select" name="<%=field%>">
+            <% if(field!=='sort'){ %><option value=""><%=tr('all')%></option><% } %>
+            <% for(const [value,text] of options){ %><option value="<%=value%>" <%=String(filters[field]||'')===String(value)?'selected':''%>><%=text%></option><% } %>
+        </select></label><% } %>
+        <div class="support-filter-actions"><button class="btn btn-outline-primary"><%=tr('find')%></button><a class="btn btn-link" href="<%=base%>"><%=tr('filterReset')%></a></div>
+    </form>
+    <% if(!items.length){ %><p class="support-empty"><%=tr('noRecords')%></p><% } else { %>
+    <div class="support-admin-table admin-table table-responsive" tabindex="0" role="region" aria-label="<%=tr('supportTitle')%>">
+        <table class="table table-hover">
+            <thead class="table-light"><tr><% for(const label of ['supportSubject','adminRoleUser','category','status','supportPriority','supportAssignee','listingCreatedAt','modUpdated','actions']){ %><th scope="col"><%=tr(label)%></th><% } %></tr></thead>
+            <tbody><% for(const item of items){ %><tr>
+                <th scope="row"><small>SUP-<%=item.created_at.getUTCFullYear()%>-<%=String(item.id).padStart(6,'0')%></small><a class="support-admin-subject" href="<%=base+'/'+item.id%>"><%=item.subject%></a>
+                    <% if(item.unread){ %><span class="support-chip" data-status="open"><%=tr('supportUnread',{count:item.unread})%></span><% } %></th>
+                <td><a href="/admin/users/<%=item.user_id%>"><%=item.owner_name%></a></td>
+                <td><%=supportLabel('category',item.category)%></td>
+                <td><span class="support-chip" data-status="<%=item.status%>"><%=supportLabel('status',item.status)%></span></td>
+                <td><span class="support-chip" data-priority="<%=item.priority%>"><%=supportLabel('priority',item.priority)%></span></td>
+                <td><%=item.staff_name||'—'%></td><td><%=date(item.created_at)%></td><td><%=date(item.updated_at)%></td>
+                <td><a class="btn btn-sm btn-outline-primary" href="<%=base+'/'+item.id%>" aria-label="<%=tr('supportOpenTicket')%> · <%=item.subject%>"><%=tr('open')%></a></td>
+            </tr><% } %></tbody>
+        </table>
+    </div>
+    <%- include('account-pagination',{page,totalPages:pages,linkTo:pageUrl}) %><% } %>
+</div>

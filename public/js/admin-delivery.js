@@ -44,7 +44,7 @@
             if (!response.ok) throw new Error((await response.text()).slice(0, 300));
             const { redirect } = await response.json();
             if (typeof redirect !== 'string' || !/^\/admin\/delivery\/[a-z0-9-]{1,32}$/.test(redirect)) {
-                throw new Error('Сохранение не подтверждено. Обновите страницу.');
+                throw new Error(window.EuroMarketText('Сохранение не подтверждено. Обновите страницу.'));
             }
             window.location.assign(redirect);
         } catch (failure) {

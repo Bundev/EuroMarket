@@ -3,9 +3,9 @@
 <head><%- include('../partials/head', { pageTitle: typeof tr === 'function' ? tr('deliveryCarriers') : 'Службы доставки' }) %></head>
 <body class="bg-light">
 <%- include('../partials/toasts') %>
-<%- include('../partials/header') %>
-<main class="container py-4 admin-page">
-    <%- include('nav', { section: 'delivery' }) %>
+<%- include('../partials/header', { adminHeader: true }) %>
+<%- include('layout-start',{section:'delivery'}) %>
+
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <h1 class="h3 mb-0"><%= typeof tr === 'function' ? tr('deliveryCarriers') : 'Службы доставки' %></h1>
         <a class="btn btn-primary" href="/admin/delivery/new"><%= typeof tr === 'function' ? tr('addCarrier') : 'Добавить перевозчика' %></a>
@@ -34,7 +34,7 @@
                     <tr>
                         <th scope="row"><%- include('../partials/carrier-label', { carrier: { name: item.name, logoUrl: logoUrl(item.logo_file) } }) %></th>
                         <td><code><%= item.code %></code></td>
-                        <td><%= item.is_universal ? 'Все страны' : item.origins.map(origin => origin.name || origin.country_code).join(', ') || tr('countriesNotSpecified') %></td>
+                        <td><%= item.is_universal ? tr('allCountries') : item.origins.map(origin => countryName(origin.country_code, origin.name)).join(', ') || tr('countriesNotSpecified') %></td>
                         <td><%- include('status', { tone: item.is_active ? 'success' : 'secondary', label: item.is_active ? 'Активен' : 'Отключён' }) %></td>
                         <td><a class="btn btn-sm btn-outline-primary" href="/admin/delivery/<%= item.id %>"><%= typeof tr === 'function' ? tr('configure') : "Настроить" %><span class="visually-hidden"> <%= item.name %></span></a></td>
                     </tr>
@@ -44,6 +44,7 @@
     <% } %>
     <%- include('../partials/account-pagination', { page, totalPages, linkTo }) %>
 </main>
+</div>
 <script src="/js/carrier-label.js" defer></script>
 </body>
 </html>

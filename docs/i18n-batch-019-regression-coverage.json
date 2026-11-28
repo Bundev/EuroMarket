@@ -1,0 +1,23 @@
+{
+  "supported": [
+    "commonJsRender",
+    "esmJson",
+    "commonJsParameter",
+    "unknownTemplate",
+    "includedTemplate",
+    "templateChanged",
+    "multipleConsumers"
+  ],
+  "previous": 37,
+  "blocked": [
+    "полный перечень P/N",
+    "подтверждение всех границ перевода",
+    "сквозной API → DOM",
+    "сертификаты безопасного межмодульного вывода",
+    "инвалидация произвольных графов и EJS locals"
+  ],
+  "matrix": {
+    "attribute": 296,
+    "country": 80
+  }
+}

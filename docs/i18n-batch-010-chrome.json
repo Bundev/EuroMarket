@@ -1,0 +1,78 @@
+{
+  "fixture": "actual EJS attribute filter, rendered in Chrome",
+  "results": [
+    {
+      "language": "en",
+      "bounds": [
+        "from",
+        "to"
+      ],
+      "minimum": "2000",
+      "pass": true
+    },
+    {
+      "language": "uk",
+      "bounds": [
+        "від",
+        "до"
+      ],
+      "minimum": "2000",
+      "pass": true
+    },
+    {
+      "language": "de",
+      "bounds": [
+        "ab",
+        "bis"
+      ],
+      "minimum": "2000",
+      "pass": true
+    },
+    {
+      "language": "pl",
+      "bounds": [
+        "od",
+        "do"
+      ],
+      "minimum": "2000",
+      "pass": true
+    },
+    {
+      "language": "fr",
+      "bounds": [
+        "à partir de",
+        "jusqu’à"
+      ],
+      "minimum": "2000",
+      "pass": true
+    },
+    {
+      "language": "es",
+      "bounds": [
+        "desde",
+        "hasta"
+      ],
+      "minimum": "2000",
+      "pass": true
+    },
+    {
+      "language": "it",
+      "bounds": [
+        "da",
+        "a"
+      ],
+      "minimum": "2000",
+      "pass": true
+    },
+    {
+      "language": "ru",
+      "bounds": [
+        "от",
+        "до"
+      ],
+      "minimum": "2000",
+      "pass": true
+    }
+  ],
+  "matrix": "NOT_TESTED"
+}

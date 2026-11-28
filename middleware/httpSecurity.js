@@ -1,3 +1,5 @@
+const { accept, translate } = require('../services/i18n');
+
 const policy = [
     "default-src 'none'",
     "base-uri 'none'",
@@ -25,7 +27,10 @@ module.exports = function httpSecurity({ production, csp }) {
         });
         if (csp !== 'off') res.set(csp === 'enforce' ? 'Content-Security-Policy' : 'Content-Security-Policy-Report-Only', policy);
         if (production) {
-            if (!req.secure) return res.status(400).type('text').send('Используйте HTTPS.');
+            if (!req.secure) {
+                const language = accept(req.get('Accept-Language')) ?? 'ru';
+                return res.vary('Accept-Language').set('Content-Language', language).status(400).type('text').send(translate(language, 'httpsRequired'));
+            }
             res.set('Strict-Transport-Security', 'max-age=31536000');
         }
         next();

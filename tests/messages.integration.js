@@ -112,6 +112,14 @@ async function run() {
         assert.ok(rendered.text.includes('&lt;img'));
         assert.ok(!rendered.text.includes('<img src=x'));
         assert.equal(rendered.response.headers.get('cache-control'), 'no-store');
+        assert.match(rendered.text,/data-chat-sidebar/);
+        assert.match((await request(seller,'/messages?filter=selling')).text,/data-conversation-id="/);
+        assert.doesNotMatch((await request(seller,'/messages?filter=buying')).text,/data-conversation-id="/);
+        assert.doesNotMatch((await request(seller,'/messages?q=unlikely-name-123')).text,/data-conversation-id="/);
+        const sidebar = JSON.parse((await request(seller,api+'?after=0&inbox=1&filter=unread')).text);
+        assert.match(sidebar.html,/chat-dialog-unread/);
+        assert.match(sidebar.html,/aria-current=page/);
+        assert.ok(!sidebar.html.includes('<img src=x'));
         await request(seller, api);
         assert.equal(await unread(seller), 1); // GET не отмечает сообщения прочитанными.
         await request(seller, api + '/read', 'POST', 200, { up_to: sent.id });
@@ -127,6 +135,7 @@ async function run() {
         await db.execute("UPDATE listings SET status='draft' WHERE id=?", [listing]);
         await request(buyer, '/messages/start', 'POST', 404, { listing_id: String(listing) });
         assert.ok((await request(buyer, '/messages/' + conversation)).text.includes('Переписка сохранена'));
+        assert.doesNotMatch((await request(buyer,'/messages/'+conversation)).text,new RegExp('href="/listings/'+listing+'"'));
         await request(buyer, api, 'POST', 200, { body: 'Still in touch', client_key: crypto.randomUUID() });
         await db.execute('DELETE FROM listings WHERE id=?', [listing]);
         assert.equal((await db.execute('SELECT listing_id FROM conversations WHERE id=?', [conversation]))[0][0].listing_id, null);

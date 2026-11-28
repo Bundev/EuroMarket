@@ -1,0 +1,21 @@
+{
+  "status": "PARTIAL",
+  "passed": [
+    "forwardedCaughtError",
+    "asyncErrorEscape",
+    "shadowedError",
+    "replacedGlobalError",
+    "dictionaryHintInDom",
+    "rawSearchTermMutation"
+  ],
+  "previous_validation": [
+    "missing locale",
+    "Russian copy",
+    "missing catalog row"
+  ],
+  "remaining": [
+    "полный набор накопленных сценариев P/N",
+    "добавление динамических потребителей реальных поисковых данных",
+    "сквозные мутации API → DOM и атрибутов"
+  ]
+}

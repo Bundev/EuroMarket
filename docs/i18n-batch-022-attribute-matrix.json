@@ -1,0 +1,4989 @@
+{
+  "count": 296,
+  "measurements": [
+    {
+      "id": "795e191975e46882a3c3610c",
+      "attribute": "condition",
+      "part": "value",
+      "source": "Новое",
+      "stored_value": "new",
+      "category": "vehicles",
+      "language": "en",
+      "expected": "New",
+      "actual": "New",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "cf0c596ddb2576a81d2bca7d",
+      "attribute": "condition",
+      "part": "hint",
+      "source": "Товар не использовался.",
+      "stored_value": "new",
+      "category": "vehicles",
+      "language": "en",
+      "expected": "The item has never been used.",
+      "actual": "The item has never been used.",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "b295bf005d0e4e4052c88e71",
+      "attribute": "condition",
+      "part": "value",
+      "source": "Как новое",
+      "stored_value": "like_new",
+      "category": "electronics",
+      "language": "en",
+      "expected": "Like new",
+      "actual": "Like new",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "3beb578bdfa21e4c4cfccdda",
+      "attribute": "condition",
+      "part": "hint",
+      "source": "Почти без следов использования.",
+      "stored_value": "like_new",
+      "category": "electronics",
+      "language": "en",
+      "expected": "Hardly any signs of use.",
+      "actual": "Hardly any signs of use.",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "151c57f829a7d48d0ab42a58",
+      "attribute": "condition",
+      "part": "value",
+      "source": "Хорошее",
+      "stored_value": "good",
+      "category": "vehicles",
+      "language": "en",
+      "expected": "Good",
+      "actual": "Good",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "1c7f403158bdddc3ea7d2c7b",
+      "attribute": "condition",
+      "part": "hint",
+      "source": "Исправен, есть небольшие следы использования.",
+      "stored_value": "good",
+      "category": "vehicles",
+      "language": "en",
+      "expected": "Works properly with minor signs of use.",
+      "actual": "Works properly with minor signs of use.",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "c35f1fc84a4a990243c80e60",
+      "attribute": "condition",
+      "part": "value",
+      "source": "Удовлетворительное",
+      "stored_value": "fair",
+      "category": "electronics",
+      "language": "en",
+      "expected": "Fair",
+      "actual": "Fair",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "31c51e615225ef54bd9b9c63",
+      "attribute": "condition",
+      "part": "hint",
+      "source": "Работает, но есть заметный износ или дефекты.",
+      "stored_value": "fair",
+      "category": "electronics",
+      "language": "en",
+      "expected": "Works but has noticeable wear or defects.",
+      "actual": "Works but has noticeable wear or defects.",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "3068984727cea36e775b797d",
+      "attribute": "condition",
+      "part": "value",
+      "source": "На запчасти / неисправное",
+      "stored_value": "parts",
+      "category": "electronics",
+      "language": "en",
+      "expected": "For parts / not working",
+      "actual": "For parts / not working",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "b62bbc943a8a429ba57a90f7",
+      "attribute": "condition",
+      "part": "hint",
+      "source": "Товар не работает или продаётся на детали.",
+      "stored_value": "parts",
+      "category": "electronics",
+      "language": "en",
+      "expected": "The item does not work or is sold for parts.",
+      "actual": "The item does not work or is sold for parts.",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "ac3e1b15cce1f0686820e185",
+      "attribute": "condition",
+      "part": "value",
+      "source": "Требует ремонта",
+      "stored_value": "repair",
+      "category": "vehicles",
+      "language": "en",
+      "expected": "Needs repair",
+      "actual": "Needs repair",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "a92f88e04d9336cf9380bea5",
+      "attribute": "condition",
+      "part": "hint",
+      "source": "Укажите, какой ремонт необходим.",
+      "stored_value": "repair",
+      "category": "vehicles",
+      "language": "en",
+      "expected": "Describe the repair that is needed.",
+      "actual": "Describe the repair that is needed.",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "06e9e053ab6fb4dfcbfcf566",
+      "attribute": "car_mileage",
+      "part": "unit",
+      "source": "км",
+      "stored_value": null,
+      "category": "vehicles",
+      "language": "en",
+      "expected": "km",
+      "actual": "km",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "2a09f7a3c89eb50d29e7560e",
+      "attribute": "car_fuel",
+      "part": "value",
+      "source": "Газ",
+      "stored_value": "Газ",
+      "category": "vehicles",
+      "language": "en",
+      "expected": "Gas",
+      "actual": "Gas",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "ecb2b2ee2aadcbec3fab1b4b",
+      "attribute": "car_fuel",
+      "part": "value",
+      "source": "Гибрид",
+      "stored_value": "Гибрид",
+      "category": "vehicles",
+      "language": "en",
+      "expected": "Hybrid",
+      "actual": "Hybrid",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "d7d14b0f2366ec0eefeab8a0",
+      "attribute": "car_fuel",
+      "part": "value",
+      "source": "Электро",
+      "stored_value": "Электро",
+      "category": "vehicles",
+      "language": "en",
+      "expected": "Electric",
+      "actual": "Electric",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "a33002220354fa2249bf48f9",
+      "attribute": "car_gearbox",
+      "part": "label",
+      "source": "Коробка передач",
+      "stored_value": null,
+      "category": "vehicles",
+      "language": "en",
+      "expected": "Transmission",
+      "actual": "Transmission",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "36895408b2118a8e23300c43",
+      "attribute": "car_gearbox",
+      "part": "value",
+      "source": "Механическая",
+      "stored_value": "Механическая",
+      "category": "vehicles",
+      "language": "en",
+      "expected": "Manual",
+      "actual": "Manual",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "c3910266778d200eb176d97e",
+      "attribute": "car_gearbox",
+      "part": "value",
+      "source": "Автоматическая",
+      "stored_value": "Автоматическая",
+      "category": "vehicles",
+      "language": "en",
+      "expected": "Automatic",
+      "actual": "Automatic",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "1d5f11591c14c942325ae1f8",
+      "attribute": "car_gearbox",
+      "part": "value",
+      "source": "Робот",
+      "stored_value": "Робот",
+      "category": "vehicles",
+      "language": "en",
+      "expected": "Automated manual",
+      "actual": "Automated manual",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "ce9cc26b88aa5e5d42c08d45",
+      "attribute": "car_gearbox",
+      "part": "value",
+      "source": "Вариатор",
+      "stored_value": "Вариатор",
+      "category": "vehicles",
+      "language": "en",
+      "expected": "CVT",
+      "actual": "CVT",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "0a9e0b720ed656fa0749ff6b",
+      "attribute": "device_storage",
+      "part": "unit",
+      "source": "ГБ",
+      "stored_value": null,
+      "category": "electronics",
+      "language": "en",
+      "expected": "GB",
+      "actual": "GB",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "b9dcc8ed2d5b4334ff94299c",
+      "attribute": "device_color",
+      "part": "label",
+      "source": "Цвет",
+      "stored_value": null,
+      "category": "electronics",
+      "language": "en",
+      "expected": "Colour",
+      "actual": "Colour",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "25f64e0a8a5e279b7a8bdc3f",
+      "attribute": "device_warranty",
+      "part": "label",
+      "source": "Гарантия",
+      "stored_value": null,
+      "category": "electronics",
+      "language": "en",
+      "expected": "Warranty",
+      "actual": "Warranty",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "68d7f8d3c007982fc7067810",
+      "attribute": "device_warranty",
+      "part": "value",
+      "source": "Есть",
+      "stored_value": "Есть",
+      "category": "electronics",
+      "language": "en",
+      "expected": "Yes",
+      "actual": "Yes",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "0778bd4aa9bdca12f2934647",
+      "attribute": "property_type",
+      "part": "label",
+      "source": "Тип недвижимости",
+      "stored_value": null,
+      "category": "real-estate",
+      "language": "en",
+      "expected": "Property type",
+      "actual": "Property type",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "813620b5b89759e78ae63b29",
+      "attribute": "property_type",
+      "part": "value",
+      "source": "Квартира",
+      "stored_value": "Квартира",
+      "category": "real-estate",
+      "language": "en",
+      "expected": "Apartment",
+      "actual": "Apartment",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "e572c3fd3a380eaf74c2100a",
+      "attribute": "property_type",
+      "part": "value",
+      "source": "Дом",
+      "stored_value": "Дом",
+      "category": "real-estate",
+      "language": "en",
+      "expected": "House",
+      "actual": "House",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "66efed2303a3c19d5fa2f771",
+      "attribute": "property_type",
+      "part": "value",
+      "source": "Комната",
+      "stored_value": "Комната",
+      "category": "real-estate",
+      "language": "en",
+      "expected": "Room",
+      "actual": "Room",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "f9af149043e0ccacde34e5e8",
+      "attribute": "property_type",
+      "part": "value",
+      "source": "Коммерческая",
+      "stored_value": "Коммерческая",
+      "category": "real-estate",
+      "language": "en",
+      "expected": "Commercial property",
+      "actual": "Commercial property",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "fdbc6e7f4ffec2f4bbf54713",
+      "attribute": "property_type",
+      "part": "value",
+      "source": "Участок",
+      "stored_value": "Участок",
+      "category": "real-estate",
+      "language": "en",
+      "expected": "Land plot",
+      "actual": "Land plot",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "4f06f574ade0a11520cf32a3",
+      "attribute": "property_area",
+      "part": "unit",
+      "source": "м²",
+      "stored_value": null,
+      "category": "real-estate",
+      "language": "en",
+      "expected": "m²",
+      "actual": "m²",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "1aa5b52a5a7cf751c60865ec",
+      "attribute": "property_floor",
+      "part": "label",
+      "source": "Этаж",
+      "stored_value": null,
+      "category": "real-estate",
+      "language": "en",
+      "expected": "Floor",
+      "actual": "Floor",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "d368c1fda39a07993cc1835d",
+      "attribute": "property_condition",
+      "part": "label",
+      "source": "Состояние",
+      "stored_value": null,
+      "category": "real-estate",
+      "language": "en",
+      "expected": "Property condition",
+      "actual": "Property condition",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "36d117a7eeb272566308b11f",
+      "attribute": "property_condition",
+      "part": "value",
+      "source": "С ремонтом",
+      "stored_value": "С ремонтом",
+      "category": "real-estate",
+      "language": "en",
+      "expected": "Renovated",
+      "actual": "Renovated",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "654e68530bb2ca95468efeab",
+      "attribute": "property_condition",
+      "part": "value",
+      "source": "Без ремонта",
+      "stored_value": "Без ремонта",
+      "category": "real-estate",
+      "language": "en",
+      "expected": "Unrenovated",
+      "actual": "Unrenovated",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "cb5695df3081461cb99d155e",
+      "attribute": "property_condition",
+      "part": "value",
+      "source": "Требует ремонта",
+      "stored_value": "Требует ремонта",
+      "category": "real-estate",
+      "language": "en",
+      "expected": "Needs renovation",
+      "actual": "Needs renovation",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "795e191975e46882a3c3610c",
+      "attribute": "condition",
+      "part": "value",
+      "source": "Новое",
+      "stored_value": "new",
+      "category": "vehicles",
+      "language": "uk",
+      "expected": "Нове",
+      "actual": "Нове",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "cf0c596ddb2576a81d2bca7d",
+      "attribute": "condition",
+      "part": "hint",
+      "source": "Товар не использовался.",
+      "stored_value": "new",
+      "category": "vehicles",
+      "language": "uk",
+      "expected": "Товар не використовували.",
+      "actual": "Товар не використовували.",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "b295bf005d0e4e4052c88e71",
+      "attribute": "condition",
+      "part": "value",
+      "source": "Как новое",
+      "stored_value": "like_new",
+      "category": "electronics",
+      "language": "uk",
+      "expected": "Як нове",
+      "actual": "Як нове",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "3beb578bdfa21e4c4cfccdda",
+      "attribute": "condition",
+      "part": "hint",
+      "source": "Почти без следов использования.",
+      "stored_value": "like_new",
+      "category": "electronics",
+      "language": "uk",
+      "expected": "Майже немає слідів використання.",
+      "actual": "Майже немає слідів використання.",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "151c57f829a7d48d0ab42a58",
+      "attribute": "condition",
+      "part": "value",
+      "source": "Хорошее",
+      "stored_value": "good",
+      "category": "vehicles",
+      "language": "uk",
+      "expected": "Добрий",
+      "actual": "Добрий",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "1c7f403158bdddc3ea7d2c7b",
+      "attribute": "condition",
+      "part": "hint",
+      "source": "Исправен, есть небольшие следы использования.",
+      "stored_value": "good",
+      "category": "vehicles",
+      "language": "uk",
+      "expected": "Справний, є незначні сліди використання.",
+      "actual": "Справний, є незначні сліди використання.",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "c35f1fc84a4a990243c80e60",
+      "attribute": "condition",
+      "part": "value",
+      "source": "Удовлетворительное",
+      "stored_value": "fair",
+      "category": "electronics",
+      "language": "uk",
+      "expected": "Задовільний",
+      "actual": "Задовільний",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "31c51e615225ef54bd9b9c63",
+      "attribute": "condition",
+      "part": "hint",
+      "source": "Работает, но есть заметный износ или дефекты.",
+      "stored_value": "fair",
+      "category": "electronics",
+      "language": "uk",
+      "expected": "Працює, але має помітне зношення чи дефекти.",
+      "actual": "Працює, але має помітне зношення чи дефекти.",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "3068984727cea36e775b797d",
+      "attribute": "condition",
+      "part": "value",
+      "source": "На запчасти / неисправное",
+      "stored_value": "parts",
+      "category": "electronics",
+      "language": "uk",
+      "expected": "На запчастини / несправне",
+      "actual": "На запчастини / несправне",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "b62bbc943a8a429ba57a90f7",
+      "attribute": "condition",
+      "part": "hint",
+      "source": "Товар не работает или продаётся на детали.",
+      "stored_value": "parts",
+      "category": "electronics",
+      "language": "uk",
+      "expected": "Товар не працює або продається на запчастини.",
+      "actual": "Товар не працює або продається на запчастини.",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "ac3e1b15cce1f0686820e185",
+      "attribute": "condition",
+      "part": "value",
+      "source": "Требует ремонта",
+      "stored_value": "repair",
+      "category": "vehicles",
+      "language": "uk",
+      "expected": "Потребує ремонту",
+      "actual": "Потребує ремонту",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "a92f88e04d9336cf9380bea5",
+      "attribute": "condition",
+      "part": "hint",
+      "source": "Укажите, какой ремонт необходим.",
+      "stored_value": "repair",
+      "category": "vehicles",
+      "language": "uk",
+      "expected": "Зазначте, який ремонт потрібен.",
+      "actual": "Зазначте, який ремонт потрібен.",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "06e9e053ab6fb4dfcbfcf566",
+      "attribute": "car_mileage",
+      "part": "unit",
+      "source": "км",
+      "stored_value": null,
+      "category": "vehicles",
+      "language": "uk",
+      "expected": "км",
+      "actual": "км",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "2a09f7a3c89eb50d29e7560e",
+      "attribute": "car_fuel",
+      "part": "value",
+      "source": "Газ",
+      "stored_value": "Газ",
+      "category": "vehicles",
+      "language": "uk",
+      "expected": "Газ",
+      "actual": "Газ",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "ecb2b2ee2aadcbec3fab1b4b",
+      "attribute": "car_fuel",
+      "part": "value",
+      "source": "Гибрид",
+      "stored_value": "Гибрид",
+      "category": "vehicles",
+      "language": "uk",
+      "expected": "Гібрид",
+      "actual": "Гібрид",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "d7d14b0f2366ec0eefeab8a0",
+      "attribute": "car_fuel",
+      "part": "value",
+      "source": "Электро",
+      "stored_value": "Электро",
+      "category": "vehicles",
+      "language": "uk",
+      "expected": "Електро",
+      "actual": "Електро",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "a33002220354fa2249bf48f9",
+      "attribute": "car_gearbox",
+      "part": "label",
+      "source": "Коробка передач",
+      "stored_value": null,
+      "category": "vehicles",
+      "language": "uk",
+      "expected": "Коробка передач",
+      "actual": "Коробка передач",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "36895408b2118a8e23300c43",
+      "attribute": "car_gearbox",
+      "part": "value",
+      "source": "Механическая",
+      "stored_value": "Механическая",
+      "category": "vehicles",
+      "language": "uk",
+      "expected": "Механічна",
+      "actual": "Механічна",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "c3910266778d200eb176d97e",
+      "attribute": "car_gearbox",
+      "part": "value",
+      "source": "Автоматическая",
+      "stored_value": "Автоматическая",
+      "category": "vehicles",
+      "language": "uk",
+      "expected": "Автоматична",
+      "actual": "Автоматична",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "1d5f11591c14c942325ae1f8",
+      "attribute": "car_gearbox",
+      "part": "value",
+      "source": "Робот",
+      "stored_value": "Робот",
+      "category": "vehicles",
+      "language": "uk",
+      "expected": "Роботизована",
+      "actual": "Роботизована",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "ce9cc26b88aa5e5d42c08d45",
+      "attribute": "car_gearbox",
+      "part": "value",
+      "source": "Вариатор",
+      "stored_value": "Вариатор",
+      "category": "vehicles",
+      "language": "uk",
+      "expected": "Варіатор",
+      "actual": "Варіатор",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "0a9e0b720ed656fa0749ff6b",
+      "attribute": "device_storage",
+      "part": "unit",
+      "source": "ГБ",
+      "stored_value": null,
+      "category": "electronics",
+      "language": "uk",
+      "expected": "ГБ",
+      "actual": "ГБ",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "b9dcc8ed2d5b4334ff94299c",
+      "attribute": "device_color",
+      "part": "label",
+      "source": "Цвет",
+      "stored_value": null,
+      "category": "electronics",
+      "language": "uk",
+      "expected": "Колір",
+      "actual": "Колір",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "25f64e0a8a5e279b7a8bdc3f",
+      "attribute": "device_warranty",
+      "part": "label",
+      "source": "Гарантия",
+      "stored_value": null,
+      "category": "electronics",
+      "language": "uk",
+      "expected": "Гарантія",
+      "actual": "Гарантія",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "68d7f8d3c007982fc7067810",
+      "attribute": "device_warranty",
+      "part": "value",
+      "source": "Есть",
+      "stored_value": "Есть",
+      "category": "electronics",
+      "language": "uk",
+      "expected": "Є",
+      "actual": "Є",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "0778bd4aa9bdca12f2934647",
+      "attribute": "property_type",
+      "part": "label",
+      "source": "Тип недвижимости",
+      "stored_value": null,
+      "category": "real-estate",
+      "language": "uk",
+      "expected": "Тип нерухомості",
+      "actual": "Тип нерухомості",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "813620b5b89759e78ae63b29",
+      "attribute": "property_type",
+      "part": "value",
+      "source": "Квартира",
+      "stored_value": "Квартира",
+      "category": "real-estate",
+      "language": "uk",
+      "expected": "Квартира",
+      "actual": "Квартира",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "e572c3fd3a380eaf74c2100a",
+      "attribute": "property_type",
+      "part": "value",
+      "source": "Дом",
+      "stored_value": "Дом",
+      "category": "real-estate",
+      "language": "uk",
+      "expected": "Будинок",
+      "actual": "Будинок",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "66efed2303a3c19d5fa2f771",
+      "attribute": "property_type",
+      "part": "value",
+      "source": "Комната",
+      "stored_value": "Комната",
+      "category": "real-estate",
+      "language": "uk",
+      "expected": "Кімната",
+      "actual": "Кімната",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "f9af149043e0ccacde34e5e8",
+      "attribute": "property_type",
+      "part": "value",
+      "source": "Коммерческая",
+      "stored_value": "Коммерческая",
+      "category": "real-estate",
+      "language": "uk",
+      "expected": "Комерційна нерухомість",
+      "actual": "Комерційна нерухомість",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "fdbc6e7f4ffec2f4bbf54713",
+      "attribute": "property_type",
+      "part": "value",
+      "source": "Участок",
+      "stored_value": "Участок",
+      "category": "real-estate",
+      "language": "uk",
+      "expected": "Земельна ділянка",
+      "actual": "Земельна ділянка",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "4f06f574ade0a11520cf32a3",
+      "attribute": "property_area",
+      "part": "unit",
+      "source": "м²",
+      "stored_value": null,
+      "category": "real-estate",
+      "language": "uk",
+      "expected": "м²",
+      "actual": "м²",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "1aa5b52a5a7cf751c60865ec",
+      "attribute": "property_floor",
+      "part": "label",
+      "source": "Этаж",
+      "stored_value": null,
+      "category": "real-estate",
+      "language": "uk",
+      "expected": "Поверх",
+      "actual": "Поверх",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "d368c1fda39a07993cc1835d",
+      "attribute": "property_condition",
+      "part": "label",
+      "source": "Состояние",
+      "stored_value": null,
+      "category": "real-estate",
+      "language": "uk",
+      "expected": "Стан нерухомості",
+      "actual": "Стан нерухомості",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "36d117a7eeb272566308b11f",
+      "attribute": "property_condition",
+      "part": "value",
+      "source": "С ремонтом",
+      "stored_value": "С ремонтом",
+      "category": "real-estate",
+      "language": "uk",
+      "expected": "З ремонтом",
+      "actual": "З ремонтом",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "654e68530bb2ca95468efeab",
+      "attribute": "property_condition",
+      "part": "value",
+      "source": "Без ремонта",
+      "stored_value": "Без ремонта",
+      "category": "real-estate",
+      "language": "uk",
+      "expected": "Без ремонту",
+      "actual": "Без ремонту",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "cb5695df3081461cb99d155e",
+      "attribute": "property_condition",
+      "part": "value",
+      "source": "Требует ремонта",
+      "stored_value": "Требует ремонта",
+      "category": "real-estate",
+      "language": "uk",
+      "expected": "Потребує ремонту",
+      "actual": "Потребує ремонту",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "795e191975e46882a3c3610c",
+      "attribute": "condition",
+      "part": "value",
+      "source": "Новое",
+      "stored_value": "new",
+      "category": "vehicles",
+      "language": "de",
+      "expected": "Neu",
+      "actual": "Neu",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "cf0c596ddb2576a81d2bca7d",
+      "attribute": "condition",
+      "part": "hint",
+      "source": "Товар не использовался.",
+      "stored_value": "new",
+      "category": "vehicles",
+      "language": "de",
+      "expected": "Der Artikel wurde nie benutzt.",
+      "actual": "Der Artikel wurde nie benutzt.",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "b295bf005d0e4e4052c88e71",
+      "attribute": "condition",
+      "part": "value",
+      "source": "Как новое",
+      "stored_value": "like_new",
+      "category": "electronics",
+      "language": "de",
+      "expected": "Wie neu",
+      "actual": "Wie neu",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "3beb578bdfa21e4c4cfccdda",
+      "attribute": "condition",
+      "part": "hint",
+      "source": "Почти без следов использования.",
+      "stored_value": "like_new",
+      "category": "electronics",
+      "language": "de",
+      "expected": "Kaum Gebrauchsspuren.",
+      "actual": "Kaum Gebrauchsspuren.",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "151c57f829a7d48d0ab42a58",
+      "attribute": "condition",
+      "part": "value",
+      "source": "Хорошее",
+      "stored_value": "good",
+      "category": "vehicles",
+      "language": "de",
+      "expected": "Gut",
+      "actual": "Gut",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "1c7f403158bdddc3ea7d2c7b",
+      "attribute": "condition",
+      "part": "hint",
+      "source": "Исправен, есть небольшие следы использования.",
+      "stored_value": "good",
+      "category": "vehicles",
+      "language": "de",
+      "expected": "Funktionsfähig mit leichten Gebrauchsspuren.",
+      "actual": "Funktionsfähig mit leichten Gebrauchsspuren.",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "c35f1fc84a4a990243c80e60",
+      "attribute": "condition",
+      "part": "value",
+      "source": "Удовлетворительное",
+      "stored_value": "fair",
+      "category": "electronics",
+      "language": "de",
+      "expected": "Akzeptabel",
+      "actual": "Akzeptabel",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "31c51e615225ef54bd9b9c63",
+      "attribute": "condition",
+      "part": "hint",
+      "source": "Работает, но есть заметный износ или дефекты.",
+      "stored_value": "fair",
+      "category": "electronics",
+      "language": "de",
+      "expected": "Funktionsfähig, aber mit deutlichen Gebrauchsspuren oder Mängeln.",
+      "actual": "Funktionsfähig, aber mit deutlichen Gebrauchsspuren oder Mängeln.",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "3068984727cea36e775b797d",
+      "attribute": "condition",
+      "part": "value",
+      "source": "На запчасти / неисправное",
+      "stored_value": "parts",
+      "category": "electronics",
+      "language": "de",
+      "expected": "Defekt / für Ersatzteile",
+      "actual": "Defekt / für Ersatzteile",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "b62bbc943a8a429ba57a90f7",
+      "attribute": "condition",
+      "part": "hint",
+      "source": "Товар не работает или продаётся на детали.",
+      "stored_value": "parts",
+      "category": "electronics",
+      "language": "de",
+      "expected": "Der Artikel ist defekt oder wird als Ersatzteilspender verkauft.",
+      "actual": "Der Artikel ist defekt oder wird als Ersatzteilspender verkauft.",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "ac3e1b15cce1f0686820e185",
+      "attribute": "condition",
+      "part": "value",
+      "source": "Требует ремонта",
+      "stored_value": "repair",
+      "category": "vehicles",
+      "language": "de",
+      "expected": "Reparaturbedürftig",
+      "actual": "Reparaturbedürftig",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "a92f88e04d9336cf9380bea5",
+      "attribute": "condition",
+      "part": "hint",
+      "source": "Укажите, какой ремонт необходим.",
+      "stored_value": "repair",
+      "category": "vehicles",
+      "language": "de",
+      "expected": "Beschreiben Sie die erforderliche Reparatur.",
+      "actual": "Beschreiben Sie die erforderliche Reparatur.",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "06e9e053ab6fb4dfcbfcf566",
+      "attribute": "car_mileage",
+      "part": "unit",
+      "source": "км",
+      "stored_value": null,
+      "category": "vehicles",
+      "language": "de",
+      "expected": "km",
+      "actual": "km",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "2a09f7a3c89eb50d29e7560e",
+      "attribute": "car_fuel",
+      "part": "value",
+      "source": "Газ",
+      "stored_value": "Газ",
+      "category": "vehicles",
+      "language": "de",
+      "expected": "Gas",
+      "actual": "Gas",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "ecb2b2ee2aadcbec3fab1b4b",
+      "attribute": "car_fuel",
+      "part": "value",
+      "source": "Гибрид",
+      "stored_value": "Гибрид",
+      "category": "vehicles",
+      "language": "de",
+      "expected": "Hybrid",
+      "actual": "Hybrid",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "d7d14b0f2366ec0eefeab8a0",
+      "attribute": "car_fuel",
+      "part": "value",
+      "source": "Электро",
+      "stored_value": "Электро",
+      "category": "vehicles",
+      "language": "de",
+      "expected": "Elektro",
+      "actual": "Elektro",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "a33002220354fa2249bf48f9",
+      "attribute": "car_gearbox",
+      "part": "label",
+      "source": "Коробка передач",
+      "stored_value": null,
+      "category": "vehicles",
+      "language": "de",
+      "expected": "Getriebe",
+      "actual": "Getriebe",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "36895408b2118a8e23300c43",
+      "attribute": "car_gearbox",
+      "part": "value",
+      "source": "Механическая",
+      "stored_value": "Механическая",
+      "category": "vehicles",
+      "language": "de",
+      "expected": "Schaltgetriebe",
+      "actual": "Schaltgetriebe",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "c3910266778d200eb176d97e",
+      "attribute": "car_gearbox",
+      "part": "value",
+      "source": "Автоматическая",
+      "stored_value": "Автоматическая",
+      "category": "vehicles",
+      "language": "de",
+      "expected": "Automatik",
+      "actual": "Automatik",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "1d5f11591c14c942325ae1f8",
+      "attribute": "car_gearbox",
+      "part": "value",
+      "source": "Робот",
+      "stored_value": "Робот",
+      "category": "vehicles",
+      "language": "de",
+      "expected": "Automatisiertes Schaltgetriebe",
+      "actual": "Automatisiertes Schaltgetriebe",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "ce9cc26b88aa5e5d42c08d45",
+      "attribute": "car_gearbox",
+      "part": "value",
+      "source": "Вариатор",
+      "stored_value": "Вариатор",
+      "category": "vehicles",
+      "language": "de",
+      "expected": "Stufenloses Getriebe",
+      "actual": "Stufenloses Getriebe",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "0a9e0b720ed656fa0749ff6b",
+      "attribute": "device_storage",
+      "part": "unit",
+      "source": "ГБ",
+      "stored_value": null,
+      "category": "electronics",
+      "language": "de",
+      "expected": "GB",
+      "actual": "GB",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "b9dcc8ed2d5b4334ff94299c",
+      "attribute": "device_color",
+      "part": "label",
+      "source": "Цвет",
+      "stored_value": null,
+      "category": "electronics",
+      "language": "de",
+      "expected": "Farbe",
+      "actual": "Farbe",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "25f64e0a8a5e279b7a8bdc3f",
+      "attribute": "device_warranty",
+      "part": "label",
+      "source": "Гарантия",
+      "stored_value": null,
+      "category": "electronics",
+      "language": "de",
+      "expected": "Garantie",
+      "actual": "Garantie",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "68d7f8d3c007982fc7067810",
+      "attribute": "device_warranty",
+      "part": "value",
+      "source": "Есть",
+      "stored_value": "Есть",
+      "category": "electronics",
+      "language": "de",
+      "expected": "Ja",
+      "actual": "Ja",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "0778bd4aa9bdca12f2934647",
+      "attribute": "property_type",
+      "part": "label",
+      "source": "Тип недвижимости",
+      "stored_value": null,
+      "category": "real-estate",
+      "language": "de",
+      "expected": "Immobilienart",
+      "actual": "Immobilienart",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "813620b5b89759e78ae63b29",
+      "attribute": "property_type",
+      "part": "value",
+      "source": "Квартира",
+      "stored_value": "Квартира",
+      "category": "real-estate",
+      "language": "de",
+      "expected": "Wohnung",
+      "actual": "Wohnung",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "e572c3fd3a380eaf74c2100a",
+      "attribute": "property_type",
+      "part": "value",
+      "source": "Дом",
+      "stored_value": "Дом",
+      "category": "real-estate",
+      "language": "de",
+      "expected": "Haus",
+      "actual": "Haus",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "66efed2303a3c19d5fa2f771",
+      "attribute": "property_type",
+      "part": "value",
+      "source": "Комната",
+      "stored_value": "Комната",
+      "category": "real-estate",
+      "language": "de",
+      "expected": "Zimmer",
+      "actual": "Zimmer",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "f9af149043e0ccacde34e5e8",
+      "attribute": "property_type",
+      "part": "value",
+      "source": "Коммерческая",
+      "stored_value": "Коммерческая",
+      "category": "real-estate",
+      "language": "de",
+      "expected": "Gewerbeimmobilie",
+      "actual": "Gewerbeimmobilie",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "fdbc6e7f4ffec2f4bbf54713",
+      "attribute": "property_type",
+      "part": "value",
+      "source": "Участок",
+      "stored_value": "Участок",
+      "category": "real-estate",
+      "language": "de",
+      "expected": "Grundstück",
+      "actual": "Grundstück",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "4f06f574ade0a11520cf32a3",
+      "attribute": "property_area",
+      "part": "unit",
+      "source": "м²",
+      "stored_value": null,
+      "category": "real-estate",
+      "language": "de",
+      "expected": "m²",
+      "actual": "m²",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "1aa5b52a5a7cf751c60865ec",
+      "attribute": "property_floor",
+      "part": "label",
+      "source": "Этаж",
+      "stored_value": null,
+      "category": "real-estate",
+      "language": "de",
+      "expected": "Etage",
+      "actual": "Etage",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "d368c1fda39a07993cc1835d",
+      "attribute": "property_condition",
+      "part": "label",
+      "source": "Состояние",
+      "stored_value": null,
+      "category": "real-estate",
+      "language": "de",
+      "expected": "Zustand der Immobilie",
+      "actual": "Zustand der Immobilie",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "36d117a7eeb272566308b11f",
+      "attribute": "property_condition",
+      "part": "value",
+      "source": "С ремонтом",
+      "stored_value": "С ремонтом",
+      "category": "real-estate",
+      "language": "de",
+      "expected": "Renoviert",
+      "actual": "Renoviert",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "654e68530bb2ca95468efeab",
+      "attribute": "property_condition",
+      "part": "value",
+      "source": "Без ремонта",
+      "stored_value": "Без ремонта",
+      "category": "real-estate",
+      "language": "de",
+      "expected": "Unrenoviert",
+      "actual": "Unrenoviert",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "cb5695df3081461cb99d155e",
+      "attribute": "property_condition",
+      "part": "value",
+      "source": "Требует ремонта",
+      "stored_value": "Требует ремонта",
+      "category": "real-estate",
+      "language": "de",
+      "expected": "Renovierungsbedürftig",
+      "actual": "Renovierungsbedürftig",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "795e191975e46882a3c3610c",
+      "attribute": "condition",
+      "part": "value",
+      "source": "Новое",
+      "stored_value": "new",
+      "category": "vehicles",
+      "language": "pl",
+      "expected": "Nowy",
+      "actual": "Nowy",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "cf0c596ddb2576a81d2bca7d",
+      "attribute": "condition",
+      "part": "hint",
+      "source": "Товар не использовался.",
+      "stored_value": "new",
+      "category": "vehicles",
+      "language": "pl",
+      "expected": "Przedmiot nigdy nie był używany.",
+      "actual": "Przedmiot nigdy nie był używany.",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "b295bf005d0e4e4052c88e71",
+      "attribute": "condition",
+      "part": "value",
+      "source": "Как новое",
+      "stored_value": "like_new",
+      "category": "electronics",
+      "language": "pl",
+      "expected": "Jak nowy",
+      "actual": "Jak nowy",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "3beb578bdfa21e4c4cfccdda",
+      "attribute": "condition",
+      "part": "hint",
+      "source": "Почти без следов использования.",
+      "stored_value": "like_new",
+      "category": "electronics",
+      "language": "pl",
+      "expected": "Prawie bez śladów użytkowania.",
+      "actual": "Prawie bez śladów użytkowania.",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "151c57f829a7d48d0ab42a58",
+      "attribute": "condition",
+      "part": "value",
+      "source": "Хорошее",
+      "stored_value": "good",
+      "category": "vehicles",
+      "language": "pl",
+      "expected": "Dobry",
+      "actual": "Dobry",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "1c7f403158bdddc3ea7d2c7b",
+      "attribute": "condition",
+      "part": "hint",
+      "source": "Исправен, есть небольшие следы использования.",
+      "stored_value": "good",
+      "category": "vehicles",
+      "language": "pl",
+      "expected": "Sprawny, z lekkimi śladami użytkowania.",
+      "actual": "Sprawny, z lekkimi śladami użytkowania.",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "c35f1fc84a4a990243c80e60",
+      "attribute": "condition",
+      "part": "value",
+      "source": "Удовлетворительное",
+      "stored_value": "fair",
+      "category": "electronics",
+      "language": "pl",
+      "expected": "Zadowalający",
+      "actual": "Zadowalający",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "31c51e615225ef54bd9b9c63",
+      "attribute": "condition",
+      "part": "hint",
+      "source": "Работает, но есть заметный износ или дефекты.",
+      "stored_value": "fair",
+      "category": "electronics",
+      "language": "pl",
+      "expected": "Działa, ale ma widoczne ślady zużycia lub wady.",
+      "actual": "Działa, ale ma widoczne ślady zużycia lub wady.",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "3068984727cea36e775b797d",
+      "attribute": "condition",
+      "part": "value",
+      "source": "На запчасти / неисправное",
+      "stored_value": "parts",
+      "category": "electronics",
+      "language": "pl",
+      "expected": "Uszkodzony / na części",
+      "actual": "Uszkodzony / na części",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "b62bbc943a8a429ba57a90f7",
+      "attribute": "condition",
+      "part": "hint",
+      "source": "Товар не работает или продаётся на детали.",
+      "stored_value": "parts",
+      "category": "electronics",
+      "language": "pl",
+      "expected": "Przedmiot nie działa lub jest sprzedawany na części.",
+      "actual": "Przedmiot nie działa lub jest sprzedawany na części.",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "ac3e1b15cce1f0686820e185",
+      "attribute": "condition",
+      "part": "value",
+      "source": "Требует ремонта",
+      "stored_value": "repair",
+      "category": "vehicles",
+      "language": "pl",
+      "expected": "Wymaga naprawy",
+      "actual": "Wymaga naprawy",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "a92f88e04d9336cf9380bea5",
+      "attribute": "condition",
+      "part": "hint",
+      "source": "Укажите, какой ремонт необходим.",
+      "stored_value": "repair",
+      "category": "vehicles",
+      "language": "pl",
+      "expected": "Opisz, jaka naprawa jest potrzebna.",
+      "actual": "Opisz, jaka naprawa jest potrzebna.",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "06e9e053ab6fb4dfcbfcf566",
+      "attribute": "car_mileage",
+      "part": "unit",
+      "source": "км",
+      "stored_value": null,
+      "category": "vehicles",
+      "language": "pl",
+      "expected": "km",
+      "actual": "km",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "2a09f7a3c89eb50d29e7560e",
+      "attribute": "car_fuel",
+      "part": "value",
+      "source": "Газ",
+      "stored_value": "Газ",
+      "category": "vehicles",
+      "language": "pl",
+      "expected": "Gaz",
+      "actual": "Gaz",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "ecb2b2ee2aadcbec3fab1b4b",
+      "attribute": "car_fuel",
+      "part": "value",
+      "source": "Гибрид",
+      "stored_value": "Гибрид",
+      "category": "vehicles",
+      "language": "pl",
+      "expected": "Hybryda",
+      "actual": "Hybryda",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "d7d14b0f2366ec0eefeab8a0",
+      "attribute": "car_fuel",
+      "part": "value",
+      "source": "Электро",
+      "stored_value": "Электро",
+      "category": "vehicles",
+      "language": "pl",
+      "expected": "Elektryczny",
+      "actual": "Elektryczny",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "a33002220354fa2249bf48f9",
+      "attribute": "car_gearbox",
+      "part": "label",
+      "source": "Коробка передач",
+      "stored_value": null,
+      "category": "vehicles",
+      "language": "pl",
+      "expected": "Skrzynia biegów",
+      "actual": "Skrzynia biegów",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "36895408b2118a8e23300c43",
+      "attribute": "car_gearbox",
+      "part": "value",
+      "source": "Механическая",
+      "stored_value": "Механическая",
+      "category": "vehicles",
+      "language": "pl",
+      "expected": "Manualna",
+      "actual": "Manualna",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "c3910266778d200eb176d97e",
+      "attribute": "car_gearbox",
+      "part": "value",
+      "source": "Автоматическая",
+      "stored_value": "Автоматическая",
+      "category": "vehicles",
+      "language": "pl",
+      "expected": "Automatyczna",
+      "actual": "Automatyczna",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "1d5f11591c14c942325ae1f8",
+      "attribute": "car_gearbox",
+      "part": "value",
+      "source": "Робот",
+      "stored_value": "Робот",
+      "category": "vehicles",
+      "language": "pl",
+      "expected": "Zautomatyzowana",
+      "actual": "Zautomatyzowana",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "ce9cc26b88aa5e5d42c08d45",
+      "attribute": "car_gearbox",
+      "part": "value",
+      "source": "Вариатор",
+      "stored_value": "Вариатор",
+      "category": "vehicles",
+      "language": "pl",
+      "expected": "Bezstopniowa",
+      "actual": "Bezstopniowa",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "0a9e0b720ed656fa0749ff6b",
+      "attribute": "device_storage",
+      "part": "unit",
+      "source": "ГБ",
+      "stored_value": null,
+      "category": "electronics",
+      "language": "pl",
+      "expected": "GB",
+      "actual": "GB",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "b9dcc8ed2d5b4334ff94299c",
+      "attribute": "device_color",
+      "part": "label",
+      "source": "Цвет",
+      "stored_value": null,
+      "category": "electronics",
+      "language": "pl",
+      "expected": "Kolor",
+      "actual": "Kolor",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "25f64e0a8a5e279b7a8bdc3f",
+      "attribute": "device_warranty",
+      "part": "label",
+      "source": "Гарантия",
+      "stored_value": null,
+      "category": "electronics",
+      "language": "pl",
+      "expected": "Gwarancja",
+      "actual": "Gwarancja",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "68d7f8d3c007982fc7067810",
+      "attribute": "device_warranty",
+      "part": "value",
+      "source": "Есть",
+      "stored_value": "Есть",
+      "category": "electronics",
+      "language": "pl",
+      "expected": "Tak",
+      "actual": "Tak",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "0778bd4aa9bdca12f2934647",
+      "attribute": "property_type",
+      "part": "label",
+      "source": "Тип недвижимости",
+      "stored_value": null,
+      "category": "real-estate",
+      "language": "pl",
+      "expected": "Rodzaj nieruchomości",
+      "actual": "Rodzaj nieruchomości",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "813620b5b89759e78ae63b29",
+      "attribute": "property_type",
+      "part": "value",
+      "source": "Квартира",
+      "stored_value": "Квартира",
+      "category": "real-estate",
+      "language": "pl",
+      "expected": "Mieszkanie",
+      "actual": "Mieszkanie",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "e572c3fd3a380eaf74c2100a",
+      "attribute": "property_type",
+      "part": "value",
+      "source": "Дом",
+      "stored_value": "Дом",
+      "category": "real-estate",
+      "language": "pl",
+      "expected": "Dom",
+      "actual": "Dom",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "66efed2303a3c19d5fa2f771",
+      "attribute": "property_type",
+      "part": "value",
+      "source": "Комната",
+      "stored_value": "Комната",
+      "category": "real-estate",
+      "language": "pl",
+      "expected": "Pokój",
+      "actual": "Pokój",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "f9af149043e0ccacde34e5e8",
+      "attribute": "property_type",
+      "part": "value",
+      "source": "Коммерческая",
+      "stored_value": "Коммерческая",
+      "category": "real-estate",
+      "language": "pl",
+      "expected": "Nieruchomość komercyjna",
+      "actual": "Nieruchomość komercyjna",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "fdbc6e7f4ffec2f4bbf54713",
+      "attribute": "property_type",
+      "part": "value",
+      "source": "Участок",
+      "stored_value": "Участок",
+      "category": "real-estate",
+      "language": "pl",
+      "expected": "Działka",
+      "actual": "Działka",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "4f06f574ade0a11520cf32a3",
+      "attribute": "property_area",
+      "part": "unit",
+      "source": "м²",
+      "stored_value": null,
+      "category": "real-estate",
+      "language": "pl",
+      "expected": "m²",
+      "actual": "m²",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "1aa5b52a5a7cf751c60865ec",
+      "attribute": "property_floor",
+      "part": "label",
+      "source": "Этаж",
+      "stored_value": null,
+      "category": "real-estate",
+      "language": "pl",
+      "expected": "Piętro",
+      "actual": "Piętro",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "d368c1fda39a07993cc1835d",
+      "attribute": "property_condition",
+      "part": "label",
+      "source": "Состояние",
+      "stored_value": null,
+      "category": "real-estate",
+      "language": "pl",
+      "expected": "Stan nieruchomości",
+      "actual": "Stan nieruchomości",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "36d117a7eeb272566308b11f",
+      "attribute": "property_condition",
+      "part": "value",
+      "source": "С ремонтом",
+      "stored_value": "С ремонтом",
+      "category": "real-estate",
+      "language": "pl",
+      "expected": "Po remoncie",
+      "actual": "Po remoncie",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "654e68530bb2ca95468efeab",
+      "attribute": "property_condition",
+      "part": "value",
+      "source": "Без ремонта",
+      "stored_value": "Без ремонта",
+      "category": "real-estate",
+      "language": "pl",
+      "expected": "Bez remontu",
+      "actual": "Bez remontu",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "cb5695df3081461cb99d155e",
+      "attribute": "property_condition",
+      "part": "value",
+      "source": "Требует ремонта",
+      "stored_value": "Требует ремонта",
+      "category": "real-estate",
+      "language": "pl",
+      "expected": "Do remontu",
+      "actual": "Do remontu",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "795e191975e46882a3c3610c",
+      "attribute": "condition",
+      "part": "value",
+      "source": "Новое",
+      "stored_value": "new",
+      "category": "vehicles",
+      "language": "fr",
+      "expected": "Neuf",
+      "actual": "Neuf",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "cf0c596ddb2576a81d2bca7d",
+      "attribute": "condition",
+      "part": "hint",
+      "source": "Товар не использовался.",
+      "stored_value": "new",
+      "category": "vehicles",
+      "language": "fr",
+      "expected": "L’article n’a jamais été utilisé.",
+      "actual": "L’article n’a jamais été utilisé.",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "b295bf005d0e4e4052c88e71",
+      "attribute": "condition",
+      "part": "value",
+      "source": "Как новое",
+      "stored_value": "like_new",
+      "category": "electronics",
+      "language": "fr",
+      "expected": "Comme neuf",
+      "actual": "Comme neuf",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "3beb578bdfa21e4c4cfccdda",
+      "attribute": "condition",
+      "part": "hint",
+      "source": "Почти без следов использования.",
+      "stored_value": "like_new",
+      "category": "electronics",
+      "language": "fr",
+      "expected": "Presque aucune trace d’utilisation.",
+      "actual": "Presque aucune trace d’utilisation.",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "151c57f829a7d48d0ab42a58",
+      "attribute": "condition",
+      "part": "value",
+      "source": "Хорошее",
+      "stored_value": "good",
+      "category": "vehicles",
+      "language": "fr",
+      "expected": "Bon état",
+      "actual": "Bon état",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "1c7f403158bdddc3ea7d2c7b",
+      "attribute": "condition",
+      "part": "hint",
+      "source": "Исправен, есть небольшие следы использования.",
+      "stored_value": "good",
+      "category": "vehicles",
+      "language": "fr",
+      "expected": "Fonctionne correctement avec de légères traces d’usage.",
+      "actual": "Fonctionne correctement avec de légères traces d’usage.",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "c35f1fc84a4a990243c80e60",
+      "attribute": "condition",
+      "part": "value",
+      "source": "Удовлетворительное",
+      "stored_value": "fair",
+      "category": "electronics",
+      "language": "fr",
+      "expected": "État correct",
+      "actual": "État correct",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "31c51e615225ef54bd9b9c63",
+      "attribute": "condition",
+      "part": "hint",
+      "source": "Работает, но есть заметный износ или дефекты.",
+      "stored_value": "fair",
+      "category": "electronics",
+      "language": "fr",
+      "expected": "Fonctionne, mais présente une usure visible ou des défauts.",
+      "actual": "Fonctionne, mais présente une usure visible ou des défauts.",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "3068984727cea36e775b797d",
+      "attribute": "condition",
+      "part": "value",
+      "source": "На запчасти / неисправное",
+      "stored_value": "parts",
+      "category": "electronics",
+      "language": "fr",
+      "expected": "Hors service / pour pièces",
+      "actual": "Hors service / pour pièces",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "b62bbc943a8a429ba57a90f7",
+      "attribute": "condition",
+      "part": "hint",
+      "source": "Товар не работает или продаётся на детали.",
+      "stored_value": "parts",
+      "category": "electronics",
+      "language": "fr",
+      "expected": "L’article ne fonctionne pas ou est vendu pour pièces.",
+      "actual": "L’article ne fonctionne pas ou est vendu pour pièces.",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "ac3e1b15cce1f0686820e185",
+      "attribute": "condition",
+      "part": "value",
+      "source": "Требует ремонта",
+      "stored_value": "repair",
+      "category": "vehicles",
+      "language": "fr",
+      "expected": "À réparer",
+      "actual": "À réparer",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "a92f88e04d9336cf9380bea5",
+      "attribute": "condition",
+      "part": "hint",
+      "source": "Укажите, какой ремонт необходим.",
+      "stored_value": "repair",
+      "category": "vehicles",
+      "language": "fr",
+      "expected": "Indiquez la réparation nécessaire.",
+      "actual": "Indiquez la réparation nécessaire.",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "06e9e053ab6fb4dfcbfcf566",
+      "attribute": "car_mileage",
+      "part": "unit",
+      "source": "км",
+      "stored_value": null,
+      "category": "vehicles",
+      "language": "fr",
+      "expected": "km",
+      "actual": "km",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "2a09f7a3c89eb50d29e7560e",
+      "attribute": "car_fuel",
+      "part": "value",
+      "source": "Газ",
+      "stored_value": "Газ",
+      "category": "vehicles",
+      "language": "fr",
+      "expected": "Gaz",
+      "actual": "Gaz",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "ecb2b2ee2aadcbec3fab1b4b",
+      "attribute": "car_fuel",
+      "part": "value",
+      "source": "Гибрид",
+      "stored_value": "Гибрид",
+      "category": "vehicles",
+      "language": "fr",
+      "expected": "Hybride",
+      "actual": "Hybride",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "d7d14b0f2366ec0eefeab8a0",
+      "attribute": "car_fuel",
+      "part": "value",
+      "source": "Электро",
+      "stored_value": "Электро",
+      "category": "vehicles",
+      "language": "fr",
+      "expected": "Électrique",
+      "actual": "Électrique",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "a33002220354fa2249bf48f9",
+      "attribute": "car_gearbox",
+      "part": "label",
+      "source": "Коробка передач",
+      "stored_value": null,
+      "category": "vehicles",
+      "language": "fr",
+      "expected": "Boîte de vitesses",
+      "actual": "Boîte de vitesses",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "36895408b2118a8e23300c43",
+      "attribute": "car_gearbox",
+      "part": "value",
+      "source": "Механическая",
+      "stored_value": "Механическая",
+      "category": "vehicles",
+      "language": "fr",
+      "expected": "Manuelle",
+      "actual": "Manuelle",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "c3910266778d200eb176d97e",
+      "attribute": "car_gearbox",
+      "part": "value",
+      "source": "Автоматическая",
+      "stored_value": "Автоматическая",
+      "category": "vehicles",
+      "language": "fr",
+      "expected": "Automatique",
+      "actual": "Automatique",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "1d5f11591c14c942325ae1f8",
+      "attribute": "car_gearbox",
+      "part": "value",
+      "source": "Робот",
+      "stored_value": "Робот",
+      "category": "vehicles",
+      "language": "fr",
+      "expected": "Robotisée",
+      "actual": "Robotisée",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "ce9cc26b88aa5e5d42c08d45",
+      "attribute": "car_gearbox",
+      "part": "value",
+      "source": "Вариатор",
+      "stored_value": "Вариатор",
+      "category": "vehicles",
+      "language": "fr",
+      "expected": "À variation continue",
+      "actual": "À variation continue",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "0a9e0b720ed656fa0749ff6b",
+      "attribute": "device_storage",
+      "part": "unit",
+      "source": "ГБ",
+      "stored_value": null,
+      "category": "electronics",
+      "language": "fr",
+      "expected": "Go",
+      "actual": "Go",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "b9dcc8ed2d5b4334ff94299c",
+      "attribute": "device_color",
+      "part": "label",
+      "source": "Цвет",
+      "stored_value": null,
+      "category": "electronics",
+      "language": "fr",
+      "expected": "Couleur",
+      "actual": "Couleur",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "25f64e0a8a5e279b7a8bdc3f",
+      "attribute": "device_warranty",
+      "part": "label",
+      "source": "Гарантия",
+      "stored_value": null,
+      "category": "electronics",
+      "language": "fr",
+      "expected": "Garantie",
+      "actual": "Garantie",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "68d7f8d3c007982fc7067810",
+      "attribute": "device_warranty",
+      "part": "value",
+      "source": "Есть",
+      "stored_value": "Есть",
+      "category": "electronics",
+      "language": "fr",
+      "expected": "Oui",
+      "actual": "Oui",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "0778bd4aa9bdca12f2934647",
+      "attribute": "property_type",
+      "part": "label",
+      "source": "Тип недвижимости",
+      "stored_value": null,
+      "category": "real-estate",
+      "language": "fr",
+      "expected": "Type de bien",
+      "actual": "Type de bien",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "813620b5b89759e78ae63b29",
+      "attribute": "property_type",
+      "part": "value",
+      "source": "Квартира",
+      "stored_value": "Квартира",
+      "category": "real-estate",
+      "language": "fr",
+      "expected": "Appartement",
+      "actual": "Appartement",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "e572c3fd3a380eaf74c2100a",
+      "attribute": "property_type",
+      "part": "value",
+      "source": "Дом",
+      "stored_value": "Дом",
+      "category": "real-estate",
+      "language": "fr",
+      "expected": "Maison",
+      "actual": "Maison",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "66efed2303a3c19d5fa2f771",
+      "attribute": "property_type",
+      "part": "value",
+      "source": "Комната",
+      "stored_value": "Комната",
+      "category": "real-estate",
+      "language": "fr",
+      "expected": "Chambre",
+      "actual": "Chambre",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "f9af149043e0ccacde34e5e8",
+      "attribute": "property_type",
+      "part": "value",
+      "source": "Коммерческая",
+      "stored_value": "Коммерческая",
+      "category": "real-estate",
+      "language": "fr",
+      "expected": "Local commercial",
+      "actual": "Local commercial",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "fdbc6e7f4ffec2f4bbf54713",
+      "attribute": "property_type",
+      "part": "value",
+      "source": "Участок",
+      "stored_value": "Участок",
+      "category": "real-estate",
+      "language": "fr",
+      "expected": "Terrain",
+      "actual": "Terrain",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "4f06f574ade0a11520cf32a3",
+      "attribute": "property_area",
+      "part": "unit",
+      "source": "м²",
+      "stored_value": null,
+      "category": "real-estate",
+      "language": "fr",
+      "expected": "m²",
+      "actual": "m²",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "1aa5b52a5a7cf751c60865ec",
+      "attribute": "property_floor",
+      "part": "label",
+      "source": "Этаж",
+      "stored_value": null,
+      "category": "real-estate",
+      "language": "fr",
+      "expected": "Étage",
+      "actual": "Étage",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "d368c1fda39a07993cc1835d",
+      "attribute": "property_condition",
+      "part": "label",
+      "source": "Состояние",
+      "stored_value": null,
+      "category": "real-estate",
+      "language": "fr",
+      "expected": "État du bien",
+      "actual": "État du bien",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "36d117a7eeb272566308b11f",
+      "attribute": "property_condition",
+      "part": "value",
+      "source": "С ремонтом",
+      "stored_value": "С ремонтом",
+      "category": "real-estate",
+      "language": "fr",
+      "expected": "Rénové",
+      "actual": "Rénové",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "654e68530bb2ca95468efeab",
+      "attribute": "property_condition",
+      "part": "value",
+      "source": "Без ремонта",
+      "stored_value": "Без ремонта",
+      "category": "real-estate",
+      "language": "fr",
+      "expected": "Non rénové",
+      "actual": "Non rénové",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "cb5695df3081461cb99d155e",
+      "attribute": "property_condition",
+      "part": "value",
+      "source": "Требует ремонта",
+      "stored_value": "Требует ремонта",
+      "category": "real-estate",
+      "language": "fr",
+      "expected": "À rénover",
+      "actual": "À rénover",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "795e191975e46882a3c3610c",
+      "attribute": "condition",
+      "part": "value",
+      "source": "Новое",
+      "stored_value": "new",
+      "category": "vehicles",
+      "language": "es",
+      "expected": "Nuevo",
+      "actual": "Nuevo",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "cf0c596ddb2576a81d2bca7d",
+      "attribute": "condition",
+      "part": "hint",
+      "source": "Товар не использовался.",
+      "stored_value": "new",
+      "category": "vehicles",
+      "language": "es",
+      "expected": "El artículo nunca se ha usado.",
+      "actual": "El artículo nunca se ha usado.",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "b295bf005d0e4e4052c88e71",
+      "attribute": "condition",
+      "part": "value",
+      "source": "Как новое",
+      "stored_value": "like_new",
+      "category": "electronics",
+      "language": "es",
+      "expected": "Como nuevo",
+      "actual": "Como nuevo",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "3beb578bdfa21e4c4cfccdda",
+      "attribute": "condition",
+      "part": "hint",
+      "source": "Почти без следов использования.",
+      "stored_value": "like_new",
+      "category": "electronics",
+      "language": "es",
+      "expected": "Casi sin señales de uso.",
+      "actual": "Casi sin señales de uso.",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "151c57f829a7d48d0ab42a58",
+      "attribute": "condition",
+      "part": "value",
+      "source": "Хорошее",
+      "stored_value": "good",
+      "category": "vehicles",
+      "language": "es",
+      "expected": "Buen estado",
+      "actual": "Buen estado",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "1c7f403158bdddc3ea7d2c7b",
+      "attribute": "condition",
+      "part": "hint",
+      "source": "Исправен, есть небольшие следы использования.",
+      "stored_value": "good",
+      "category": "vehicles",
+      "language": "es",
+      "expected": "Funciona correctamente y tiene leves señales de uso.",
+      "actual": "Funciona correctamente y tiene leves señales de uso.",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "c35f1fc84a4a990243c80e60",
+      "attribute": "condition",
+      "part": "value",
+      "source": "Удовлетворительное",
+      "stored_value": "fair",
+      "category": "electronics",
+      "language": "es",
+      "expected": "Estado aceptable",
+      "actual": "Estado aceptable",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "31c51e615225ef54bd9b9c63",
+      "attribute": "condition",
+      "part": "hint",
+      "source": "Работает, но есть заметный износ или дефекты.",
+      "stored_value": "fair",
+      "category": "electronics",
+      "language": "es",
+      "expected": "Funciona, pero tiene desgaste visible o defectos.",
+      "actual": "Funciona, pero tiene desgaste visible o defectos.",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "3068984727cea36e775b797d",
+      "attribute": "condition",
+      "part": "value",
+      "source": "На запчасти / неисправное",
+      "stored_value": "parts",
+      "category": "electronics",
+      "language": "es",
+      "expected": "Averiado / para piezas",
+      "actual": "Averiado / para piezas",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "b62bbc943a8a429ba57a90f7",
+      "attribute": "condition",
+      "part": "hint",
+      "source": "Товар не работает или продаётся на детали.",
+      "stored_value": "parts",
+      "category": "electronics",
+      "language": "es",
+      "expected": "El artículo no funciona o se vende para piezas.",
+      "actual": "El artículo no funciona o se vende para piezas.",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "ac3e1b15cce1f0686820e185",
+      "attribute": "condition",
+      "part": "value",
+      "source": "Требует ремонта",
+      "stored_value": "repair",
+      "category": "vehicles",
+      "language": "es",
+      "expected": "Necesita reparación",
+      "actual": "Necesita reparación",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "a92f88e04d9336cf9380bea5",
+      "attribute": "condition",
+      "part": "hint",
+      "source": "Укажите, какой ремонт необходим.",
+      "stored_value": "repair",
+      "category": "vehicles",
+      "language": "es",
+      "expected": "Describe qué reparación necesita.",
+      "actual": "Describe qué reparación necesita.",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "06e9e053ab6fb4dfcbfcf566",
+      "attribute": "car_mileage",
+      "part": "unit",
+      "source": "км",
+      "stored_value": null,
+      "category": "vehicles",
+      "language": "es",
+      "expected": "km",
+      "actual": "km",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "2a09f7a3c89eb50d29e7560e",
+      "attribute": "car_fuel",
+      "part": "value",
+      "source": "Газ",
+      "stored_value": "Газ",
+      "category": "vehicles",
+      "language": "es",
+      "expected": "Gas",
+      "actual": "Gas",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "ecb2b2ee2aadcbec3fab1b4b",
+      "attribute": "car_fuel",
+      "part": "value",
+      "source": "Гибрид",
+      "stored_value": "Гибрид",
+      "category": "vehicles",
+      "language": "es",
+      "expected": "Híbrido",
+      "actual": "Híbrido",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "d7d14b0f2366ec0eefeab8a0",
+      "attribute": "car_fuel",
+      "part": "value",
+      "source": "Электро",
+      "stored_value": "Электро",
+      "category": "vehicles",
+      "language": "es",
+      "expected": "Eléctrico",
+      "actual": "Eléctrico",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "a33002220354fa2249bf48f9",
+      "attribute": "car_gearbox",
+      "part": "label",
+      "source": "Коробка передач",
+      "stored_value": null,
+      "category": "vehicles",
+      "language": "es",
+      "expected": "Cambio",
+      "actual": "Cambio",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "36895408b2118a8e23300c43",
+      "attribute": "car_gearbox",
+      "part": "value",
+      "source": "Механическая",
+      "stored_value": "Механическая",
+      "category": "vehicles",
+      "language": "es",
+      "expected": "Manual",
+      "actual": "Manual",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "c3910266778d200eb176d97e",
+      "attribute": "car_gearbox",
+      "part": "value",
+      "source": "Автоматическая",
+      "stored_value": "Автоматическая",
+      "category": "vehicles",
+      "language": "es",
+      "expected": "Automático",
+      "actual": "Automático",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "1d5f11591c14c942325ae1f8",
+      "attribute": "car_gearbox",
+      "part": "value",
+      "source": "Робот",
+      "stored_value": "Робот",
+      "category": "vehicles",
+      "language": "es",
+      "expected": "Robotizado",
+      "actual": "Robotizado",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "ce9cc26b88aa5e5d42c08d45",
+      "attribute": "car_gearbox",
+      "part": "value",
+      "source": "Вариатор",
+      "stored_value": "Вариатор",
+      "category": "vehicles",
+      "language": "es",
+      "expected": "Variador continuo",
+      "actual": "Variador continuo",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "0a9e0b720ed656fa0749ff6b",
+      "attribute": "device_storage",
+      "part": "unit",
+      "source": "ГБ",
+      "stored_value": null,
+      "category": "electronics",
+      "language": "es",
+      "expected": "GB",
+      "actual": "GB",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "b9dcc8ed2d5b4334ff94299c",
+      "attribute": "device_color",
+      "part": "label",
+      "source": "Цвет",
+      "stored_value": null,
+      "category": "electronics",
+      "language": "es",
+      "expected": "Color",
+      "actual": "Color",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "25f64e0a8a5e279b7a8bdc3f",
+      "attribute": "device_warranty",
+      "part": "label",
+      "source": "Гарантия",
+      "stored_value": null,
+      "category": "electronics",
+      "language": "es",
+      "expected": "Garantía",
+      "actual": "Garantía",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "68d7f8d3c007982fc7067810",
+      "attribute": "device_warranty",
+      "part": "value",
+      "source": "Есть",
+      "stored_value": "Есть",
+      "category": "electronics",
+      "language": "es",
+      "expected": "Sí",
+      "actual": "Sí",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "0778bd4aa9bdca12f2934647",
+      "attribute": "property_type",
+      "part": "label",
+      "source": "Тип недвижимости",
+      "stored_value": null,
+      "category": "real-estate",
+      "language": "es",
+      "expected": "Tipo de inmueble",
+      "actual": "Tipo de inmueble",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "813620b5b89759e78ae63b29",
+      "attribute": "property_type",
+      "part": "value",
+      "source": "Квартира",
+      "stored_value": "Квартира",
+      "category": "real-estate",
+      "language": "es",
+      "expected": "Piso",
+      "actual": "Piso",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "e572c3fd3a380eaf74c2100a",
+      "attribute": "property_type",
+      "part": "value",
+      "source": "Дом",
+      "stored_value": "Дом",
+      "category": "real-estate",
+      "language": "es",
+      "expected": "Casa",
+      "actual": "Casa",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "66efed2303a3c19d5fa2f771",
+      "attribute": "property_type",
+      "part": "value",
+      "source": "Комната",
+      "stored_value": "Комната",
+      "category": "real-estate",
+      "language": "es",
+      "expected": "Habitación",
+      "actual": "Habitación",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "f9af149043e0ccacde34e5e8",
+      "attribute": "property_type",
+      "part": "value",
+      "source": "Коммерческая",
+      "stored_value": "Коммерческая",
+      "category": "real-estate",
+      "language": "es",
+      "expected": "Local comercial",
+      "actual": "Local comercial",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "fdbc6e7f4ffec2f4bbf54713",
+      "attribute": "property_type",
+      "part": "value",
+      "source": "Участок",
+      "stored_value": "Участок",
+      "category": "real-estate",
+      "language": "es",
+      "expected": "Terreno",
+      "actual": "Terreno",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "4f06f574ade0a11520cf32a3",
+      "attribute": "property_area",
+      "part": "unit",
+      "source": "м²",
+      "stored_value": null,
+      "category": "real-estate",
+      "language": "es",
+      "expected": "m²",
+      "actual": "m²",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "1aa5b52a5a7cf751c60865ec",
+      "attribute": "property_floor",
+      "part": "label",
+      "source": "Этаж",
+      "stored_value": null,
+      "category": "real-estate",
+      "language": "es",
+      "expected": "Planta",
+      "actual": "Planta",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "d368c1fda39a07993cc1835d",
+      "attribute": "property_condition",
+      "part": "label",
+      "source": "Состояние",
+      "stored_value": null,
+      "category": "real-estate",
+      "language": "es",
+      "expected": "Estado del inmueble",
+      "actual": "Estado del inmueble",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "36d117a7eeb272566308b11f",
+      "attribute": "property_condition",
+      "part": "value",
+      "source": "С ремонтом",
+      "stored_value": "С ремонтом",
+      "category": "real-estate",
+      "language": "es",
+      "expected": "Reformado",
+      "actual": "Reformado",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "654e68530bb2ca95468efeab",
+      "attribute": "property_condition",
+      "part": "value",
+      "source": "Без ремонта",
+      "stored_value": "Без ремонта",
+      "category": "real-estate",
+      "language": "es",
+      "expected": "Sin reformar",
+      "actual": "Sin reformar",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "cb5695df3081461cb99d155e",
+      "attribute": "property_condition",
+      "part": "value",
+      "source": "Требует ремонта",
+      "stored_value": "Требует ремонта",
+      "category": "real-estate",
+      "language": "es",
+      "expected": "Para reformar",
+      "actual": "Para reformar",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "795e191975e46882a3c3610c",
+      "attribute": "condition",
+      "part": "value",
+      "source": "Новое",
+      "stored_value": "new",
+      "category": "vehicles",
+      "language": "it",
+      "expected": "Nuovo",
+      "actual": "Nuovo",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "cf0c596ddb2576a81d2bca7d",
+      "attribute": "condition",
+      "part": "hint",
+      "source": "Товар не использовался.",
+      "stored_value": "new",
+      "category": "vehicles",
+      "language": "it",
+      "expected": "L’articolo non è mai stato usato.",
+      "actual": "L’articolo non è mai stato usato.",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "b295bf005d0e4e4052c88e71",
+      "attribute": "condition",
+      "part": "value",
+      "source": "Как новое",
+      "stored_value": "like_new",
+      "category": "electronics",
+      "language": "it",
+      "expected": "Come nuovo",
+      "actual": "Come nuovo",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "3beb578bdfa21e4c4cfccdda",
+      "attribute": "condition",
+      "part": "hint",
+      "source": "Почти без следов использования.",
+      "stored_value": "like_new",
+      "category": "electronics",
+      "language": "it",
+      "expected": "Quasi nessun segno d’uso.",
+      "actual": "Quasi nessun segno d’uso.",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "151c57f829a7d48d0ab42a58",
+      "attribute": "condition",
+      "part": "value",
+      "source": "Хорошее",
+      "stored_value": "good",
+      "category": "vehicles",
+      "language": "it",
+      "expected": "Buone condizioni",
+      "actual": "Buone condizioni",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "1c7f403158bdddc3ea7d2c7b",
+      "attribute": "condition",
+      "part": "hint",
+      "source": "Исправен, есть небольшие следы использования.",
+      "stored_value": "good",
+      "category": "vehicles",
+      "language": "it",
+      "expected": "Funziona correttamente con lievi segni d’uso.",
+      "actual": "Funziona correttamente con lievi segni d’uso.",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "c35f1fc84a4a990243c80e60",
+      "attribute": "condition",
+      "part": "value",
+      "source": "Удовлетворительное",
+      "stored_value": "fair",
+      "category": "electronics",
+      "language": "it",
+      "expected": "Condizioni discrete",
+      "actual": "Condizioni discrete",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "31c51e615225ef54bd9b9c63",
+      "attribute": "condition",
+      "part": "hint",
+      "source": "Работает, но есть заметный износ или дефекты.",
+      "stored_value": "fair",
+      "category": "electronics",
+      "language": "it",
+      "expected": "Funziona, ma presenta segni evidenti di usura o difetti.",
+      "actual": "Funziona, ma presenta segni evidenti di usura o difetti.",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "3068984727cea36e775b797d",
+      "attribute": "condition",
+      "part": "value",
+      "source": "На запчасти / неисправное",
+      "stored_value": "parts",
+      "category": "electronics",
+      "language": "it",
+      "expected": "Guasto / per ricambi",
+      "actual": "Guasto / per ricambi",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "b62bbc943a8a429ba57a90f7",
+      "attribute": "condition",
+      "part": "hint",
+      "source": "Товар не работает или продаётся на детали.",
+      "stored_value": "parts",
+      "category": "electronics",
+      "language": "it",
+      "expected": "L’articolo non funziona o viene venduto per ricambi.",
+      "actual": "L’articolo non funziona o viene venduto per ricambi.",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "ac3e1b15cce1f0686820e185",
+      "attribute": "condition",
+      "part": "value",
+      "source": "Требует ремонта",
+      "stored_value": "repair",
+      "category": "vehicles",
+      "language": "it",
+      "expected": "Da riparare",
+      "actual": "Da riparare",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "a92f88e04d9336cf9380bea5",
+      "attribute": "condition",
+      "part": "hint",
+      "source": "Укажите, какой ремонт необходим.",
+      "stored_value": "repair",
+      "category": "vehicles",
+      "language": "it",
+      "expected": "Descrivi la riparazione necessaria.",
+      "actual": "Descrivi la riparazione necessaria.",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "06e9e053ab6fb4dfcbfcf566",
+      "attribute": "car_mileage",
+      "part": "unit",
+      "source": "км",
+      "stored_value": null,
+      "category": "vehicles",
+      "language": "it",
+      "expected": "km",
+      "actual": "km",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "2a09f7a3c89eb50d29e7560e",
+      "attribute": "car_fuel",
+      "part": "value",
+      "source": "Газ",
+      "stored_value": "Газ",
+      "category": "vehicles",
+      "language": "it",
+      "expected": "Gas",
+      "actual": "Gas",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "ecb2b2ee2aadcbec3fab1b4b",
+      "attribute": "car_fuel",
+      "part": "value",
+      "source": "Гибрид",
+      "stored_value": "Гибрид",
+      "category": "vehicles",
+      "language": "it",
+      "expected": "Ibrido",
+      "actual": "Ibrido",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "d7d14b0f2366ec0eefeab8a0",
+      "attribute": "car_fuel",
+      "part": "value",
+      "source": "Электро",
+      "stored_value": "Электро",
+      "category": "vehicles",
+      "language": "it",
+      "expected": "Elettrico",
+      "actual": "Elettrico",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "a33002220354fa2249bf48f9",
+      "attribute": "car_gearbox",
+      "part": "label",
+      "source": "Коробка передач",
+      "stored_value": null,
+      "category": "vehicles",
+      "language": "it",
+      "expected": "Cambio",
+      "actual": "Cambio",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "36895408b2118a8e23300c43",
+      "attribute": "car_gearbox",
+      "part": "value",
+      "source": "Механическая",
+      "stored_value": "Механическая",
+      "category": "vehicles",
+      "language": "it",
+      "expected": "Manuale",
+      "actual": "Manuale",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "c3910266778d200eb176d97e",
+      "attribute": "car_gearbox",
+      "part": "value",
+      "source": "Автоматическая",
+      "stored_value": "Автоматическая",
+      "category": "vehicles",
+      "language": "it",
+      "expected": "Automatico",
+      "actual": "Automatico",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "1d5f11591c14c942325ae1f8",
+      "attribute": "car_gearbox",
+      "part": "value",
+      "source": "Робот",
+      "stored_value": "Робот",
+      "category": "vehicles",
+      "language": "it",
+      "expected": "Robotizzato",
+      "actual": "Robotizzato",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "ce9cc26b88aa5e5d42c08d45",
+      "attribute": "car_gearbox",
+      "part": "value",
+      "source": "Вариатор",
+      "stored_value": "Вариатор",
+      "category": "vehicles",
+      "language": "it",
+      "expected": "A variazione continua",
+      "actual": "A variazione continua",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "0a9e0b720ed656fa0749ff6b",
+      "attribute": "device_storage",
+      "part": "unit",
+      "source": "ГБ",
+      "stored_value": null,
+      "category": "electronics",
+      "language": "it",
+      "expected": "GB",
+      "actual": "GB",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "b9dcc8ed2d5b4334ff94299c",
+      "attribute": "device_color",
+      "part": "label",
+      "source": "Цвет",
+      "stored_value": null,
+      "category": "electronics",
+      "language": "it",
+      "expected": "Colore",
+      "actual": "Colore",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "25f64e0a8a5e279b7a8bdc3f",
+      "attribute": "device_warranty",
+      "part": "label",
+      "source": "Гарантия",
+      "stored_value": null,
+      "category": "electronics",
+      "language": "it",
+      "expected": "Garanzia",
+      "actual": "Garanzia",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "68d7f8d3c007982fc7067810",
+      "attribute": "device_warranty",
+      "part": "value",
+      "source": "Есть",
+      "stored_value": "Есть",
+      "category": "electronics",
+      "language": "it",
+      "expected": "Sì",
+      "actual": "Sì",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "0778bd4aa9bdca12f2934647",
+      "attribute": "property_type",
+      "part": "label",
+      "source": "Тип недвижимости",
+      "stored_value": null,
+      "category": "real-estate",
+      "language": "it",
+      "expected": "Tipo di immobile",
+      "actual": "Tipo di immobile",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "813620b5b89759e78ae63b29",
+      "attribute": "property_type",
+      "part": "value",
+      "source": "Квартира",
+      "stored_value": "Квартира",
+      "category": "real-estate",
+      "language": "it",
+      "expected": "Appartamento",
+      "actual": "Appartamento",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "e572c3fd3a380eaf74c2100a",
+      "attribute": "property_type",
+      "part": "value",
+      "source": "Дом",
+      "stored_value": "Дом",
+      "category": "real-estate",
+      "language": "it",
+      "expected": "Casa",
+      "actual": "Casa",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "66efed2303a3c19d5fa2f771",
+      "attribute": "property_type",
+      "part": "value",
+      "source": "Комната",
+      "stored_value": "Комната",
+      "category": "real-estate",
+      "language": "it",
+      "expected": "Stanza",
+      "actual": "Stanza",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "f9af149043e0ccacde34e5e8",
+      "attribute": "property_type",
+      "part": "value",
+      "source": "Коммерческая",
+      "stored_value": "Коммерческая",
+      "category": "real-estate",
+      "language": "it",
+      "expected": "Immobile commerciale",
+      "actual": "Immobile commerciale",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "fdbc6e7f4ffec2f4bbf54713",
+      "attribute": "property_type",
+      "part": "value",
+      "source": "Участок",
+      "stored_value": "Участок",
+      "category": "real-estate",
+      "language": "it",
+      "expected": "Terreno",
+      "actual": "Terreno",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "4f06f574ade0a11520cf32a3",
+      "attribute": "property_area",
+      "part": "unit",
+      "source": "м²",
+      "stored_value": null,
+      "category": "real-estate",
+      "language": "it",
+      "expected": "m²",
+      "actual": "m²",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "1aa5b52a5a7cf751c60865ec",
+      "attribute": "property_floor",
+      "part": "label",
+      "source": "Этаж",
+      "stored_value": null,
+      "category": "real-estate",
+      "language": "it",
+      "expected": "Piano",
+      "actual": "Piano",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "d368c1fda39a07993cc1835d",
+      "attribute": "property_condition",
+      "part": "label",
+      "source": "Состояние",
+      "stored_value": null,
+      "category": "real-estate",
+      "language": "it",
+      "expected": "Condizioni dell’immobile",
+      "actual": "Condizioni dell’immobile",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "36d117a7eeb272566308b11f",
+      "attribute": "property_condition",
+      "part": "value",
+      "source": "С ремонтом",
+      "stored_value": "С ремонтом",
+      "category": "real-estate",
+      "language": "it",
+      "expected": "Ristrutturato",
+      "actual": "Ristrutturato",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "654e68530bb2ca95468efeab",
+      "attribute": "property_condition",
+      "part": "value",
+      "source": "Без ремонта",
+      "stored_value": "Без ремонта",
+      "category": "real-estate",
+      "language": "it",
+      "expected": "Non ristrutturato",
+      "actual": "Non ristrutturato",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "cb5695df3081461cb99d155e",
+      "attribute": "property_condition",
+      "part": "value",
+      "source": "Требует ремонта",
+      "stored_value": "Требует ремонта",
+      "category": "real-estate",
+      "language": "it",
+      "expected": "Da ristrutturare",
+      "actual": "Da ristrutturare",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "795e191975e46882a3c3610c",
+      "attribute": "condition",
+      "part": "value",
+      "source": "Новое",
+      "stored_value": "new",
+      "category": "vehicles",
+      "language": "ru",
+      "expected": "Новое",
+      "actual": "Новое",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "cf0c596ddb2576a81d2bca7d",
+      "attribute": "condition",
+      "part": "hint",
+      "source": "Товар не использовался.",
+      "stored_value": "new",
+      "category": "vehicles",
+      "language": "ru",
+      "expected": "Товар не использовался.",
+      "actual": "Товар не использовался.",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "b295bf005d0e4e4052c88e71",
+      "attribute": "condition",
+      "part": "value",
+      "source": "Как новое",
+      "stored_value": "like_new",
+      "category": "electronics",
+      "language": "ru",
+      "expected": "Как новое",
+      "actual": "Как новое",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "3beb578bdfa21e4c4cfccdda",
+      "attribute": "condition",
+      "part": "hint",
+      "source": "Почти без следов использования.",
+      "stored_value": "like_new",
+      "category": "electronics",
+      "language": "ru",
+      "expected": "Почти без следов использования.",
+      "actual": "Почти без следов использования.",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "151c57f829a7d48d0ab42a58",
+      "attribute": "condition",
+      "part": "value",
+      "source": "Хорошее",
+      "stored_value": "good",
+      "category": "vehicles",
+      "language": "ru",
+      "expected": "Хорошее",
+      "actual": "Хорошее",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "1c7f403158bdddc3ea7d2c7b",
+      "attribute": "condition",
+      "part": "hint",
+      "source": "Исправен, есть небольшие следы использования.",
+      "stored_value": "good",
+      "category": "vehicles",
+      "language": "ru",
+      "expected": "Исправен, есть небольшие следы использования.",
+      "actual": "Исправен, есть небольшие следы использования.",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "c35f1fc84a4a990243c80e60",
+      "attribute": "condition",
+      "part": "value",
+      "source": "Удовлетворительное",
+      "stored_value": "fair",
+      "category": "electronics",
+      "language": "ru",
+      "expected": "Удовлетворительное",
+      "actual": "Удовлетворительное",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "31c51e615225ef54bd9b9c63",
+      "attribute": "condition",
+      "part": "hint",
+      "source": "Работает, но есть заметный износ или дефекты.",
+      "stored_value": "fair",
+      "category": "electronics",
+      "language": "ru",
+      "expected": "Работает, но есть заметный износ или дефекты.",
+      "actual": "Работает, но есть заметный износ или дефекты.",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "3068984727cea36e775b797d",
+      "attribute": "condition",
+      "part": "value",
+      "source": "На запчасти / неисправное",
+      "stored_value": "parts",
+      "category": "electronics",
+      "language": "ru",
+      "expected": "На запчасти / неисправное",
+      "actual": "На запчасти / неисправное",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "b62bbc943a8a429ba57a90f7",
+      "attribute": "condition",
+      "part": "hint",
+      "source": "Товар не работает или продаётся на детали.",
+      "stored_value": "parts",
+      "category": "electronics",
+      "language": "ru",
+      "expected": "Товар не работает или продаётся на детали.",
+      "actual": "Товар не работает или продаётся на детали.",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "ac3e1b15cce1f0686820e185",
+      "attribute": "condition",
+      "part": "value",
+      "source": "Требует ремонта",
+      "stored_value": "repair",
+      "category": "vehicles",
+      "language": "ru",
+      "expected": "Требует ремонта",
+      "actual": "Требует ремонта",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "a92f88e04d9336cf9380bea5",
+      "attribute": "condition",
+      "part": "hint",
+      "source": "Укажите, какой ремонт необходим.",
+      "stored_value": "repair",
+      "category": "vehicles",
+      "language": "ru",
+      "expected": "Укажите, какой ремонт необходим.",
+      "actual": "Укажите, какой ремонт необходим.",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "06e9e053ab6fb4dfcbfcf566",
+      "attribute": "car_mileage",
+      "part": "unit",
+      "source": "км",
+      "stored_value": null,
+      "category": "vehicles",
+      "language": "ru",
+      "expected": "км",
+      "actual": "км",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "2a09f7a3c89eb50d29e7560e",
+      "attribute": "car_fuel",
+      "part": "value",
+      "source": "Газ",
+      "stored_value": "Газ",
+      "category": "vehicles",
+      "language": "ru",
+      "expected": "Газ",
+      "actual": "Газ",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "ecb2b2ee2aadcbec3fab1b4b",
+      "attribute": "car_fuel",
+      "part": "value",
+      "source": "Гибрид",
+      "stored_value": "Гибрид",
+      "category": "vehicles",
+      "language": "ru",
+      "expected": "Гибрид",
+      "actual": "Гибрид",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "d7d14b0f2366ec0eefeab8a0",
+      "attribute": "car_fuel",
+      "part": "value",
+      "source": "Электро",
+      "stored_value": "Электро",
+      "category": "vehicles",
+      "language": "ru",
+      "expected": "Электро",
+      "actual": "Электро",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "a33002220354fa2249bf48f9",
+      "attribute": "car_gearbox",
+      "part": "label",
+      "source": "Коробка передач",
+      "stored_value": null,
+      "category": "vehicles",
+      "language": "ru",
+      "expected": "Коробка передач",
+      "actual": "Коробка передач",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "36895408b2118a8e23300c43",
+      "attribute": "car_gearbox",
+      "part": "value",
+      "source": "Механическая",
+      "stored_value": "Механическая",
+      "category": "vehicles",
+      "language": "ru",
+      "expected": "Механическая",
+      "actual": "Механическая",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "c3910266778d200eb176d97e",
+      "attribute": "car_gearbox",
+      "part": "value",
+      "source": "Автоматическая",
+      "stored_value": "Автоматическая",
+      "category": "vehicles",
+      "language": "ru",
+      "expected": "Автоматическая",
+      "actual": "Автоматическая",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "1d5f11591c14c942325ae1f8",
+      "attribute": "car_gearbox",
+      "part": "value",
+      "source": "Робот",
+      "stored_value": "Робот",
+      "category": "vehicles",
+      "language": "ru",
+      "expected": "Робот",
+      "actual": "Робот",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "ce9cc26b88aa5e5d42c08d45",
+      "attribute": "car_gearbox",
+      "part": "value",
+      "source": "Вариатор",
+      "stored_value": "Вариатор",
+      "category": "vehicles",
+      "language": "ru",
+      "expected": "Вариатор",
+      "actual": "Вариатор",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "0a9e0b720ed656fa0749ff6b",
+      "attribute": "device_storage",
+      "part": "unit",
+      "source": "ГБ",
+      "stored_value": null,
+      "category": "electronics",
+      "language": "ru",
+      "expected": "ГБ",
+      "actual": "ГБ",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "b9dcc8ed2d5b4334ff94299c",
+      "attribute": "device_color",
+      "part": "label",
+      "source": "Цвет",
+      "stored_value": null,
+      "category": "electronics",
+      "language": "ru",
+      "expected": "Цвет",
+      "actual": "Цвет",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "25f64e0a8a5e279b7a8bdc3f",
+      "attribute": "device_warranty",
+      "part": "label",
+      "source": "Гарантия",
+      "stored_value": null,
+      "category": "electronics",
+      "language": "ru",
+      "expected": "Гарантия",
+      "actual": "Гарантия",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "68d7f8d3c007982fc7067810",
+      "attribute": "device_warranty",
+      "part": "value",
+      "source": "Есть",
+      "stored_value": "Есть",
+      "category": "electronics",
+      "language": "ru",
+      "expected": "Есть",
+      "actual": "Есть",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "0778bd4aa9bdca12f2934647",
+      "attribute": "property_type",
+      "part": "label",
+      "source": "Тип недвижимости",
+      "stored_value": null,
+      "category": "real-estate",
+      "language": "ru",
+      "expected": "Тип недвижимости",
+      "actual": "Тип недвижимости",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "813620b5b89759e78ae63b29",
+      "attribute": "property_type",
+      "part": "value",
+      "source": "Квартира",
+      "stored_value": "Квартира",
+      "category": "real-estate",
+      "language": "ru",
+      "expected": "Квартира",
+      "actual": "Квартира",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "e572c3fd3a380eaf74c2100a",
+      "attribute": "property_type",
+      "part": "value",
+      "source": "Дом",
+      "stored_value": "Дом",
+      "category": "real-estate",
+      "language": "ru",
+      "expected": "Дом",
+      "actual": "Дом",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "66efed2303a3c19d5fa2f771",
+      "attribute": "property_type",
+      "part": "value",
+      "source": "Комната",
+      "stored_value": "Комната",
+      "category": "real-estate",
+      "language": "ru",
+      "expected": "Комната",
+      "actual": "Комната",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "f9af149043e0ccacde34e5e8",
+      "attribute": "property_type",
+      "part": "value",
+      "source": "Коммерческая",
+      "stored_value": "Коммерческая",
+      "category": "real-estate",
+      "language": "ru",
+      "expected": "Коммерческая",
+      "actual": "Коммерческая",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "fdbc6e7f4ffec2f4bbf54713",
+      "attribute": "property_type",
+      "part": "value",
+      "source": "Участок",
+      "stored_value": "Участок",
+      "category": "real-estate",
+      "language": "ru",
+      "expected": "Участок",
+      "actual": "Участок",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "4f06f574ade0a11520cf32a3",
+      "attribute": "property_area",
+      "part": "unit",
+      "source": "м²",
+      "stored_value": null,
+      "category": "real-estate",
+      "language": "ru",
+      "expected": "м²",
+      "actual": "м²",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "1aa5b52a5a7cf751c60865ec",
+      "attribute": "property_floor",
+      "part": "label",
+      "source": "Этаж",
+      "stored_value": null,
+      "category": "real-estate",
+      "language": "ru",
+      "expected": "Этаж",
+      "actual": "Этаж",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "d368c1fda39a07993cc1835d",
+      "attribute": "property_condition",
+      "part": "label",
+      "source": "Состояние",
+      "stored_value": null,
+      "category": "real-estate",
+      "language": "ru",
+      "expected": "Состояние",
+      "actual": "Состояние",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "36d117a7eeb272566308b11f",
+      "attribute": "property_condition",
+      "part": "value",
+      "source": "С ремонтом",
+      "stored_value": "С ремонтом",
+      "category": "real-estate",
+      "language": "ru",
+      "expected": "С ремонтом",
+      "actual": "С ремонтом",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "654e68530bb2ca95468efeab",
+      "attribute": "property_condition",
+      "part": "value",
+      "source": "Без ремонта",
+      "stored_value": "Без ремонта",
+      "category": "real-estate",
+      "language": "ru",
+      "expected": "Без ремонта",
+      "actual": "Без ремонта",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "cb5695df3081461cb99d155e",
+      "attribute": "property_condition",
+      "part": "value",
+      "source": "Требует ремонта",
+      "stored_value": "Требует ремонта",
+      "category": "real-estate",
+      "language": "ru",
+      "expected": "Требует ремонта",
+      "actual": "Требует ремонта",
+      "paths": {
+        "create_edit": "PASS",
+        "listing_comparison": "PASS",
+        "search_and_saved_filters": "PASS"
+      },
+      "status": "PASS"
+    }
+  ]
+}

@@ -7,19 +7,19 @@ function positive(value) {
     return typeof value === 'string' && /^[1-9]\d{0,9}$/.test(value) && Number(value) <= 4294967295 ? Number(value) : null;
 }
 
-function fields(req, max) {
+function fields(req, res, max) {
     const { request_key: key, body } = req.body || {};
     if (typeof key === 'string' && /^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/i.test(key) &&
         typeof body === 'string' && body.trim() && body.trim().length <= max) {
         return { key: key.toLowerCase(), body: body.trim() };
     }
-    throw Object.assign(new Error('Введите сообщение до ' + max + ' символов и повторите действие.'), { status: 400 });
+    throw Object.assign(new Error(res.locals.tr('disputeBodyLimit', { max })), { status: 400 });
 }
 
 async function open(req, res, images) {
     const reason = req.body?.reason;
     if (typeof reason !== 'string' || !Object.hasOwn(reasons, reason)) return res.status(400).send((res.locals.tr?.('disputeReasonRequired') ?? 'Выберите причину спора.'));
-    const { key, body } = fields(req, 2000);
+    const { key, body } = fields(req, res, 2000);
     const id = await model.open(req.dealId, Number(req.session.user.id), key, reason, body, images);
     flash(req, 'success', 'Спор открыт');
     const redirect = '/disputes/' + id;
@@ -36,6 +36,7 @@ async function show(req, res) {
     const active = model.openStatuses.includes(dispute.status);
     const history = await model.history(id, positive(req.query.page));
     res.render('pages/dispute-show', {
+        ...(dispute.role==='admin'?{adminCounts:await require('../models/admin.model').counters()}:{}),
         dispute, ...history, reasons, statuses, actions,
         replyKey: active && participant ? randomUUID() : null,
         decisionKey: active && dispute.role === 'admin' ? randomUUID() : null
@@ -53,7 +54,7 @@ async function image(req, res) {
 async function reply(req, res) {
     const id = positive(req.params.id);
     if (!id) return res.status(404).send((res.locals.tr?.('disputeNotFound') ?? 'Спор не найден.'));
-    const { key, body } = fields(req, 2000);
+    const { key, body } = fields(req, res, 2000);
     await model.reply(id, Number(req.session.user.id), key, body);
     flash(req, 'success', 'Сообщение добавлено к спору');
     res.redirect(303, '/disputes/' + id);
@@ -76,7 +77,7 @@ async function decide(req, res) {
     const { action, version } = req.body || {};
     const revision = positive(version);
     if (!['request_info', 'resolve', 'reject'].includes(action) || !revision) return res.status(400).send((res.locals.tr?.('refreshDispute') ?? 'Обновите страницу спора.'));
-    const { key, body } = fields(req, 500);
+    const { key, body } = fields(req, res, 500);
     await model.decide(id, Number(req.session.user.id), key, revision, action, body);
     flash(req, 'success', 'Действие по спору сохранено');
     res.redirect(303, '/disputes/' + id);

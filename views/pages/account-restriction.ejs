@@ -1,0 +1,30 @@
+﻿<!doctype html>
+<html lang="<%= contentLocale.language %>">
+<head><%- include('../partials/head', { pageTitle: tr('adminUserBlocked') }) %></head>
+<body>
+<%- include('../partials/header') %>
+<main class="container py-4">
+    <section class="alert alert-danger" aria-labelledby="accountRestrictionTitle">
+        <h1 class="h4" id="accountRestrictionTitle"><span aria-hidden="true">⚠</span> <%= tr('accountBlockCreatedNotice') %></h1>
+        <% const info = accountRestriction;
+           const format = value => value ? new Intl.DateTimeFormat(contentLocale.language, {dateStyle:'medium', timeStyle:'short', timeZone:'UTC'}).format(value) : '—'; %>
+        <dl class="mb-3">
+            <dt><%= tr('reason') %></dt><dd><%= tr(accountRestrictionReasons[info.account_block_code] || 'disputeOther') %></dd>
+            <% if (info.block_reason) { %><dt><%= tr('accountBlockPublic') %></dt><dd class="text-break"><%= info.block_reason %></dd><% } %>
+            <dt><%= tr('accountBlockedAt') %></dt><dd><%= format(info.account_blocked_at) %></dd>
+            <% const days = info.account_block_until && info.account_blocked_at ? Math.round((info.account_block_until - info.account_blocked_at) / 86400000) : null; %>
+            <dt><%= tr('accountBlockDuration') %></dt><dd><%= days === 1 ? tr('accountBlockOneDay') : days ? tr('accountBlockDays', {count: days}) : tr('accountBlockPermanent') %></dd>
+            <dt><%= tr('accountBlockedUntil') %></dt><dd><%= info.account_block_until ? format(info.account_block_until) : tr('accountBlockPermanent') %></dd>
+            <dt><%= tr('accountHiddenListings') %></dt><dd><%= info.account_blocked_at ? info.account_block_hidden : '—' %></dd>
+        </dl>
+        <p><%= tr('accountBlockedActions') %></p>
+        <a class="btn btn-danger" href="/support/new"><%= tr('supportAppealAction') %></a>
+        <a class="btn btn-outline-danger" href="/notifications"><%= tr('notifications') %></a>
+        <a class="btn btn-outline-secondary" href="/my-purchases"><%= tr('accountDeals') %></a>
+        <form class="d-inline-block" action="/logout" method="post">
+            <input type="hidden" name="_csrf" value="<%= favoritesCsrfToken %>">
+            <button class="btn btn-outline-secondary" type="submit"><%= tr('logout') %></button>
+        </form>
+    </section>
+</main>
+</body></html>

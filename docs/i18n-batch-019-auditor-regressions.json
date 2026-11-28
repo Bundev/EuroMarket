@@ -1,0 +1,43 @@
+{
+  "status": "PASS",
+  "command": "node tests/i18n-audit.regression.js",
+  "previous": 37,
+  "new": [
+    {
+      "name": "commonJsRender",
+      "status": "PASS",
+      "strict_exit": 1
+    },
+    {
+      "name": "esmJson",
+      "status": "PASS",
+      "strict_exit": 1
+    },
+    {
+      "name": "commonJsParameter",
+      "status": "PASS",
+      "strict_exit": 1
+    },
+    {
+      "name": "unknownTemplate",
+      "status": "PASS",
+      "strict_exit": 1
+    },
+    {
+      "name": "includedTemplate",
+      "status": "PASS",
+      "strict_exit": 1
+    },
+    {
+      "name": "templateChanged",
+      "status": "PASS",
+      "strict_exit": 1
+    },
+    {
+      "name": "multipleConsumers",
+      "status": "PASS",
+      "strict_exit": 1
+    }
+  ],
+  "attribute_catalog_negative": 3
+}

@@ -1,38 +1,55 @@
-<!DOCTYPE html>
-<html lang="<%= typeof contentLocale === 'undefined' ? 'ru' : contentLocale.language %>">
-<head><%- include('../partials/head', { pageTitle: typeof tr === 'function' ? tr('conversationHeading') : 'Переписка' }) %></head>
-<body>
-<%- include('../partials/toasts') %>
-<%- include('../partials/header') %>
-<main class="container py-4 chat-page" data-chat-id="<%= chat.id %>">
-    <a href="/messages"><%= typeof tr === 'function' ? tr('allConversations') : 'Все диалоги' %></a>
-    <h1 class="h4 mt-3"><%= chat.other_name %></h1>
-    <% if (chat.listing_status === 'active') { %>
-        <a href="/listings/<%= chat.listing_id %>"><%= chat.listing_title %></a>
-    <% } else { %>
-        <p class="mb-2"><%= chat.listing_title %></p>
-        <p class="alert alert-info"><%= typeof tr === 'function' ? tr('chatListingUnavailable') : "Объявление удалено или снято с публикации. Переписка сохранена." %></p>
-    <% } %>
-    <div class="chat-panel mt-3">
-        <button type="button" class="btn btn-outline-secondary mb-2" data-chat-older <%- history.hasMore ? '' : 'hidden' %>><%= typeof tr === 'function' ? tr('olderMessages') : 'Предыдущие сообщения' %></button>
-        <div class="chat-history" role="log" aria-label="<%= typeof tr === 'function' ? tr('conversationHeading') : "Переписка" %>" aria-live="polite" aria-relevant="additions">
-            <% history.messages.forEach(message => { %><%- include('../partials/chat-message', { message }) %><% }) %>
+<% const language=contentLocale.language, dayMs=86400000, today=Math.floor(Date.now()/dayMs);
+   const dayFmt=new Intl.DateTimeFormat(language,{timeZone:'UTC',dateStyle:'long'});
+   const relative=new Intl.RelativeTimeFormat(language,{numeric:'auto'}); %>
+<section class="chat-thread" aria-label="<%=tr('conversationHeading')%>">
+    <header class="chat-thread-head">
+        <a class="chat-mobile-back btn btn-sm btn-outline-secondary" href="<%=url(null)%>" aria-label="<%=tr('allConversations')%>" title="<%=tr('allConversations')%>">←</a>
+        <span class="chat-avatar" aria-hidden="true"><%=chat.other_name.trim().split(/\s+/).slice(0,2).map(word=>Array.from(word)[0]||'').join('').toLocaleUpperCase(language)%></span>
+        <h2 class="h6 mb-0"><%=chat.other_name%></h2>
+        <% if(chat.can_send || chat.listing_public){ %><details class="chat-more">
+            <summary class="btn btn-sm btn-outline-secondary" aria-label="<%=tr('actions')%>" title="<%=tr('actions')%>">⋯</summary>
+            <div class="chat-more-menu">
+                <% if(chat.can_send){ %><a href="/users/<%=chat.other_id%>"><%=tr('chatPublicProfile')%></a><% } %>
+                <% if(chat.listing_public){ %><a href="/listings/<%=chat.listing_id%>"><%=tr('openListing')%></a><% } %>
+            </div>
+        </details><% } %>
+    </header>
+    <div class="chat-listing-card">
+        <% if(chat.listing_image){ %><img alt="" src="<%=chat.listing_image%>"><% } %>
+        <div class="chat-listing-info">
+            <% if(chat.listing_public){ %><a href="/listings/<%=chat.listing_id%>"><%=chat.listing_title%></a>
+            <% } else { %><strong><%=chat.listing_title%></strong><span><%=tr('chatListingUnavailable')%></span><% } %>
         </div>
-        <p class="text-muted mt-2" data-chat-empty <%- history.messages.length ? 'hidden' : '' %>><%= typeof tr === 'function' ? tr('startConversation') : 'Начните переписку.' %></p>
-        <button type="button" class="btn btn-outline-primary mt-2" data-chat-new hidden><%= typeof tr === 'function' ? tr('newChatMessages') : "Новые сообщения ↓" %></button>
-        <p class="small text-muted mt-2" data-chat-status role="status"></p>
-        <% if (chat.can_send) { %>
-            <form class="chat-compose mt-3">
-                <label for="messageBody" class="form-label"><%= typeof tr === 'function' ? tr('chatMessage') : 'Сообщение' %></label>
-                <textarea id="messageBody" name="body" class="form-control" rows="3" maxlength="2000" required></textarea>
-                <div class="d-flex justify-content-between align-items-center gap-2 mt-2">
-                    <small class="text-muted"><%= typeof tr === 'function' ? tr('chatInputHelp') : "До 2000 символов. Ctrl+Enter — отправить." %></small>
-                    <button type="submit" class="btn btn-primary"><%= typeof tr === 'function' ? tr('send') : 'Отправить' %></button>
-                </div>
-            </form>
-        <% } else { %><p class="alert alert-warning mt-3"><%= typeof tr === 'function' ? tr('chatParticipantUnavailable') : "Собеседник больше недоступен. История переписки сохранена." %></p><% } %>
+        <% if(chat.listing_public){ %><div class="chat-listing-status"><strong><%=chat.listing_currency?money(chat.listing_price,chat.listing_currency):'—'%></strong><span class="badge text-bg-success"><%=tr('listingActive')%></span></div>
+        <% } else if(chat.listing_status==='sold'){ %><span class="badge text-bg-secondary"><%=tr('sold')%></span><% } %>
     </div>
-</main>
-<script src="/js/chat.js" defer></script>
-</body>
-</html>
+    <div class="chat-timeline">
+        <div class="chat-history" role="log" aria-label="<%=tr('conversationHeading')%>" aria-live="polite" tabindex="0">
+            <button type="button" class="btn btn-sm btn-outline-secondary chat-older" data-chat-older <%=history.hasMore?'':'hidden'%>><%=tr('olderMessages')%></button>
+            <div class="chat-placeholder" data-chat-empty <%=history.messages.length?'hidden':''%>><%=tr('startConversation')%></div>
+            <div class="chat-message-list">
+            <% let previous;
+               for(const message of history.messages){ const instant=new Date(message.createdAt); const stamp=instant.toISOString(); const day=stamp.slice(0,10);
+                   const offset=Math.floor(instant/dayMs)-today;
+                   if(day!==previous){ previous=day; %><div class="chat-day" data-chat-day><%=offset===0||offset===-1?relative.format(offset,'day'):dayFmt.format(instant)%></div><% } %>
+                <%- include('../partials/chat-message',{message,stamp}) %>
+            <% } %>
+            </div>
+        </div>
+        <button type="button" class="btn btn-sm btn-primary chat-jump" data-chat-new hidden><%=tr('newChatMessages')%></button>
+    </div>
+    <div class="chat-composer-area">
+        <p class="chat-feedback" data-chat-status role="status"></p>
+        <p class="chat-feedback chat-send-error" data-chat-send-error role="alert" hidden></p>
+        <p class="chat-feedback" data-chat-restricted <%=chat.can_send?'hidden':''%>><%=tr('chatParticipantUnavailable')%></p>
+        <% if(chat.can_send){ %><form class="chat-compose">
+            <label for="messageBody" class="visually-hidden"><%=tr('chatMessage')%></label>
+            <textarea id="messageBody" name="body" class="form-control" placeholder="<%=tr('chatMessage')%>" rows="1" maxlength="2000" required aria-describedby="chatInputHelp"></textarea>
+            <button type="submit" class="btn btn-primary" aria-label="<%=tr('send')%>" title="<%=tr('send')%>">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m3 4 18 8-18 8 4-8-4-8Zm4 8h14"/></svg>
+                <span class="visually-hidden" data-chat-send-label><%=tr('send')%></span>
+            </button>
+            <small id="chatInputHelp" class="text-muted"><%=tr('chatInputHelp')%></small>
+        </form><% } %>
+    </div>
+</section>

@@ -1,0 +1,9 @@
+{
+  "primary_id": "cf0c596ddb2576a81d2bca7d",
+  "status": "PARTIAL",
+  "formatter": "services/attributePresentation.js",
+  "path": "request locale → attributeText → presentAttributeGroups → search/create/edit render locals → attribute-fields.ejs → escaped HTML",
+  "separation": "option.code and aliases retained for form/filter identity; label and hint prepared for display",
+  "matrix": "i18n-batch-023-attribute-matrix.json",
+  "remaining": "Поток от поля справочника через замыкание форматтера и вложенные коллекции до всех EJS и клиентских потребителей не подтверждён статически."
+}

@@ -3,9 +3,9 @@
 <head><%- include('../partials/head',{pageTitle:(typeof tr === 'function' ? tr('translations') : 'Переводы')}) %></head>
 <body>
 <%- include('../partials/toasts') %>
-<%- include('../partials/header') %>
-<main class="container py-4">
-    <%- include('nav',{section:'translations'}) %>
+<%- include('../partials/header', { adminHeader: true }) %>
+<%- include('layout-start',{section:'translations'}) %>
+
     <h1 class="h3"><%= typeof tr === 'function' ? tr('translations') : 'Переводы' %></h1>
     <%- include('./translation-nav') %>
     <form method="get" class="card card-body mb-3">
@@ -47,4 +47,5 @@
         </form>
     <% } %>
 </main>
+</div>
 </body></html>

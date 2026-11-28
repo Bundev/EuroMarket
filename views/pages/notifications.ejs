@@ -1,29 +1,27 @@
-<!DOCTYPE html>
-<html lang="<%= typeof contentLocale === 'undefined' ? 'ru' : contentLocale.language %>">
-<head><%- include('../partials/head', { pageTitle: (typeof tr === 'function' ? tr('notifications') : 'Уведомления') }) %></head>
+<!doctype html>
+<html lang="<%=contentLocale.language%>">
+<head><%- include('../partials/head',{pageTitle:tr('notifications')}) %></head>
 <body>
-<%- include('../partials/toasts') %>
-<%- include('../partials/header') %>
-<main class="container py-4" data-notifications-page>
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-        <h1 class="h3 mb-0"><%= typeof tr === 'function' ? tr('notifications') : 'Уведомления' %></h1>
-        <button type="button" class="btn btn-outline-primary" data-notification-read-all><%= typeof tr === 'function' ? tr('readAll') : 'Отметить все как прочитанные' %></button>
+<%- include('../partials/toasts') %><%- include('../partials/header') %>
+<main class="container py-4 notification-center" data-notifications-page>
+    <div class="notification-center-head">
+        <div><h1 class="h3 mb-1"><%=tr('notifications')%></h1>
+            <p class="notification-count" data-notification-total data-label="<%=tr('notificationUnreadCount',{count:'{count}'})%>"><%=tr('notificationUnreadCount',{count:unread})%></p></div>
+        <% if(!restricted){ %><button type="button" class="btn btn-outline-primary" data-notification-read-all <%=unread?'':'disabled'%>><%=tr('readAll')%></button><% } %>
     </div>
-    <p data-notification-error role="status"></p>
-    <% if (!items.length) { %><p class="text-muted"><%= typeof tr === 'function' ? tr('noNotifications') : 'Уведомлений пока нет.' %></p><% } %>
-    <div class="list-group">
-        <% items.forEach(item => { %>
-            <article class="list-group-item notification-item <%= item.read_at ? '' : 'notification-unread' %>" data-notification-id="<%= item.id %>">
-                <a href="/notifications/<%= item.id %>/open" data-notification-open="<%= item.id %>"><%= item.text %></a>
-                <div class="small text-muted"><%= new Date(item.created_at).toLocaleString('ru-RU') %></div>
-                <% if (!item.read_at) { %><button type="button" class="btn btn-sm btn-link" data-notification-read="<%= item.id %>"><%= typeof tr === 'function' ? tr('readOne') : 'Отметить прочитанным' %></button><% } %>
-            </article>
-        <% }) %>
-    </div>
-    <nav class="d-flex justify-content-between mt-3" aria-label="<%= typeof tr === 'function' ? tr('notificationPages') : "Страницы уведомлений" %>">
-        <% if (page > 1) { %><a href="/notifications?page=<%= page - 1 %>"><%= typeof tr === 'function' ? tr('back') : 'Назад' %></a><% } %>
-        <% if (page < pages) { %><a href="/notifications?page=<%= page + 1 %>"><%= typeof tr === 'function' ? tr('next') : 'Вперёд' %></a><% } %>
-    </nav>
+    <form class="notification-center-filters" method="get" action="/notifications">
+        <label><%=tr('status')%><select name="state" class="form-select">
+            <% for(const [value,label] of [['','all'],['unread','notificationUnread'],['read','notificationRead']]){ %><option value="<%=value%>" <%=state===value?'selected':''%>><%=tr(label)%></option><% } %>
+        </select></label>
+        <label><%=tr('category')%><select name="kind" class="form-select">
+            <option value=""><%=tr('all')%></option>
+            <% for(const [value,label] of Object.entries(kindLabels)){ %><option value="<%=value%>" <%=kind===value?'selected':''%>><%=tr(label)%></option><% } %>
+        </select></label>
+        <button class="btn btn-primary"><%=tr('apply')%></button>
+    </form>
+    <p class="notification-error" data-notification-error role="status"></p>
+    <div class="notification-center-list" data-notification-state="<%=state%>"><%- include('../partials/notification-list',{groups,restricted,state,kind}) %></div>
+    <%- include('../partials/account-pagination',{page,totalPages:pages,linkTo:p=>'/notifications?'+new URLSearchParams({state,kind,page:p})}) %>
 </main>
 </body>
 </html>

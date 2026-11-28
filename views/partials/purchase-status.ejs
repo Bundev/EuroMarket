@@ -1,0 +1,7 @@
+<%
+const tone = ['requested','accepted'].includes(deal.status)?'progress':deal.status;
+%>
+<div class="purchase-status-group">
+    <span class="purchase-status" data-tone="<%=tone%>"><%=needsDecision?tr('requiresDecision'):uiText(statusLabel)%></span>
+    <% if(activeDispute){ %><span class="purchase-status" data-tone="disputed"><%=tr('disputeOpen')%></span><% } %>
+</div>

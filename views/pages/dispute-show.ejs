@@ -3,8 +3,10 @@
 <head><%- include('../partials/head', { pageTitle: (typeof tr === 'function' ? tr('disputeNumberPrefix') : 'Спор №') + dispute.id }) %></head>
 <body class="bg-light">
 <%- include('../partials/toasts') %>
-<%- include('../partials/header') %>
-<main class="container py-4 dispute-page">
+<% const adminView=dispute.role==='admin'; %>
+<%- include('../partials/header',{adminHeader:adminView}) %>
+<% if(adminView){ %><%- include('../admin/layout-start',{section:'disputes',contentClass:'dispute-page'}) %>
+<% } else { %><main class="container py-4 dispute-page"><% } %>
     <div class="d-flex flex-wrap gap-3 mb-3">
         <a href="/deals/<%= dispute.deal_id %>"><%= typeof tr === 'function' ? tr('backToDealPrefix') : "← К сделке №" %><%= dispute.deal_id %></a>
         <% if (user.role === 'admin') { %><a href="/admin/disputes"><%= typeof tr === 'function' ? tr('backToDisputes') : "К списку споров" %></a><% } %>
@@ -67,5 +69,6 @@
         </section>
     </div>
 </main>
+<% if(adminView){ %></div><% } %>
 </body>
 </html>

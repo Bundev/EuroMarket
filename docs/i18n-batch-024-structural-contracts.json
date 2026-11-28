@@ -1,0 +1,22 @@
+{
+  "status": "PARTIAL",
+  "supported": [
+    "plain object/array literals",
+    "direct named or numeric path",
+    "const aliases",
+    "JSON and DOM output"
+  ],
+  "unresolved": [
+    "writes",
+    "dynamic properties",
+    "spread or assign with unknown origin",
+    "EJS nested render proof",
+    "intermodule ownership and async consumers"
+  ],
+  "cases": [
+    "nestedFieldDom",
+    "nestedFieldJson",
+    "nestedFieldDynamic",
+    "nestedFieldWrite"
+  ]
+}

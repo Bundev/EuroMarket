@@ -1,0 +1,117 @@
+<!doctype html><html lang="<%= contentLocale.language %>">
+<head><%- include('../partials/head',{pageTitle:ticket.subject}) %></head>
+<body>
+<%- include('../partials/header',{adminHeader:staff}) %>
+<% if(staff){ %><%- include('../admin/layout-start',{section:'support',contentClass:'support-admin-thread'}) %>
+<% } else { %><%- include('../partials/account-layout-start',{activeAccountPage:'/support',withSidebar:Boolean(user)}) %>
+    <main class="account-content support-customer-thread">
+<% } %>
+        <% if(!staff){ %><header class="support-thread-head">
+            <p class="small text-muted mb-1">SUP-<%=ticket.created_at.getUTCFullYear()%>-<%=String(ticket.id).padStart(6,'0')%> · <%=supportLabel('category',ticket.category)%></p>
+            <h1 class="h4 mb-2"><%=ticket.subject%></h1>
+            <div class="support-ticket-meta"><span class="support-chip" data-status="<%=ticket.status%>" data-support-status><%=supportLabel('status',ticket.status)%></span>
+                <span class="support-chip" data-priority="<%=ticket.priority%>"><%=supportLabel('priority',ticket.priority)%></span></div>
+        </header><% } else { %>
+        <header class="support-thread-head">
+            <p class="small text-muted mb-1">SUP-<%=ticket.created_at.getUTCFullYear()%>-<%=String(ticket.id).padStart(6,'0')%> · <%=supportLabel('category',ticket.category)%></p>
+            <h1 class="h4 mb-0"><%=ticket.subject%></h1>
+        </header>
+        <div class="support-admin-grid"><section class="support-admin-conversation" aria-label="<%=tr('conversationHeading')%>">
+        <% } %>
+        <% if(!staff && ticket.block_snapshot){ const snapshot=typeof ticket.block_snapshot==='string'?JSON.parse(ticket.block_snapshot):ticket.block_snapshot; %>
+            <p class="alert alert-warning text-break"><%= snapshot.reason %> · <%=snapshot.started?date(snapshot.started):''%> · <%=snapshot.until?date(snapshot.until):tr('accountBlockPermanent')%></p>
+        <% } %>
+        <div class="support-messages d-grid gap-2 mb-3" data-support-thread data-url="<%=base+'/'+ticket.id%>" tabindex="0" role="log" aria-label="<%=tr('conversationHeading')%>"
+             data-labels="<%=JSON.stringify({staff:tr('supportTeam'),owner:tr('adminRoleUser'),note:tr('accountBlockInternal'),file:tr('photos'),error:tr('tryLater'),statuses:Object.fromEntries(statuses.map(v=>[v,supportLabel('status',v)]))})%>">
+            <% for(const entry of messages){ %>
+                <article data-entry="<%=entry.id%>" data-date="<%=new Date(entry.created_at).toISOString()%>" class="card card-body support-message<%=entry.from_staff?'':' support-message-owner'%><%=entry.internal?' support-note':''%>">
+                    <strong class="support-entry-author"><% if(staff){ %><span class="support-entry-avatar" aria-hidden="true"><% if(entry.internal){ %><%- include('../partials/account-menu-icon',{name:'administration'}) %><% } else { %><%=Array.from(entry.author_name||'').slice(0,2).join('').toLocaleUpperCase(contentLocale.language)%><% } %></span><% } %><%=entry.internal?tr('accountBlockInternal')+' · '+(entry.author_name||''):entry.author_name||tr(entry.from_staff?'supportTeam':'adminRoleUser')%></strong>
+                    <p class="mb-1 support-body"><%=entry.body%></p>
+                    <small><%=new Date(entry.created_at).toLocaleString(contentLocale.language)%></small>
+                    <% for(const id of entry.attachments || []){ const file=base+'/'+ticket.id+'/files/'+id; %>
+                        <a class="support-file" href="<%=file%>"><% if(staff){ %><img loading="lazy" src="<%=file%>?preview=1" alt=""><% } %><%=tr('photos')%> #<%=id%></a>
+                    <% } %>
+                </article>
+            <% } %>
+        </div>
+        <% if(!staff){ %><p class="small text-danger mb-2" data-support-refresh-error role="status" hidden><%=tr('tryLater')%></p><% } %>
+        <% if(!['closed','resolved'].includes(ticket.status)){ %>
+        <% if(staff){ %><details class="support-staff-mode" name="support-compose" open><summary><%=tr('supportReplyMode')%></summary><% } %>
+        <form class="card card-body mb-3" method="post" action="<%=base+'/'+ticket.id%>" enctype="multipart/form-data" data-support-upload data-error="<%=tr('tryLater')%>">
+            <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>"><input type="hidden" name="request_key" value="<%=issueKey()%>"><input type="hidden" name="action" value="reply">
+            <label><%=tr('supportBody')%><textarea class="form-control mb-2" name="body" minlength="10" maxlength="5000" rows="3" required></textarea></label>
+            <%- include('../partials/support-attachments') %>
+            <p role="alert" class="text-danger" data-support-error hidden></p><button class="btn btn-primary align-self-start"><%=tr('send')%></button>
+        </form>
+        <% if(staff){ %></details><% } %>
+        <% } else if(!staff){ %><p class="support-empty py-3"><%=supportLabel('status',ticket.status)%></p><% } %>
+        <% if(staff){ %>
+            <details class="support-staff-mode support-staff-note" name="support-compose">
+            <summary><%- include('../partials/account-menu-icon',{name:'lock'}) %><%=tr('accountBlockInternal')%></summary>
+            <form class="card card-body" method="post" action="<%=base+'/'+ticket.id%>">
+                <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>"><input type="hidden" name="request_key" value="<%=issueKey()%>"><input type="hidden" name="action" value="note">
+                <p class="small mb-2"><%=tr('supportNotePrivate')%></p>
+                <label><%=tr('accountBlockInternal')%><textarea class="form-control mb-2" name="body" minlength="10" maxlength="5000" required></textarea></label>
+                <button class="btn btn-outline-secondary align-self-start"><%=tr('save')%></button>
+            </form></details>
+            </section>
+            <aside class="support-admin-control">
+            <div class="support-thread-head">
+                <strong><a href="/admin/users/<%=ticket.user_id%>"><%=owner?.name||tr('adminRoleUser')%></a></strong>
+                <dl class="small mb-1">
+                    <dt><%=tr('listingCreatedAt')%></dt><dd><%=date(ticket.created_at)%></dd>
+                    <dt><%=tr('modUpdated')%></dt><dd><%=date(ticket.updated_at)%></dd>
+                </dl>
+                <div class="support-ticket-meta"><span class="support-chip" data-status="<%=ticket.status%>" data-support-status><%=supportLabel('status',ticket.status)%></span><span class="support-chip" data-priority="<%=ticket.priority%>"><%=supportLabel('priority',ticket.priority)%></span></div>
+                <% if(relatedListing){ %><a class="d-block mt-2" href="/admin/moderation/<%=ticket.listing_id%>"><%=relatedListing.title%></a><% } %>
+                <% if(ticket.deal_id){ %><a class="d-block mt-2" href="/deals/<%=ticket.deal_id%>"><%=tr('accountDeals')%> · #<%=ticket.deal_id%></a><% } %>
+            </div>
+        <% } %>
+        <% const controls=staff ? [['status','status',[ticket.status,...allowedStatuses].map(v=>[v,supportLabel('status',v)])],['priority','supportPriority',priorities.map(v=>[v,supportLabel('priority',v)])],['assign','supportAssignee',[['','—'],...assignees.map(v=>[v.id,v.name])]],...(!ticket.block_id?[['category','category',categories.filter(v=>v!=='appeal').map(v=>[v,supportLabel('category',v)])]]:[])] : ticket.status!=='closed' ? [['status','status',[['closed',tr('close')]]]] : !ticket.block_id ? [['status','status',[['waiting_support',tr('supportReopen')]]]] : []; %>
+        <% for(const [action,label,choices] of controls){ %>
+            <form class="d-flex flex-wrap align-items-end gap-2 mb-2" method="post" action="<%=base+'/'+ticket.id%>">
+                <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>"><input type="hidden" name="request_key" value="<%=issueKey()%>"><input type="hidden" name="action" value="<%=action%>">
+                <label><%=tr(label)%><select name="value" class="form-select" <%=action==='assign'?'':'required'%>><% for(const [value,text] of choices){ const current=String(ticket[action==='assign'?'assigned_id':action]??'')===String(value); const paused=staff&&action==='status'&&current; %><option value="<%=paused?'':value%>" <%=current?'selected':''%> <%=paused?'disabled':''%>><%=text%></option><% } %></select></label>
+                <button class="btn btn-outline-primary"><%=tr('save')%></button>
+            </form>
+        <% } %>
+        <% if(staff){ %>
+            <% if(ticket.block_snapshot){ const snapshot=typeof ticket.block_snapshot==='string'?JSON.parse(ticket.block_snapshot):ticket.block_snapshot; %>
+                <section class="support-thread-head"><h2 class="h6"><%=tr('supportAppealAction')%></h2>
+                    <p><%=snapshot.reason%></p>
+                    <% if(snapshot.started){ %><p class="small mb-1"><%=tr('accountBlockedAt')%> · <%=date(snapshot.started)%></p><% } %>
+                    <p class="small mb-1"><%=tr('accountBlockedUntil')%> · <%=snapshot.until?date(snapshot.until):tr('accountBlockPermanent')%></p>
+                    <span class="support-chip" data-status="<%=owner?.current_block?'waiting_user':'closed'%>"><%=tr(owner?.current_block?'adminUserBlocked':'supportRestrictionEnded')%></span>
+                </section>
+            <% } %>
+            <% if(ticket.listing_review_version){ %><section class="support-thread-head"><h2 class="h6"><%=tr('modAppeal')%></h2>
+                <% const reviewMatches=Number(relatedListing?.review_version)===Number(ticket.listing_review_version); %>
+                <% if(reviewMatches && relatedListing.review_reason){ %><p class="mb-1"><%=relatedListing.review_reason%></p><% } %>
+                <% if(reviewMatches && relatedListing.review_decided_at){ %><p class="small mb-0"><%=date(relatedListing.review_decided_at)%></p><% } %>
+            </section><% } %>
+            <% if(ticket.listing_review_version && ticket.listing_id && !['closed','resolved'].includes(ticket.status)){ %>
+                <form class="card card-body mb-3" method="post" action="<%=base+'/'+ticket.id%>">
+                    <a href="/admin/moderation/<%=ticket.listing_id%>">#<%=ticket.listing_id%> · <%=tr('modAppeal')%></a>
+                    <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>"><input type="hidden" name="request_key" value="<%=issueKey()%>"><input type="hidden" name="action" value="listingAppeal">
+                    <label><%=tr('actions')%><select name="value" class="form-select mb-2"><option value="uphold"><%=tr('modKeepDecision')%></option><% if(relatedListing?.status==='rejected'&&Number(relatedListing.review_version)===Number(ticket.listing_review_version)&&!relatedListing.moderation_locked&&!relatedListing.expired&&owner?.status==='active'){ %><option value="requeue"><%=tr('modRepeat')%></option><% } %></select></label>
+                    <label><%=tr('accountBlockPublic')%><textarea class="form-control mb-2" name="body" minlength="10" maxlength="5000" required></textarea></label>
+                    <button class="btn btn-outline-primary align-self-start"><%=tr('saveDecision')%></button>
+                </form>
+            <% } %>
+            <% if(ticket.block_id && owner?.current_block && !['closed','resolved'].includes(ticket.status)){ %>
+                <form class="card card-body mt-3" method="post" action="<%=base+'/'+ticket.id%>">
+                    <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>"><input type="hidden" name="request_key" value="<%=issueKey()%>"><input type="hidden" name="action" value="appeal">
+                    <label class="mb-2"><%=tr('supportAppealAction')%><select name="value" class="form-select"><option value="uphold"><%=tr('supportKeepBlock')%></option><option value="lift"><%=tr('unblockAccount')%></option></select></label>
+                    <label><%=tr('accountBlockPublic')%><textarea class="form-control mb-2" name="body" minlength="10" maxlength="5000" required></textarea></label>
+                    <button class="btn btn-outline-primary align-self-start"><%=tr('saveDecision')%></button>
+                </form>
+            <% } %>
+            <details class="support-thread-head mt-3"><summary><%=tr('adminActionLog')%></summary><ul class="text-break"><% for(const event of events){ %>
+                <li><%= date(event.created_at) %> · <%= event.action %> · <%= event.before_state %> → <%= event.after_state %></li>
+            <% } %></ul></details>
+            </aside></div>
+        <% } %>
+    </main>
+</div>
+<script defer src="/js/support.js"></script>
+</body></html>

@@ -3,7 +3,7 @@
         <ol>
             <% for (const [index, item] of pageBreadcrumbs.entries()) { %>
                 <% if (index === pageBreadcrumbs.length - 1) { %>
-                    <li aria-current="page"><%= typeof uiText === 'function' && !/^\/(listing|category|users)\//.test(item.path) ? uiText(item.name) : item.name %></li>
+                    <li aria-current="page"><%= !item.literal && typeof uiText === 'function' && !/^\/(listing|category|users)\//.test(item.path) ? uiText(item.name) : item.name %></li>
                 <% } else { %>
                     <li><a href="<%= typeof localPath === 'function' ? localPath(item.path) : item.path %>"><%= typeof uiText === 'function' && !/^\/(listing|category|users)\//.test(item.path) ? uiText(item.name) : item.name %></a></li>
                 <% } %>

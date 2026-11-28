@@ -1,0 +1,12 @@
+<section class="admin-overview-card">
+    <h2><%=tr(title)%></h2>
+    <% if(!rows.length){ %><p class="admin-overview-muted"><%=tr('noRecords')%></p><% } else { %>
+        <ul class="admin-overview-ranking">
+            <% for(const row of rows){ const name=rowName(row); const label=name+' · '+number(row.total); %>
+                <li><a href="/admin/listings?<%=filter%>=<%=row.id%>" title="<%=label%>"><span><%=name%></span><strong><%=number(row.total)%></strong></a>
+                    <progress max="<%=rows[0].total%>" value="<%=row.total%>" aria-label="<%=label%>"></progress>
+                </li>
+            <% } %>
+        </ul>
+    <% } %>
+</section>

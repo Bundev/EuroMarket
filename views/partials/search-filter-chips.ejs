@@ -1,0 +1,6 @@
+<% if(!filterError && chips.items.length){ %>
+    <nav class="search-chips mb-3" aria-label="<%=tr('activeFilters')%>">
+        <% for(const chip of chips.items){ %><a href="<%=chip.href%>" aria-label="<%=tr('removeFilterLabel')%> <%=chip.label%>"><span><%=chip.label%></span><span aria-hidden="true">×</span></a><% } %>
+        <% if(showReset){ %><a class="search-chips-reset" href="<%=chips.reset%>"><%=tr('filterReset')%></a><% } %>
+    </nav>
+<% } %>

@@ -7,14 +7,13 @@
 <body>
 <%- include('../partials/toasts') %>
 <%- include('../partials/header') %>
-<div class="container py-4 <%= user ? 'account-layout' : '' %>">
-    <% if (user) { %><%- include('../partials/account-nav', { activeAccountPage: '/recommendations' }) %><% } %>
+<%- include('../partials/account-layout-start',{activeAccountPage:'/recommendations',withSidebar:Boolean(user)}) %>
     <main class="account-content">
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
             <h1 class="h3 mb-0"><%= typeof tr === 'function' ? tr('recommendations') : 'Рекомендации' %></h1>
             <% if (listings.length) { %><%- include('../partials/listing-view-toggle') %><% } %>
         </div>
-        <p class="text-muted"><%= selectedCountryInfo?.name || 'Все страны' %> <%= typeof tr === 'function' ? tr('recommendationListingsCount') : "· Объявлений:" %> <%= total %></p>
+        <p class="text-muted"><%= selectedCountryInfo ? countryName(selectedCountryInfo.code, selectedCountryInfo.name) : tr('allCountries') %> <%= typeof tr === 'function' ? tr('recommendationListingsCount') : "· Объявлений:" %> <%= total %></p>
         <% if (listings.length) { %>
             <form method="get" action="/recommendations" class="d-flex flex-wrap align-items-end gap-2 mb-3">
                 <div><label for="recommend-sort" class="form-label"><%= typeof tr === 'function' ? tr('sort') : 'Сортировка' %></label>

@@ -1,0 +1,11 @@
+<% if(user && side!=='admin'){ %>
+    <% if(deal.conversation_id){ %>
+        <a class="btn btn-sm btn-outline-secondary" href="/messages/<%=deal.conversation_id%>"><%=tr(side==='seller'?'openConversation':'messageSeller')%></a>
+    <% } else if(side==='buyer' && available && deal.listing_status==='active' && visibleListing){ %>
+        <form method="post" action="/messages/start">
+            <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+            <input type="hidden" name="listing_id" value="<%=deal.listing_id%>">
+            <button class="btn btn-sm btn-outline-secondary"><%=tr('messageSeller')%></button>
+        </form>
+    <% } %>
+<% } %>

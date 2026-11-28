@@ -30,7 +30,7 @@
                 </div>
                 <% if (method !== 'pickup') { %>
                     <fieldset class="col-12">
-                        <legend class="form-label fs-6 mb-1"><%= typeof tr === 'function' ? tr('carriersLabel') : "Перевозчики" %><%= method === 'city' ? ' (необязательно)' : '' %></legend>
+                        <legend class="form-label fs-6 mb-1"><%= typeof tr === 'function' ? tr('carriersLabel') : "Перевозчики" %><%= method === 'city' ? ' ' + tr('optionalSuffix') : '' %></legend>
                         <div class="delivery-carriers" data-delivery-carriers></div>
                     </fieldset>
                 <% } %>

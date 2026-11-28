@@ -37,18 +37,17 @@
             <% }) %>
         </div>
     <% } else { %>
-        <p class="text-muted"><%= typeof tr === 'function' && contentLocale.language !== 'ru' ? tr('noListings') : selectedCountryInfo
-            ? 'В стране «' + selectedCountryInfo.name + '» пока нет опубликованных объявлений.'
-            : 'Пока нет опубликованных объявлений.' %></p>
+        <p class="text-muted"><%= selectedCountryInfo ? tr('homeNoListingsInCountry', { country: countryName(selectedCountryInfo.code, selectedCountryInfo.name) }) : tr('homeNoListingsYet') %></p>
     <% } %>
 </section>
 
-<%- include('../partials/listing-strip', { listings: recommended, heading: 'Вам может понравиться', headingId: 'recommendations-title', more: '/recommendations' }) %>
+<%- include('../partials/listing-strip', { listings: recommended, heading: tr('recommendationHeading'), headingId: 'recommendations-title', more: '/recommendations' }) %>
 <%- include('../partials/recent-listings', { listings: typeof recentListings === 'undefined' ? [] : recentListings }) %>
 
 <footer class="bg-white border-top py-4">
     <div class="container text-center text-secondary">
         © 2026 EuroMarket — European Marketplace
+        · <a href="/support"><%= tr('supportTitle') %></a>
     </div>
 </footer>
 

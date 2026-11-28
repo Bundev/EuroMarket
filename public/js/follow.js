@@ -32,7 +32,7 @@
                     if (next) next.querySelector('button').focus();
                     else document.querySelector('[data-follow-empty]').hidden = false;
                 }
-                window.EuroMarketToast.show(result.following ? 'Подписка оформлена' : 'Подписка отменена', 'success');
+                window.EuroMarketToast.showKey(result.following ? 'followed' : 'unfollowed', 'success');
             } catch {
                 window.EuroMarketToast.show(ui('Не удалось изменить подписку. Повторите попытку.'), 'error');
             } finally {

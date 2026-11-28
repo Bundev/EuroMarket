@@ -1,0 +1,19 @@
+{
+  "status": "PASS",
+  "unchanged": [
+    "автомобиль",
+    "cars",
+    "samochód",
+    "ноутбук",
+    "смартфон",
+    "телефон",
+    "квартира",
+    "100%",
+    "_literal",
+    "вело",
+    "auto car",
+    "автомобл"
+  ],
+  "locales": 8,
+  "suggestions_http": 16
+}

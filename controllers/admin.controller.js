@@ -4,6 +4,7 @@ const categoryModel = require('../models/category.model');
 const reasons = require('../config/reportReasons');
 const { flash } = require('../middleware/toasts');
 const cardCategories = require('../services/cardCategories');
+const { reasons: blockReasons, durations } = require('../models/accountRestriction.model');
 
 function id(value) {
     if (typeof value !== 'string' || !/^[1-9]\d*$/.test(value)) return null;
@@ -18,15 +19,28 @@ async function page(req, res) {
     const page = id(req.query.page) || 1;
     const query = new URLSearchParams();
     let data;
-    if (section === 'dashboard') data = { stats: res.locals.adminCounts };
-    else if (section === 'users') {
+    if (section === 'dashboard') {
+        const { parsePeriod } = require('../routes/analytics.routes');
+        const period = parsePeriod({period:req.query.period,from:req.query.from,to:req.query.to});
+        if (!period) return res.status(400).send(res.locals.tr('analyticsInvalidPeriod'));
+        const data = await require('../models/adminOverview.model').overview(period);
+        const localized = await require('../models/translations.model').localizeCategories(data.categories,res.locals.contentLocale.language);
+        return res.render('admin/overview',{period,...data,categories:localized});
+    }
+    if (section === 'users') {
         const search = text(req.query.search, 100);
-        query.set('search', search);
-        data = { ...await model.users(search, page), search };
+        const { role = '', status = '', registered = '', sort = 'newest' } = req.query;
+        if (!['', 'admin', 'user'].includes(role) || !['', 'active', 'blocked'].includes(status) || !['newest', 'name'].includes(sort) ||
+            (registered !== '' && (typeof registered !== 'string' || !/^[1-9]\d{3}-\d{2}-\d{2}$/.test(registered) ||
+                new Date(registered).toJSON()?.slice(0, 10) !== registered))) return invalid(res);
+        const filters = { search, role, status, registered, sort };
+        for (const [key, value] of Object.entries(filters)) if (value) query.set(key, value);
+        data = { ...await model.users({ ...filters, userId: id(search) }, page), filters };
     } else if (section === 'listings') {
         const status = text(req.query.status, 20), country = req.query.country || '', category = req.query.category || '';
         if ((status && !['draft','active','sold','archived','pending_review','rejected'].includes(status)) || (country && !id(country)) || (category && !id(category))) return invalid(res);
-        const filters = { status, country, category, search: text(req.query.search, 100) };
+        if (req.query.user !== undefined && !id(req.query.user)) return invalid(res);
+        const filters = { status, country, category, search: text(req.query.search, 100), ...(req.query.user ? { user: req.query.user } : {}) };
         for (const [key, value] of Object.entries(filters)) query.set(key, value);
         const tree = await categoryModel.getAllCategories({ includeInactive: true });
         data = { ...await model.listings(filters, page), filters, categories: tree.filter(item => item.is_active),
@@ -36,7 +50,12 @@ async function page(req, res) {
         if (status && !['open','accepted','rejected'].includes(status)) return invalid(res);
         query.set('status', status);
         data = { ...await model.reports(status, page), status, reasons };
-    } else data = await model.logs(page);
+    } else {
+        const userId = id(req.query.user);
+        if (req.query.user !== undefined && !userId) return invalid(res);
+        if (userId) query.set('user', userId);
+        data = await model.logs(page, userId);
+    }
     res.render('admin/panel', {
         section, data, requestKey: () => crypto.randomUUID(),
         pageUrl: number => { const params = new URLSearchParams(query); params.set('page', number); return '/admin/' + section + '?' + params; }
@@ -46,7 +65,7 @@ async function page(req, res) {
 async function user(req, res) {
     const userId = id(req.params.id), row = userId && await model.user(userId);
     if (!row) return res.status(404).send((res.locals.tr?.('adminUserNotFound') ?? 'Пользователь не найден.'));
-    res.render('admin/user', { profile: row, requestKey: crypto.randomUUID() });
+    res.render('admin/user', { profile: row, requestKey: crypto.randomUUID(), blockReasons, durations });
 }
 
 async function change(req, res) {
@@ -56,7 +75,10 @@ async function change(req, res) {
     const actor = Number(res.locals.admin.id);
     if (req.params.section === 'users') {
         if (!['active','blocked'].includes(req.body.status)) return invalid(res);
-        await model.setUserStatus(actor, target, req.body.status, reason.trim(), key.toLowerCase());
+        const { code = 'other', duration = 'permanent', internal = '' } = req.body;
+        if (typeof code !== 'string' || !Object.hasOwn(blockReasons, code) || typeof duration !== 'string' || !Object.hasOwn(durations, duration) ||
+            typeof internal !== 'string' || internal.length > 1000) return invalid(res);
+        await model.setUserStatus(actor, target, req.body.status, reason.trim(), key.toLowerCase(), { code, duration, internal: internal.trim() });
         flash(req, 'success', req.body.status === 'blocked' ? 'Пользователь заблокирован.' : 'Пользователь разблокирован.');
         return res.redirect(303, '/admin/users/' + target);
     }
@@ -81,4 +103,25 @@ async function report(req, res) {
     res.redirect(303, '/listings/' + listing);
 }
 
-module.exports = { page, user, change, report };
+async function changeRole(req, res) {
+    const target = id(req.params.id);
+    const actor = Number(res.locals.admin.id);
+    const { role, expected_role: expectedRole, reason, request_key: key, password } = req.body || {};
+    if (!target || !['user','admin'].includes(role) || !['user','admin'].includes(expectedRole) || role === expectedRole ||
+        typeof reason !== 'string' || !reason.trim() || reason.trim().length > 500 ||
+        typeof key !== 'string' || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(key)) return invalid(res);
+    if (target === actor) return res.status(403).send(res.locals.tr('adminRoleSelf'));
+    let verifiedHash;
+    if (role === 'admin') {
+        const [[row]] = await require('../config/db').execute("SELECT password_hash FROM users WHERE id=? AND role='admin' AND status='active'", [actor]);
+        if (!row || typeof password !== 'string' || !password || password.length > 1024 ||
+            !await require('../models/user.model').verifyPassword(password, row.password_hash)) {
+            return res.status(403).send(res.locals.tr('adminRolePasswordInvalid'));
+        }
+        verifiedHash = row.password_hash;
+    }
+    await model.setUserRole(actor, target, { role, expectedRole, reason: reason.trim(), key: key.toLowerCase(), verifiedHash });
+    return res.redirect(303, '/admin/users');
+}
+
+module.exports = { page, user, change, changeRole, report };

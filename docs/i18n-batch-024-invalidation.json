@@ -1,0 +1,17 @@
+{
+  "status": "PARTIAL",
+  "verified": [
+    "setAddReplaced",
+    "setAliasMutation",
+    "setIteratorMutation",
+    "setAsyncMutation",
+    "nestedFieldWrite",
+    "nestedFieldDynamic"
+  ],
+  "mechanism": "Анализ заново читает AST и зависимости. Непроверенная операция оставляет путь активным.",
+  "pending": [
+    "новый файл для производственного Set",
+    "межмодульные изменения View Model",
+    "длинные асинхронные пути"
+  ]
+}

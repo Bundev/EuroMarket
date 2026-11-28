@@ -1,9 +1,9 @@
 <!doctype html><html lang="<%= contentLocale.language %>">
 <head><%- include('../partials/head',{pageTitle:typeof tr === 'function' ? tr('translationDictionaries') : 'Словари переводов'}) %></head>
 <body>
-<%- include('../partials/toasts') %><%- include('../partials/header') %>
-<main class="container py-4">
-    <%- include('nav',{section:'translations'}) %>
+<%- include('../partials/toasts') %><%- include('../partials/header', { adminHeader: true }) %>
+<%- include('layout-start',{section:'translations'}) %>
+
     <h1 class="h3"><%= typeof tr === 'function' ? tr('translationDictionaries') : "Словари переводов" %></h1>
     <%- include('./translation-nav') %>
     <% if (kind === 'attribute') { %>
@@ -43,4 +43,5 @@
     <ul class="list-group"><% for (const item of existing) { %><li class="list-group-item text-break">
         <%= kind === 'attribute' ? [item.part,item.source_value,item.translated_text].filter(Boolean).join(' · ') : item.term + ' · ' + item.concept %>
     </li><% } %></ul>
-</main></body></html>
+</main>
+</div></body></html>

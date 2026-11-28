@@ -42,7 +42,7 @@ const fields = 'CAST(s.id AS CHAR) AS id, s.name, s.notify, s.query_text AS sear
 
 async function list(actor) {
     const [rows] = await db.execute(
-        `SELECT ${fields}, co.name AS countryName, ci.name AS cityName, ca.name AS categoryName
+        `SELECT ${fields}, co.code AS countryCode, co.name AS countryName, ci.name AS cityName, ca.name AS categoryName
          FROM saved_searches s LEFT JOIN countries co ON co.id=s.country_id
          LEFT JOIN cities ci ON ci.id=s.city_id LEFT JOIN categories ca ON ca.id=s.category_id
          WHERE s.user_id=? ORDER BY s.id DESC LIMIT 30`, [actor]

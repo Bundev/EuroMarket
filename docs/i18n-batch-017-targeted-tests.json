@@ -1,0 +1,53 @@
+{
+  "status": "PASS",
+  "unit": [
+    "node --test tests/i18n-country.test.js",
+    "node --test tests/i18n-attributes.test.js",
+    "node tests/i18n-audit.regression.js"
+  ],
+  "verified": {
+    "country_combinations": 80,
+    "attribute_combinations": 296,
+    "rate_limit_locales": 8,
+    "rate_limit_response": 429,
+    "retry_after": "PASS",
+    "logger_diagnostics": 8
+  },
+  "integration": {
+    "host": "127.0.0.1",
+    "port": 60102,
+    "database": "euromarket_test",
+    "privileges": "PASS",
+    "suites": {
+      "account": {
+        "exit_code": 0,
+        "signal": null
+      },
+      "admin": {
+        "exit_code": 0,
+        "signal": null
+      },
+      "auth-security": {
+        "exit_code": 0,
+        "signal": null
+      },
+      "phone": {
+        "exit_code": 0,
+        "signal": null
+      },
+      "favorites": {
+        "exit_code": 0,
+        "signal": null
+      },
+      "messages": {
+        "exit_code": 0,
+        "signal": null
+      },
+      "notifications": {
+        "exit_code": 0,
+        "signal": null
+      }
+    }
+  },
+  "isolation": "Separate MariaDB process, data directory and loopback port. Verified database name, no production access, scoped test grants. No external SMS, email, payments or push."
+}

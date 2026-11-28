@@ -1,5 +1,6 @@
 const transaction = require('../config/transaction');
 const { matchesSavedAttributes, validatedSearches } = require('./attributeMatch');
+const { translate } = require('../services/i18n');
 
 // The caller locks the seller in the approval transaction, as does a new follow.
 async function enqueue(connection, listingId, sellerId, version) {
@@ -48,7 +49,7 @@ async function matchSavedSearches(connection, job, listing) {
            AND ${matchesSavedAttributes}
          ON DUPLICATE KEY UPDATE notifications.id=notifications.id`,
         [listing.category_id, 'saved-search-listing:' + job.listing_id,
-            `Новое объявление по сохранённому поиску: «${listing.title}» · ${listing.price} ${listing.currency}`,
+            translate('ru', 'savedSearchListingNotification', listing),
             '/listings/' + job.listing_id, job.listing_id, job.search_last, end, validatedSearches(structured, categories)]
     );
     return batch.length < 200 ? job.search_max : end;
@@ -81,7 +82,7 @@ async function processBatch() {
                  FROM seller_follows f JOIN users u ON u.id=f.follower_id
                  WHERE f.seller_id=? AND f.id>? AND f.id<=? AND u.status='active' AND u.notify_followed_sellers=1
                  ON DUPLICATE KEY UPDATE notifications.id=notifications.id`,
-                ['seller-listing:' + job.listing_id, 'Новое объявление продавца: «' + listing.title + '»',
+                ['seller-listing:' + job.listing_id, translate('ru', 'followedSellerListingNotification', listing),
                     '/listings/' + job.listing_id, listing.user_id, job.last_id, end]
             );
             if (batch.length === 200) followLast = end;

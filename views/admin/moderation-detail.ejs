@@ -1,0 +1,170 @@
+<%
+const statusKeys = {draft:'listingDraft',active:'listingActive',pending_review:'awaitingModeration',rejected:'listingRejected',sold:'sold',archived:'listingArchived'};
+const locked = Boolean(Number(item.moderation_locked));
+const pending = item.status === 'pending_review';
+const canApprove = pending && !locked && !Number(item.is_expired) && !presentation?.expired_at && item.seller_status === 'active';
+const canRestrict = locked || ['active','draft','pending_review','rejected'].includes(item.status);
+const formId = 'mod-detail-decision';
+const dialogId = 'mod-detail-dialog';
+const restriction = tr(locked ? 'liftPublicationRestriction' : 'unpublishAndRestrict');
+const icon = path => include('moderation-icon',{path,type:'detail'});
+const dateTime = value => new Intl.DateTimeFormat(contentLocale.language,{dateStyle:'medium',timeStyle:'short'}).format(new Date(value));
+const actionKey = action => action.startsWith('listing_review_approve') ? 'modApproved' :
+    action.startsWith('listing_review_correct') ? 'modRequestCorrection' :
+    action.startsWith('listing_review_reject') ? 'listingRejected' :
+    ({listing_review_requeue:'modRepeat',listing_block:'modHidden',listing_unblock:'liftPublicationRestriction'}[action] || 'actions');
+const readState = value => {
+    if (typeof value !== 'string') return value;
+    try { return JSON.parse(value); } catch { return null; }
+};
+%>
+<!doctype html>
+<html lang="<%=contentLocale.language%>">
+<head><%- include('../partials/head',{pageTitle:tr('modListingCheck')}) %></head>
+<body>
+<%- include('../partials/toasts') %>
+<%- include('../partials/header',{adminHeader:true}) %>
+<%- include('layout-start',{section:'moderation'}) %>
+    <div class="mod-detail">
+        <header class="mod-detail-heading">
+            <a class="btn btn-sm btn-outline-secondary" href="<%=back%>"><%- icon('M19 12H5m7-7-7 7 7 7') %> <%=tr('reviewQueue')%></a>
+            <p class="mod-detail-muted mb-1"><%=tr('modListingCheck')%> · #<%=item.id%></p>
+            <h1><%=item.title%></h1>
+        </header>
+        <div class="mod-detail-grid">
+            <div class="mod-detail-stack">
+                <section class="mod-detail-card" aria-labelledby="mod-photos-title" data-review-gallery>
+                    <h2 id="mod-photos-title"><%=tr('listingPhotos')%></h2>
+                    <% if(photos.length){ %>
+                        <a class="mod-detail-photo" data-review-main href="<%=photos[0].image_path%>" aria-haspopup="dialog">
+                            <img src="<%=photos[0].image_path%>" alt="<%=tr('listingPhoto')%> 1">
+                        </a>
+                        <% if(photos.length>1){ %><div class="mod-detail-thumbs" role="group" aria-label="<%=tr('listingPhotos')%>">
+                            <% for(const [index,photo] of photos.entries()){ %>
+                                <button type="button" data-review-photo="<%=photo.image_path%>" aria-pressed="<%=index===0%>" aria-label="<%=tr('listingPhoto')%> <%=index+1%>">
+                                    <img src="<%=photo.image_path%>" alt="" loading="lazy">
+                                </button>
+                            <% } %>
+                        </div><% } %>
+                        <dialog class="mod-detail-lightbox" aria-labelledby="mod-lightbox-title">
+                            <div class="mod-detail-lightbox-bar">
+                                <h2 class="m-0" id="mod-lightbox-title"><%=tr('listingPhotos')%></h2>
+                                <form method="dialog"><button class="btn btn-sm btn-outline-secondary" autofocus><%=tr('close')%></button></form>
+                            </div>
+                            <img data-review-large src="<%=photos[0].image_path%>" alt="<%=tr('listingPhoto')%> 1">
+                            <% if(photos.length>1){ %><div class="mod-detail-lightbox-bar">
+                                <button class="btn btn-sm btn-outline-secondary" type="button" data-review-step="-1"><%- icon('M19 12H5m7-7-7 7 7 7') %> <%=tr('back')%></button>
+                                <output data-review-counter aria-live="polite">1 / <%=photos.length%></output>
+                                <button class="btn btn-sm btn-outline-secondary" type="button" data-review-step="1"><%=tr('next')%> <%- icon('M5 12h14m-7-7 7 7-7 7') %></button>
+                            </div><% } %>
+                        </dialog>
+                    <% } else { %>
+                        <div class="mod-detail-photo-empty"><%- icon('M3 4h18v16H3zM4 17l5-5 4 4 3-3 4 4m-4-9h.01') %> <%=tr('noPhoto')%></div>
+                    <% } %>
+                </section>
+                <section class="mod-detail-card">
+                    <h2><%=tr('listing')%></h2>
+                    <dl class="mod-detail-facts">
+                        <div><dt><%=tr('price')%></dt><dd class="mod-detail-price"><%=item.price == null ? '—' : money(item.price,item.currency)%></dd></div>
+                        <div><dt><%=tr('category')%></dt><dd><%=categoryPath%></dd></div>
+                        <div><dt><%=tr('country')%></dt><dd><%=countryName(item.country_code,item.country_name)%></dd></div>
+                        <div><dt><%=tr('city')%></dt><dd><%=item.city_name || '—'%></dd></div>
+                        <div><dt><%=tr('modListingCreatedAt')%></dt><dd><%=dateTime(item.created_at)%></dd></div>
+                        <div><dt><%=tr('modUpdated')%></dt><dd><%=presentation?.updated_at ? dateTime(presentation.updated_at) : '—'%></dd></div>
+                    </dl>
+                </section>
+                <section class="mod-detail-card">
+                    <h2><%=tr('description')%></h2>
+                    <p class="mod-detail-copy m-0"><%=item.description || '—'%></p>
+                </section>
+                <% if(characteristics.length){ %><section class="mod-detail-card">
+                    <h2><%=tr('characteristics')%></h2>
+                    <dl class="mod-detail-facts"><% for(const field of characteristics){ %><div><dt><%=field.label%></dt><dd><%=field.value%></dd></div><% } %></dl>
+                </section><% } %>
+                <section class="mod-detail-card">
+                    <h2><%=tr('adminReports')%> <span class="badge text-bg-light"><%=number(history.reports.length)%></span></h2>
+                    <% if(!history.reports.length){ %><p class="mod-detail-muted m-0"><%=tr('noRecords')%></p><% } %>
+                    <% for(const report of history.reports){ %>
+                        <article class="mod-detail-entry">
+                            <strong>#<%=report.id%> · <%=uiText(reportReasons[report.reason] || report.reason)%></strong>
+                            <div class="mod-detail-muted"><%=tr({open:'reportOpened',accepted:'acceptedReportStatus',rejected:'reportRejectedStatus'}[report.status])%> · <%=dateTime(report.created_at)%></div>
+                            <% if(report.comment){ %><p class="mod-detail-copy m-0"><%=report.comment%></p><% } %>
+                        </article>
+                    <% } %>
+                </section>
+                <section class="mod-detail-card">
+                    <h2><%=tr('modListingHistory')%></h2>
+                    <% if(!history.events.length){ %><p class="mod-detail-muted m-0"><%=tr('noRecords')%></p><% } %>
+                    <% for(const event of history.events){ const after=readState(event.after_state); const result=after?.moderation_locked?'modHidden':statusKeys[after?.status]; %>
+                        <article class="mod-detail-entry">
+                            <strong><%=tr(actionKey(event.action))%></strong>
+                            <div class="mod-detail-muted"><%=dateTime(event.created_at)%> · <%=event.admin_name%></div>
+                            <% if(result){ %><span class="badge text-bg-light"><%=tr(result)%></span><% } %>
+                            <% if(event.reason){ %><p class="mod-detail-copy my-1"><%=adminAuditReason(event.action,event.reason)%></p><% } %>
+                            <% if(after?.internal){ %><details class="mod-detail-note mt-2">
+                                <summary><%=tr('accountBlockInternal')%></summary><p class="mod-detail-copy mb-0 mt-2"><%=after.internal%></p>
+                            </details><% } %>
+                        </article>
+                    <% } %>
+                </section>
+            </div>
+            <div class="mod-detail-aside mod-detail-stack">
+                <section class="mod-detail-card">
+                    <h2><%=tr('adminModeration')%></h2>
+                    <div class="mod-detail-status">
+                        <%- include('status',{label:tr(statusKeys[item.status]),tone:({active:'success',pending_review:'warning',rejected:'danger',sold:'primary'}[item.status]||'secondary')}) %>
+                        <% if(locked){ %><%- include('status',{label:tr('modHidden'),tone:'danger'}) %><% } %>
+                        <% if(item.review_outcome==='correction' && item.status==='rejected'){ %><%- include('status',{label:tr('modCorrection'),tone:'warning'}) %><% } %>
+                    </div>
+                    <% if(pending || canRestrict){ %><div class="mod-detail-actions">
+                        <% if(canApprove){ %><button class="btn btn-success" type="submit" form="<%=formId%>" name="mode" value="approve" formnovalidate><%- icon('m5 12 4 4L19 6') %><%=tr('approve')%></button><% } %>
+                        <% if(pending){ %>
+                            <button class="btn mod-detail-correct" type="button" data-mod-dialog="<%=dialogId%>" data-mod-mode="correct" aria-haspopup="dialog"><%- icon('m14 6 4 4M4 20l4-1 12-12-3-3L5 16z') %><%=tr('modRequestCorrection')%></button>
+                            <button class="btn btn-outline-danger" type="button" data-mod-dialog="<%=dialogId%>" data-mod-mode="reject" aria-haspopup="dialog"><%- icon('m6 6 12 12M18 6 6 18') %><%=tr('reject')%></button>
+                        <% } %>
+                        <% if(canRestrict){ %><button class="btn btn-outline-secondary" type="button" data-review-restrict aria-haspopup="dialog"><%- include('../partials/account-menu-icon',{name:'lock'}) %><%=restriction%></button><% } %>
+                    </div><% } %>
+                    <% if(item.review_reason || (locked && item.moderation_reason)){ %>
+                        <div class="mod-detail-note mt-3">
+                            <strong><%=tr('decisionReason')%></strong>
+                            <% if(item.review_reason){ %><p class="mod-detail-copy m-0"><%=item.review_reason%></p><% } %>
+                            <% if(locked && item.moderation_reason){ %><p class="mod-detail-copy m-0"><%=listingModerationReason(item.moderation_reason)%></p><% } %>
+                        </div>
+                    <% } %>
+                </section>
+                <section class="mod-detail-card">
+                    <h2><%=tr('seller')%></h2>
+                    <div class="mod-detail-seller">
+                        <span class="admin-avatar" aria-hidden="true"><%=Array.from(item.seller_name.trim())[0]?.toLocaleUpperCase(contentLocale.language) || '—'%></span>
+                        <div><a class="mod-detail-seller-name" href="/admin/users/<%=item.user_id%>"><%=item.seller_name%></a><div class="mod-detail-muted">ID #<%=item.user_id%></div></div>
+                    </div>
+                    <dl class="mod-detail-facts">
+                        <div><dt><%=tr('modSellerStatus')%></dt><dd><%- include('status',{label:tr(item.seller_status==='active'?'adminUserActive':'adminUserBlocked'),tone:item.seller_status==='active'?'success':'danger'}) %></dd></div>
+                        <div><dt><%=tr('registrationDate')%></dt><dd><%=date(item.seller_created_at)%></dd></div>
+                        <% if(presentation){ %><div><dt><%=tr('totalListings')%></dt><dd><%=number(presentation.seller_listings_count)%></dd></div><% } %>
+                    </dl>
+                    <a class="btn btn-sm btn-outline-secondary mt-3" href="/admin/users/<%=item.user_id%>"><%=tr('manageUser')%></a>
+                </section>
+            </div>
+        </div>
+        <% if(pending){ %><%- include('moderation-item-part',{part:'dialog',pending,item,dialogId,formId,back,reasons,requestKey}) %><% } %>
+        <% if(canRestrict){ %><dialog class="admin-status-dialog" id="mod-detail-restriction" aria-labelledby="mod-restriction-title">
+            <h2 class="h5" id="mod-restriction-title"><%=restriction%></h2>
+            <form action="/admin/listings/<%=item.id%>" method="post">
+                <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+                <input type="hidden" name="request_key" value="<%=requestKey()%>">
+                <input type="hidden" name="mode" value="<%=locked?'unblock':'block'%>">
+                <label class="form-label w-100"><%=tr('decisionReason')%><textarea class="form-control" name="reason" rows="3" maxlength="500" required></textarea></label>
+                <div class="d-flex flex-wrap gap-2">
+                    <button class="btn <%=locked?'btn-primary':'btn-danger'%>"><%=restriction%></button>
+                    <button class="btn btn-outline-secondary" type="button" data-review-restrict-close><%=tr('cancel')%></button>
+                </div>
+            </form>
+        </dialog><% } %>
+    </div>
+    </main>
+</div>
+<script src="/js/moderation-cards.js" defer></script>
+<script src="/js/moderation-detail.js" defer></script>
+</body>
+</html>

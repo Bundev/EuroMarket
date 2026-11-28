@@ -1,0 +1,84 @@
+{
+  "previous": 44,
+  "new": [
+    {
+      "case": "finiteDiagnostic",
+      "exit": 0,
+      "classification": "technical",
+      "status": "PASS"
+    },
+    {
+      "case": "finiteJson",
+      "exit": 1,
+      "classification": "user",
+      "status": "PASS"
+    },
+    {
+      "case": "foldedDom",
+      "exit": 1,
+      "classification": "user",
+      "status": "PASS"
+    },
+    {
+      "case": "unknownDispatch",
+      "exit": 1,
+      "classification": "unknown",
+      "status": "PASS"
+    },
+    {
+      "case": "mutableDispatch",
+      "exit": 1,
+      "classification": "unknown",
+      "status": "PASS"
+    },
+    {
+      "case": "boundLocale",
+      "exit": 0,
+      "classification": "localized",
+      "status": "PASS"
+    },
+    {
+      "case": "unboundLocale",
+      "exit": 1,
+      "classification": "unknown",
+      "status": "PASS"
+    },
+    {
+      "case": "changedBinder",
+      "exit": 1,
+      "classification": "unknown",
+      "status": "PASS"
+    },
+    {
+      "case": "mixedTranslation",
+      "exit": 1,
+      "classification": "user",
+      "status": "PASS"
+    },
+    {
+      "case": "fakeLocaleBinder",
+      "exit": 1,
+      "classification": "unknown",
+      "status": "PASS"
+    },
+    {
+      "case": "changedDictionaryKey",
+      "exit": 1,
+      "classification": "unknown",
+      "status": "PASS"
+    },
+    {
+      "case": "staleLocale",
+      "exit": 1,
+      "classification": "unknown",
+      "status": "PASS"
+    },
+    {
+      "case": "fixedLocale",
+      "exit": 1,
+      "classification": "user",
+      "status": "PASS"
+    }
+  ],
+  "command": "node tests/i18n-audit.regression.js"
+}

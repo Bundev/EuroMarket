@@ -1,0 +1,43 @@
+{
+  "status": "PASS",
+  "locales": [
+    "en",
+    "uk",
+    "de",
+    "pl",
+    "fr",
+    "es",
+    "it",
+    "ru"
+  ],
+  "syntax": 8,
+  "ejs_compiled": 4,
+  "targeted": [
+    "HTTP POST профиля с настоящим requireAuth и contactCsrf. Проверены гость → 302, отсутствие CSRF → 403, восемь локалей → 303. Модель доставки заменена заглушкой.",
+    "Мок webhook проверил JSON для восьми локалей, ведущий ноль OTP и срок действия.",
+    "Старые строки модерации и журнала, экранирование HTML, ограничение по действию журнала.",
+    "Рендер полей автомобиля и электроники, интерполяция ошибки.",
+    "Шесть диагностических кодов проверены через подмену console.error."
+  ],
+  "db_integration": {
+    "status": "PASS",
+    "host": "127.0.0.1",
+    "port": 57343,
+    "database": "euromarket_test",
+    "privileges": "PASS",
+    "suites": {
+      "admin": {
+        "exit_code": 0,
+        "signal": null
+      },
+      "account": {
+        "exit_code": 0,
+        "signal": null
+      }
+    },
+    "isolation": "Отдельный временный каталог MariaDB, привязка к loopback. Проверены @@datadir, порт, SELECT DATABASE(), отсутствие euromarket и SHOW GRANTS. Учётная запись с правами только на euromarket_test.",
+    "setup_retry": "Первичная загрузка SQL напрямую остановилась на клиентской директиве DELIMITER. Повторная загрузка разбирала директивы и подготовила ту же изолированную БД.",
+    "external_sms": 0
+  },
+  "external_sms": 0
+}

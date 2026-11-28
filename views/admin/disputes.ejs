@@ -3,9 +3,9 @@
 <head><%- include('../partials/head', { pageTitle: tr('adminDisputesTitle') }) %></head>
 <body class="bg-light">
 <%- include('../partials/toasts') %>
-<%- include('../partials/header') %>
-<main class="container py-4 admin-page">
-    <%- include('./nav', { section }) %>
+<%- include('../partials/header', { adminHeader: true }) %>
+<%- include('layout-start',{section}) %>
+
     <h1 class="h3 mb-3"><%= typeof tr === 'function' ? tr('dealDisputes') : 'Споры по сделкам' %></h1>
     <form method="get" class="row g-2 align-items-end mb-3">
         <div class="col-sm"><label class="form-label" for="filter-status"><%= typeof tr === 'function' ? tr('status') : 'Статус' %></label>
@@ -44,5 +44,6 @@
         status: filters.status, reason: filters.reason || '', deal: filters.dealId || '', page: value
     }) }) %>
 </main>
+</div>
 </body>
 </html>

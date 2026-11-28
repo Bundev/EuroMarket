@@ -1,0 +1,63 @@
+{
+  "status": "PASS",
+  "locales": [
+    "en",
+    "uk",
+    "de",
+    "pl",
+    "fr",
+    "es",
+    "it",
+    "ru"
+  ],
+  "tests": [
+    {
+      "command": "node --test tests/i18n-country.test.js",
+      "passed": 2,
+      "coverage": "10 стран из SQL × 8 локалей, EJS шапки, сохранение ID/ISO/валюты и выбранной страны, HTML-экранирование, метки атрибутов из PSV и приоритет БД"
+    },
+    {
+      "command": "node tests/i18n-audit.regression.js",
+      "passed": 6
+    },
+    {
+      "method": "isolated inline assertions and loopback HTTP",
+      "coverage": "Оповещения старого формата на 8 локалях, ответы 500 редактирования объявлений с локалями и без res.locals, CSRF 403 и локализованный 500 реального маршрута спора; модели и SQL заглушены",
+      "status": "PASS"
+    },
+    {
+      "method": "isolated console.error interception",
+      "coverage": "7 кодов диагностики MariaDB, проверка отсутствия исходной ошибки драйвера",
+      "status": "PASS"
+    }
+  ],
+  "integration": {
+    "host": "127.0.0.1",
+    "port": 60758,
+    "database": "euromarket_test",
+    "privileges": "PASS",
+    "suites": {
+      "account": {
+        "exit_code": 0,
+        "signal": null
+      },
+      "admin": {
+        "exit_code": 0,
+        "signal": null
+      },
+      "auth-security": {
+        "exit_code": 0,
+        "signal": null
+      },
+      "listing-images": {
+        "exit_code": 0,
+        "signal": null
+      },
+      "notifications": {
+        "exit_code": 0,
+        "signal": null
+      }
+    }
+  },
+  "external_services": "NO_CALLS"
+}

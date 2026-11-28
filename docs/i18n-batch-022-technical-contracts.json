@@ -1,0 +1,16 @@
+{
+  "name": "caught_error_discarded",
+  "status": "PASS",
+  "id": "c2fcdabf6d0f12e36d1a8224",
+  "implementation": [
+    "tests/i18n-source-flow.js",
+    "public/js/search-location.js"
+  ],
+  "proof": "Прямой throw new Error, catch в той же функции, неиспользуемый параметр catch, пользовательская подпись выбирается отдельно.",
+  "invalidated_by": [
+    "reading the caught error",
+    "async boundary",
+    "Error shadowing",
+    "global Error write"
+  ]
+}

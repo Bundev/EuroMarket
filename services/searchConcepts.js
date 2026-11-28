@@ -9,4 +9,12 @@ const concepts = [
 const index = new Map(concepts.flatMap(concept => concept.words.map(word => [word,concept])));
 const bySlug = new Map(concepts.map(concept => [concept.slug,concept]));
 const find = (word, equivalents) => bySlug.get(equivalents?.get(word)) || index.get(word);
-module.exports = Object.assign(find,{ slugs:[...bySlug.keys()] });
+function slugFor(word,equivalents) {
+    return find(word,equivalents)?.slug;
+}
+
+function termsFor(word,equivalents) {
+    return find(word,equivalents)?.words.slice() ?? [];
+}
+
+module.exports = { slugFor, termsFor, slugs:Object.freeze([...bySlug.keys()]) };

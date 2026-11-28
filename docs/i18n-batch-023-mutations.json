@@ -1,0 +1,13 @@
+{
+  "status": "PARTIAL",
+  "passed": [
+    "new JSON consumer beside console consumer",
+    "raw hint in static EJS include",
+    "raw projection replacing translated DTO hint on seven non-RU locales"
+  ],
+  "remaining": [
+    "полный набор прежних P/N",
+    "добавление потребителя к реальным цепочкам SQL и клиентского предпросмотра",
+    "сквозная инвалидация при изменении произвольных экспортов"
+  ]
+}

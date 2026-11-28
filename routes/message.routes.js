@@ -1,3 +1,4 @@
+const { translate } = require('../services/i18n');
 const logError = require('../services/logError');
 const router = require('express').Router();
 const controller = require('../controllers/message.controller');
@@ -8,7 +9,7 @@ const handle = fn => async (req, res, next) => {
         await fn(req, res, next);
     } catch (error) {
         logError('Ошибка переписки:', error);
-        res.status(500).json({ error: 'Не удалось загрузить переписку. Повторите попытку.' });
+        res.status(500).json({ error: (res.locals?.tr?.('serverError') ?? translate('ru', 'serverError')) });
     }
 };
 const authenticated = handle(controller.requireUser);
@@ -21,6 +22,7 @@ router.get('/messages', authenticated, handle(controller.inbox));
 router.post('/messages/start', csrf, authenticated, startLimit, handle(controller.start));
 router.get('/messages/:id', authenticated, handle(controller.conversation));
 router.get('/api/messages/unread', authenticated, handle(controller.unread));
+router.get('/api/messages/inbox', authenticated, handle(controller.inboxApi));
 router.get('/api/messages/:id', authenticated, participant, handle(controller.history));
 router.post('/api/messages/:id', csrf, authenticated, participant, sendLimit, handle(controller.send));
 router.post('/api/messages/:id/read', csrf, authenticated, participant, handle(controller.read));

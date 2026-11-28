@@ -1,6 +1,7 @@
 const { createHash } = require('node:crypto');
 const transaction = require('../config/transaction');
 const { declinePendingForListing } = require('./deal.model');
+const { translate } = require('../services/i18n');
 
 async function change(connection, owner, listing, action) {
     if (!listing || listing.moderation_locked || listing.status === 'sold') return 'Объявление недоступно';
@@ -17,7 +18,7 @@ async function change(connection, owner, listing, action) {
     if (action === 'archive') {
         if (!['active','pending_review','draft','rejected'].includes(status)) return 'Объявление уже в архиве';
         await connection.execute("UPDATE listings SET status='archived',expired_at=NULL WHERE id=?", [id]);
-        await declinePendingForListing(connection, id, 'Объявление перенесено в архив');
+        await declinePendingForListing(connection, id, 'listingArchivedNotification');
         return null;
     }
     if (action === 'restore') {
@@ -82,19 +83,20 @@ async function processBatch() {
              ORDER BY expires_at,id LIMIT 40 FOR UPDATE SKIP LOCKED`);
         for (const { id } of expired) {
             await connection.execute("UPDATE listings SET status='archived',expired_at=UTC_TIMESTAMP(3) WHERE id=?", [id]);
-            await declinePendingForListing(connection, id, 'Срок публикации объявления истёк');
+            await declinePendingForListing(connection, id, 'listingExpiredNotification');
         }
         await connection.query(
             `INSERT INTO notifications(user_id,event_key,type,text,link)
              SELECT l.user_id,CONCAT('listing-expiry:',l.id,':',DATE_FORMAT(l.expires_at,'%Y%m%d%H%i%s%f')),
-                 'listing_status',LEFT(CONCAT('Срок публикации скоро истечёт: ',l.title),500),CONCAT('/my-listings')
+                 'listing_status',LEFT(CONCAT(?,l.title),500),CONCAT('/my-listings')
              FROM listings l JOIN users u ON u.id=l.user_id AND u.status='active'
              WHERE l.status='active' AND l.moderation_locked=0 AND l.expires_at>UTC_TIMESTAMP(3)
                 AND l.expires_at<=UTC_TIMESTAMP(3)+INTERVAL 3 DAY
                 AND NOT EXISTS (SELECT 1 FROM notifications n WHERE n.user_id=l.user_id
                   AND n.event_key=CONCAT('listing-expiry:',l.id,':',DATE_FORMAT(l.expires_at,'%Y%m%d%H%i%s%f')))
              ORDER BY l.expires_at,l.id LIMIT 40
-             ON DUPLICATE KEY UPDATE notifications.id=notifications.id`);
+             ON DUPLICATE KEY UPDATE notifications.id=notifications.id`,
+            [translate('ru', 'listingExpiringSoon', { title: '' })]);
     });
 }
 

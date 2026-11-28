@@ -1,0 +1,9 @@
+{
+  "existing_passed": 71,
+  "new": [
+    "searchConsumerAdded",
+    "attributeIncludeBypass"
+  ],
+  "command": "node tests/i18n-audit.regression.js",
+  "status": "PASS"
+}

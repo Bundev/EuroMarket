@@ -3,9 +3,9 @@
 <head><%- include('../partials/head', { pageTitle:item ? tr('editCategoryTitle') : tr('newCategoryTitle') }) %></head>
 <body class="bg-light">
 <%- include('../partials/toasts') %>
-<%- include('../partials/header') %>
-<main class="container py-4 admin-page">
-    <%- include('nav', { section:'categories' }) %>
+<%- include('../partials/header', { adminHeader: true }) %>
+<%- include('layout-start',{section:'categories'}) %>
+
     <h1 class="h3"><%= item ? tr('editCategoryTitle') : tr('newCategoryTitle') %></h1>
     <form method="post" class="admin-record" action="/admin/categories<%= item ? '/' + item.id : '' %>">
         <input type="hidden" name="_csrf" value="<%= favoritesCsrfToken %>">
@@ -19,7 +19,7 @@
             <div class="col-12"><label for="category-parent" class="form-label"><%= typeof tr === 'function' ? tr('parentCategory') : 'Родительская категория' %></label>
                 <select id="category-parent" class="form-select" name="parent_id" <%= item?.system_key ? 'disabled' : '' %>>
                     <option value=""><%= typeof tr === 'function' ? tr('rootCategory') : 'Корневая категория' %></option>
-                    <% for (const option of parents) { %><option value="<%= option.id %>" <%= parentId === option.id ? 'selected' : '' %>><%= option.label %><%= option.is_active ? '' : ' (отключена)' %></option><% } %>
+                    <% for (const option of parents) { %><option value="<%= option.id %>" <%= parentId === option.id ? 'selected' : '' %>><%= option.label %><%= option.is_active ? '' : ' (' + tr('categoryIsDisabled') + ')' %></option><% } %>
                 </select>
                 <% if (item?.system_key) { %><input type="hidden" name="parent_id" value="<%= item.parent_id || '' %>"><% } %>
             </div>
@@ -39,5 +39,6 @@
             <a class="btn btn-outline-secondary" href="/admin/categories"><%= typeof tr === 'function' ? tr('backToList') : 'К списку' %></a></div>
     </form>
 </main>
+</div>
 </body>
 </html>

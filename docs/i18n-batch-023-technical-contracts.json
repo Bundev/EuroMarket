@@ -1,0 +1,6 @@
+{
+  "id": "c2fcdabf6d0f12e36d1a8224",
+  "status": "VERIFIED",
+  "path": "local throw → unused catch binding; display uses separate localized placeholder",
+  "effect": "raw retained, excluded unchanged"
+}

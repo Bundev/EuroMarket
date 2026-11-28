@@ -1,0 +1,24 @@
+{
+  "status": "PASS",
+  "plans_unchanged": [
+    "автомобиль",
+    "cars",
+    "samochód",
+    "ноутбук",
+    "samsung",
+    "100%",
+    "_literal"
+  ],
+  "http": {
+    "requests": 16,
+    "locales": 8,
+    "database": "STUB"
+  },
+  "other": [
+    "alias expansion",
+    "isolated term arrays",
+    "canonical link",
+    "locale-specific labels",
+    "synthetic query echoed unchanged"
+  ]
+}

@@ -3,7 +3,8 @@ const reviews = require('../models/review.model');
 const { moderateReview } = require('../models/admin.model');
 const { flash } = require('../middleware/toasts');
 const seo = require('../services/seo');
-const filters = { pending: 'Ожидают проверки', all: 'Все отзывы', approved: 'Одобрены', rejected: 'Отклонены' };
+const { translate } = require('../services/i18n');
+const filters = { pending: 'awaitingModeration', all: 'allReviews', approved: 'reviewFilterApproved', rejected: 'reviewFilterRejected' };
 
 function id(value) {
     return typeof value === 'string' && /^[1-9]\d{0,9}$/.test(value) && Number(value) <= 4294967295 ? Number(value) : null;
@@ -15,12 +16,12 @@ async function page(req, res) {
     res.set('Cache-Control', 'no-store');
     const data = await reviews.list(sellerId, id(req.query.page) || 1);
     res.locals.pageBreadcrumbs = require('../services/breadcrumbs').trail(
-        { name: data.seller.name, path: seo.sellerProfilePath(sellerId) }, { name: 'Отзывы', path: seo.sellerPath(sellerId) });
-    const suffix = data.page > 1 ? ' · страница ' + data.page : '';
+        { name: data.seller.name, path: seo.sellerProfilePath(sellerId) }, { name: res.locals.tr('adminReviews'), path: seo.sellerPath(sellerId) });
+    const suffix = data.page > 1 ? res.locals.tr('localizedPageSuffix', { page: data.page }) : '';
     seo.apply(res, {
         path: seo.pagedPath(seo.sellerPath(sellerId), data.page),
-        title: 'Отзывы о продавце №' + sellerId + suffix + ' — EuroMarket',
-        description: 'Публичные отзывы о продавце №' + sellerId + ' от покупателей с завершёнными сделками на EuroMarket' + suffix + '.',
+        title: res.locals.tr('sellerReviewsSeoTitle', { id: sellerId, suffix }),
+        description: res.locals.tr('sellerReviewsSeoDescription', { id: sellerId, suffix }),
         indexable: req.query.page === undefined || String(data.page) === req.query.page
     });
     res.render('pages/seller-reviews', data);
@@ -80,7 +81,8 @@ async function adminChange(req, res) {
         return res.status(400).send(res.locals.tr?.('reviewModerationInputInvalid') ?? 'Проверьте действие и причину модерации.');
     }
     await moderateReview(Number(res.locals.admin.id), dealId, Number(version), mode, reason.trim(), key.toLowerCase());
-    flash(req, 'success', { approve: 'Отзыв одобрен.', reject: 'Отзыв отклонён.', dismiss: 'Жалобы закрыты.' }[mode]);
+    const noticeKey = { approve:'reviewApproved', reject:'reviewRejected', dismiss:'reportsClosed' }[mode];
+    flash(req, 'success', translate('ru',noticeKey));
     res.redirect(303, mode === 'dismiss' ? '/admin/reports/reviews/' + dealId : '/admin/reviews/' + dealId);
 }
 

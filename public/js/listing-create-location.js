@@ -73,7 +73,8 @@
             if (currentRequest !== requestId) return;
 
             console.error(error);
-            cityPicker.settings.placeholder = 'Ошибка загрузки городов';
+            const fallback = 'Ошибка загрузки городов';
+            cityPicker.settings.placeholder = window.EuroMarketText?.(fallback) ?? fallback;
             cityPicker.inputState();
         }
     }

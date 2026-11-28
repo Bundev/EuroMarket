@@ -14,14 +14,14 @@ function actionState(deal, side) {
     const actions = [];
     if (side !== 'admin') {
         if (seller && deal.status === 'requested') {
-            if (available && deal.listing_status === 'active') actions.push(['accept', 'Принять запрос']);
-            actions.push(['decline', 'Отклонить запрос']);
+            if (available && deal.listing_status === 'active') actions.push(['accept', 'acceptPurchaseRequest']);
+            actions.push(['decline', 'declinePurchaseRequest']);
         }
         if (!deal.active_dispute_id && deal.status === 'accepted' && available && !ownConfirmation && ['active', 'draft'].includes(deal.listing_status)) {
-            actions.push(['confirm', seller ? 'Подтвердить передачу' : 'Подтвердить получение']);
+            actions.push(['confirm', seller ? 'confirmHandover' : 'confirmReceipt']);
         }
         if (!deal.active_dispute_id && ((!seller && deal.status === 'requested') || (deal.status === 'accepted' && !otherConfirmation))) {
-            actions.push(['cancel', 'Отменить сделку']);
+            actions.push(['cancel', 'cancelDeal']);
         }
     }
     return { available, actions };
@@ -29,13 +29,13 @@ function actionState(deal, side) {
 
 function timeline(deal) {
     const events = [
-        ['requested', 'Покупатель отправил запрос', deal.created_at],
-        ['accepted', 'Запрос принят', deal.accepted_at],
-        ['declined', 'Запрос отклонён', deal.declined_at],
-        ['seller_confirmed', 'Продавец подтвердил передачу товара', deal.seller_confirmed_at],
-        ['buyer_confirmed', 'Покупатель подтвердил получение товара', deal.buyer_confirmed_at],
-        ['completed', 'Сделка завершена', deal.completed_at],
-        ['cancelled', 'Сделка отменена', deal.cancelled_at]
+        ['requested', 'purchaseRequestCreated', deal.created_at],
+        ['accepted', 'purchaseRequestAccepted', deal.accepted_at],
+        ['declined', 'purchaseRequestDeclined', deal.declined_at],
+        ['seller_confirmed', 'sellerHandoverConfirmed', deal.seller_confirmed_at],
+        ['buyer_confirmed', 'buyerReceiptConfirmed', deal.buyer_confirmed_at],
+        ['completed', 'dealFinishedEvent', deal.completed_at],
+        ['cancelled', 'dealCanceledEvent', deal.cancelled_at]
     ];
     return events.filter(([, , date]) => date).sort((a, b) => a[2] - b[2]);
 }

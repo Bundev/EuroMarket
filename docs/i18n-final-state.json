@@ -1,0 +1,33 @@
+{
+  "date": "2026-11-25",
+  "status": {
+    "functional": "FUNCTIONAL_I18N_INCOMPLETE",
+    "staticAudit": "STATIC_AUDIT_UNRESOLVED"
+  },
+  "checkpoints": {
+    "FINAL_BASELINE": "PASS",
+    "FINAL_TESTS": "PASS",
+    "FINAL_HTTP": "PASS_FOR_SELECTED_ROUTES",
+    "FINAL_BROWSER": "PASS_FOR_SELECTED_ROUTES_AND_MOBILE_DRAFTS",
+    "FINAL_REPORT": "SAVED"
+  },
+  "baseline": {
+    "ordinaryExit": 0,
+    "strictExit": 1,
+    "raw": 121,
+    "active": 79,
+    "historicalRegistry": 628,
+    "historicalQueue": 56
+  },
+  "final": {
+    "ordinaryExit": 0,
+    "strictExit": 1,
+    "raw": 121,
+    "active": 79,
+    "historicalRegistry": 628,
+    "historicalQueue": 56
+  },
+  "userFacingFixes": 0,
+  "staticAuditorChanged": false,
+  "productionTouched": false
+}

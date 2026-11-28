@@ -1,0 +1,1622 @@
+{
+  "status": "PASS",
+  "previous_passed": 73,
+  "new": {
+    "setMembership": {
+      "command": "node tests/i18n-audit.regression.js setMembership",
+      "strict_exit": 0,
+      "classification": "technical",
+      "raw_ids": [
+        "9ceb9d56064dd61d701f47dd"
+      ],
+      "active_ids": [],
+      "evidence": {
+        "version": 6,
+        "classification": "technical",
+        "dependencies": {
+          "controllers/fixture.js": "7b019d267b3c184f9848ec4a47dfb41a9accdc8afd22da35a261a210b1657366"
+        },
+        "paths": [
+          {
+            "kind": "technical",
+            "sink": "set_membership",
+            "offset": 44,
+            "via": [
+              {
+                "file": "controllers/fixture.js",
+                "node": "Literal",
+                "offset": 24
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "ArrayExpression",
+                "offset": 23,
+                "fieldPath": [
+                  "0"
+                ],
+                "collection": "array"
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "NewExpression",
+                "offset": 15,
+                "collection": "set"
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "Identifier",
+                "offset": 44,
+                "collection": "set"
+              }
+            ]
+          }
+        ]
+      },
+      "status": "PASS"
+    },
+    "setToJson": {
+      "command": "node tests/i18n-audit.regression.js setToJson",
+      "strict_exit": 1,
+      "classification": "user",
+      "raw_ids": [
+        "9ceb9d56064dd61d701f47dd"
+      ],
+      "active_ids": [
+        "9ceb9d56064dd61d701f47dd"
+      ],
+      "evidence": {
+        "version": 6,
+        "classification": "user",
+        "dependencies": {
+          "controllers/fixture.js": "ffb006fae02b51a41e5191d509c307481dd695e16c169f2f8565f75a1c4b8ac8"
+        },
+        "paths": [
+          {
+            "kind": "user",
+            "sink": "json",
+            "offset": 40,
+            "via": [
+              {
+                "file": "controllers/fixture.js",
+                "node": "Literal",
+                "offset": 24
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "ArrayExpression",
+                "offset": 23,
+                "fieldPath": [
+                  "0"
+                ],
+                "collection": "array"
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "NewExpression",
+                "offset": 15,
+                "collection": "set"
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "Identifier",
+                "offset": 60,
+                "collection": "set"
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "CallExpression",
+                "offset": 49,
+                "collection": "array"
+              }
+            ]
+          }
+        ]
+      },
+      "status": "PASS"
+    },
+    "setToEjs": {
+      "command": "node tests/i18n-audit.regression.js setToEjs",
+      "strict_exit": 1,
+      "classification": "unknown",
+      "raw_ids": [
+        "9ceb9d56064dd61d701f47dd"
+      ],
+      "active_ids": [
+        "9ceb9d56064dd61d701f47dd"
+      ],
+      "evidence": {
+        "version": 6,
+        "classification": "unknown",
+        "dependencies": {
+          "controllers/fixture.js": "2b7fb750e1f9e09107a26ae104397b419108332f5b3d179b2f3eae49902be627"
+        },
+        "paths": [
+          {
+            "kind": "unknown",
+            "reason": "unresolved_template_consumer",
+            "via": [
+              {
+                "file": "controllers/fixture.js",
+                "node": "Literal",
+                "offset": 24
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "ArrayExpression",
+                "offset": 23,
+                "fieldPath": [
+                  "0"
+                ],
+                "collection": "array"
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "NewExpression",
+                "offset": 15,
+                "collection": "set"
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "Identifier",
+                "offset": 68,
+                "collection": "set"
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "ArrayExpression",
+                "offset": 64,
+                "collection": "array"
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "Property",
+                "offset": 58,
+                "property": "label",
+                "fieldPath": [
+                  "label"
+                ],
+                "collection": "array"
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "ObjectExpression",
+                "offset": 57,
+                "fieldPath": [
+                  "label"
+                ],
+                "collection": "array"
+              }
+            ]
+          }
+        ]
+      },
+      "status": "PASS"
+    },
+    "setToDom": {
+      "command": "node tests/i18n-audit.regression.js setToDom",
+      "strict_exit": 1,
+      "classification": "user",
+      "raw_ids": [
+        "9ceb9d56064dd61d701f47dd"
+      ],
+      "active_ids": [
+        "9ceb9d56064dd61d701f47dd"
+      ],
+      "evidence": {
+        "version": 6,
+        "classification": "user",
+        "dependencies": {
+          "controllers/fixture.js": "afc0aa76d77e3b5944a34a9543528a90b7c571b1a1df6857704dc3306b27dddb"
+        },
+        "paths": [
+          {
+            "kind": "user",
+            "sink": "textContent",
+            "offset": 68,
+            "via": [
+              {
+                "file": "controllers/fixture.js",
+                "node": "Literal",
+                "offset": 24
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "ArrayExpression",
+                "offset": 23,
+                "fieldPath": [
+                  "0"
+                ],
+                "collection": "array"
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "NewExpression",
+                "offset": 15,
+                "collection": "set"
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "Identifier",
+                "offset": 60,
+                "collection": "set"
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "Identifier",
+                "offset": 87
+              }
+            ]
+          }
+        ]
+      },
+      "status": "PASS"
+    },
+    "setIteratorConsole": {
+      "command": "node tests/i18n-audit.regression.js setIteratorConsole",
+      "strict_exit": 0,
+      "classification": "technical",
+      "raw_ids": [
+        "9ceb9d56064dd61d701f47dd"
+      ],
+      "active_ids": [],
+      "evidence": {
+        "version": 6,
+        "classification": "technical",
+        "dependencies": {
+          "controllers/fixture.js": "5bb428df870c5961e855e20367e801eaba061083bacfacfa4e43a6a26c5f8444"
+        },
+        "paths": [
+          {
+            "kind": "technical",
+            "sink": "console",
+            "offset": 68,
+            "via": [
+              {
+                "file": "controllers/fixture.js",
+                "node": "Literal",
+                "offset": 24
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "ArrayExpression",
+                "offset": 23,
+                "fieldPath": [
+                  "0"
+                ],
+                "collection": "array"
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "NewExpression",
+                "offset": 15,
+                "collection": "set"
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "Identifier",
+                "offset": 60,
+                "collection": "set"
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "Identifier",
+                "offset": 82
+              }
+            ]
+          }
+        ]
+      },
+      "status": "PASS"
+    },
+    "setAddJson": {
+      "command": "node tests/i18n-audit.regression.js setAddJson",
+      "strict_exit": 1,
+      "classification": "user",
+      "raw_ids": [
+        "9ceb9d56064dd61d701f47dd"
+      ],
+      "active_ids": [
+        "9ceb9d56064dd61d701f47dd"
+      ],
+      "evidence": {
+        "version": 6,
+        "classification": "user",
+        "dependencies": {
+          "controllers/fixture.js": "45ef44c291545ca64eb3d4447fe15c8ccc06a8de72fd93bd94c016c921f76fa7"
+        },
+        "paths": [
+          {
+            "kind": "user",
+            "sink": "json",
+            "offset": 52,
+            "via": [
+              {
+                "file": "controllers/fixture.js",
+                "node": "Literal",
+                "offset": 37
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "Identifier",
+                "offset": 72,
+                "collection": "set"
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "CallExpression",
+                "offset": 61,
+                "collection": "array"
+              }
+            ]
+          }
+        ]
+      },
+      "status": "PASS"
+    },
+    "setAddEscape": {
+      "command": "node tests/i18n-audit.regression.js setAddEscape",
+      "strict_exit": 1,
+      "classification": "unknown",
+      "raw_ids": [
+        "9ceb9d56064dd61d701f47dd"
+      ],
+      "active_ids": [
+        "9ceb9d56064dd61d701f47dd"
+      ],
+      "evidence": {
+        "version": 6,
+        "classification": "unknown",
+        "dependencies": {
+          "controllers/fixture.js": "19eb2920f03f9f0b187d6e1038fc94d73db9cda711b522feac016c4af5e2237f"
+        },
+        "paths": [
+          {
+            "kind": "unknown",
+            "reason": "unresolved_call_consumer",
+            "via": [
+              {
+                "file": "controllers/fixture.js",
+                "node": "Literal",
+                "offset": 37
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "Identifier",
+                "offset": 61,
+                "collection": "set"
+              }
+            ]
+          }
+        ]
+      },
+      "status": "PASS"
+    },
+    "setAliasJson": {
+      "command": "node tests/i18n-audit.regression.js setAliasJson",
+      "strict_exit": 1,
+      "classification": "user",
+      "raw_ids": [
+        "9ceb9d56064dd61d701f47dd"
+      ],
+      "active_ids": [
+        "9ceb9d56064dd61d701f47dd"
+      ],
+      "evidence": {
+        "version": 6,
+        "classification": "user",
+        "dependencies": {
+          "controllers/fixture.js": "b855244dcb10937cf9c8f7645907d522a7e61bd63a3aa9e83066dae6933c3cb9"
+        },
+        "paths": [
+          {
+            "kind": "user",
+            "sink": "json",
+            "offset": 62,
+            "via": [
+              {
+                "file": "controllers/fixture.js",
+                "node": "Literal",
+                "offset": 24
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "ArrayExpression",
+                "offset": 23,
+                "fieldPath": [
+                  "0"
+                ],
+                "collection": "array"
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "NewExpression",
+                "offset": 15,
+                "collection": "set"
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "Identifier",
+                "offset": 54,
+                "collection": "set"
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "Identifier",
+                "offset": 75,
+                "collection": "set"
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "ArrayExpression",
+                "offset": 71,
+                "collection": "array"
+              }
+            ]
+          }
+        ]
+      },
+      "status": "PASS"
+    },
+    "setShadowed": {
+      "command": "node tests/i18n-audit.regression.js setShadowed",
+      "strict_exit": 1,
+      "classification": "unknown",
+      "raw_ids": [
+        "9ceb9d56064dd61d701f47dd"
+      ],
+      "active_ids": [
+        "9ceb9d56064dd61d701f47dd"
+      ],
+      "evidence": {
+        "version": 6,
+        "classification": "unknown",
+        "dependencies": {
+          "controllers/fixture.js": "8baf020f2b218bb1fe2227f7a868f7bf9673d583d29a258ae2d2ed147de13417"
+        },
+        "paths": [
+          {
+            "kind": "unknown",
+            "reason": "NewExpression",
+            "offset": 32,
+            "via": [
+              {
+                "file": "controllers/fixture.js",
+                "node": "Literal",
+                "offset": 41
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "ArrayExpression",
+                "offset": 40,
+                "fieldPath": [
+                  "0"
+                ],
+                "collection": "array"
+              }
+            ]
+          }
+        ]
+      },
+      "status": "PASS"
+    },
+    "setMethodMutation": {
+      "command": "node tests/i18n-audit.regression.js setMethodMutation",
+      "strict_exit": 1,
+      "classification": "unknown",
+      "raw_ids": [
+        "9ceb9d56064dd61d701f47dd"
+      ],
+      "active_ids": [
+        "9ceb9d56064dd61d701f47dd"
+      ],
+      "evidence": {
+        "version": 6,
+        "classification": "unknown",
+        "dependencies": {
+          "controllers/fixture.js": "d739f7d007f43ea52ee899c8b3a0b7a3a16b0a91203f51b6f8085627fa7a49b9"
+        },
+        "paths": [
+          {
+            "kind": "technical",
+            "sink": "set_membership",
+            "offset": 64,
+            "via": [
+              {
+                "file": "controllers/fixture.js",
+                "node": "Literal",
+                "offset": 24
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "ArrayExpression",
+                "offset": 23,
+                "fieldPath": [
+                  "0"
+                ],
+                "collection": "array"
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "NewExpression",
+                "offset": 15,
+                "collection": "set"
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "Identifier",
+                "offset": 64,
+                "collection": "set"
+              }
+            ]
+          },
+          {
+            "kind": "unknown",
+            "reason": "unresolved_set_operation",
+            "offset": 40,
+            "via": [
+              {
+                "file": "controllers/fixture.js",
+                "node": "Literal",
+                "offset": 24
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "ArrayExpression",
+                "offset": 23,
+                "fieldPath": [
+                  "0"
+                ],
+                "collection": "array"
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "NewExpression",
+                "offset": 15,
+                "collection": "set"
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "Identifier",
+                "offset": 40,
+                "collection": "set"
+              }
+            ]
+          }
+        ]
+      },
+      "status": "PASS"
+    },
+    "setAddReplaced": {
+      "command": "node tests/i18n-audit.regression.js setAddReplaced",
+      "strict_exit": 1,
+      "classification": "unknown",
+      "raw_ids": [
+        "9ceb9d56064dd61d701f47dd"
+      ],
+      "active_ids": [
+        "9ceb9d56064dd61d701f47dd"
+      ],
+      "evidence": {
+        "version": 6,
+        "classification": "unknown",
+        "dependencies": {
+          "controllers/fixture.js": "a61127ee0fb66413b21c18e7c40939287f3762a3ff8adc76d52bdf1f7ec9f830"
+        },
+        "paths": [
+          {
+            "kind": "technical",
+            "sink": "set_membership",
+            "offset": 76,
+            "via": [
+              {
+                "file": "controllers/fixture.js",
+                "node": "Literal",
+                "offset": 61
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "Identifier",
+                "offset": 76,
+                "collection": "set"
+              }
+            ]
+          },
+          {
+            "kind": "unknown",
+            "reason": "unresolved_set_operation",
+            "offset": 26,
+            "via": [
+              {
+                "file": "controllers/fixture.js",
+                "node": "Literal",
+                "offset": 61
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "Identifier",
+                "offset": 26,
+                "collection": "set"
+              }
+            ]
+          }
+        ]
+      },
+      "status": "PASS"
+    },
+    "setAliasMutation": {
+      "command": "node tests/i18n-audit.regression.js setAliasMutation",
+      "strict_exit": 1,
+      "classification": "unknown",
+      "raw_ids": [
+        "9ceb9d56064dd61d701f47dd"
+      ],
+      "active_ids": [
+        "9ceb9d56064dd61d701f47dd"
+      ],
+      "evidence": {
+        "version": 6,
+        "classification": "unknown",
+        "dependencies": {
+          "controllers/fixture.js": "eed7c3b9f3054b9db9770a053554876478613e34b846e056712d586475beda05"
+        },
+        "paths": [
+          {
+            "kind": "technical",
+            "sink": "set_membership",
+            "offset": 81,
+            "via": [
+              {
+                "file": "controllers/fixture.js",
+                "node": "Literal",
+                "offset": 24
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "ArrayExpression",
+                "offset": 23,
+                "fieldPath": [
+                  "0"
+                ],
+                "collection": "array"
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "NewExpression",
+                "offset": 15,
+                "collection": "set"
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "Identifier",
+                "offset": 81,
+                "collection": "set"
+              }
+            ]
+          },
+          {
+            "kind": "unknown",
+            "reason": "unresolved_set_operation",
+            "offset": 60,
+            "via": [
+              {
+                "file": "controllers/fixture.js",
+                "node": "Literal",
+                "offset": 24
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "ArrayExpression",
+                "offset": 23,
+                "fieldPath": [
+                  "0"
+                ],
+                "collection": "array"
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "NewExpression",
+                "offset": 15,
+                "collection": "set"
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "Identifier",
+                "offset": 52,
+                "collection": "set"
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "Identifier",
+                "offset": 60,
+                "collection": "set"
+              }
+            ]
+          }
+        ]
+      },
+      "status": "PASS"
+    },
+    "setIteratorMutation": {
+      "command": "node tests/i18n-audit.regression.js setIteratorMutation",
+      "strict_exit": 1,
+      "classification": "unknown",
+      "raw_ids": [
+        "9ceb9d56064dd61d701f47dd"
+      ],
+      "active_ids": [
+        "9ceb9d56064dd61d701f47dd"
+      ],
+      "evidence": {
+        "version": 6,
+        "classification": "unknown",
+        "dependencies": {
+          "controllers/fixture.js": "f6392277c873d2176b991bd618d85f04af19e83b55f566f4209a2a067aa26130"
+        },
+        "paths": [
+          {
+            "kind": "technical",
+            "sink": "console",
+            "offset": 101,
+            "via": [
+              {
+                "file": "controllers/fixture.js",
+                "node": "Literal",
+                "offset": 24
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "ArrayExpression",
+                "offset": 23,
+                "fieldPath": [
+                  "0"
+                ],
+                "collection": "array"
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "NewExpression",
+                "offset": 15,
+                "collection": "set"
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "Identifier",
+                "offset": 93,
+                "collection": "set"
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "Identifier",
+                "offset": 115
+              }
+            ]
+          },
+          {
+            "kind": "unknown",
+            "reason": "unresolved_set_operation",
+            "offset": 40,
+            "via": [
+              {
+                "file": "controllers/fixture.js",
+                "node": "Literal",
+                "offset": 24
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "ArrayExpression",
+                "offset": 23,
+                "fieldPath": [
+                  "0"
+                ],
+                "collection": "array"
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "NewExpression",
+                "offset": 15,
+                "collection": "set"
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "Identifier",
+                "offset": 40,
+                "collection": "set"
+              }
+            ]
+          }
+        ]
+      },
+      "status": "PASS"
+    },
+    "setUnsafeBranch": {
+      "command": "node tests/i18n-audit.regression.js setUnsafeBranch",
+      "strict_exit": 1,
+      "classification": "user",
+      "raw_ids": [
+        "9ceb9d56064dd61d701f47dd"
+      ],
+      "active_ids": [
+        "9ceb9d56064dd61d701f47dd"
+      ],
+      "evidence": {
+        "version": 6,
+        "classification": "user",
+        "dependencies": {
+          "controllers/fixture.js": "2859a6e2cc5a97ed3bab2b6c387f9e90aff251a150e0b0911da085cdf89628b1"
+        },
+        "paths": [
+          {
+            "kind": "user",
+            "sink": "json",
+            "offset": 72,
+            "via": [
+              {
+                "file": "controllers/fixture.js",
+                "node": "Literal",
+                "offset": 24
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "ArrayExpression",
+                "offset": 23,
+                "fieldPath": [
+                  "0"
+                ],
+                "collection": "array"
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "NewExpression",
+                "offset": 15,
+                "collection": "set"
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "Identifier",
+                "offset": 92,
+                "collection": "set"
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "CallExpression",
+                "offset": 81,
+                "collection": "array"
+              }
+            ]
+          },
+          {
+            "kind": "technical",
+            "sink": "set_membership",
+            "offset": 48,
+            "via": [
+              {
+                "file": "controllers/fixture.js",
+                "node": "Literal",
+                "offset": 24
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "ArrayExpression",
+                "offset": 23,
+                "fieldPath": [
+                  "0"
+                ],
+                "collection": "array"
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "NewExpression",
+                "offset": 15,
+                "collection": "set"
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "Identifier",
+                "offset": 48,
+                "collection": "set"
+              }
+            ]
+          }
+        ]
+      },
+      "status": "PASS"
+    },
+    "setAsyncMutation": {
+      "command": "node tests/i18n-audit.regression.js setAsyncMutation",
+      "strict_exit": 1,
+      "classification": "unknown",
+      "raw_ids": [
+        "9ceb9d56064dd61d701f47dd"
+      ],
+      "active_ids": [
+        "9ceb9d56064dd61d701f47dd"
+      ],
+      "evidence": {
+        "version": 6,
+        "classification": "unknown",
+        "dependencies": {
+          "controllers/fixture.js": "d99af16b61f80431bed2d4ae3603f9f4067e964a0bd6eb9571574840b07f6263"
+        },
+        "paths": [
+          {
+            "kind": "technical",
+            "sink": "set_membership",
+            "offset": 86,
+            "via": [
+              {
+                "file": "controllers/fixture.js",
+                "node": "Literal",
+                "offset": 24
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "ArrayExpression",
+                "offset": 23,
+                "fieldPath": [
+                  "0"
+                ],
+                "collection": "array"
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "NewExpression",
+                "offset": 15,
+                "collection": "set"
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "Identifier",
+                "offset": 86,
+                "collection": "set"
+              }
+            ]
+          },
+          {
+            "kind": "unknown",
+            "reason": "unresolved_set_operation",
+            "offset": 65,
+            "via": [
+              {
+                "file": "controllers/fixture.js",
+                "node": "Literal",
+                "offset": 24
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "ArrayExpression",
+                "offset": 23,
+                "fieldPath": [
+                  "0"
+                ],
+                "collection": "array"
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "NewExpression",
+                "offset": 15,
+                "collection": "set"
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "Identifier",
+                "offset": 65,
+                "collection": "set"
+              }
+            ]
+          }
+        ]
+      },
+      "status": "PASS"
+    },
+    "setCallback": {
+      "command": "node tests/i18n-audit.regression.js setCallback",
+      "strict_exit": 1,
+      "classification": "unknown",
+      "raw_ids": [
+        "9ceb9d56064dd61d701f47dd"
+      ],
+      "active_ids": [
+        "9ceb9d56064dd61d701f47dd"
+      ],
+      "evidence": {
+        "version": 6,
+        "classification": "unknown",
+        "dependencies": {
+          "controllers/fixture.js": "f4e809932e05a4dc84ff436fbb0cfb7ae3680e755b95051c945bcf6748a234ab"
+        },
+        "paths": [
+          {
+            "kind": "technical",
+            "sink": "set_membership",
+            "offset": 66,
+            "via": [
+              {
+                "file": "controllers/fixture.js",
+                "node": "Literal",
+                "offset": 24
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "ArrayExpression",
+                "offset": 23,
+                "fieldPath": [
+                  "0"
+                ],
+                "collection": "array"
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "NewExpression",
+                "offset": 15,
+                "collection": "set"
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "Identifier",
+                "offset": 66,
+                "collection": "set"
+              }
+            ]
+          },
+          {
+            "kind": "unknown",
+            "reason": "unresolved_set_operation",
+            "offset": 40,
+            "via": [
+              {
+                "file": "controllers/fixture.js",
+                "node": "Literal",
+                "offset": 24
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "ArrayExpression",
+                "offset": 23,
+                "fieldPath": [
+                  "0"
+                ],
+                "collection": "array"
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "NewExpression",
+                "offset": 15,
+                "collection": "set"
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "Identifier",
+                "offset": 40,
+                "collection": "set"
+              }
+            ]
+          }
+        ]
+      },
+      "status": "PASS"
+    },
+    "nestedFieldDom": {
+      "command": "node tests/i18n-audit.regression.js nestedFieldDom",
+      "strict_exit": 1,
+      "classification": "user",
+      "raw_ids": [
+        "6268708f17ca1cf434b1fc95"
+      ],
+      "active_ids": [
+        "6268708f17ca1cf434b1fc95"
+      ],
+      "evidence": {
+        "version": 6,
+        "classification": "user",
+        "dependencies": {
+          "controllers/fixture.js": "7d5759f2981cbe12910cd161ab9534511d95b282c15cac454930ee69153a0ef8"
+        },
+        "paths": [
+          {
+            "kind": "user",
+            "sink": "textContent",
+            "offset": 71,
+            "via": [
+              {
+                "file": "controllers/fixture.js",
+                "node": "Literal",
+                "offset": 37
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "Property",
+                "offset": 32,
+                "property": "hint",
+                "fieldPath": [
+                  "hint"
+                ]
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "ObjectExpression",
+                "offset": 30,
+                "staticDataObject": true,
+                "fieldPath": [
+                  "hint"
+                ]
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "Property",
+                "offset": 22,
+                "property": "display",
+                "fieldPath": [
+                  "display",
+                  "hint"
+                ]
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "ObjectExpression",
+                "offset": 20,
+                "fieldPath": [
+                  "display",
+                  "hint"
+                ]
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "ArrayExpression",
+                "offset": 19,
+                "fieldPath": [
+                  "0",
+                  "display",
+                  "hint"
+                ],
+                "collection": "array"
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "Property",
+                "offset": 13,
+                "property": "items",
+                "fieldPath": [
+                  "items",
+                  "0",
+                  "display",
+                  "hint"
+                ],
+                "collection": "array"
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "ObjectExpression",
+                "offset": 11,
+                "fieldPath": [
+                  "items",
+                  "0",
+                  "display",
+                  "hint"
+                ],
+                "collection": "array"
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "Identifier",
+                "offset": 88,
+                "fieldPath": [
+                  "items",
+                  "0",
+                  "display",
+                  "hint"
+                ],
+                "collection": "array"
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "MemberExpression",
+                "offset": 88,
+                "fieldPath": [
+                  "0",
+                  "display",
+                  "hint"
+                ],
+                "collection": "array"
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "MemberExpression",
+                "offset": 88,
+                "fieldPath": [
+                  "display",
+                  "hint"
+                ],
+                "collection": "array"
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "MemberExpression",
+                "offset": 88,
+                "fieldPath": [
+                  "hint"
+                ],
+                "collection": "array"
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "MemberExpression",
+                "offset": 88,
+                "collection": "array"
+              }
+            ]
+          }
+        ]
+      },
+      "status": "PASS"
+    },
+    "nestedFieldJson": {
+      "command": "node tests/i18n-audit.regression.js nestedFieldJson",
+      "strict_exit": 1,
+      "classification": "user",
+      "raw_ids": [
+        "6268708f17ca1cf434b1fc95"
+      ],
+      "active_ids": [
+        "6268708f17ca1cf434b1fc95"
+      ],
+      "evidence": {
+        "version": 6,
+        "classification": "user",
+        "dependencies": {
+          "controllers/fixture.js": "d7f27fee311bd20eca9158626d9f3faa89b30eb814000df15696c38ea0173d94"
+        },
+        "paths": [
+          {
+            "kind": "user",
+            "sink": "json",
+            "offset": 75,
+            "via": [
+              {
+                "file": "controllers/fixture.js",
+                "node": "Literal",
+                "offset": 28
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "Property",
+                "offset": 23,
+                "property": "hint",
+                "fieldPath": [
+                  "hint"
+                ]
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "ObjectExpression",
+                "offset": 21,
+                "staticDataObject": true,
+                "fieldPath": [
+                  "hint"
+                ]
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "Property",
+                "offset": 13,
+                "property": "display",
+                "fieldPath": [
+                  "display",
+                  "hint"
+                ]
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "ObjectExpression",
+                "offset": 11,
+                "fieldPath": [
+                  "display",
+                  "hint"
+                ]
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "Identifier",
+                "offset": 71,
+                "fieldPath": [
+                  "display",
+                  "hint"
+                ]
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "Identifier",
+                "offset": 92,
+                "fieldPath": [
+                  "display",
+                  "hint"
+                ]
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "MemberExpression",
+                "offset": 92,
+                "fieldPath": [
+                  "hint"
+                ]
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "MemberExpression",
+                "offset": 92
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "Property",
+                "offset": 86,
+                "property": "label",
+                "fieldPath": [
+                  "label"
+                ]
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "ObjectExpression",
+                "offset": 84,
+                "fieldPath": [
+                  "label"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "status": "PASS"
+    },
+    "nestedFieldDynamic": {
+      "command": "node tests/i18n-audit.regression.js nestedFieldDynamic",
+      "strict_exit": 1,
+      "classification": "unknown",
+      "raw_ids": [
+        "6268708f17ca1cf434b1fc95"
+      ],
+      "active_ids": [
+        "6268708f17ca1cf434b1fc95"
+      ],
+      "evidence": {
+        "version": 6,
+        "classification": "unknown",
+        "dependencies": {
+          "controllers/fixture.js": "9e874d92b49841c98b588673651b7ff6c551482406520cf90fc168e275fcb17d"
+        },
+        "paths": [
+          {
+            "kind": "unknown",
+            "reason": "unresolved_dynamic_field",
+            "offset": 68,
+            "via": [
+              {
+                "file": "controllers/fixture.js",
+                "node": "Literal",
+                "offset": 28
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "Property",
+                "offset": 23,
+                "property": "hint",
+                "fieldPath": [
+                  "hint"
+                ]
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "ObjectExpression",
+                "offset": 21,
+                "staticDataObject": true,
+                "fieldPath": [
+                  "hint"
+                ]
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "Property",
+                "offset": 13,
+                "property": "display",
+                "fieldPath": [
+                  "display",
+                  "hint"
+                ]
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "ObjectExpression",
+                "offset": 11,
+                "fieldPath": [
+                  "display",
+                  "hint"
+                ]
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "Identifier",
+                "offset": 68,
+                "fieldPath": [
+                  "display",
+                  "hint"
+                ]
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "MemberExpression",
+                "offset": 68,
+                "fieldPath": [
+                  "hint"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "status": "PASS"
+    },
+    "nestedFieldWrite": {
+      "command": "node tests/i18n-audit.regression.js nestedFieldWrite",
+      "strict_exit": 1,
+      "classification": "unknown",
+      "raw_ids": [
+        "6268708f17ca1cf434b1fc95"
+      ],
+      "active_ids": [
+        "6268708f17ca1cf434b1fc95"
+      ],
+      "evidence": {
+        "version": 6,
+        "classification": "unknown",
+        "dependencies": {
+          "controllers/fixture.js": "4f4c363c6893ced062a8fcc505fd763bd41b012be281c7e5e2c584b966295675"
+        },
+        "paths": [
+          {
+            "kind": "technical",
+            "sink": "console",
+            "offset": 85,
+            "via": [
+              {
+                "file": "controllers/fixture.js",
+                "node": "Literal",
+                "offset": 28
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "Property",
+                "offset": 23,
+                "property": "hint",
+                "fieldPath": [
+                  "hint"
+                ]
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "ObjectExpression",
+                "offset": 21,
+                "staticDataObject": true,
+                "fieldPath": [
+                  "hint"
+                ]
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "Property",
+                "offset": 13,
+                "property": "display",
+                "fieldPath": [
+                  "display",
+                  "hint"
+                ]
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "ObjectExpression",
+                "offset": 11,
+                "fieldPath": [
+                  "display",
+                  "hint"
+                ]
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "Identifier",
+                "offset": 99,
+                "fieldPath": [
+                  "display",
+                  "hint"
+                ]
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "MemberExpression",
+                "offset": 99,
+                "fieldPath": [
+                  "hint"
+                ]
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "MemberExpression",
+                "offset": 99
+              }
+            ]
+          },
+          {
+            "kind": "unknown",
+            "reason": "AssignmentExpression",
+            "offset": 59,
+            "via": [
+              {
+                "file": "controllers/fixture.js",
+                "node": "Literal",
+                "offset": 28
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "Property",
+                "offset": 23,
+                "property": "hint",
+                "fieldPath": [
+                  "hint"
+                ]
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "ObjectExpression",
+                "offset": 21,
+                "staticDataObject": true,
+                "fieldPath": [
+                  "hint"
+                ]
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "Property",
+                "offset": 13,
+                "property": "display",
+                "fieldPath": [
+                  "display",
+                  "hint"
+                ]
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "ObjectExpression",
+                "offset": 11,
+                "fieldPath": [
+                  "display",
+                  "hint"
+                ]
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "Identifier",
+                "offset": 59,
+                "fieldPath": [
+                  "display",
+                  "hint"
+                ]
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "MemberExpression",
+                "offset": 59,
+                "fieldPath": [
+                  "hint"
+                ]
+              },
+              {
+                "file": "controllers/fixture.js",
+                "node": "MemberExpression",
+                "offset": 59
+              }
+            ]
+          }
+        ]
+      },
+      "status": "PASS"
+    }
+  },
+  "command": "node tests/i18n-audit.regression.js"
+}

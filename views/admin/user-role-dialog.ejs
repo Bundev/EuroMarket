@@ -1,0 +1,22 @@
+<dialog class="admin-status-dialog admin-role-dialog" id="user-role-<%=item.id%>" aria-labelledby="role-title-<%=item.id%>">
+    <h2 id="role-title-<%=item.id%>" class="h5"><%=tr('adminRoleChange')%></h2>
+    <p><strong><%=item.name%></strong> · #<%=item.id%><br><%=tr('adminRoleLabel')%> · <%=tr(item.role==='admin'?'adminRoleAdministrator':'adminRoleUser')%></p>
+    <form action="<%=href%>/role" method="post">
+        <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+        <input type="hidden" name="request_key" value="<%=requestKey()%>">
+        <input type="hidden" name="expected_role" value="<%=item.role%>">
+        <label class="form-label"><%=tr('adminRoleNew')%>
+            <select class="form-select" name="role" required>
+                <option value="" selected disabled><%=tr('choose')%></option>
+                <% if(item.role==='user'){ %><option value="admin"><%=tr('adminRoleAdministrator')%></option><% } %>
+                <% if(item.role==='admin'){ %><option value="user"><%=tr('adminRoleUser')%></option><% } %>
+            </select>
+        </label>
+        <label class="form-label d-block"><%=tr('reason')%><textarea class="form-control" name="reason" rows="2" maxlength="500" required></textarea></label>
+        <% if(item.role==='user'){ %><label class="form-label d-block"><%=tr('adminRolePassword')%><input class="form-control" type="password" name="password" autocomplete="current-password" maxlength="1024" required></label><% } %>
+        <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="btn btn-outline-secondary" data-admin-role-close><%=tr('cancel')%></button>
+            <button class="btn btn-primary"><%=tr('save')%></button>
+        </div>
+    </form>
+</dialog>

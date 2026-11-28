@@ -1,3 +1,4 @@
+const { translate } = require('../services/i18n');
 const db = require('../config/db');
 const { mutate } = require('./admin.model');
 const { removeUnused, save: saveLogo } = require('../services/carrierLogos');
@@ -51,7 +52,8 @@ async function save(actor, id, input, file) {
     id ??= input.key.replaceAll('-', '');
     let nextLogo, oldLogo;
     try {
-        await mutate(actor, creating ? 'carrier_create' : 'carrier_update', 0, 'Перевозчик ' + id, input.key, async connection => {
+        await mutate(actor, creating ? 'carrier_create' : 'carrier_update', 0,
+            translate('ru', 'carrierAuditReason', { id }), input.key, async connection => {
             const before = creating ? null : await get(id, connection, true);
             if (before && Number(before.version) !== input.version) fail(409, 'Справочник изменился. Откройте актуальную версию.');
             if (before?.is_universal && input.origins.length) fail(400, 'Универсальные варианты доступны для всех стран.');

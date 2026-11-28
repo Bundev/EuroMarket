@@ -1,97 +1,129 @@
 <!DOCTYPE html>
-<html lang="<%= typeof contentLocale === 'undefined' ? 'ru' : contentLocale.language %>">
-<head><%- include('../partials/head', { pageTitle: (typeof tr === 'function' ? tr('profile') : 'Мой профиль') }) %></head>
+<html lang="<%=contentLocale.language%>">
+<head><%- include('../partials/head',{pageTitle:tr('profile')}) %></head>
 <body class="bg-light">
 <%- include('../partials/toasts') %>
 <%- include('../partials/header') %>
-<div class="container py-4 account-layout">
-    <%- include('../partials/account-nav', { activeAccountPage: '/profile' }) %>
-    <main class="account-content">
-
-        <h1 class="h3 mb-4"><%= typeof tr === 'function' ? tr('profile') : 'Мой профиль' %></h1>
-        <p><a href="/users/<%= user.id %>"><%= typeof tr === 'function' ? tr('openMyPublicProfile') : "Открыть мой публичный профиль" %></a></p>
-        <p><a href="/profile?edit=1#profile-name"><%= typeof tr === 'function' ? tr('editProfile') : 'Редактировать профиль' %></a></p>
-        <section class="card card-body mb-3" aria-labelledby="account-info">
-            <h2 class="h5" id="account-info"><%= typeof tr === 'function' ? tr('personalData') : 'Личные данные' %></h2>
-            <p>Email: <%= user.email %></p>
-            <p><%= typeof tr === 'function' ? tr('registrationDate') : 'Дата регистрации:' %> <%= typeof date === 'function' ? date(user.created_at) : new Date(user.created_at).toLocaleDateString('ru-RU') %></p>
-            <form action="/profile" method="POST">
-                <input type="hidden" name="_csrf" value="<%= favoritesCsrfToken %>">
-                <label for="profile-name" class="form-label"><%= typeof tr === 'function' ? tr('name') : 'Имя' %></label>
-                <input id="profile-name" class="form-control mb-3" name="name" value="<%= user.name %>" maxlength="100" autocomplete="name" required>
-                <button class="btn btn-primary"><%= typeof tr === 'function' ? tr('saveName') : 'Сохранить имя' %></button>
-            </form>
+<% const icon = name => include('../partials/account-menu-icon',{name}); %>
+<%- include('../partials/account-layout-start',{activeAccountPage:'/profile'}) %>
+    <main class="account-content profile-page" data-profile-page data-error="<%=tr('tryLater')%>">
+        <h1><%=tr('profile')%></h1>
+        <section class="profile-card profile-overview" aria-labelledby="profile-account-name">
+            <div class="profile-identity">
+                <span class="profile-avatar" aria-hidden="true" data-profile-initials><%=Array.from(user.name.trim()).slice(0,2).join('').toLocaleUpperCase(contentLocale.language)%></span>
+                <div>
+                    <h2 id="profile-account-name" data-profile-name><%=user.name%></h2>
+                    <span class="badge rounded-pill text-bg-success text-wrap"><%=tr(user.status==='active'?'adminUserActive':'adminUserBlocked')%></span>
+                    <p class="profile-muted mb-0 mt-2"><%=tr('registrationDate')%> <%=date(user.created_at)%></p>
+                </div>
+            </div>
+            <a class="btn btn-sm btn-outline-primary profile-public-link" href="/users/<%=user.id%>"><%- icon('profile') %><%=tr('openMyPublicProfile')%></a>
+            <div class="profile-counts">
+                <% for(const [glyph,label,count,href] of [
+                    ['listings','publicListings',user.listings_count,'/my-listings'],
+                    ['purchases','accountDeals',user.deals_count,'/my-purchases'],
+                    ['recommendations','adminReviews',user.reviews_count,'/users/'+user.id+'/reviews']
+                ]){ %><a href="<%=href%>"><%- icon(glyph) %><span><strong><%=number(count)%></strong><span><%=tr(label)%></span></span></a><% } %>
+            </div>
         </section>
-        <div class="card card-body">
-            <h2 class="h5"><%= typeof tr === 'function' ? tr('accountSettings') : 'Настройки аккаунта' %></h2>
-            <% if (typeof languageChoices !== 'undefined') { %>
-                <form method="post" action="/locale" class="mb-4">
-                    <input type="hidden" name="_csrf" value="<%= favoritesCsrfToken %>">
-                    <input type="hidden" name="return_to" value="/profile">
-                    <label class="form-label" for="profile-language"><%= tr('language') %></label>
-                    <div class="d-flex gap-2 flex-wrap">
-                        <select class="form-select w-auto" id="profile-language" name="language">
-                            <% for (const [code,label] of Object.entries(languageChoices)) { %><option value="<%= code %>" lang="<%= code %>" <%= contentLocale.language === code ? 'selected' : '' %>><%= label %></option><% } %>
-                        </select>
-                        <button class="btn btn-outline-primary"><%= tr('save') %></button>
+
+        <div class="profile-settings-grid">
+            <section class="profile-card" aria-labelledby="account-info">
+                <h2 id="account-info"><%- icon('profile') %><%=tr('personalData')%></h2>
+                <div class="profile-static">
+                    <div><span class="profile-muted">Email</span><strong><%=user.email%></strong></div>
+                    <% if(user.country_code){ %><div><span class="profile-muted"><%=tr('country')%></span><strong><%=countryName(user.country_code,user.country_name)%></strong></div><% } %>
+                </div>
+                <form action="/profile" method="POST" data-profile-save="name" class="profile-form">
+                    <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+                    <label for="profile-name" class="form-label"><%=tr('name')%></label>
+                    <div class="profile-inline">
+                        <input id="profile-name" class="form-control" name="name" value="<%=user.name%>" maxlength="100" autocomplete="name" required aria-describedby="profile-name-result">
+                        <button class="btn btn-primary"><%=tr('saveName')%></button>
                     </div>
+                    <p id="profile-name-result" data-profile-result class="profile-result" role="status"></p>
                 </form>
-            <% } %>
-            <section class="mb-4" aria-labelledby="contactSettingsTitle">
-                <h3 class="h5" id="contactSettingsTitle"><%= typeof tr === 'function' ? tr('contactPhone') : "Контактный телефон" %></h3>
-                <form action="/profile/phone" method="POST">
-                    <input type="hidden" name="_csrf" value="<%= favoritesCsrfToken %>">
-                    <label for="profilePhone" class="form-label"><%= typeof tr === 'function' ? tr('phone') : 'Номер телефона' %></label>
-                    <input type="tel" id="profilePhone" name="phone" class="form-control mb-2"
-                           value="<%= user.phone || '' %>" maxlength="50" autocomplete="tel"
-                           aria-describedby="profilePhoneHelp">
-                    <p id="profilePhoneHelp" class="form-text"><%= typeof tr === 'function' ? tr('phoneFormatHint') : "Международный формат, например +380 50 123 45 67. Пустое поле удаляет номер." %></p>
-                    <div class="form-check mb-3">
-                        <input type="checkbox" id="phonePublic" name="phone_public" value="1"
-                               class="form-check-input" <%= user.phone_public ? 'checked' : '' %>>
-                        <label for="phonePublic" class="form-check-label"><%= typeof tr === 'function' ? tr('allowPhoneOnListings') : "Разрешить показ телефона в активных объявлениях" %></label>
+                <form action="/profile/phone" method="POST" id="profile-phone-form" data-profile-save="phone" class="profile-form">
+                    <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+                    <label for="profilePhone" class="form-label"><%=tr('phone')%></label>
+                    <div class="profile-inline">
+                        <input type="tel" id="profilePhone" name="phone" class="form-control" value="<%=user.phone||''%>" maxlength="50" autocomplete="tel" aria-describedby="profilePhoneHelp profile-phone-result">
+                        <button type="submit" class="btn btn-primary"><%=tr('savePhone')%></button>
                     </div>
-                    <button type="submit" class="btn btn-primary"><%= typeof tr === 'function' ? tr('savePhone') : 'Сохранить телефон' %></button>
+                    <p id="profilePhoneHelp" class="form-text mb-0"><%=tr('phoneFormatHint')%></p>
+                    <p id="profile-phone-result" data-profile-result class="profile-result" role="status"></p>
                 </form>
             </section>
 
-            <section id="phone-verification" aria-labelledby="phone-verification-title">
-                <h3 class="h5" id="phone-verification-title"><%= typeof tr === 'function' ? tr('phoneVerification') : "Подтверждение телефона" %></h3>
-                <% if (user.phone_verified_at) { %>
-                    <%- include('../partials/verified-phone', { verified: true }) %>
-                <% } else if (!user.phone) { %><p><%= typeof tr === 'function' ? tr('savePhoneFirst') : "Сначала сохраните номер телефона." %></p>
-                <% } else { %>
-                    <p class="small text-muted"><%= typeof tr === 'function' ? tr('smsExpiryHint') : "Код из SMS действует 10 минут." %></p>
-                    <form action="/profile/phone/verification/send" method="post" class="mb-2">
-                        <input type="hidden" name="_csrf" value="<%= favoritesCsrfToken %>">
-                        <button class="btn btn-outline-primary"><%= typeof tr === 'function' ? tr('sendSmsCode') : "Отправить код по SMS" %></button>
-                    </form>
-                    <form action="/profile/phone/verification/confirm" method="post">
-                        <input type="hidden" name="_csrf" value="<%= favoritesCsrfToken %>">
-                        <label for="phone-code" class="form-label"><%= typeof tr === 'function' ? tr('verificationCode') : 'Код подтверждения' %></label>
-                        <input id="phone-code" class="form-control mb-2" name="code" inputmode="numeric" autocomplete="one-time-code"
-                               pattern="[0-9]{6}" maxlength="6" required>
-                        <button class="btn btn-primary"><%= typeof tr === 'function' ? tr('verifyPhone') : "Подтвердить телефон" %></button>
-                    </form>
-                <% } %>
+            <section class="profile-card" aria-labelledby="profile-security">
+                <h2 id="profile-security"><%- icon('lock') %><%=tr('profileSecurity')%></h2>
+                <div id="phone-verification" data-profile-verification>
+                    <%- include('../partials/profile-phone-verification',{contact:user}) %>
+                </div>
             </section>
-            <section aria-labelledby="viewing-history-title">
-                <h3 class="h5" id="viewing-history-title"><%= typeof tr === 'function' ? tr('viewHistory') : 'История просмотров' %></h3>
-                <p class="text-muted"><%= typeof tr === 'function' ? tr('stopBrowsingHistory') : "Отключение останавливает сохранение новых просмотров. Сохранённую историю можно очистить на странице" %> <a href="/recently-viewed"><%= typeof tr === 'function' ? tr('recentlyViewedHistoryLink') : "«Недавно просмотренные»" %></a>.</p>
-                <form action="/profile/viewing-history" method="post" class="d-flex flex-wrap align-items-end gap-2">
-                    <input type="hidden" name="_csrf" value="<%= favoritesCsrfToken %>">
-                    <div>
-                        <label class="form-label" for="save-listing-history"><%= typeof tr === 'function' ? tr('keepBrowsingHistory') : "Сохранять просмотренные объявления" %></label>
-                        <select class="form-select" id="save-listing-history" name="save_listing_history">
-                            <option value="on" <%= user.save_listing_history ? 'selected' : '' %>><%= typeof tr === 'function' ? tr('settingOn') : "Включено" %></option>
-                            <option value="off" <%= !user.save_listing_history ? 'selected' : '' %>><%= typeof tr === 'function' ? tr('settingOff') : "Выключено" %></option>
-                        </select>
+
+            <section class="profile-card" aria-labelledby="notification-sound-title">
+                <h2 id="notification-sound-title"><%- icon('notifications') %><%=tr('notifications')%></h2>
+                <fieldset class="profile-options" data-notification-sound-settings data-error="<%=tr('notificationSoundUnavailable')%>" disabled>
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" role="switch" id="notification-sound-enabled" checked>
+                        <label class="form-check-label" for="notification-sound-enabled"><%=tr('notificationSoundEnabled')%></label>
                     </div>
-                    <button class="btn btn-primary" type="submit"><%= typeof tr === 'function' ? tr('saveSetting') : "Сохранить настройку" %></button>
+                    <div class="profile-volume">
+                        <label class="form-label" for="notification-sound-volume"><%=tr('notificationSoundVolume')%></label>
+                        <output for="notification-sound-volume">50%</output>
+                        <input class="form-range" type="range" id="notification-sound-volume" min="0" max="100" value="50">
+                    </div>
+                    <button type="button" class="btn btn-sm btn-outline-primary"><%=tr('notificationSoundTest')%></button>
+                    <p class="profile-result text-muted" role="status" data-notification-sound-status></p>
+                </fieldset>
+            </section>
+
+            <section class="profile-card" aria-labelledby="profile-privacy">
+                <h2 id="profile-privacy"><%- icon('administration') %><%=tr('profilePrivacy')%></h2>
+                <h3 class="h6"><%=tr('profilePhoneVisibility')%></h3>
+                <div class="form-check form-switch mb-2">
+                    <input type="checkbox" id="phonePublic" name="phone_public" value="1" form="profile-phone-form"
+                           role="switch" class="form-check-input" <%=user.phone_public?'checked':''%>>
+                    <label for="phonePublic" class="form-check-label"><%=tr('allowPhoneOnListings')%></label>
+                </div>
+                <button type="submit" class="btn btn-sm btn-outline-primary" form="profile-phone-form" data-profile-privacy-submit><%=tr('saveSetting')%></button>
+                <p class="profile-result" data-profile-privacy-result role="status"></p>
+
+                <div class="profile-form" aria-labelledby="viewing-history-title">
+                    <h3 class="h6" id="viewing-history-title"><%=tr('viewHistory')%></h3>
+                    <p class="profile-muted"><%=tr('stopBrowsingHistory')%> <a href="/recently-viewed"><%=tr('recentlyViewedHistoryLink')%></a>.</p>
+                    <form action="/profile/viewing-history" method="post">
+                        <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+                        <label class="form-label" for="save-listing-history"><%=tr('keepBrowsingHistory')%></label>
+                        <div class="profile-inline">
+                            <select class="form-select" id="save-listing-history" name="save_listing_history">
+                                <option value="on" <%=user.save_listing_history?'selected':''%>><%=tr('settingOn')%></option>
+                                <option value="off" <%=!user.save_listing_history?'selected':''%>><%=tr('settingOff')%></option>
+                            </select>
+                            <button class="btn btn-outline-primary"><%=tr('saveSetting')%></button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <section class="profile-card" aria-labelledby="profile-interface">
+                <h2 id="profile-interface"><%- icon('languages') %><%=tr('profileInterface')%></h2>
+                <form method="post" action="/locale">
+                    <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+                    <input type="hidden" name="return_to" value="/profile">
+                    <label class="form-label" for="profile-language"><%=tr('language')%></label>
+                    <div class="profile-inline">
+                        <select class="form-select" id="profile-language" name="language">
+                            <% for(const [code,label] of Object.entries(languageChoices)){ %><option value="<%=code%>" lang="<%=code%>" <%=contentLocale.language===code?'selected':''%>><%=label%></option><% } %>
+                        </select>
+                        <button class="btn btn-outline-primary"><%=tr('save')%></button>
+                    </div>
                 </form>
             </section>
         </div>
     </main>
 </div>
+<script src="/js/profile.js" defer></script>
 </body>
 </html>

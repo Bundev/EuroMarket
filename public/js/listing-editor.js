@@ -242,7 +242,7 @@
             });
             const title = document.createElement('span');
             title.className = 'editor-photo-label';
-            title.textContent = index ? 'Фото ' + (index + 1) : ui('Обложка');
+            title.textContent = index ? ui('Фото {number}', { number: index + 1 }) : ui('Обложка');
             const image = photoImage(photo);
             image.draggable = false;
             const media = document.createElement('div');

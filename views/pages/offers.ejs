@@ -4,8 +4,7 @@
 <body>
 <%- include('../partials/toasts') %>
 <%- include('../partials/header') %>
-<div class="container py-4 account-layout">
-    <%- include('../partials/account-nav', { activeAccountPage: '/offers' }) %>
+<%- include('../partials/account-layout-start',{activeAccountPage:'/offers'}) %>
     <main class="account-content">
         <h1 class="h3"><%= typeof tr === 'function' ? tr('priceOffers') : 'Предложения цены' %></h1>
         <nav class="nav nav-pills gap-2 mb-3" aria-label="<%= typeof tr === 'function' ? tr('offersDirection') : "Направление предложений" %>">

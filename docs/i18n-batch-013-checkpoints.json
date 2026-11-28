@@ -1,0 +1,74 @@
+[
+  {
+    "checkpoint": "C1",
+    "closed": 10,
+    "remaining": 111,
+    "ordinary_exit": 0,
+    "strict_exit": 1,
+    "review": 124,
+    "keys": 1057,
+    "regressions": 6,
+    "files": [
+      "controllers/auth.controller.js",
+      "controllers/search.controller.js",
+      "controllers/seller.controller.js",
+      "services/i18n.js"
+    ]
+  },
+  {
+    "checkpoint": "C2",
+    "closed": 20,
+    "remaining": 101,
+    "ordinary_exit": 0,
+    "strict_exit": 1,
+    "review": 122,
+    "keys": 1059,
+    "regressions": 6,
+    "files": [
+      "services/i18n.js"
+    ]
+  },
+  {
+    "checkpoint": "C3",
+    "closed": 30,
+    "remaining": 91,
+    "ordinary_exit": 0,
+    "strict_exit": 1,
+    "review": 116,
+    "keys": 1065,
+    "regressions": 6,
+    "files": [
+      "models/deal.model.js",
+      "views/pages/my-purchases.ejs",
+      "services/i18n.js"
+    ]
+  },
+  {
+    "checkpoint": "C4",
+    "closed": 40,
+    "remaining": 81,
+    "ordinary_exit": 0,
+    "strict_exit": 1,
+    "review": 111,
+    "keys": 1070,
+    "regressions": 6,
+    "files": [
+      "controllers/follow.controller.js",
+      "services/i18n.js"
+    ]
+  },
+  {
+    "checkpoint": "C5",
+    "closed": 50,
+    "remaining": 71,
+    "ordinary_exit": 0,
+    "strict_exit": 1,
+    "review": 107,
+    "keys": 1076,
+    "regressions": 6,
+    "files": [
+      "controllers/notification.controller.js",
+      "services/i18n.js"
+    ]
+  }
+]

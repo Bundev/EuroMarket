@@ -3,30 +3,58 @@ const messages = require('../models/message.model');
 const listings = require('../models/listing.model');
 const deals = require('../models/deal.model');
 const disputes = require('../models/dispute.model');
+const { translate } = require('../services/i18n');
+const { kindLabels, presentation, groups } = require('../services/notificationPresentation');
+
+const correctionPrefix = translate('ru','modCorrectionNotification',{reason:''});
 
 function parseId(value) {
     return typeof value === 'string' && /^[1-9]\d*$/.test(value) && Number.isSafeInteger(Number(value)) ? Number(value) : null;
 }
 
 async function page(req, res) {
-    const result = await model.list(req.session.user.id, parseId(req.query.page) || 1);
-    res.render('pages/notifications', localizedItems(result, res.locals));
+    const state = ['read','unread'].includes(req.query.state) ? req.query.state : '';
+    const kind = typeof req.query.kind === 'string' && Object.hasOwn(kindLabels,req.query.kind) ? req.query.kind : '';
+    const userId = req.session.user?.id ?? req.session.restrictedUserId;
+    const [result,unread] = await Promise.all([model.list(userId,parseId(req.query.page)||1,20,{state,kind}),model.count(userId)]);
+    const restricted = Boolean(res.locals.accountRestriction);
+    res.render('pages/notifications',{...result,unread,state,kind,kindLabels,restricted,
+        groups: notificationGroups(result.items,res.locals,restricted)});
 }
 
 async function latest(req, res) {
-    const result = await model.list(req.session.user.id, 1, 5);
-    res.json({ items: localizedItems(result, res.locals).items, unread: await model.count(req.session.user.id) });
+    const panel = req.query.panel === '1';
+    const state = req.query.state === 'unread' ? 'unread' : '';
+    const [result,unread] = await Promise.all([model.list(req.session.user.id,1,panel?12:5,{state}),model.count(req.session.user.id)]);
+    const data = {items:localizedItems(result,res.locals).items,unread,accountId:String(req.session.user.id)};
+    if (!panel) return res.json(data);
+    res.render('partials/notification-list',{groups:notificationGroups(result.items,res.locals,false),restricted:false,state},(error,html)=>{
+        if(error) return res.status(500).json({error:res.locals.tr('notificationRefreshFailed')});
+        res.json({...data,html});
+    });
 }
 
 function localizedItems(result, { uiText, tr }) {
-    if (!uiText || !tr) return result;
-    return { ...result, items: result.items.map(item => ({ ...item, text: notificationText(item, uiText, tr) })) };
+    return { ...result, items: result.items.map(({id,type,created_at,read_at,...item})=>({id,type,created_at,read_at,
+        text:uiText&&tr?notificationText({...item,type},uiText,tr):item.text})) };
 }
 
-function notificationText({ type, text }, uiText, tr) {
-    const expiryPrefix = 'Срок публикации скоро истечёт: ';
+function notificationGroups(items,{uiText,tr,contentLocale},restricted) {
+    return groups(items.map(item=>presentation(item,notificationText(item,uiText,tr),tr,restricted)),contentLocale.language);
+}
+
+function notificationText({ type, text, account_role: role }, uiText, tr) {
+    if (role) return tr('adminRoleNotice', { role: tr(role === 'admin' ? 'adminRoleAdministrator' : 'adminRoleUser') });
+    if (type === 'listing_status' && text.startsWith(correctionPrefix)) return tr('modCorrectionNotification',{reason:text.slice(correctionPrefix.length)});
+    const expiryPrefix = translate('ru', 'listingExpiringSoon', { title: '' });
     if (type === 'listing_status' && text.startsWith(expiryPrefix)) {
         return tr('listingExpiringSoon', { title: text.slice(expiryPrefix.length) });
+    }
+    if (type === 'listing_status') {
+        const savedSearch = /^Новое объявление по сохранённому поиску: «(.*)» · ([0-9]+(?:\.[0-9]+)?) ([A-Z]{3})$/su.exec(text);
+        if (savedSearch) return tr('savedSearchListingNotification', { title: savedSearch[1], price: savedSearch[2], currency: savedSearch[3] });
+        const followedSeller = /^Новое объявление продавца: «(.*)»$/su.exec(text);
+        if (followedSeller) return tr('followedSellerListingNotification', { title: followedSeller[1] });
     }
     if (type === 'deal') {
         const request = /^Новый запрос на покупку «(.*)» · ([0-9]+(?:\.[0-9]+)?) ([A-Z]{3})$/su.exec(text);
@@ -42,7 +70,7 @@ function notificationText({ type, text }, uiText, tr) {
 async function read(req, res) {
     const id = parseId(req.params.id);
     if (!id || !await model.read(req.session.user.id, id)) return res.status(404).json({ error: (res.locals.tr?.('notificationNotFound') ?? "Уведомление не найдено.") });
-    res.json({ unread: await model.count(req.session.user.id) });
+    res.json({ unread: await model.count(req.session.user.id),accountId:String(req.session.user.id) });
 }
 
 async function readAll(req, res) {
@@ -50,14 +78,16 @@ async function readAll(req, res) {
     const id = typeof value === 'number' || typeof value === 'string' ? parseId(String(value)) : null;
     if (!id) return res.status(400).json({ error: (res.locals.tr?.('reloadNotifications') ?? 'Обновите список уведомлений.') });
     await model.readAll(req.session.user.id, id);
-    res.json({ unread: await model.count(req.session.user.id) });
+    res.json({ unread: await model.count(req.session.user.id),accountId:String(req.session.user.id) });
 }
 
 async function open(req, res) {
     const id = parseId(req.params.id);
     const link = id && await model.target(req.session.user.id, id);
     let permitted = false;
-    if (link === '/my-listings') permitted = true;
+    if (link === '/my-listings' || link === '/profile') permitted = true;
+    if (link && /^\/support\/[1-9]\d{0,9}$/.test(link)) permitted = true;
+    if (req.session.user.role === 'admin' && link && /^\/admin\/support\/[1-9]\d{0,9}$/.test(link)) permitted = true;
     const chat = link && /^\/messages\/([1-9]\d*)$/.exec(link);
     const listing = link && /^\/listings\/([1-9]\d*)$/.exec(link);
     const reviews = link && /^\/users\/([1-9]\d*)\/reviews$/.exec(link);

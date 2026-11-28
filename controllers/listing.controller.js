@@ -1,3 +1,5 @@
+const { translate } = require('../services/i18n');
+const { presentAttributeGroups } = require('../services/attributePresentation');
 const logError = require('../services/logError');
 
 const listingModel = require('../models/listing.model');
@@ -15,6 +17,10 @@ const recommendations = require('../models/recommendation.model');
 const marketplaceTools = require('../models/marketplaceTools.model');
 const attributeDefinitions = require('../services/listingAttributes');
 const attributes = require('../models/listingAttributes.model');
+
+function serverFailure(res) {
+    return res.status(500).send(res.locals?.tr?.('serverErrorShort') ?? translate('ru', 'serverErrorShort'));
+}
 
 async function parseAttributes(categoryId, input) {
     const fields = attributeDefinitions.fieldsFor(categoryId, await getAllCategories());
@@ -42,7 +48,7 @@ function uploadResult(req, res, redirect) {
 }
 
 function editorError(req, res, status, message, field) {
-    const errorText = res.locals.uiText?.(message) ?? message;
+    const errorText = res.locals?.uiText?.(message) ?? message;
     return req.get('Accept') === 'application/json'
         ? res.status(status).json({ error: errorText, field })
         : res.status(status).send(errorText);
@@ -63,7 +69,7 @@ async function createPage(req, res) {
 
         res.render('pages/listing-create', {
             categories,
-            attributeGroups: attributeDefinitions.groups(categories),
+            attributeGroups: presentAttributeGroups(attributeDefinitions.groups(categories),res.locals),
             countries,
             deliveryEditor: { methods: delivery.methods, prices: delivery.prices, catalog: await delivery.catalog(), values: [] },
             error: null
@@ -71,7 +77,7 @@ async function createPage(req, res) {
 
     } catch (error) {
         logError('Ошибка загрузки формы:', error);
-        res.status(500).send('Ошибка сервера');
+        serverFailure(res);
     }
 }
 
@@ -123,13 +129,13 @@ async function store(req, res) {
 
         if (!rows[0].category_exists || !rows[0].currency) {
             return res.status(400).send(
-                'Выбрана неверная категория или страна'
+                res.locals.tr?.('listingCategoryCountryInvalid') ?? 'Выбрана неверная категория или страна'
             );
         }
 
         if (cityId !== null) {
             if (!Number.isSafeInteger(cityId) || cityId <= 0) {
-                return editorError(req, res, 400, 'Некорректный город', 'city_id');
+                return editorError(req, res, 400, res.locals?.tr?.('invalidCity') ?? translate('ru', 'invalidCity'), 'city_id');
             }
 
             const [cities] = await db.execute(
@@ -151,7 +157,7 @@ async function store(req, res) {
         const imagePaths = req.imageUpload ? await images.prepare(req) : [];
         const listingId = await transaction(async connection => {
             const [users] = await connection.execute("SELECT id FROM users WHERE id=? AND status='active' FOR UPDATE", [req.session.user.id]);
-            if (!users.length) throw Object.assign(new Error('Аккаунт недоступен.'), { status: 403 });
+            if (!users.length) throw Object.assign(new Error(res.locals.tr('accountUnavailable')), { status: 403 });
             const id = await listingModel.createListing({
                 userId: req.session.user.id, categoryId, countryId, cityId,
                 title: title.trim(), description: description.trim(), price: priceNumber,
@@ -172,7 +178,7 @@ async function store(req, res) {
 
     } catch (error) {
         logError('Ошибка создания объявления:', error);
-        if ([400, 403, 404].includes(error.status)) return editorError(req, res, error.status, error.message, error.field);
+        if ([400, 403, 404].includes(error.status)) return editorError(req, res, error.status, attributeDefinitions.errorText(error, res.locals), error.field);
         res.status(error.status === 503 ? 503 : 500).send((res.locals.tr?.('listingSaveFailed') ?? "Не удалось сохранить объявление."));
     } finally {
         await images.dispose(req, committed);
@@ -232,11 +238,11 @@ async function show(req, res) {
             ...ancestors.filter(item => item.is_active).map(item => ({ name: item.name, path: seo.categoryPath(item.slug) })),
             { name: displayText.title, path });
         if (isPublic) {
-            const name = seo.plain(displayText.title, 100) || 'Объявление №' + listing.id;
-            const place = seo.plain(listing.country_name, 35);
+            const name = seo.plain(displayText.title, 100) || res.locals.tr('listingSeoNumber', { id: listing.id });
+            const place = seo.plain(res.locals.countryName?.(listing.country_code, listing.country_name) ?? listing.country_name, 35);
             const categoryName = seo.plain(category?.name || listing.category_name, 45);
             const description = displayText === listing
-                ? `Объявление №${listing.id} на EuroMarket. Категория: ${categoryName}. Страна: ${place}. Цена: ${listing.price} ${listing.currency}.`
+                ? res.locals.tr('listingServiceSeoDescription', { id: listing.id, category: categoryName, country: place, price: listing.price, currency: listing.currency })
                 : seo.plain(displayText.description) || name;
             const allowedImages = images.map(image => seo.localImage(image.image_path)).filter(Boolean);
             const url = seo.absolute(res, req.explicitLocale && req.explicitLocale !== 'ru' ? res.locals.localPath(path) : path);
@@ -295,13 +301,15 @@ async function show(req, res) {
                 ? await marketplaceTools.prices(listing.id, currentUserId) : [],
             related: related?.listings,
             listingPath: seo.listingPath,
+            viewTicket: isPublic && Number(currentUserId) !== Number(listing.user_id)
+                ? require('../services/listingViewTicket').issue(req, listing.id) : null,
             recordView: Boolean(canFollowSeller && currentUserId && res.locals.viewingHistoryEnabled),
             reportReasons: require('../config/reportReasons'),
         });
 
     } catch (error) {
         logError('Ошибка загрузки объявления:', error);
-        res.status(500).send('Ошибка сервера');
+        serverFailure(res);
     }
 }
 
@@ -339,7 +347,7 @@ async function editPage(req, res) {
         res.render('pages/listing-edit', {
             listing,
             categories,
-            attributeGroups: attributeDefinitions.groups(categories),
+            attributeGroups: presentAttributeGroups(attributeDefinitions.groups(categories),res.locals),
             attributeValues: (await attributes.load([listingId])).get(listingId) || new Map(),
             images,
             countries,
@@ -349,7 +357,7 @@ async function editPage(req, res) {
 
     } catch (error) {
         logError('Ошибка открытия редактора:', error);
-        res.status(500).send('Ошибка сервера');
+        serverFailure(res);
     }
 }
 
@@ -394,7 +402,7 @@ async function update(req, res) {
                 (photoOrder !== '' && !/^(?:(?:id|remove):\d{1,10}|new:\d)(?:,(?:(?:id|remove):\d{1,10}|new:\d))*$/.test(photoOrder))))
         ) {
             return res.status(400).send(
-                'Проверьте введённые данные'
+                res.locals.tr?.('checkEnteredListingData') ?? 'Проверьте введённые данные'
             );
         }
 
@@ -407,7 +415,7 @@ async function update(req, res) {
 
         if (categories.length === 0) {
             return res.status(400).send(
-                'Выбрана неверная категория'
+                res.locals.tr?.('listingCategoryInvalid') ?? 'Выбрана неверная категория'
             );
         }
 
@@ -419,7 +427,7 @@ async function update(req, res) {
             : null;
 
         if (!Number.isSafeInteger(countryId) || countryId <= 0) {
-            return editorError(req, res, 400, 'Некорректная страна', 'country_id');
+            return editorError(req, res, 400, res.locals?.tr?.('invalidCountry') ?? translate('ru', 'invalidCountry'), 'country_id');
         }
 
         stage = 'country-currency';
@@ -437,7 +445,7 @@ async function update(req, res) {
 
         if (cityId !== null) {
             if (!Number.isSafeInteger(cityId) || cityId <= 0) {
-                return editorError(req, res, 400, 'Некорректный город', 'city_id');
+                return editorError(req, res, 400, res.locals?.tr?.('invalidCity') ?? translate('ru', 'invalidCity'), 'city_id');
             }
 
             stage = 'city';
@@ -452,9 +460,7 @@ async function update(req, res) {
             );
 
             if (!validCities.length) {
-                return res.status(400).send(
-                    'Город не принадлежит выбранной стране'
-                );
+                return res.status(400).send(res.locals?.tr?.('cityCountryMismatch') ?? translate('ru', 'cityCountryMismatch'));
             }
         }
 
@@ -493,9 +499,9 @@ async function update(req, res) {
         return uploadResult(req, res, req.get('Accept') === 'application/json' ? `/listings/${listingId}/edit` : `/listings/${listingId}`);
 
     } catch (error) {
-        if ([400, 403, 404, 409, 503].includes(error.status)) return editorError(req, res, error.status, error.message, error.field);
+        if ([400, 403, 404, 409, 503].includes(error.status)) return editorError(req, res, error.status, attributeDefinitions.errorText(error, res.locals), error.field);
         logError('Ошибка обновления объявления:', error, { file: 'controllers/listing.controller.js', stage });
-        res.status(500).send('Ошибка сервера');
+        serverFailure(res);
     } finally {
         if (req.imageUpload) await images.dispose(req, committed);
         for (const name of deletions) await images.finishDeletion(name).catch(error => logError('IMAGE_DELETE_DEFERRED', error));
@@ -538,9 +544,9 @@ async function removeImage(req, res) {
         res.redirect(`/listings/${listingId}/edit`);
 
     } catch (error) {
-        if ([403, 404, 409].includes(error.status)) return res.status(error.status).send(error.message);
+        if ([403, 404, 409].includes(error.status)) return res.status(error.status).send(res.locals.uiText?.(error.message) ?? error.message);
         logError('Ошибка удаления фотографии:', error);
-        res.status(500).send('Ошибка сервера');
+        serverFailure(res);
     } finally {
         if (deletion) await images.finishDeletion(deletion).catch(error => logError('IMAGE_DELETE_DEFERRED', error));
     }
@@ -570,7 +576,7 @@ async function addListingImages(req, res) {
         return uploadResult(req, res, '/listings/' + listingId + '/edit');
     } catch (error) {
         logError('Ошибка загрузки фотографий:', error);
-        if ([400, 403, 404, 409].includes(error.status)) return res.status(error.status).send(error.message);
+        if ([400, 403, 404, 409].includes(error.status)) return res.status(error.status).send(res.locals.uiText?.(error.message) ?? error.message);
         res.status(error.status === 503 ? 503 : 500).send((res.locals.tr?.('photosNotSaved') ?? 'Не удалось сохранить фотографии.'));
     } finally {
         await images.dispose(req, committed);
@@ -587,9 +593,7 @@ async function publish(req, res) {
             !Number.isSafeInteger(listingId) ||
             listingId <= 0
         ) {
-            return res.status(404).send(
-                'Объявление не найдено'
-            );
+            return res.status(404).send(res.locals?.tr?.('listingNotFound') ?? translate('ru', 'listingNotFound'));
         }
 
         const published = await listingModel.publishListing(
@@ -599,7 +603,7 @@ async function publish(req, res) {
 
         if (!published) {
             return res.status(404).send(
-                'Объявление не найдено или уже опубликовано'
+                res.locals.tr?.('listingMissingOrPublished') ?? 'Объявление не найдено или уже опубликовано'
             );
         }
 
@@ -608,14 +612,14 @@ async function publish(req, res) {
         return res.redirect('/my-listings');
 
     } catch (error) {
-        if ([403, 404, 409].includes(error.status)) return res.status(error.status).send(error.message);
+        if ([403, 404, 409].includes(error.status)) return res.status(error.status).send(res.locals.uiText?.(error.message) ?? error.message);
         if (error.code === 'ER_SIGNAL_EXCEPTION') {
             return res.status(409).send((res.locals.tr?.('publicationStatusConflict') ?? 'Публикация ограничена. Обновите страницу и проверьте статус объявления.'));
         }
         logError('Ошибка публикации:', error);
 
         return res.status(500).send(
-            'Ошибка публикации объявления'
+            res.locals.tr?.('listingPublishFailed') ?? 'Ошибка публикации объявления'
         );
     }
 }
@@ -638,7 +642,7 @@ async function unpublish(req, res) {
 
         if (!updated) {
             return res.status(404).send(
-                'Объявление не найдено или уже снято с публикации'
+                res.locals.tr?.('listingMissingOrUnpublished') ?? 'Объявление не найдено или уже снято с публикации'
             );
         }
 
@@ -648,7 +652,7 @@ async function unpublish(req, res) {
 
     } catch (error) {
         logError('Ошибка снятия с публикации:', error);
-        return res.status(500).send('Ошибка сервера');
+        return serverFailure(res);
     }
 }
 
@@ -669,7 +673,7 @@ async function markSold(req, res) {
 
         if (!updated) {
             return res.status(404).send(
-                'Объявление не найдено или недоступно для продажи'
+                res.locals.tr?.('listingMissingOrNotForSale') ?? 'Объявление не найдено или недоступно для продажи'
             );
         }
 
@@ -678,9 +682,9 @@ async function markSold(req, res) {
         return res.redirect('/my-listings');
 
     } catch (error) {
-        if (error.status === 409) return res.status(409).send(error.message);
+        if (error.status === 409) return res.status(409).send(res.locals.uiText?.(error.message) ?? error.message);
         logError('Ошибка изменения статуса:', error);
-        return res.status(500).send('Ошибка сервера');
+        return serverFailure(res);
     }
 }
 

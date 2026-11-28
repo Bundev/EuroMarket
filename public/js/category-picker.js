@@ -9,6 +9,7 @@
     const level = picker.querySelector('[data-category-level]');
     const items = picker.querySelector('[data-category-items]');
     const current = open.querySelector('[data-category-current]');
+    const emptyLabel = current.textContent;
     const currentIcon = open.querySelector('[data-category-current-icon]');
     const icons = new Map([...picker.querySelectorAll('[data-category-icon]')].map(template => [template.dataset.categoryIcon, template]));
     const nextIcon = picker.querySelector('[data-category-next-icon]');
@@ -34,7 +35,7 @@
     }
 
     function sync() {
-        current.textContent = trail(select.value) || 'Выбрать категорию';
+        current.textContent = trail(select.value) || emptyLabel;
         currentIcon.replaceChildren(iconFor(nodes.get(select.value)?.icon));
         open.classList.toggle('is-selected', Boolean(select.value));
         if (select.value) open.removeAttribute('aria-invalid');

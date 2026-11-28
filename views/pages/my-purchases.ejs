@@ -1,59 +1,113 @@
 <!DOCTYPE html>
-<html lang="<%= typeof contentLocale === 'undefined' ? 'ru' : contentLocale.language %>">
-<head><%- include('../partials/head', { pageTitle: (typeof tr === 'function' ? tr('purchases') : 'Мои покупки') }) %></head>
+<html lang="<%=contentLocale.language%>">
+<head><%- include('../partials/head',{pageTitle:tr('purchases')}) %></head>
 <body class="bg-light">
-<%- include('../partials/toasts') %>
-<%- include('../partials/header') %>
-<div class="container py-4 account-layout">
-    <%- include('../partials/account-nav', { activeAccountPage: '/my-purchases' }) %>
-    <main class="account-content">
-        <h1 class="h3 mb-3"><%= typeof tr === 'function' ? tr('purchases') : 'Мои покупки' %></h1>
-        <nav class="nav nav-pills gap-2 mb-3" aria-label="<%= typeof tr === 'function' ? tr('dealRole') : "Роль в сделке" %>">
-            <a class="nav-link <%= side === 'buyer' ? 'active' : '' %>" aria-current="<%= side === 'buyer' ? 'page' : 'false' %>" href="/my-purchases"><%= typeof tr === 'function' ? tr('purchasesTab') : "Покупки" %></a>
-            <a class="nav-link d-flex align-items-center gap-2 <%= side === 'seller' ? 'active' : '' %>" aria-current="<%= side === 'seller' ? 'page' : 'false' %>" href="/my-purchases?side=seller">
-                <%= typeof tr === 'function' ? tr('salesTab') : "Продажи" %>
-                <% if (pendingSalesCount > 0) { %>
-                    <span class="badge rounded-pill <%= side === 'seller' ? 'text-bg-light' : 'text-bg-primary' %>" data-pending-sales>
-                        <%= pendingSalesCount %><span class="visually-hidden"> <%= typeof tr === 'function' ? tr('pendingDecision') : "в ожидании решения" %></span>
-                    </span>
-                <% } %>
+<%- include('../partials/toasts') %><%- include('../partials/header') %>
+<%- include('../partials/account-layout-start',{withSidebar:false}) %>
+<% const icon = name=>include('../partials/account-menu-icon',{name});
+   const labels = {total:side==='buyer'?'purchasesTotal':'salesTab',progress:'dealInProgress',completed:'dealCompletedTab',cancelled:'dealCancelledTab',declined:'dealDeclinedTab',disputed:'dealDisputedTab'};
+   const summary = [['total','purchases'],['progress','history'],['completed','administration'],['cancelled','journal']];
+   const statusTabs = ['total','progress','completed','cancelled','declined','disputed'];
+%>
+    <main class="account-content purchases-page">
+        <h1 class="h3 mb-2"><%=tr('purchases')%></h1>
+        <nav class="nav nav-pills gap-2 mb-3" aria-label="<%=tr('dealRole')%>">
+            <a class="nav-link <%=side==='buyer'?'active':''%>" <%=side==='buyer'?'aria-current=page':''%> href="/my-purchases"><%=tr('purchasesTab')%></a>
+            <a class="nav-link d-flex align-items-center gap-2 <%=side==='seller'?'active':''%>" <%=side==='seller'?'aria-current=page':''%> href="/my-purchases?side=seller">
+                <%=tr('salesTab')%>
+                <% if(pendingSalesCount>0){ %><span class="badge rounded-pill <%=side==='seller'?'text-bg-light':'text-bg-primary'%>" data-pending-sales>
+                    <%=number(pendingSalesCount)%><span class="visually-hidden"> <%=tr('pendingDecision')%></span>
+                </span><% } %>
             </a>
         </nav>
-        <p class="text-muted"><%= typeof tr === 'function' ? tr('arrangeHandover') : "Договоритесь о передаче товара с другой стороной. Оплата через EuroMarket не проводится." %></p>
-        <% if (!deals.length) { %><p class="card card-body"><%= typeof tr === 'function' ? tr('noDealsInSection') : "В этом разделе пока нет сделок." %></p><% } %>
-        <% for (const deal of deals) {
-            const seller = side === 'seller';
-            const needsDecision = seller && deal.status === 'requested';
-            const ownConfirmation = seller ? deal.seller_confirmed_at : deal.buyer_confirmed_at;
-            const otherConfirmation = seller ? deal.buyer_confirmed_at : deal.seller_confirmed_at;
-            const { available, actions } = actionState(deal, side);
-        %>
-            <article class="card card-body mb-3 <%= needsDecision ? 'border-primary border-start border-3' : '' %>" id="deal-<%= deal.id %>" data-deal-status="<%= deal.status %>">
-                <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
-                    <h2 class="h5 mb-0 text-break"><%= deal.title %></h2>
-                    <span class="badge <%= needsDecision ? 'bg-primary' : deal.status === 'completed' ? 'bg-success' : 'bg-secondary' %>"><%= needsDecision ? tr('requiresDecision') : uiText(statuses[deal.status]) %></span>
+        <p class="text-muted small"><%=tr('arrangeHandover')%></p>
+        <div class="purchase-summary">
+            <% for(const [key,glyph] of summary){ %><a class="purchase-panel purchase-kpi" data-tone="<%=key%>" href="<%=link({status:key==='total'?'':key})%>">
+                <%- icon(glyph) %><span><strong><%=number(counts[key])%></strong><span><%=tr(labels[key])%></span></span>
+            </a><% } %>
+        </div>
+        <nav class="purchase-tabs" aria-label="<%=tr('status')%>">
+            <% for(const key of statusTabs){ const value=key==='total'?'':key; if(key==='declined' && !counts[key] && filters.status!==key)continue; %>
+                <a href="<%=link({status:value})%>" <% if(filters.status===value){ %>aria-current="page"<% } %>>
+                    <%=tr(key==='total'?'all':labels[key])%> <span class="badge rounded-pill text-bg-light"><%=number(counts[key])%></span>
+                </a>
+            <% } %>
+        </nav>
+        <form action="/my-purchases" method="get" class="purchase-panel purchase-filter-form">
+            <% if(side==='seller'){ %><input type="hidden" name="side" value="seller"><% } %>
+            <% if(filters.status){ %><input type="hidden" name="status" value="<%=filters.status%>"><% } %>
+            <label class="form-label small fw-semibold" for="purchases-q"><%=tr('dealSearchHint')%></label>
+            <div class="purchase-filter-bar">
+                <div class="input-group">
+                    <input id="purchases-q" class="form-control" type="search" name="q" value="<%=filters.q%>" maxlength="100">
+                    <button class="btn btn-primary" type="submit" aria-label="<%=tr('find')%>">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg>
+                    </button>
                 </div>
-                <p class="fw-semibold mt-2 mb-1"><%= deal.price %> <%= deal.currency %></p>
-                <p class="text-muted mb-1"><%= seller ? 'Покупатель' : 'Продавец' %> · <%= seller ? deal.buyer_name : deal.seller_name %></p>
-                <p class="small text-muted mb-2"><%= deal.completed_at ? tr('dealDate') : tr('requestDate') %> · <%= new Date(deal.completed_at || deal.created_at).toLocaleDateString('ru-RU') %></p>
-                <p class="mb-2"><a href="/deals/<%= deal.id %>"><%= typeof tr === 'function' ? tr('dealDetailsLink') : "Подробнее о сделке" %></a></p>
-                <% if (deal.active_dispute_id) { %><p class="mb-2"><a href="/disputes/<%= deal.active_dispute_id %>"><%= typeof tr === 'function' ? tr('disputeOpen') : "Открыт спор" %></a></p><% } %>
-                <% if (seller || deal.listing_status === 'active' || (deal.status === 'completed' && available)) { %>
-                    <p class="mb-2"><a href="/listings/<%= deal.listing_id %>"><%= typeof tr === 'function' ? tr('openListing') : 'Открыть объявление' %></a></p>
-                <% } %>
-                <% if (deal.status === 'accepted') { %>
-                    <p class="mb-2"><%= ownConfirmation ? tr('youConfirmedHandover') : tr('confirmOnlyAfterHandover') %>
-                        <%= otherConfirmation ? tr('otherPartyConfirmedHandover') : '' %></p>
-                <% } %>
-                <% if (!available && ['requested','accepted'].includes(deal.status)) { %><p class="text-danger mb-2"><%= typeof tr === 'function' ? tr('dealRestrictedNotice') : "Сделка приостановлена из-за ограничения объявления или аккаунта." %></p><% } %>
-                <%- include('../partials/deal-actions', { deal, actions }) %>
-                <% if (!seller && deal.status === 'completed' && deal.buyer_confirmed_at && deal.seller_confirmed_at && deal.completed_at) { %>
-                    <%- include('../partials/review-form', { deal }) %>
-                <% } %>
-            </article>
-        <% } %>
-        <%- include('../partials/account-pagination', { page, totalPages, linkTo: value => '/my-purchases?side=' + side + '&page=' + value }) %>
+                <%- include('../partials/filter-toggle',{panelId:'purchase-advanced',applied:Number(Boolean(filters.period))+Number(filters.sort!=='newest')}) %>
+            </div>
+            <div class="filter-disclosure" id="purchase-advanced"><div class="filter-disclosure-inner">
+                <div class="purchase-filter-fields">
+                    <label><%=tr('analyticsPeriod')%><select name="period" class="form-select">
+                        <option value=""><%=tr('all')%></option>
+                        <% for(const value of ['7','30','90']){ %><option value="<%=value%>" <%=filters.period===value?'selected':''%>><%=tr('analyticsDays',{count:value})%></option><% } %>
+                    </select></label>
+                    <label><%=tr('sort')%><select name="sort" class="form-select">
+                        <% for(const value of ['newest','oldest']){ %><option value="<%=value%>" <%=filters.sort===value?'selected':''%>><%=tr(value)%></option><% } %>
+                    </select></label>
+                    <div class="purchase-actions">
+                        <button class="btn btn-primary"><%=tr('apply')%></button>
+                        <a class="btn btn-outline-secondary" href="<%=link({period:'',sort:'newest'})%>"><%=tr('filterReset')%></a>
+                    </div>
+                </div>
+            </div></div>
+        </form>
+        <div class="purchase-list">
+            <% if(!deals.length){ %><p class="purchase-panel text-muted"><%=tr(filters.q||filters.status||filters.period?'dealNoMatches':'noDealsInSection')%></p><% } %>
+            <% for(const deal of deals){
+                const seller=side==='seller', needsDecision=seller && deal.status==='requested';
+                const {available,actions}=actionState(deal,side);
+                const detail='/deals/'+deal.id;
+                const methods=(deal.delivery_methods||'').split(',').filter(method=>deliveryMethods[method]);
+            %>
+                <article class="purchase-panel purchase-item<%=needsDecision?' purchase-needs-decision':''%>" id="deal-<%=deal.id%>" data-deal-status="<%=deal.status%>">
+                    <a class="purchase-thumbnail" href="<%=detail%>" aria-label="<%=tr('dealDetailsLink')%>">
+                        <% if(deal.image){ %><img src="<%=deal.image%>" alt="" loading="lazy"><% } else { %><%- icon('listings') %><% } %>
+                    </a>
+                    <div class="purchase-item-body">
+                        <div class="purchase-item-top">
+                            <div><span class="purchase-muted"><%=tr('dealNumberPrefix')%><%=deal.id%></span>
+                                <h2><a href="<%=detail%>"><%=deal.title||tr('unavailableListing')%></a></h2></div>
+                            <%- include('../partials/purchase-status',{deal,activeDispute:deal.active_dispute_id,needsDecision,statusLabel:statuses[deal.status]}) %>
+                        </div>
+                        <strong class="purchase-price"><%=deal.price%> <%=deal.currency%></strong>
+                        <div class="purchase-meta">
+                            <span><%=tr(seller?'buyer':'seller')%> · <%=seller?deal.buyer_name:deal.seller_name%></span>
+                            <time datetime="<%=new Date(deal.created_at).toISOString()%>"><%=tr('requestDate')%> · <%=date(deal.created_at)%></time>
+                            <% if(methods.length){ %><span><%- icon('truck') %> <%=tr('dealListingDelivery')%> · <%=methods.map(method=>uiText(deliveryMethods[method])).join(', ')%></span><% } %>
+                        </div>
+                        <% if(deal.status==='accepted'){ const own=seller?deal.seller_confirmed_at:deal.buyer_confirmed_at;const other=seller?deal.buyer_confirmed_at:deal.seller_confirmed_at; %>
+                            <p class="purchase-muted mb-2"><%=tr(own?'youConfirmedHandover':'confirmOnlyAfterHandover')%> <%=other?tr('otherPartyConfirmedHandover'):''%></p>
+                        <% } %>
+                        <% if(!available && ['requested','accepted'].includes(deal.status)){ %><p class="small text-danger mb-2"><%=tr('dealRestrictedNotice')%></p><% } %>
+                        <div class="purchase-actions">
+                            <a class="btn btn-sm btn-outline-primary" href="<%=detail%>"><%=tr('dealDetailsLink')%></a>
+                            <%- include('../partials/purchase-conversation',{deal,side,available,visibleListing:Boolean(deal.title)}) %>
+                            <% if(deal.active_dispute_id){ %><a class="btn btn-sm btn-outline-danger" href="/disputes/<%=deal.active_dispute_id%>"><%=tr('disputeOpen')%></a>
+                            <% } else if(user){ %><a class="btn btn-sm btn-outline-secondary" href="<%=detail%>?dispute=1#deal-dispute"><%=tr('openDispute')%></a><% } %>
+                            <a class="btn btn-sm btn-outline-secondary" href="/support/new"><%=tr('supportTitle')%></a>
+                        </div>
+                        <%- include('../partials/deal-actions',{deal,actions}) %>
+                        <% if(user && !seller && deal.status==='completed' && deal.buyer_confirmed_at && deal.seller_confirmed_at && deal.completed_at){ %>
+                            <%- include('../partials/review-form',{deal}) %>
+                        <% } %>
+                    </div>
+                </article>
+            <% } %>
+        </div>
+        <%- include('../partials/account-pagination',{page,totalPages,linkTo:value=>link({page:value})}) %>
     </main>
 </div>
+<script src="/js/filter-disclosure.js" defer></script>
 </body>
 </html>

@@ -1,0 +1,11 @@
+{
+  "existing_verified": 71,
+  "new_verified": 2,
+  "runtime_tests": 13,
+  "attribute_matrix": 296,
+  "country_matrix": 80,
+  "remaining": [
+    "полный набор мутаций и P/N",
+    "браузерные сценарии"
+  ]
+}

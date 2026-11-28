@@ -1,0 +1,7 @@
+<% const element=href?'a':'article'; %>
+<<%=element%> class="admin-overview-metric" <% if(href){ %>href="<%=href%>"<% } %>>
+    <div class="admin-overview-metric-label"><%- include('../partials/account-menu-icon',{name:glyph}) %><span><%=tr(label)%></span></div>
+    <strong><%=numberOrDash(value)%></strong>
+    <% if(value==null){ %><small><%=tr('overviewNoHistory')%></small>
+    <% } else if(delta!==null){ %><small class="admin-overview-delta"><%=percent.format(delta)%> · <%=tr('analyticsPrevious')%></small><% } %>
+</<%=element%>>

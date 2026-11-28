@@ -1,5 +1,5 @@
 <nav class="admin-tabs mb-3" aria-label="<%= typeof tr === 'function' ? tr('reportType') : "Тип жалобы" %>">
-<% for (const [type,path,label] of [['listingReports','/admin/reports',tr('reportsAboutListings')],['sellerReports','/admin/seller-reports','На продавцов'],['reviewReports','/admin/reports/reviews','На отзывы']]) { %>
+<% for (const [type,path,label] of [['listingReports','/admin/reports',tr('reportsAboutListings')],['sellerReports','/admin/seller-reports',tr('reportsAboutSellers')],['reviewReports','/admin/reports/reviews',tr('reportsAboutReviews')]]) { %>
     <a href="<%= path %>" class="admin-tab<%= reportType === type ? ' is-current' : '' %>" <% if (reportType === type) { %>aria-current="page"<% } %>>
         <%= label %> <span class="badge text-bg-light"><%= adminCounts[type] %><span class="visually-hidden"> <%= typeof tr === 'function' ? tr('reportOpenLabel') : "открыто" %></span></span>
     </a>

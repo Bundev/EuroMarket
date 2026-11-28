@@ -4,8 +4,7 @@
 <body>
 <%- include('../partials/toasts') %>
 <%- include('../partials/header') %>
-<div class="container py-4 account-layout">
-    <%- include('../partials/account-nav', { activeAccountPage: '/seller-stats' }) %>
+<%- include('../partials/account-layout-start',{activeAccountPage:'/seller-stats'}) %>
     <main class="account-content">
         <h1 class="h3"><%= typeof tr === 'function' ? tr('statistics') : 'Статистика продавца' %></h1>
         <%- include('../partials/seller-metrics', { metrics: totals, summary: true }) %>

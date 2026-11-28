@@ -2,12 +2,13 @@ const db = require('../config/db');
 const transaction = require('../config/transaction');
 const { lockParties, lockListing, requestPurchase } = require('./deal.model');
 const { requireGoodsCategory } = require('./category.model');
+const { translate } = require('../services/i18n');
 
 const events = {
-    offered: 'Новое предложение цены',
-    countered: 'Получена встречная цена',
-    accepted: 'Предложение цены принято',
-    declined: 'Предложение цены отклонено'
+    offered: 'newOfferNotice',
+    countered: 'counterofferNotice',
+    accepted: 'offerAcceptedNotice',
+    declined: 'offerDeclinedNotice'
 };
 
 function fail(message, status = 409) {
@@ -41,7 +42,7 @@ async function event(connection, row, version, actor, action, amount) {
         `INSERT INTO notifications (user_id,event_key,type,text,link) VALUES (?,?,'listing_status',?,?)
          ON DUPLICATE KEY UPDATE notifications.id=notifications.id`,
         [actor === row.buyer_id ? row.seller_id : row.buyer_id, 'price-offer:' + row.id + ':' + version,
-            events[action] + ' · ' + amount + ' ' + row.currency, '/offers/' + row.id]);
+            translate('ru', events[action]) + ' · ' + amount + ' ' + row.currency, '/offers/' + row.id]);
 }
 
 async function start(listingId, buyer, amount, requestKey, listingVersion, currency) {

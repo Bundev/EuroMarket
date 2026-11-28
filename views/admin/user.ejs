@@ -1,27 +1,52 @@
 <!DOCTYPE html><html lang="<%= typeof contentLocale === 'undefined' ? 'ru' : contentLocale.language %>">
 <head><%- include('../partials/head', { pageTitle: tr('adminUserTitle') }) %></head>
 <body>
-<%- include('../partials/toasts') %><%- include('../partials/header') %>
-<main class="container py-4 admin-page">
+<%- include('../partials/toasts') %><%- include('../partials/header', { adminHeader: true }) %>
+<%- include('layout-start',{section:'users'}) %>
     <h1 class="h3 mb-3"><%= typeof tr === 'function' ? tr('manageUser') : "Управление пользователем" %></h1>
-    <%- include('nav', { section: 'users' }) %>
+
     <section class="card p-3">
-        <h2 class="h4"><%= profile.name %></h2>
-        <p><%= profile.email %></p>
-        <p><%= tr('roleAndStatus', { role: profile.role, status: profile.status }) %></p>
-        <p><%= typeof tr === 'function' ? tr('registrationDate') : 'Дата регистрации:' %> <%= new Date(profile.created_at).toLocaleDateString('ru-RU') %></p>
+        <h2 class="h4 d-flex align-items-center gap-2"><span class="admin-avatar" aria-hidden="true"><%= Array.from(profile.name.trim()).slice(0, 2).join('').toUpperCase() %></span><%= profile.name %></h2>
+        <p><%= profile.email %><% if (profile.public_phone) { %> · <%= profile.public_phone %><% } %></p>
+        <% if (profile.phone_verified) { %><p class="text-success"><%= tr('verifiedPhoneLabel') %></p><% } %>
+        <p><%= tr('roleAndStatus', { role: tr(profile.role === 'admin' ? 'adminRoleAdministrator' : 'adminRoleUser'), status: tr(profile.status === 'active' ? 'adminUserActive' : profile.account_block_until ? 'adminUserTemporary' : 'adminUserBlocked') }) %></p>
+        <p><%= typeof tr === 'function' ? tr('registrationDate') : 'Дата регистрации:' %> <%= new Date(profile.created_at).toLocaleDateString(contentLocale.language, {timeZone:'UTC'}) %></p>
         <p><%= typeof tr === 'function' ? tr('listingCountLabel') : "Объявлений:" %> <%= profile.listings_count %></p>
+        <dl class="admin-kpis">
+            <% for (const [key,value] of [['accountDeals',profile.deals_count],['adminReports',profile.reports_count],['adminReviews',profile.reviews_count]]) { %>
+                <div class="admin-kpi"><dt><%= tr(key) %></dt><dd class="h4 mb-0"><%= value %></dd></div>
+            <% } %>
+        </dl>
         <% if (profile.block_reason) { %><p class="alert alert-warning"><%= typeof tr === 'function' ? tr('blockReasonLabel') : "Причина блокировки:" %> <%= profile.block_reason %></p><% } %>
-        <% if (Number(profile.id) !== Number(admin.id)) { %>
+        <% if (Number(profile.id) !== Number(admin.id) && (profile.role !== 'admin' || profile.status === 'blocked')) { %>
+            <div>
+                <button type="button" class="btn btn-outline-primary" data-admin-open aria-haspopup="dialog"><%= tr(profile.status === 'active' ? 'blockAccount' : 'unblockAccount') %></button>
+            </div>
+            <dialog class="admin-status-dialog" aria-labelledby="adminStatusTitle" data-admin-dialog>
+                <h2 class="h5" id="adminStatusTitle"><%= tr(profile.status === 'active' ? 'blockAccount' : 'unblockAccount') %> · <%= profile.name %></h2>
             <form action="/admin/users/<%= profile.id %>" method="POST" class="admin-action">
                 <input type="hidden" name="_csrf" value="<%= favoritesCsrfToken %>">
                 <input type="hidden" name="request_key" value="<%= requestKey %>">
                 <input type="hidden" name="status" value="<%= profile.status === 'active' ? 'blocked' : 'active' %>">
-                <label for="userReason" class="form-label"><%= typeof tr === 'function' ? tr('statusChangeReason') : "Причина изменения статуса" %></label>
+                <% if (profile.status === 'active') { %>
+                    <label for="blockCode" class="form-label"><%= tr('reason') %></label>
+                    <select id="blockCode" name="code" class="form-select mb-2" required>
+                        <% for (const [code, key] of Object.entries(blockReasons)) { %><option value="<%= code %>"><%= tr(key) %></option><% } %>
+                    </select>
+                    <label for="blockDuration" class="form-label"><%= tr('accountBlockDuration') %></label>
+                    <select id="blockDuration" name="duration" class="form-select mb-2">
+                        <% for (const [duration, count] of Object.entries(durations)) { %><option value="<%= duration %>"><%= count === 1 ? tr('accountBlockOneDay') : count ? tr('accountBlockDays', {count}) : tr('accountBlockPermanent') %></option><% } %>
+                    </select>
+                <% } %>
+                <label for="userReason" class="form-label"><%= tr(profile.status === 'active' ? 'accountBlockPublic' : 'statusChangeReason') %></label>
                 <textarea name="reason" id="userReason" class="form-control mb-2" rows="2" maxlength="500" required></textarea>
-                <p class="form-text"><%= typeof tr === 'function' ? tr('blockUserListingNotice') : "При блокировке активные объявления снимаются с публикации. Разблокировка аккаунта не публикует их автоматически." %></p>
+                <label for="blockInternal" class="form-label"><%= tr('accountBlockInternal') %></label>
+                <textarea name="internal" id="blockInternal" class="form-control mb-2" rows="2" maxlength="1000"></textarea>
                 <button type="submit" class="btn <%= profile.status === 'active' ? 'btn-outline-danger' : 'btn-primary' %>"><%= profile.status === 'active' ? tr('blockAccount') : tr('unblockAccount') %></button>
+                <button type="button" class="btn btn-outline-secondary" data-admin-close><%= tr('cancel') %></button>
             </form>
-        <% } else { %><p class="text-muted"><%= typeof tr === 'function' ? tr('cannotBlockOwnAccount') : "Собственную учётную запись здесь заблокировать нельзя." %></p><% } %>
+            </dialog>
+        <% } else { %><p class="text-muted"><%= tr(Number(profile.id) === Number(admin.id) ? 'cannotBlockOwnAccount' : 'accountBlockAdminForbidden') %></p><% } %>
     </section>
-</main></body></html>
+</main>
+</div><script src="/js/admin-user.js" defer></script></body></html>

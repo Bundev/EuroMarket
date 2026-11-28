@@ -1,0 +1,14 @@
+<% const heading = tr('supportTitle'); %>
+<!doctype html><html lang="<%= contentLocale.language %>">
+<head><%- include('../partials/head',{pageTitle:heading}) %></head>
+<body>
+<%- include('../partials/header',{adminHeader:staff}) %>
+<% if(staff){ %><%- include('../admin/layout-start',{section:'support'}) %>
+<% } else { %><%- include('../partials/account-layout-start',{activeAccountPage:'/support',withSidebar:Boolean(user)}) %>
+    <main class="account-content">
+<% } %>
+        <%- include(staff?'../partials/support-admin-queue':'../partials/support-overview') %>
+    </main>
+</div>
+<script defer src="/js/support.js"></script>
+</body></html>

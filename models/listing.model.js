@@ -81,7 +81,8 @@ async function getUserListings(userId, { status, q, sort, requestedPage }) {
     const page = Math.min(requestedPage, totalPages);
     const [rows] = await db.execute(
         `SELECT l.id,l.title,l.category_id,l.price,l.currency,l.status,l.moderation_locked,l.moderation_reason,
-            l.review_reason,l.created_at,${listingMetrics},
+            co.code AS country_code,co.name AS country,ci.name AS city,
+            l.review_reason,l.review_reason_code,l.review_outcome,l.review_decided_at,l.review_version,l.created_at,${listingMetrics},
             DATE_FORMAT(l.published_at,'%d.%m.%Y') AS publication_date,
             DATE_FORMAT(l.expires_at,'%d.%m.%Y') AS expiry_date,
             GREATEST(0,CEIL(TIMESTAMPDIFF(SECOND,UTC_TIMESTAMP(3),l.expires_at)/86400)) AS days_left,
@@ -98,10 +99,12 @@ async function getUserListings(userId, { status, q, sort, requestedPage }) {
             ) AS main_image
          FROM (
              SELECT l.id,l.title,l.price,l.currency,l.status,l.moderation_locked,l.moderation_reason,
-                    l.review_reason,l.created_at,l.category_id,l.views,l.published_at,l.expires_at,l.expired_at,l.bumped_at
+                    l.review_reason,l.review_reason_code,l.review_outcome,l.review_decided_at,l.review_version,l.created_at,l.category_id,l.views,l.published_at,l.expires_at,l.expired_at,l.bumped_at,l.country_id,l.city_id
              FROM listings l WHERE ${where}
              ORDER BY ${order} LIMIT ? OFFSET ?
          ) l
+         LEFT JOIN countries co ON co.id=l.country_id
+         LEFT JOIN cities ci ON ci.id=l.city_id
          ORDER BY ${order}`,
         [...params, 20, (page - 1) * 20]
     );
@@ -158,13 +161,13 @@ async function getListingById(id) {
             COALESCE(l.expires_at<=UTC_TIMESTAMP(3),FALSE) AS is_expired,
             l.moderation_locked,
             l.moderation_reason,
-            l.review_reason,
+            l.review_reason,l.review_reason_code,l.review_outcome,l.review_decided_at,
             l.review_version,
             l.views,
             l.created_at,
             EXISTS(SELECT 1 FROM deals d WHERE d.reserved_listing_id=l.id AND d.status='accepted') AS reserved,
             c.name AS category_name,
-            co.name AS country_name,
+            co.code AS country_code,co.name AS country_name,
             ci.name AS city_name,
             u.name AS seller_name,
             (u.phone_public=1 AND u.phone IS NOT NULL AND u.phone<>'') AS seller_phone_public,
@@ -313,7 +316,7 @@ async function markListingSold(listingId, userId) {
         if (reserved) throw Object.assign(new Error('Завершите или отмените открытую сделку в разделе «Мои покупки».'), { status: 409 });
         await connection.execute('SET @euromarket_actor_user_id = ?', [userId]);
         await connection.execute("UPDATE listings SET status='sold', updated_at=NOW() WHERE id=?", [listingId]);
-        await declinePendingForListing(connection, listingId, 'Запрос на покупку закрыт: продавец отметил объявление проданным');
+        await declinePendingForListing(connection, listingId, 'purchaseClosedListingSold');
         return true;
     });
 }
@@ -424,7 +427,7 @@ async function searchListings(
             seller.id AS seller_id,
             seller.name AS seller_name,
             l.category_id,
-            co.name AS country_name,
+            co.code AS country_code,co.name AS country_name,
             ci.name AS city_name,
             (
                 SELECT li.image_path

@@ -5,6 +5,9 @@ const tools = require('../models/marketplaceTools.model');
 const { listingPath } = require('../services/seo');
 const { flash } = require('../middleware/toasts');
 const cardCategories = require('../services/cardCategories');
+const viewTicket = require('../services/listingViewTicket');
+const logError = require('../services/logError');
+const { createPhoneLimiter } = require('../middleware/phoneRateLimit');
 
 function listingId(input) {
     return /^[1-9]\d{0,9}$/.test(input) && Number(input) <= 4294967295 ? Number(input) : null;
@@ -30,14 +33,17 @@ router.get('/seller-stats', auth, async (req, res) => {
     res.render('pages/seller-stats', await tools.sellerStats(req.session.user.id, page));
 });
 
-router.post('/api/listing-views/:id', csrf, async (req, res) => {
+router.post('/api/listing-views/:id', csrf, createPhoneLimiter({limit:180,keyFor:req=>String(req.session.user?.id || req.ip)}), async (req, res) => {
     const id = listingId(req.params.id);
     if (!id) return res.sendStatus(400);
-    if (/prefetch|prerender|preview/i.test([req.get('Purpose'), req.get('Sec-Purpose')].join(' '))) return res.sendStatus(204);
+    if (!viewTicket.verify(req,id,req.get('X-Listing-View'))) return res.sendStatus(204);
+    const userId = req.session.user?.id;
     const seen = req.session.countedListingViews || [];
-    if (!seen.includes(id) && await tools.recordView(id, req.session.user?.id)) {
-        req.session.countedListingViews = [...seen.slice(-99), id];
-    }
+    try {
+        if ((userId || !seen.includes(id)) && await tools.recordView(id,userId) && !userId) {
+            req.session.countedListingViews = [...seen.slice(-99),id];
+        }
+    } catch (error) { logError('ANALYTICS_VIEW',error); }
     res.sendStatus(204);
 });
 

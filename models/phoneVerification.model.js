@@ -36,7 +36,7 @@ async function budget(key, action, userId, phone, ip) {
     });
 }
 
-async function sendCode(userId, ip) {
+async function sendCode(userId, ip, language) {
     const config = sms.configuration();
     if (!config) return 'unavailable';
     const initial = await account(userId);
@@ -57,7 +57,7 @@ async function sendCode(userId, ip) {
         return true;
     });
     if (!staged) return 'invalid';
-    try { await sms.send(config, initial.phone, code); }
+    try { await sms.send(config, initial.phone, code, language); }
     catch {
         await db.execute('DELETE FROM phone_verifications WHERE user_id=? AND nonce=?', [userId, nonce]);
         return 'unavailable';

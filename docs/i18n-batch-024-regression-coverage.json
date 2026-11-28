@@ -1,0 +1,124 @@
+{
+  "baseline": {
+    "set": {
+      "version": 5,
+      "classification": "unknown",
+      "dependencies": {
+        "set.js": "7b54d04c1d6f2eaa1ddaf60f600045cd64ddcaa74d25555e6e55d71b6022a872"
+      },
+      "paths": [
+        {
+          "kind": "unknown",
+          "reason": "NewExpression",
+          "offset": 14,
+          "via": [
+            {
+              "file": "set.js",
+              "node": "Literal",
+              "offset": 23
+            },
+            {
+              "file": "set.js",
+              "node": "ArrayExpression",
+              "offset": 22
+            }
+          ]
+        }
+      ]
+    },
+    "nested": {
+      "version": 5,
+      "classification": "unknown",
+      "dependencies": {
+        "nested.js": "fbcf89d7a452aee236eea2171cdb8b130714d242a7e4321c5a4318af18dd704e"
+      },
+      "paths": [
+        {
+          "kind": "unknown",
+          "reason": "MemberExpression",
+          "offset": 92,
+          "via": [
+            {
+              "file": "nested.js",
+              "node": "Literal",
+              "offset": 39
+            },
+            {
+              "file": "nested.js",
+              "node": "Property",
+              "offset": 34,
+              "property": "hint"
+            },
+            {
+              "file": "nested.js",
+              "node": "ObjectExpression",
+              "offset": 32,
+              "staticDataObject": true
+            },
+            {
+              "file": "nested.js",
+              "node": "Property",
+              "offset": 24,
+              "property": "display"
+            },
+            {
+              "file": "nested.js",
+              "node": "ObjectExpression",
+              "offset": 22
+            },
+            {
+              "file": "nested.js",
+              "node": "ArrayExpression",
+              "offset": 21
+            },
+            {
+              "file": "nested.js",
+              "node": "Property",
+              "offset": 15,
+              "property": "items"
+            },
+            {
+              "file": "nested.js",
+              "node": "ObjectExpression",
+              "offset": 13
+            },
+            {
+              "file": "nested.js",
+              "node": "Identifier",
+              "offset": 92
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "status": "PARTIAL",
+  "previous_verified": 73,
+  "new_verified": 20,
+  "cases": [
+    "setMembership",
+    "setToJson",
+    "setToEjs",
+    "setToDom",
+    "setIteratorConsole",
+    "setAddJson",
+    "setAddEscape",
+    "setAliasJson",
+    "setShadowed",
+    "setMethodMutation",
+    "setAddReplaced",
+    "setAliasMutation",
+    "setIteratorMutation",
+    "setUnsafeBranch",
+    "setAsyncMutation",
+    "setCallback",
+    "nestedFieldDom",
+    "nestedFieldJson",
+    "nestedFieldDynamic",
+    "nestedFieldWrite"
+  ],
+  "remaining": [
+    "полный список P/N и мутаций",
+    "подтверждение SQL sink и потребителей Nested View Model"
+  ]
+}

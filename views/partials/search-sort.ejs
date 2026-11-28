@@ -1,0 +1,7 @@
+<% const formId = typeof sortFormId !== "undefined" ? sortFormId : category ? "category-search-form" : null; %>
+<select id="searchSort" name="sort" class="form-select" <% if(formId){ %>form="<%=formId%>" data-search-sort<% } %>>
+    <% for(const [value,label] of [['relevance','relevance'],['newest','newest'],['oldest','oldest'],['price_asc','cheaper'],['price_desc','dearer']]){
+        if(value==='relevance'&&!search)continue; %>
+        <option value="<%=value%>" <%=sort===value?'selected':''%> <% if(formId){ %>data-url="<%=sortUrl(value)%>"<% } %>><%=tr(label)%></option>
+    <% } %>
+</select>

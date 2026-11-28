@@ -7,8 +7,7 @@
 <body>
 <%- include('../partials/toasts') %>
 <%- include('../partials/header') %>
-<div class="container py-4 account-layout">
-    <%- include('../partials/account-nav', { activeAccountPage: '/following' }) %>
+<%- include('../partials/account-layout-start',{activeAccountPage:'/following'}) %>
     <main class="account-content">
         <h1 class="h3 mb-3"><%= typeof tr === 'function' ? tr('following') : 'Подписки' %></h1>
         <form class="card card-body mb-4" method="post" action="/following/settings">

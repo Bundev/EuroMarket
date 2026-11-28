@@ -21,14 +21,15 @@ function route(req,res,next) {
 }
 
 const clientKeys = ['moveEditorPhotoLeft', 'moveEditorPhotoRight', 'makeEditorPhotoCover', 'editorPhotoAlreadyCover', 'removeEditorPhoto', 'editorSaveConnection', 'editorSaveUnconfirmed',
+    'carrierSaveUnconfirmed', 'deliveryRemoveUnavailable', 'deliveryReviewCountryCosts', 'closeMenu', 'openMenu', 'unreadMessagesLabel', 'messages',
     'toastDone', 'toastError', 'toastWarning', 'toastInformation', 'notificationSignIn', 'notificationRefreshFailed',
     'chatSent','chatRetry','inCompare','compareAction','clearComparePrompt','selectCountryFirst','serviceDeliveryPrompt','carrierCountryPrompt','carrierCountryNotice','deliveryAmountMissing','previousCarrier','followSeller','unfollowSeller','followFailed','draftSavedLocal','draftSavingLocal','draftSaveError','cityLoading','savedCityUnavailable','cityReload','deliveryAskSeller','optionalCity','showItemInPhotos','readStatus','sending','saved','couldNotSendMessage','failedFavorite','retryConnection','compareLimit',
-    'photoCover', 'newPhoto', 'listingPhotos', 'listingPhoto', 'imageTooLarge', 'invalidImageFormat', 'photoLimit', 'chooseCity', 'untitled', 'noPrice', 'savingListing', 'savingFailed', 'send',
+    'photoCover', 'numberedListingPhoto', 'newPhoto', 'listingPhotos', 'listingPhoto', 'imageTooLarge', 'invalidImageFormat', 'photoLimit', 'chooseCity', 'untitled', 'noPrice', 'savingListing', 'savingFailed', 'send',
     'compare', 'compareSelection', 'followRetry', 'reloadAndRetry', 'delivery', 'free', 'negotiable',
     'adminCarrierSaveFailed', 'categoryMatches', 'disputePhotoLimit', 'openDisputeFailed', 'submitDisputeFailed', 'favoritesEmptyPage', 'cityInputPrompt', 'noCitiesAvailable', 'removePhotoAfterSave', 'categoryChangeDiscard', 'staleDraftVersion', 'draftChangedOtherTab', 'saveListingFirst', 'loadingAction', 'uploadListingSaveFailed',
     'uploadCompletionFailed', 'noNotifications', 'readOne', 'loadingSellerContact', 'sellerPhoneUnavailable', 'phoneRequestLimit', 'phoneLoadFailed', 'signInToAccount', 'dismissToast',
     'choose', 'categoriesNotFound', 'sending', 'cityChooseCountry', 'cityLoadingLegacy', 'legacyPhotoLimit', 'legacyPhotoFormats', 'legacyPhotoSize', 'legacyEditorPhotoLimits', 'legacyEditorMaxPhotos', 'photosStoredOnSubmit', 'editorStepWord', 'counterOf', 'characterUnit', 'photoCounterOfTen',
-    'pendingPhotoRemoval', 'duplicatesSkipped', 'listingConnectionLost'];
+    'pendingPhotoRemoval', 'duplicatesSkipped', 'listingConnectionLost', 'cityLoadError'];
 
 function bind(req,res,preferred) {
     const stored = /(?:^|;\s*)em_locale=([a-z]{2})(?=;|$)/.exec(req.get('Cookie') || '')?.[1];
@@ -40,11 +41,16 @@ function bind(req,res,preferred) {
     Object.assign(res.locals, {
         contentLocale:i18n.locale(language), explicitLocale:req.explicitLocale, languageChoices:i18n.languages,
         tr:(key,params) => i18n.translate(language,key,params),
-        toastTranslations:Object.fromEntries(['favoriteAdded','favoriteRemoved','messageSent','followed','unfollowed'].map(key =>
-            [i18n.translate('ru',key),i18n.translate(language,key)])),
+        toastTranslations:Object.fromEntries(['favoriteAdded','favoriteRemoved','messageSent','followed','unfollowed'].flatMap(key => {
+            const label = i18n.translate(language,key);
+            return [[key,label],[i18n.translate('ru',key),label]];
+        })),
         clientTranslations:Object.fromEntries(clientKeys.map(key =>
             [i18n.translate('ru',key),i18n.translate(language,key)])),
         uiText:value => i18n.localText(language,value),
+        countryName:(code,fallback) => i18n.countryName(language,code,fallback),
+        listingModerationReason:value => i18n.listingModerationReason(language,value),
+        adminAuditReason:(action,value) => i18n.adminAuditReason(language,action,value),
         localPath:path => req.explicitLocale || language !== 'ru' ? i18n.prefix(language,path) : path,
         localeReturn:i18n.safeReturn(req.url),
         number:value => new Intl.NumberFormat(language).format(value),

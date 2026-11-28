@@ -3,7 +3,7 @@
 <html lang="<%= typeof contentLocale === 'undefined' ? 'ru' : contentLocale.language %>">
 <head>
     <%- include('../partials/head', {
-        pageTitle: isFavoritesPage ? 'Избранное' : category ? category.name : tr('listingSearchTitle')
+        pageTitle: isFavoritesPage ? tr('favorites') : category ? category.name : tr('listingSearchTitle')
     }) %>
     <script src="/js/listing-view.js"></script>
 </head>
@@ -12,12 +12,14 @@
 
 <%- include('../partials/header') %>
 
-<main class="container py-4" <%- isFavoritesPage ? 'data-favorites-page' : '' %>>
+<% const isSearchPage = !category && !isFavoritesPage;
+   const panelId = isSearchPage ? "search-advanced" : category ? "category-advanced" : "favorites-advanced"; %>
+<main class="container <%=category?'category-page py-3':isSearchPage?'search-results-page py-3':'py-4'%>" <%- isFavoritesPage ? 'data-favorites-page' : '' %>>
 
     <% if (category) { %>
         <%- include('../partials/category-heading') %>
     <% } else { %>
-        <h1 class="h2 fw-bold mb-4 search-heading"><%= isFavoritesPage ? tr('favorites') : search ? tr('queryHeading',{query:search}) : tr('search') %></h1>
+        <h1 class="<%=isSearchPage?"h4 mb-3":"h2 mb-4"%> fw-bold search-heading"><%= isFavoritesPage ? tr('favorites') : search ? tr('queryHeading',{query:search}) : tr('search') %></h1>
     <% } %>
     <% if (isFavoritesPage && unavailableFavorites > 0) { %>
         <div class="alert alert-info" role="status">
@@ -25,54 +27,55 @@
         </div>
     <% } %>
 
-    <% if (!category && !isFavoritesPage) { %>
-        <details class="mb-4 category-browser">
-            <summary class="fw-semibold"><%= typeof tr === 'function' ? tr('browseCategories') : 'Каталог категорий' %></summary>
-            <div class="mt-2"><%- include('../partials/category-catalog') %></div>
-        </details>
-    <% } %>
-    <% if (!category && subcategories.length && !isFavoritesPage) { %>
-        <div class="mb-4"><%- include('../partials/category-branches') %></div>
-    <% } %>
     <% if (correction) { %>
         <p class="search-correction"><%= tr('didYouMean') %> <a href="<%= correction.href %>"><%= correction.label %></a>?</p>
     <% } %>
-    <% if (!filterError && chips.items.length) { %>
-        <nav class="search-chips mb-3" aria-label="<%= typeof tr === 'function' ? tr('activeFilters') : 'Активные фильтры' %>">
-            <% for (const chip of chips.items) { %><a href="<%= chip.href %>" aria-label="<%= typeof tr === 'function' ? tr('removeFilterLabel') : "Убрать фильтр:" %> <%= chip.label %>"><span><%= chip.label %></span><span aria-hidden="true">×</span></a><% } %>
-            <a class="search-chips-reset" href="<%= chips.reset %>"><%= typeof tr === 'function' ? tr('filterReset') : 'Сбросить фильтры' %></a>
-        </nav>
-    <% } %>
 
- 
-<form action="<%= searchAction %>" method="GET"
-      class="search-filter-form mb-4">
+<form action="<%= searchAction %>" method="GET" <% if(!isFavoritesPage){ %>id="<%=category?"category-search-form":"results-search-form"%>"<% } %>
+      class="search-filter-form compact-search-form <%=isFavoritesPage?'mb-4':'mb-3'%>">
     <% if (editingSearch) { %>
         <p class="alert alert-light border"><%= tr('editingSavedSearchHeading', { name: editingSearch.name }) %></p>
         <input type="hidden" name="edit_saved" value="<%= editingSearch.id %>">
     <% } %>
 
-    <% if (category || isFavoritesPage) { %>
-    <div class="mb-3">
-        <label for="searchQuery" class="form-label">
-            <%= isFavoritesPage ? tr('searchWithinFavorites') : tr('searchWithinCategory') %>
-        </label>
-
-        <input
-            type="search"
-            name="search"
-            id="searchQuery"
-            class="form-control"
-            placeholder="<%= typeof tr === 'function' ? tr('itemOrServiceName') : 'Название товара или услуги' %>"
-            value="<%= search %>"
-            maxlength="100"
-        >
-    </div>
-    <% } else { %>
+    <% const applied = filterError ? 0 : chips.items.length + Number(isFavoritesPage && sort !== (search?'relevance':'newest')); %>
+    <% if (isSearchPage) { %>
         <input type="hidden" name="search" value="<%= search %>" data-search-filter-query>
+        <div class="search-results-toolbar">
+            <details class="search-catalog">
+                <summary class="btn btn-outline-secondary filter-toggle">
+                    <%- include("../partials/account-menu-icon", {name:"tree"}) %>
+                    <span><%=tr("categories")%></span>
+                    <svg class="filter-chevron" width="16" height="16" aria-hidden="true"><use href="/images/category-icons.svg#chevron"></use></svg>
+                </summary>
+                <div class="search-catalog-panel">
+                    <% if(subcategories.length){ %><%- include("../partials/category-branches") %><% } %>
+                    <%- include("../partials/category-catalog") %>
+                </div>
+            </details>
+            <%- include("../partials/filter-toggle", {panelId, applied}) %>
+            <label class="visually-hidden" for="searchSort"><%=tr("sort")%></label>
+            <%- include("../partials/search-sort", {sortFormId:"results-search-form"}) %>
+            <%- include("../partials/listing-view-toggle") %>
+        </div>
+    <% } else { %>
+    <label for="searchQuery" class="form-label"><%=tr(category?'searchWithinCategory':'searchWithinFavorites')%></label>
+    <div class="compact-search-toolbar">
+        <div class="input-group">
+            <input type="search" name="search" id="searchQuery" class="form-control" placeholder="<%=tr(category?'name':'itemOrServiceName')%>" value="<%=search%>" maxlength="100">
+            <button type="submit" class="btn btn-primary compact-search-submit" aria-label="<%=tr('find')%>">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg>
+            </button>
+        </div>
+        <%- include('../partials/filter-toggle',{panelId,applied}) %>
+    </div>
     <% } %>
+    <div class="filter-disclosure" id="<%=panelId%>">
+        <div class="filter-disclosure-inner">
+            <div class="compact-search-fields">
+                <%- include('../partials/search-filter-chips',{showReset:false}) %>
 
-    <div class="row g-3 mb-3">
+    <div class="row g-3">
 
         <div class="col-md-6">
             <label for="searchCountry" class="form-label">
@@ -93,7 +96,7 @@
                             Number(countryId) === Number(country.id)
                             ? 'selected' : '' %>
                     >
-                        <%= country.name %>
+                        <%= countryName(country.code, country.name) %>
                     </option>
                 <% }) %>
             </select>
@@ -120,7 +123,7 @@
 
     </div>
 
-    <div class="row g-3 mb-3">
+    <div class="row g-3">
         <% if (!category) { %>
         <div class="col-md-6">
             <label for="searchCategory" class="form-label"><%= typeof tr === 'function' ? tr('category') : 'Категория' %></label>
@@ -135,16 +138,10 @@
         </div>
         <% } %>
 
-        <div class="col-md-6">
-            <label for="searchSort" class="form-label"><%= typeof tr === 'function' ? tr('sort') : 'Сортировка' %></label>
-            <select id="searchSort" name="sort" class="form-select">
-                <% if (search) { %><option value="relevance" <%= sort === 'relevance' ? 'selected' : '' %>><%= typeof tr === 'function' ? tr('relevance') : 'По релевантности' %></option><% } %>
-                <option value="newest" <%= sort === 'newest' ? 'selected' : '' %>><%= typeof tr === 'function' ? tr('newest') : 'Сначала новые' %></option>
-                <option value="oldest" <%= sort === 'oldest' ? 'selected' : '' %>><%= typeof tr === 'function' ? tr('oldest') : 'Сначала старые' %></option>
-                <option value="price_asc" <%= sort === 'price_asc' ? 'selected' : '' %>><%= typeof tr === 'function' ? tr('cheaper') : 'Сначала дешевле' %></option>
-                <option value="price_desc" <%= sort === 'price_desc' ? 'selected' : '' %>><%= typeof tr === 'function' ? tr('dearer') : 'Сначала дороже' %></option>
-            </select>
-        </div>
+        <% if(isFavoritesPage){ %><div class="col-md-6">
+            <label for="searchSort" class="form-label"><%=tr('sort')%></label>
+            <%- include('../partials/search-sort') %>
+        </div><% } %>
 
         <div class="col-md-4">
             <label for="searchCurrency" class="form-label"><%= typeof tr === 'function' ? tr('currency') : 'Валюта' %></label>
@@ -175,37 +172,44 @@
     <%- include('../partials/attribute-fields', { groups: attributeGroups, categorySelect: 'searchCategory',
         selectedCategoryId: category?.id, filterMode: true, values: attributeQuery }) %>
     <% if (filterError) { %>
-        <div class="alert alert-danger" role="alert"><%= typeof uiText === 'function' ? uiText(filterError) : filterError %></div>
+        <% if(category){ %><label for="searchSort" class="form-label"><%=tr('sort')%></label><%- include('../partials/search-sort') %><% } %>
+        <div class="alert alert-danger" role="alert" data-filter-error><%= typeof uiText === 'function' ? uiText(filterError) : filterError %></div>
     <% } %>
 
-    <button type="submit"
-            class="btn btn-primary search-filter-submit">
-        <%= typeof tr === 'function' ? tr('findListings') : 'Найти объявления' %>
-    </button>
+        <div class="compact-search-actions">
+            <button type="submit" class="btn btn-primary"><%=tr('apply')%></button>
+            <a class="btn btn-outline-secondary" href="<%=chips.reset%>"><%=tr('filterReset')%></a>
+        </div>
+            </div>
+        </div>
+    </div>
 
 </form>
 
 
     <% if (!filterError) { %>
 
-        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4" id="category-results">
+        <div class="<%=!isFavoritesPage?'category-results-bar mb-3':'d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4'%>" id="category-results">
         <h5 class="mb-0">
-            <%= search ? tr('searchResultsFor', { query: search }) : tr('results') %>
+            <%= !isSearchPage && search ? tr('searchResultsFor', { query: search }) : tr('results') %>
             <span class="text-muted">(<span id="searchTotal"><%= total %></span>)</span>
         </h5>
-        <div class="d-flex flex-wrap align-items-center gap-2">
+        <div class="<%=!isFavoritesPage?'category-results-actions':'d-flex flex-wrap align-items-center gap-2'%>">
             <% if (typeof saveFields !== 'undefined' && saveFields) { %>
-                <form method="post" action="/saved-searches">
+                <form method="post" action="/saved-searches" <% if(category){ %>class="category-save-search"<% } %>>
                     <input type="hidden" name="_csrf" value="<%= favoritesCsrfToken %>">
                     <%- include('../partials/saved-search-fields', { fields: saveFields }) %>
                     <% if (editingSearch) { %>
                         <input type="hidden" name="saved_search_id" value="<%= editingSearch.id %>">
                         <input type="hidden" name="name" value="<%= editingSearch.name %>">
                     <% } %>
-                    <button type="submit" class="btn btn-outline-primary"><%= editingSearch ? tr('saveSearchCriteria') : 'Сохранить поиск' %></button>
+                    <button type="submit" class="btn btn-outline-primary" <% if(category){ %>aria-label="<%=tr('saveSearch')%>" title="<%=tr('saveSearch')%>"<% } %>>
+                        <% if(category){ %><%- include('../partials/account-menu-icon',{name:'bookmark'}) %><% } %><span><%=tr(editingSearch?'saveSearchCriteria':'saveSearch')%></span>
+                    </button>
                 </form>
             <% } %>
-            <%- include('../partials/listing-view-toggle') %>
+            <% if(category){ %><label class="visually-hidden" for="searchSort"><%=tr('sort')%></label><%- include('../partials/search-sort') %><% } %>
+            <% if(!isSearchPage){ %><%- include('../partials/listing-view-toggle') %><% } %>
         </div>
         </div>
 
@@ -254,11 +258,13 @@
 
         <% } else { %>
 
-            <div class="text-center py-5">
+            <div class="<%=isSearchPage?'search-results-empty':'text-center py-5'%>">
+                <% if(isSearchPage){ %><span class="search-results-empty-icon"><%- include("../partials/account-menu-icon", {name:"listings"}) %></span><% } %>
                 <h5><%= typeof tr === 'function' ? tr('nothing') : 'Ничего не найдено' %></h5>
                 <p class="text-muted">
                     <%= typeof tr === 'function' ? tr('searchEmptyHint') : "Попробуйте убрать один из фильтров или указать название товара, бренд либо модель." %>
                 </p>
+                <% if(isSearchPage && chips.items.length){ %><a class="btn btn-outline-secondary" href="<%=chips.reset%>"><%=tr("filterReset")%></a><% } %>
             </div>
 
         <% } %>
@@ -268,6 +274,8 @@
 </main>
 
 <script src="/js/search-location.js"></script>
+<script src="/js/filter-disclosure.js" defer></script>
+<% if(!isFavoritesPage){ %><script src="/js/category-page.js" defer></script><% } %>
 
 </body>
 </html>

@@ -34,7 +34,7 @@
                         if (results) results.textContent = (window.EuroMarketText?.("На этой странице больше нет объявлений. Перейдите на другую страницу или обновите список.") ?? "На этой странице больше нет объявлений. Перейдите на другую страницу или обновите список.");
                     }
                 }
-                window.EuroMarketToast.show(result.isFavorite ? 'Добавлено в избранное' : 'Удалено из избранного', 'success');
+                window.EuroMarketToast.showKey(result.isFavorite ? 'favoriteAdded' : 'favoriteRemoved', 'success');
             } catch (error) {
                 window.EuroMarketToast.show(ui('Не удалось связаться с сервером. Повторите попытку.'), 'error');
             } finally {

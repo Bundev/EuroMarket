@@ -16,7 +16,7 @@
     <% if (listing && ['active','pending_review'].includes(listing.status)) { %>
         <p class="alert alert-info"><%= typeof tr === 'function' ? tr('editorModerationNotice') : "Изменения отправляются на проверку. До одобрения объявление скрыто из каталога." %></p>
     <% } %>
-    <% const steps = ['Категория и место', 'Описание и цена', 'Характеристики', 'Фотографии', 'Предпросмотр']; %>
+    <% const steps = [tr('editorCategoryPlace'), tr('editorDescriptionPrice'), tr('characteristics'), tr('photos'), tr('preview')]; %>
     <nav class="editor-progress mb-3" aria-label="<%= typeof tr === 'function' ? tr('editorSteps') : "Этапы объявления" %>" hidden>
         <p class="small fw-semibold mb-2" data-editor-progress aria-live="polite"></p>
         <ol class="list-unstyled mb-0">
@@ -71,7 +71,7 @@
                     <label for="countrySelect" class="form-label"><%= typeof tr === 'function' ? tr('country') : 'Страна' %> <span aria-hidden="true">*</span></label>
                     <select id="countrySelect" name="country_id" class="form-select" required>
                         <option value=""><%= typeof tr === 'function' ? tr('chooseCountry') : 'Выберите страну' %></option>
-                        <% for (const country of countries) { %><option value="<%= country.id %>" data-currency="<%= country.currency %>" <%= Number(country.id) === Number(listing?.country_id) ? 'selected' : '' %>><%= country.name %></option><% } %>
+                        <% for (const country of countries) { %><option value="<%= country.id %>" data-currency="<%= country.currency %>" <%= Number(country.id) === Number(listing?.country_id) ? 'selected' : '' %>><%= countryName(country.code, country.name) %></option><% } %>
                     </select>
                 </div>
                 <div class="col-md-6">

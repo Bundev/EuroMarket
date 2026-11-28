@@ -1,0 +1,25 @@
+{
+  "status": "PASS",
+  "db": {
+    "host": "127.0.0.1",
+    "port": 58230,
+    "database": "euromarket_test",
+    "privileges": "PASS",
+    "suites": {
+      "account": 0,
+      "listing-images": 0
+    }
+  },
+  "local_http": {
+    "requests": 16,
+    "locales": 8,
+    "render_payloads": 8,
+    "statuses": [
+      200,
+      413
+    ],
+    "database": "STUB"
+  },
+  "attribute": 296,
+  "country": 80
+}

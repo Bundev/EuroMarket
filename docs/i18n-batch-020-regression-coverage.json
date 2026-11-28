@@ -1,0 +1,30 @@
+{
+  "existing_verified": 44,
+  "new_verified": 13,
+  "available": [
+    "finiteDiagnostic",
+    "finiteJson",
+    "foldedDom",
+    "unknownDispatch",
+    "mutableDispatch",
+    "boundLocale",
+    "unboundLocale",
+    "changedBinder",
+    "mixedTranslation",
+    "fakeLocaleBinder",
+    "changedDictionaryKey",
+    "staleLocale",
+    "fixedLocale"
+  ],
+  "partial": [
+    "Динамические свойства и вызовы поддерживаются для конечного набора констант.",
+    "Locale provenance доказана для смежного bind и прямого uiText-потребителя.",
+    "Translation key provenance в пределах константы, точного исходного значения и словаря."
+  ],
+  "not_complete": [
+    "произвольные callback, async и межмодульные потребители",
+    "res.locals/app.locals, изменения EJS и цепочка API → DOM",
+    "полный набор P/N и мутаций",
+    "статическое доказательство всех 37 значений атрибутов"
+  ]
+}

@@ -24,15 +24,45 @@ async function start(req, res) {
     res.redirect(303, '/messages/' + conversationId);
 }
 
+async function sidebar(req, selected = null) {
+    const q = typeof req.query.q === 'string' ? req.query.q.trim().slice(0,100) : '';
+    const filter = ['unread','buying','selling'].includes(req.query.filter) ? req.query.filter : '';
+    const data = await model.listConversations(req.session.user.id,id(req.query.page)||1,{q,filter});
+    const url = (chatId, nextPage = data.page, nextFilter = filter) => {
+        const query = new URLSearchParams();
+        if(q) query.set('q',q);
+        if(nextFilter) query.set('filter',nextFilter);
+        if(nextPage>1) query.set('page',nextPage);
+        return '/messages'+(chatId?'/'+chatId:'')+(query.size?'?'+query:'');
+    };
+    return {...data,q,filter,selected,url};
+}
+
 async function inbox(req, res) {
-    res.render('pages/messages', await model.listConversations(req.session.user.id, id(req.query.page) || 1));
+    res.render('pages/messages',{...await sidebar(req),chat:null,history:null});
 }
 
 async function conversation(req, res) {
     const conversationId = id(req.params.id);
     const chat = conversationId && await model.getConversation(conversationId, req.session.user.id);
     if (!chat) return res.status(404).send((res.locals.tr?.('conversationNotFound') ?? 'Диалог не найден.'));
-    res.render('pages/conversation', { chat, history: await model.history(conversationId, req.session.user.id) });
+    const [list,history] = await Promise.all([sidebar(req,conversationId),model.history(conversationId,req.session.user.id)]);
+    res.render('pages/messages',{...list,chat,history});
+}
+
+async function sidebarData(req,res,selected) {
+    const data = await sidebar(req,selected);
+    const html = await new Promise((resolve,reject)=>res.render('partials/chat-sidebar-list',data,(error,result)=>error?reject(error):resolve(result)));
+    return {html,...unreadData(req,res)};
+}
+
+function unreadData(req,res) {
+    return {unread:res.locals.unreadMessages,notifications:res.locals.unreadNotifications,
+        latestNotification:res.locals.latestUnreadNotification,accountId:String(req.session.user.id)};
+}
+
+async function inboxApi(req,res) {
+    res.json(await sidebarData(req,res,null));
 }
 
 async function authorizeConversation(req, res, next) {
@@ -51,7 +81,9 @@ async function history(req, res) {
         (after !== null && before !== null)) {
         return res.status(400).json({ error: (res.locals.tr?.('invalidMessagePage') ?? 'Некорректная страница сообщений.') });
     }
-    res.json(await model.history(res.locals.chat.id, req.session.user.id, { after, before }));
+    const result = await model.history(res.locals.chat.id, req.session.user.id, { after, before });
+    if(req.query.inbox==='1') Object.assign(result,await sidebarData(req,res,res.locals.chat.id),{canSend:Boolean(res.locals.chat.can_send)});
+    res.json(result);
 }
 
 async function send(req, res) {
@@ -76,7 +108,7 @@ async function read(req, res) {
 }
 
 async function unread(req, res) {
-    res.json({ unread: res.locals.unreadMessages, notifications: res.locals.unreadNotifications });
+    res.json(unreadData(req,res));
 }
 
-module.exports = { requireUser, start, inbox, conversation, authorizeConversation, history, send, read, unread };
+module.exports = { requireUser, start, inbox, inboxApi, conversation, authorizeConversation, history, send, read, unread };

@@ -54,7 +54,7 @@
 
                 <%= listing.city_name
                     ? listing.city_name + ', '
-                    : '' %><%= listing.country_name %>
+                    : '' %><%= countryName(listing.country_code, listing.country_name) %>
             </span>
 
             <span class="search-listing-dot">·</span>

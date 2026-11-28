@@ -1,7 +1,9 @@
-<article class="chat-message <%= message.mine ? 'chat-message-mine' : '' %>" data-message-id="<%= message.id %>" data-mine="<%= message.mine %>">
-    <p><%= message.body %></p>
-    <small>
-        <time><%= new Date(message.createdAt).toLocaleString('ru-RU') %></time>
-        <% if (message.mine) { %><span data-receipt><%= message.readAt ? 'Прочитано' : 'Отправлено' %></span><% } %>
+<% const language=contentLocale.language,val=new Date(stamp);
+   const long=new Intl.DateTimeFormat(language,{dateStyle:'medium',timeStyle:'short',timeZone:'UTC'}).format(val)+' UTC';
+   const short=new Intl.DateTimeFormat(language,{hour:'numeric',minute:'2-digit',timeZone:'UTC'}).format(val); %>
+<article class="chat-message<%=message.mine?' chat-message-mine':''%>" data-message-id="<%=message.id%>" data-mine="<%=message.mine%>" data-day="<%=stamp.slice(0,10)%>">
+    <p><%=message.body%></p>
+    <small><time datetime="<%=stamp%>" title="<%=long%>" aria-label="<%=long%>"><%=short%></time>
+        <% if(message.mine){ const label=tr(message.readAt?'readStatus':'chatSent'); %><span data-receipt class="<%=message.readAt?'is-read':''%>" title="<%=label%>" aria-label="<%=label%>"><%=message.readAt?'✓✓':'✓'%></span><% } %>
     </small>
 </article>

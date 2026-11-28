@@ -3,9 +3,9 @@
 <head><%- include('../partials/head', { pageTitle: typeof tr === 'function' ? tr('reportsForReview') : 'Жалобы на отзыв' }) %></head>
 <body class="bg-light">
 <%- include('../partials/toasts') %>
-<%- include('../partials/header') %>
-<main class="container py-4 admin-page">
-    <%- include('nav', { section: 'reports' }) %>
+<%- include('../partials/header', { adminHeader: true }) %>
+<%- include('layout-start',{section:'reports'}) %>
+
     <h1 class="h3 mb-3"><%= typeof tr === 'function' ? tr('reportsForReview') : "Жалобы на отзыв" %></h1>
     <%- include('report-nav', { reportType: 'reviewReports' }) %>
     <p><a href="/admin/reviews/<%= dealId %>"><%= tr('openReviewForModeration', { id: dealId }) %></a></p>
@@ -29,5 +29,6 @@
     <% } %>
     <%- include('../partials/account-pagination', { page, totalPages, linkTo: value => '/admin/reports/reviews/' + dealId + '?page=' + value }) %>
 </main>
+</div>
 </body>
 </html>

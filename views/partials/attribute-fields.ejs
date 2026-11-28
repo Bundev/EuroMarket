@@ -4,21 +4,19 @@
         <% for (const group of groups) { %>
             <template data-category-ids="<%= group.ids.join(',') %>">
                 <fieldset class="mb-3">
-                    <legend class="h6"><%= typeof tr === 'function' ? tr('characteristics') : filterMode ? 'Характеристики для поиска' : 'Характеристики' %></legend>
+                    <legend class="h6"><%= typeof tr === 'function' ? tr('characteristics') : filterMode ? tr('attributeFilterHeading') : 'Характеристики' %></legend>
                     <% if (!filterMode) { %><input type="hidden" name="attributes_form" value="1"><% } %>
                     <div class="row g-2">
                         <% for (const field of group.fields) {
                             const name = 'attr_' + field.key;
-                            const tx = typeof attributeText === 'function' ? attributeText : ((key, part, value) => value);
-                            const fieldLabel = tx(field.key,'label',field.label);
-                            const label = field.unit ? fieldLabel + ', ' + tx(field.key,'unit',field.unit) : fieldLabel;
+                            const label = field.unit ? field.label + ', ' + field.unit : field.label;
                             const coded = field.key === 'condition';
                             const saved = !filterMode && coded ? values.get(field.key) ?? (typeof legacyCondition === 'undefined' ? null : legacyCondition) : null;
                             const matched = saved && field.options.find(option => option.code === saved || option.aliases.includes(saved));
                             const value = filterMode ? values.get(name) : coded ? matched?.code : values.get(field.key);
                         %>
                             <% if (filterMode && field.type === 'number') { %>
-                                <% for (const [suffix, bound] of [['min','от'],['max','до']]) { %>
+                                <% for (const [suffix, bound] of [['min', tr('rangeFrom')], ['max', tr('rangeTo')]]) { %>
                                     <div class="col-6 col-md-4">
                                         <label class="form-label" for="<%= name + '_' + suffix %>"><%= label %> <%= bound %></label>
                                         <input class="form-control" id="<%= name + '_' + suffix %>" name="<%= name + '_' + suffix %>"
@@ -34,8 +32,7 @@
                                                 <% if (filterMode) { %>multiple size="3"<% } else if (field.required) { %>required<% } %>>
                                             <% if (!filterMode) { %><option value=""><%= saved ? tr('keepPreviousValue') : tr('notSpecifiedValue') %></option><% } %>
                                             <% for (const option of field.options) { %>
-                                                <% const code = coded ? option.code : option; %>
-                                                <option value="<%= code %>" <%= (filterMode ? values.getAll(name).includes(code) : value === code) ? 'selected' : '' %>><%= tx(field.key,'value',coded ? option.label : option,code) %></option>
+                                                <option value="<%= option.code %>" <%= (filterMode ? values.getAll(name).includes(option.code) : value === option.code) ? 'selected' : '' %>><%= option.label %></option>
                                             <% } %>
                                         </select>
                                         <% if (coded && !filterMode) { %>
@@ -44,7 +41,7 @@
                                                 <details class="mt-2">
                                                     <summary class="fw-semibold"><%= typeof tr === 'function' ? tr('conditionHelp') : "Как выбрать состояние" %></summary>
                                                     <dl class="mt-2 mb-0">
-                                                        <% for (const option of field.options) { %><dt><%= tx(field.key,'value',option.label,option.code) %></dt><dd><%= tx(field.key,'hint',option.hint,option.code) %></dd><% } %>
+                                                        <% for (const option of field.options) { %><dt><%= option.label %></dt><dd><%= option.hint %></dd><% } %>
                                                     </dl>
                                                 </details>
                                             </div>

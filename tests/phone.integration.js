@@ -122,6 +122,26 @@ async function run() {
         const ownProfile = await request(other, '/profile');
         assert.ok(!ownProfile.text.includes(phone));
         assert.equal(ownProfile.response.headers.get('cache-control'), 'no-store');
+        const saveProfile = (route,fields,csrf=other.token) => fetch(base+route,{
+            method:'POST',redirect:'manual',
+            headers:{cookie:other.cookie,Accept:'application/json','X-CSRF-Token':csrf},
+            body:new URLSearchParams(fields)
+        });
+        const nameUpdate = await saveProfile('/profile',{name:'<Profile fixture>'});
+        assert.equal(nameUpdate.status,200);
+        assert.equal((await nameUpdate.json()).name,'<Profile fixture>');
+        assert.ok((await request(other,'/profile')).text.includes('&lt;Profile fixture&gt;'));
+        const badPhone = await saveProfile('/profile/phone',{phone:'invalid'});
+        assert.equal(badPhone.status,400);
+        assert.equal((await badPhone.json()).field,'phone');
+        assert.equal((await saveProfile('/profile/phone',{phone:'0049 151 12345678'},'wrong')).status,403);
+        const savedPhone = await saveProfile('/profile/phone',{phone:'0049 151 12345678'});
+        assert.equal(savedPhone.status,200);
+        const contact = await savedPhone.json();
+        assert.equal(contact.phone,'+4915112345678');
+        assert.equal(contact.phonePublic,false);
+        assert.ok(contact.verification.includes('/profile/phone/verification/send'));
+        assert.equal((await ownRow(other.id)).phone_public,0);
         await db.execute("UPDATE listings SET status='draft' WHERE id=?", [listingIds[0]]);
         await request(guest, endpoint, 'POST', 404);
         await request(guest, '/listings/' + listingIds[0], 'GET', 404);

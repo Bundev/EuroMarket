@@ -1,0 +1,2814 @@
+{
+  "verified": [
+    "резервный справочник в pageContext",
+    "EJS формы",
+    "форматирование объявления и сравнения",
+    "фильтры и сохранённый поиск"
+  ],
+  "source": "i18n-batch-020-attribute-matrix.json",
+  "browser": "NOT_RUN",
+  "static_graph": "INCOMPLETE",
+  "items": [
+    {
+      "id": "795e191975e46882a3c3610c",
+      "combinations": [
+        {
+          "language": "en",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "uk",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "de",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "pl",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "fr",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "es",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "it",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "ru",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "cf0c596ddb2576a81d2bca7d",
+      "combinations": [
+        {
+          "language": "en",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "uk",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "de",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "pl",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "fr",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "es",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "it",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "ru",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+          },
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "b295bf005d0e4e4052c88e71",
+      "combinations": [
+        {
+          "language": "en",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "uk",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "de",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "pl",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "fr",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "es",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "it",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "ru",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "3beb578bdfa21e4c4cfccdda",
+      "combinations": [
+        {
+          "language": "en",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "uk",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "de",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "pl",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "fr",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "es",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "it",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "ru",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+          },
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "151c57f829a7d48d0ab42a58",
+      "combinations": [
+        {
+          "language": "en",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "uk",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "de",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "pl",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "fr",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "es",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "it",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "ru",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "1c7f403158bdddc3ea7d2c7b",
+      "combinations": [
+        {
+          "language": "en",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "uk",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "de",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "pl",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "fr",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "es",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "it",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "ru",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+          },
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "c35f1fc84a4a990243c80e60",
+      "combinations": [
+        {
+          "language": "en",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "uk",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "de",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "pl",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "fr",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "es",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "it",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "ru",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "31c51e615225ef54bd9b9c63",
+      "combinations": [
+        {
+          "language": "en",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "uk",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "de",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "pl",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "fr",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "es",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "it",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "ru",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+          },
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "3068984727cea36e775b797d",
+      "combinations": [
+        {
+          "language": "en",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "uk",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "de",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "pl",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "fr",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "es",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "it",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "ru",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "b62bbc943a8a429ba57a90f7",
+      "combinations": [
+        {
+          "language": "en",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "uk",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "de",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "pl",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "fr",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "es",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "it",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "ru",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+          },
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "ac3e1b15cce1f0686820e185",
+      "combinations": [
+        {
+          "language": "en",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "uk",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "de",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "pl",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "fr",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "es",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "it",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "ru",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "a92f88e04d9336cf9380bea5",
+      "combinations": [
+        {
+          "language": "en",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "uk",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "de",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "pl",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "fr",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "es",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "it",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "ru",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison_and_filters": "NOT_APPLICABLE: hints appear only in the editor"
+          },
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "06e9e053ab6fb4dfcbfcf566",
+      "combinations": [
+        {
+          "language": "en",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "uk",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "de",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "pl",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "fr",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "es",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "it",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "ru",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "2a09f7a3c89eb50d29e7560e",
+      "combinations": [
+        {
+          "language": "en",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "uk",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "de",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "pl",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "fr",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "es",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "it",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "ru",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "ecb2b2ee2aadcbec3fab1b4b",
+      "combinations": [
+        {
+          "language": "en",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "uk",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "de",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "pl",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "fr",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "es",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "it",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "ru",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "d7d14b0f2366ec0eefeab8a0",
+      "combinations": [
+        {
+          "language": "en",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "uk",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "de",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "pl",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "fr",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "es",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "it",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "ru",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "a33002220354fa2249bf48f9",
+      "combinations": [
+        {
+          "language": "en",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "uk",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "de",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "pl",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "fr",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "es",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "it",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "ru",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "36895408b2118a8e23300c43",
+      "combinations": [
+        {
+          "language": "en",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "uk",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "de",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "pl",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "fr",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "es",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "it",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "ru",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "c3910266778d200eb176d97e",
+      "combinations": [
+        {
+          "language": "en",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "uk",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "de",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "pl",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "fr",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "es",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "it",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "ru",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "1d5f11591c14c942325ae1f8",
+      "combinations": [
+        {
+          "language": "en",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "uk",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "de",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "pl",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "fr",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "es",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "it",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "ru",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "ce9cc26b88aa5e5d42c08d45",
+      "combinations": [
+        {
+          "language": "en",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "uk",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "de",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "pl",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "fr",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "es",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "it",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "ru",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "0a9e0b720ed656fa0749ff6b",
+      "combinations": [
+        {
+          "language": "en",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "uk",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "de",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "pl",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "fr",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "es",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "it",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "ru",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "b9dcc8ed2d5b4334ff94299c",
+      "combinations": [
+        {
+          "language": "en",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "uk",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "de",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "pl",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "fr",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "es",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "it",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "ru",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "25f64e0a8a5e279b7a8bdc3f",
+      "combinations": [
+        {
+          "language": "en",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "uk",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "de",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "pl",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "fr",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "es",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "it",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "ru",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "68d7f8d3c007982fc7067810",
+      "combinations": [
+        {
+          "language": "en",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "uk",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "de",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "pl",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "fr",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "es",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "it",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "ru",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "0778bd4aa9bdca12f2934647",
+      "combinations": [
+        {
+          "language": "en",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "uk",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "de",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "pl",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "fr",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "es",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "it",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "ru",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "813620b5b89759e78ae63b29",
+      "combinations": [
+        {
+          "language": "en",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "uk",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "de",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "pl",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "fr",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "es",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "it",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "ru",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "e572c3fd3a380eaf74c2100a",
+      "combinations": [
+        {
+          "language": "en",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "uk",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "de",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "pl",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "fr",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "es",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "it",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "ru",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "66efed2303a3c19d5fa2f771",
+      "combinations": [
+        {
+          "language": "en",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "uk",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "de",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "pl",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "fr",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "es",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "it",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "ru",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "f9af149043e0ccacde34e5e8",
+      "combinations": [
+        {
+          "language": "en",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "uk",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "de",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "pl",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "fr",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "es",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "it",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "ru",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "fdbc6e7f4ffec2f4bbf54713",
+      "combinations": [
+        {
+          "language": "en",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "uk",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "de",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "pl",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "fr",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "es",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "it",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "ru",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "4f06f574ade0a11520cf32a3",
+      "combinations": [
+        {
+          "language": "en",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "uk",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "de",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "pl",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "fr",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "es",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "it",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "ru",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "1aa5b52a5a7cf751c60865ec",
+      "combinations": [
+        {
+          "language": "en",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "uk",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "de",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "pl",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "fr",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "es",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "it",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "ru",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "d368c1fda39a07993cc1835d",
+      "combinations": [
+        {
+          "language": "en",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "uk",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "de",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "pl",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "fr",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "es",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "it",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "ru",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "36d117a7eeb272566308b11f",
+      "combinations": [
+        {
+          "language": "en",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "uk",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "de",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "pl",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "fr",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "es",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "it",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "ru",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "654e68530bb2ca95468efeab",
+      "combinations": [
+        {
+          "language": "en",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "uk",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "de",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "pl",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "fr",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "es",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "it",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "ru",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "cb5695df3081461cb99d155e",
+      "combinations": [
+        {
+          "language": "en",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "uk",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "de",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "pl",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "fr",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "es",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "it",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        },
+        {
+          "language": "ru",
+          "paths": {
+            "create_edit": "PASS",
+            "listing_comparison": "PASS",
+            "search_and_saved_filters": "PASS"
+          },
+          "result": "PASS"
+        }
+      ]
+    }
+  ]
+}

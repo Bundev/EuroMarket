@@ -1,0 +1,31 @@
+{
+  "status": "PASS",
+  "db": {
+    "host": "127.0.0.1",
+    "port": 53214,
+    "database": "euromarket_test",
+    "privileges": "PASS",
+    "suites": {
+      "account": 0,
+      "admin": 0,
+      "listing-images": 0
+    }
+  },
+  "unit": {
+    "attribute_and_country": 4,
+    "attribute_defects": 3
+  },
+  "attribute_matrix": 296,
+  "country_matrix": 80,
+  "http": {
+    "requests": 32,
+    "locales": 8,
+    "concurrent": true,
+    "db": "STUB"
+  },
+  "carrier_admin_reason": {
+    "locales": 8,
+    "compatibility": "PASS",
+    "escaping": "PASS"
+  }
+}

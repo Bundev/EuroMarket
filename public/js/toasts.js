@@ -79,7 +79,10 @@
         if (queue.length >= 20) queue.shift();
         queue.push({ type, message: message.slice(0, 600), action: options.action }); pump();
     }
-    window.EuroMarketToast = Object.freeze({ show });
+    function showKey(key, type, options) {
+        if (Object.hasOwn(catalog,key)) show(catalog[key],type,options);
+    }
+    window.EuroMarketToast = Object.freeze({ show, showKey });
     const seed = document.querySelector('[data-toast-seed]');
     seed?.content.querySelectorAll('[data-toast-id]').forEach(item => show(item.textContent, item.dataset.toastType, { id: item.dataset.toastId }));
     seed?.remove();

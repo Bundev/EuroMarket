@@ -1,17 +1,21 @@
 const db = require('../config/db');
 const transaction = require('../config/transaction');
 const attributes = require('./listingAttributes.model');
+const analytics = require('./listingAnalytics.model');
 
 // Both seller pages select at most one page of listings before computing these counts.
 const listingMetrics = `l.views,
     (SELECT COUNT(*) FROM favorites f WHERE f.listing_id=l.id) AS favorites,
+    (SELECT COUNT(*) FROM listing_analytics_events e WHERE e.listing_id=l.id AND e.event_type='phone_reveal') AS phones,
+    (SELECT COUNT(*) FROM conversations c WHERE c.listing_id=l.id AND EXISTS
+       (SELECT 1 FROM messages m WHERE m.conversation_id=c.id AND m.sender_id=c.buyer_id)) AS buyer_contacts,
     (SELECT COUNT(*) FROM conversations c WHERE c.listing_id=l.id) AS contacts`;
 
 async function comparison(ids, presentation) {
     if (!ids.length) return [];
     const [rows] = await db.execute(
         `SELECT l.id,l.title,l.item_condition,l.price,l.currency,c.id AS category_id,c.name AS category,
-                co.name AS country,ci.name AS city,
+                co.code AS country_code,co.name AS country,ci.name AS city,
                 (SELECT i.image_path FROM listing_images i WHERE i.listing_id=l.id ORDER BY i.sort_order,i.id LIMIT 1) AS main_image
          FROM listings l JOIN users u ON u.id=l.user_id AND u.status='active'
          JOIN countries co ON co.id=l.country_id JOIN categories c ON c.id=l.category_id
@@ -32,13 +36,16 @@ async function prices(id, userId) {
 }
 
 async function recordView(id, userId) {
+    const [[listing]] = await db.execute(
+        `SELECT user_id FROM listings l WHERE id=? AND ${analytics.publicListing} AND user_id<>?`,
+        [id, userId ?? 0]);
+    if (!listing) return false;
     return transaction(async connection => {
-        const [[listing]] = await connection.execute(
-            "SELECT user_id FROM listings WHERE id=? AND status='active' AND moderation_locked=0 AND user_id<>?",
-            [id, userId ?? 0]);
-        if (!listing) return false;
         const [[seller]] = await connection.execute("SELECT id FROM users WHERE id=? AND status='active' FOR UPDATE", [listing.user_id]);
         if (!seller) return false;
+        const [[visible]] = await connection.execute(
+            `SELECT id FROM listings l WHERE id=? AND user_id=? AND ${analytics.publicListing} FOR UPDATE`, [id,seller.id]);
+        if (!visible || userId && !await analytics.recordRepeatable(connection,id,userId,'view')) return false;
         const [result] = await connection.execute(
             `UPDATE listings SET views=views+1,updated_at=updated_at
              WHERE id=? AND user_id=? AND status='active' AND moderation_locked=0`, [id, seller.id]);

@@ -1,0 +1,725 @@
+{
+  "count": 80,
+  "measurements": [
+    {
+      "code": "DE",
+      "id": 1,
+      "currency": "EUR",
+      "language": "en",
+      "label": "Germany",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "PL",
+      "id": 2,
+      "currency": "PLN",
+      "language": "en",
+      "label": "Poland",
+      "selected": true,
+      "status": "PASS"
+    },
+    {
+      "code": "FR",
+      "id": 3,
+      "currency": "EUR",
+      "language": "en",
+      "label": "France",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "ES",
+      "id": 4,
+      "currency": "EUR",
+      "language": "en",
+      "label": "Spain",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "IT",
+      "id": 5,
+      "currency": "EUR",
+      "language": "en",
+      "label": "Italy",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "NL",
+      "id": 6,
+      "currency": "EUR",
+      "language": "en",
+      "label": "Netherlands",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "CZ",
+      "id": 7,
+      "currency": "CZK",
+      "language": "en",
+      "label": "Czechia",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "AT",
+      "id": 8,
+      "currency": "EUR",
+      "language": "en",
+      "label": "Austria",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "BE",
+      "id": 9,
+      "currency": "EUR",
+      "language": "en",
+      "label": "Belgium",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "UA",
+      "id": 10,
+      "currency": "UAH",
+      "language": "en",
+      "label": "Ukraine",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "DE",
+      "id": 1,
+      "currency": "EUR",
+      "language": "uk",
+      "label": "Німеччина",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "PL",
+      "id": 2,
+      "currency": "PLN",
+      "language": "uk",
+      "label": "Польща",
+      "selected": true,
+      "status": "PASS"
+    },
+    {
+      "code": "FR",
+      "id": 3,
+      "currency": "EUR",
+      "language": "uk",
+      "label": "Франція",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "ES",
+      "id": 4,
+      "currency": "EUR",
+      "language": "uk",
+      "label": "Іспанія",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "IT",
+      "id": 5,
+      "currency": "EUR",
+      "language": "uk",
+      "label": "Італія",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "NL",
+      "id": 6,
+      "currency": "EUR",
+      "language": "uk",
+      "label": "Нідерланди",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "CZ",
+      "id": 7,
+      "currency": "CZK",
+      "language": "uk",
+      "label": "Чехія",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "AT",
+      "id": 8,
+      "currency": "EUR",
+      "language": "uk",
+      "label": "Австрія",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "BE",
+      "id": 9,
+      "currency": "EUR",
+      "language": "uk",
+      "label": "Бельгія",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "UA",
+      "id": 10,
+      "currency": "UAH",
+      "language": "uk",
+      "label": "Україна",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "DE",
+      "id": 1,
+      "currency": "EUR",
+      "language": "de",
+      "label": "Deutschland",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "PL",
+      "id": 2,
+      "currency": "PLN",
+      "language": "de",
+      "label": "Polen",
+      "selected": true,
+      "status": "PASS"
+    },
+    {
+      "code": "FR",
+      "id": 3,
+      "currency": "EUR",
+      "language": "de",
+      "label": "Frankreich",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "ES",
+      "id": 4,
+      "currency": "EUR",
+      "language": "de",
+      "label": "Spanien",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "IT",
+      "id": 5,
+      "currency": "EUR",
+      "language": "de",
+      "label": "Italien",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "NL",
+      "id": 6,
+      "currency": "EUR",
+      "language": "de",
+      "label": "Niederlande",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "CZ",
+      "id": 7,
+      "currency": "CZK",
+      "language": "de",
+      "label": "Tschechien",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "AT",
+      "id": 8,
+      "currency": "EUR",
+      "language": "de",
+      "label": "Österreich",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "BE",
+      "id": 9,
+      "currency": "EUR",
+      "language": "de",
+      "label": "Belgien",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "UA",
+      "id": 10,
+      "currency": "UAH",
+      "language": "de",
+      "label": "Ukraine",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "DE",
+      "id": 1,
+      "currency": "EUR",
+      "language": "pl",
+      "label": "Niemcy",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "PL",
+      "id": 2,
+      "currency": "PLN",
+      "language": "pl",
+      "label": "Polska",
+      "selected": true,
+      "status": "PASS"
+    },
+    {
+      "code": "FR",
+      "id": 3,
+      "currency": "EUR",
+      "language": "pl",
+      "label": "Francja",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "ES",
+      "id": 4,
+      "currency": "EUR",
+      "language": "pl",
+      "label": "Hiszpania",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "IT",
+      "id": 5,
+      "currency": "EUR",
+      "language": "pl",
+      "label": "Włochy",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "NL",
+      "id": 6,
+      "currency": "EUR",
+      "language": "pl",
+      "label": "Holandia",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "CZ",
+      "id": 7,
+      "currency": "CZK",
+      "language": "pl",
+      "label": "Czechy",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "AT",
+      "id": 8,
+      "currency": "EUR",
+      "language": "pl",
+      "label": "Austria",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "BE",
+      "id": 9,
+      "currency": "EUR",
+      "language": "pl",
+      "label": "Belgia",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "UA",
+      "id": 10,
+      "currency": "UAH",
+      "language": "pl",
+      "label": "Ukraina",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "DE",
+      "id": 1,
+      "currency": "EUR",
+      "language": "fr",
+      "label": "Allemagne",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "PL",
+      "id": 2,
+      "currency": "PLN",
+      "language": "fr",
+      "label": "Pologne",
+      "selected": true,
+      "status": "PASS"
+    },
+    {
+      "code": "FR",
+      "id": 3,
+      "currency": "EUR",
+      "language": "fr",
+      "label": "France",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "ES",
+      "id": 4,
+      "currency": "EUR",
+      "language": "fr",
+      "label": "Espagne",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "IT",
+      "id": 5,
+      "currency": "EUR",
+      "language": "fr",
+      "label": "Italie",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "NL",
+      "id": 6,
+      "currency": "EUR",
+      "language": "fr",
+      "label": "Pays-Bas",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "CZ",
+      "id": 7,
+      "currency": "CZK",
+      "language": "fr",
+      "label": "Tchéquie",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "AT",
+      "id": 8,
+      "currency": "EUR",
+      "language": "fr",
+      "label": "Autriche",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "BE",
+      "id": 9,
+      "currency": "EUR",
+      "language": "fr",
+      "label": "Belgique",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "UA",
+      "id": 10,
+      "currency": "UAH",
+      "language": "fr",
+      "label": "Ukraine",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "DE",
+      "id": 1,
+      "currency": "EUR",
+      "language": "es",
+      "label": "Alemania",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "PL",
+      "id": 2,
+      "currency": "PLN",
+      "language": "es",
+      "label": "Polonia",
+      "selected": true,
+      "status": "PASS"
+    },
+    {
+      "code": "FR",
+      "id": 3,
+      "currency": "EUR",
+      "language": "es",
+      "label": "Francia",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "ES",
+      "id": 4,
+      "currency": "EUR",
+      "language": "es",
+      "label": "España",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "IT",
+      "id": 5,
+      "currency": "EUR",
+      "language": "es",
+      "label": "Italia",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "NL",
+      "id": 6,
+      "currency": "EUR",
+      "language": "es",
+      "label": "Países Bajos",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "CZ",
+      "id": 7,
+      "currency": "CZK",
+      "language": "es",
+      "label": "Chequia",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "AT",
+      "id": 8,
+      "currency": "EUR",
+      "language": "es",
+      "label": "Austria",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "BE",
+      "id": 9,
+      "currency": "EUR",
+      "language": "es",
+      "label": "Bélgica",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "UA",
+      "id": 10,
+      "currency": "UAH",
+      "language": "es",
+      "label": "Ucrania",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "DE",
+      "id": 1,
+      "currency": "EUR",
+      "language": "it",
+      "label": "Germania",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "PL",
+      "id": 2,
+      "currency": "PLN",
+      "language": "it",
+      "label": "Polonia",
+      "selected": true,
+      "status": "PASS"
+    },
+    {
+      "code": "FR",
+      "id": 3,
+      "currency": "EUR",
+      "language": "it",
+      "label": "Francia",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "ES",
+      "id": 4,
+      "currency": "EUR",
+      "language": "it",
+      "label": "Spagna",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "IT",
+      "id": 5,
+      "currency": "EUR",
+      "language": "it",
+      "label": "Italia",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "NL",
+      "id": 6,
+      "currency": "EUR",
+      "language": "it",
+      "label": "Paesi Bassi",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "CZ",
+      "id": 7,
+      "currency": "CZK",
+      "language": "it",
+      "label": "Cechia",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "AT",
+      "id": 8,
+      "currency": "EUR",
+      "language": "it",
+      "label": "Austria",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "BE",
+      "id": 9,
+      "currency": "EUR",
+      "language": "it",
+      "label": "Belgio",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "UA",
+      "id": 10,
+      "currency": "UAH",
+      "language": "it",
+      "label": "Ucraina",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "DE",
+      "id": 1,
+      "currency": "EUR",
+      "language": "ru",
+      "label": "Германия",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "PL",
+      "id": 2,
+      "currency": "PLN",
+      "language": "ru",
+      "label": "Польша",
+      "selected": true,
+      "status": "PASS"
+    },
+    {
+      "code": "FR",
+      "id": 3,
+      "currency": "EUR",
+      "language": "ru",
+      "label": "Франция",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "ES",
+      "id": 4,
+      "currency": "EUR",
+      "language": "ru",
+      "label": "Испания",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "IT",
+      "id": 5,
+      "currency": "EUR",
+      "language": "ru",
+      "label": "Италия",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "NL",
+      "id": 6,
+      "currency": "EUR",
+      "language": "ru",
+      "label": "Нидерланды",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "CZ",
+      "id": 7,
+      "currency": "CZK",
+      "language": "ru",
+      "label": "Чехия",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "AT",
+      "id": 8,
+      "currency": "EUR",
+      "language": "ru",
+      "label": "Австрия",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "BE",
+      "id": 9,
+      "currency": "EUR",
+      "language": "ru",
+      "label": "Бельгия",
+      "selected": false,
+      "status": "PASS"
+    },
+    {
+      "code": "UA",
+      "id": 10,
+      "currency": "UAH",
+      "language": "ru",
+      "label": "Украина",
+      "selected": false,
+      "status": "PASS"
+    }
+  ]
+}

@@ -139,7 +139,10 @@ async function run() {
         assert.ok(main.text.includes('aria-pressed="true"'));
         const categoryPage = await request(first, '/category/favorites-' + stamp);
         assert.equal(ids(categoryPage.text).length, 20);
-        assert.ok((await request(first, '/search')).text.includes('favorite-button'));
+        const searchPage = (await request(first, '/search')).text;
+        assert.ok(searchPage.includes('favorite-button'));
+        assert.match(searchPage,/data-filter-toggle hidden aria-controls="search-advanced"/);
+        assert.doesNotMatch(searchPage,/id="favorites-advanced"/);
         assert.ok((await request(first, '/profile')).text.includes('href="/favorites"'));
         assert.ok(!ids((await request(second, '/favorites')).text).includes(listings[0]));
         await request(second, endpoint, 'PUT');
@@ -163,6 +166,9 @@ async function run() {
         await request(first, endpoint, 'DELETE');
         const sorted = await request(first, '/favorites?sort=price_asc&currency=EUR');
         assert.ok(!ids(sorted.text).includes(listings[0]));
+        assert.match(sorted.text,/data-filter-toggle hidden aria-controls="favorites-advanced"/);
+        assert.match(sorted.text,/aria-label="Активные фильтры: 2"/);
+        assert.match(sorted.text,/href="\/favorites">Сбросить фильтры<\/a>/);
         console.log('Favorites HTTP checks passed:', checks);
         console.log('Migration, uniqueness, auth, CSRF, user isolation, inactive listings, pagination and rendered buttons: OK');
     } finally {

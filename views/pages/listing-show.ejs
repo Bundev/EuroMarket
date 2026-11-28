@@ -76,7 +76,7 @@
                         </span>
 
                         <span>
-                            <%= listing.country_name %>
+                            <%= countryName(listing.country_code, listing.country_name) %>
                         </span>
 
                         <span>
@@ -98,7 +98,7 @@
                         <%- include('../partials/listing-review-actions', { item: listing, key: reviewKey }) %>
                     <% } %>
                     <% if (listing.moderation_locked && user && Number(user.id) === Number(listing.user_id)) { %>
-                        <div class="alert alert-danger"><%= typeof tr === 'function' ? tr('moderationPublicationRestriction') : "Публикация ограничена модератором:" %> <%= listing.moderation_reason %></div>
+                        <div class="alert alert-danger"><%= typeof tr === 'function' ? tr('moderationPublicationRestriction') : "Публикация ограничена модератором:" %> <%= typeof listingModerationReason === 'function' ? listingModerationReason(listing.moderation_reason) : listing.moderation_reason %></div>
                     <% } %>
 
                     <hr>
@@ -203,7 +203,7 @@
 
                     <% if (listing.status === 'active' && !listing.is_expired) { %>
                         <% if (!user) { %>
-                            <a href="/login" class="btn btn-outline-primary w-100 mt-3"><%= typeof tr === 'function' ? tr(isService ? 'signInMessageProvider' : 'signInToMessage') : 'Войти и написать ' + (isService ? 'исполнителю' : 'продавцу') %></a>
+                            <a href="/login" class="btn btn-outline-primary w-100 mt-3"><%= tr(isService ? 'signInMessageProvider' : 'signInToMessage') %></a>
                         <% } else if (Number(user.id) !== Number(listing.user_id)) { %>
                             <% if (!isService) { %>
                             <form action="/listings/<%= listing.id %>/purchase" method="POST" class="mt-3">
@@ -221,7 +221,7 @@
                             <form action="/messages/start" method="POST" class="mt-3">
                                 <input type="hidden" name="_csrf" value="<%= favoritesCsrfToken %>">
                                 <input type="hidden" name="listing_id" value="<%= listing.id %>">
-                                <button type="submit" class="btn btn-outline-primary w-100"><%= typeof tr === 'function' ? tr(isService ? 'messageProvider' : 'messageSeller') : 'Написать ' + (isService ? 'исполнителю' : 'продавцу') %></button>
+                                <button type="submit" class="btn btn-outline-primary w-100"><%= tr(isService ? 'messageProvider' : 'messageSeller') %></button>
                             </form>
                         <% } %>
                         <% if (!isService || listing.seller_phone_public) { %>
@@ -253,7 +253,7 @@
                     <input type="hidden" name="_csrf" value="<%= favoritesCsrfToken %>">
                     <label for="reportReason" class="form-label"><%= typeof tr === 'function' ? tr('reportReason') : 'Причина жалобы' %></label>
                     <select id="reportReason" name="reason" class="form-select mb-3" required>
-                        <% Object.entries(reportReasons).forEach(([code, label]) => { %><option value="<%= code %>"><%= label %></option><% }) %>
+                        <% Object.entries(reportReasons).forEach(([code, label]) => { %><option value="<%= code %>"><%= uiText(label) %></option><% }) %>
                     </select>
                     <label for="reportComment" class="form-label"><%= typeof tr === 'function' ? tr('comment') : 'Комментарий' %></label>
                     <textarea id="reportComment" name="comment" maxlength="1000" rows="3" class="form-control mb-3"></textarea>
@@ -264,7 +264,7 @@
     </section>
 <% } %>
 <% if (typeof related !== 'undefined' && related) { %>
-    <%- include('../partials/listing-strip', { listings: related, heading: 'Похожие объявления', headingId: 'similar-title', more: null }) %>
+    <%- include('../partials/listing-strip', { listings: related, heading: tr('relatedListingsHeading'), headingId: 'similar-title', more: null }) %>
 <% } %>
 <%- include('../partials/recent-listings', { listings: typeof recentListings === 'undefined' ? [] : recentListings, listingPath: typeof listingPath === 'undefined' ? null : listingPath }) %>
 <% if (typeof priceHistory !== 'undefined' && priceHistory.length) { %>
@@ -298,8 +298,8 @@
 <% } %>
 <script src="/js/seller-phone.js" defer></script>
 <script src="/js/carrier-label.js" defer></script>
-<% if (typeof isPublic !== 'undefined' && isPublic) { %>
-    <script src="/js/listing-view-count.js" data-id="<%= listing.id %>" defer></script>
+<% if (typeof viewTicket !== 'undefined' && viewTicket) { %>
+    <script src="/js/listing-view-count.js" data-id="<%= listing.id %>" data-ticket="<%=viewTicket%>" defer></script>
 <% } %>
 <% if (typeof recordView !== 'undefined' && recordView) { %>
     <script src="/js/recently-viewed.js" data-listing-id="<%= listing.id %>" defer></script>

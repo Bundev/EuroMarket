@@ -1,0 +1,44 @@
+﻿<%
+const pending=item.status==='pending_review';
+const canApprove=pending&&!Number(item.moderation_locked)&&item.seller_status==='active';
+const statusKey=Number(item.moderation_locked)?'modHidden':item.status==='rejected'&&item.review_outcome==='correction'?'modCorrection':statusLabels[item.status];
+const tone=statusKey==='modHidden'||statusKey==='listingRejected'?'danger':statusKey==='modApproved'?'success':pending||statusKey==='modCorrection'?'warning':'secondary';
+const detail=link('/admin/moderation/'+item.id,{page});
+const back=link('/admin/moderation',{page});
+const formId='mod-card-form-'+item.id;
+const dialogId='mod-card-dialog-'+item.id;
+const viewText=tr('modViewShort');
+const canSelect=pending&&batchAvailable;
+const itemPart=part=>include('moderation-item-part',{item,part,table,canApprove,canSelect,pending,detail,back,formId,dialogId,tone,statusKey,viewText:viewText==='modViewShort'?tr('open'):viewText});
+%>
+<% if(table){ %>
+<tr data-moderation-listing="<%=item.id%>">
+    <td><%- itemPart('selection') %></td>
+    <td class="text-nowrap">#<%=item.id%></td>
+    <th scope="row"><div class="mod-table-item"><%- itemPart('thumbnail') %><%- itemPart('info') %></div></th>
+    <td><%- itemPart('price') %></td>
+    <td><%- itemPart('status') %></td>
+    <td><%=item.reports_count%></td>
+    <td><%- itemPart('actions') %><%- itemPart('dialog') %></td>
+</tr>
+<% } else { %>
+<article class="mod-queue-card" data-moderation-listing="<%=item.id%>">
+    <header class="mod-card-head">
+        <% if(canSelect){ %><label class="mod-card-choice"><%- itemPart('selection') %><span>#<%=item.id%></span></label><% } else { %><span>#<%=item.id%></span><% } %>
+        <%- itemPart('status') %>
+    </header>
+    <div class="mod-card-content">
+        <%- itemPart('thumbnail') %>
+        <div><%- itemPart('info') %><p class="mb-0 mt-1"><%- itemPart('price') %></p></div>
+    </div>
+    <footer class="mod-card-footer">
+        <dl class="mod-card-meta mb-2">
+            <div><dt><%=tr('listingCreatedAt')%></dt><dd><%=date(item.created_at)%></dd></div>
+            <div><dt><%=tr('modUpdated')%></dt><dd><%=date(item.updated_at)%></dd></div>
+            <div><dt><%=tr('openReports')%></dt><dd><%=item.reports_count%></dd></div>
+        </dl>
+        <%- itemPart('actions') %>
+    </footer>
+    <%- itemPart('dialog') %>
+</article>
+<% } %>

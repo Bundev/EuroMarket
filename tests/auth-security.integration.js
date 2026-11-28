@@ -112,8 +112,13 @@ async function run() {
         await request('/register', registration, 429); checks.push('registration per-email budget across sources');
         source = 'blocked-user'; now += 3600001;
         await db.execute("UPDATE users SET status='blocked' WHERE id=?", [users[2].id]);
-        const blockedUser = await request('/login', { email: users[2].email, password }, 401);
-        assert.equal(blockedUser.text, missing.text); checks.push('blocked account uses generic failure');
+        const blockedWrong = await request('/login', { email: users[2].email, password:'wrong-password' }, 401);
+        assert.equal(blockedWrong.text, missing.text);
+        const blockedUser = await request('/login', { email: users[2].email, password }, 303);
+        assert.equal(blockedUser.response.headers.get('location'), '/account-restriction');
+        await request('/account-restriction', undefined, 403);
+        assert.equal(JSON.parse((await request('/test-session', undefined, 200)).text).user, null);
+        checks.push('blocked account details require valid credentials and a restricted session');
 
         // No password appears in keys or store values.
         for (const [key, value] of store.entries) { assert.match(key, /^[a-f0-9]{64}$/); assert.ok(!JSON.stringify(value).includes(password)); assert.ok(!JSON.stringify(value).includes(users[0].email)); }

@@ -1,3 +1,4 @@
+const { translate } = require('../services/i18n');
 const logError = require('../services/logError');
 const db = require('../config/db');
 
@@ -17,7 +18,7 @@ async function requireAdmin(req, res, next) {
         next();
     } catch (error) {
         logError('Ошибка проверки администратора:', error);
-        res.status(503).send('Повторите попытку позже.');
+        res.status(503).send((res.locals?.tr?.('tryLater') ?? translate('ru', 'tryLater')));
     }
 }
 module.exports = requireAdmin;

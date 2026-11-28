@@ -1,0 +1,27 @@
+{
+  "syntax": "PASS",
+  "ejs": "PASS",
+  "ordinary_audit": 0,
+  "strict_audit": 1,
+  "auditor_regressions": 6,
+  "notification_controller_locales": [
+    "en",
+    "uk",
+    "de",
+    "pl",
+    "fr",
+    "es",
+    "it",
+    "ru"
+  ],
+  "integration": {
+    "account": "PASS",
+    "auth_security": "PASS",
+    "notifications": "PASS",
+    "database": "euromarket_test"
+  },
+  "diff_check": "PASS",
+  "full_integration": "DEFERRED",
+  "eight_language_http": "DEFERRED",
+  "chrome": "DEFERRED"
+}

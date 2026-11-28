@@ -31,17 +31,18 @@ async function show(req, res) {
     ]);
     const profilePath = seo.sellerProfilePath(sellerId);
     res.locals.pageBreadcrumbs = require('../services/breadcrumbs').trail({ name: seller.name, path: profilePath });
-    const pageLabel = catalog.page > 1 ? ' · страница ' + catalog.page : '';
+    const pageLabel = catalog.page > 1 ? res.locals.tr('localizedPageSuffix', { page: catalog.page }) : '';
     const label = seo.plain(seller.name, 72);
-    const sellerLabel = label ? label + ' · продавец №' + sellerId : 'Продавец №' + sellerId;
+    const sellerLabel = label ? res.locals.tr('sellerSeoNamed', { name: label, id: sellerId }) : res.locals.tr('sellerSeoNumber', { id: sellerId });
     const indexable = (sortInput === undefined || sortInput === 'newest') &&
         (pageInput === undefined || String(catalog.page) === pageInput) &&
         Object.keys(req.query).every(key => /^(?:page|sort|utm_[a-z_]+|gclid|fbclid)$/.test(key));
     seo.apply(res, {
         path: seo.pagedPath(profilePath, catalog.page),
         title: sellerLabel + pageLabel + ' — EuroMarket',
-        description: 'Публичный профиль продавца №' + sellerId + (label ? ' «' + label + '»' : '') +
-            ' на EuroMarket. Активных объявлений: ' + catalog.total + ', опубликованных отзывов: ' + rating.total + pageLabel + '.',
+        description: res.locals.tr('sellerSeoDescription', {
+            id: sellerId, name: label ? ' «' + label + '»' : '', listings: catalog.total, reviews: rating.total, page: pageLabel
+        }),
         indexable
     });
 

@@ -1,0 +1,50 @@
+﻿<% const iconPath = {
+    view:'M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Zm13 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
+    approve:'m5 12 4 4L19 6', reject:'m6 6 12 12M18 6 6 18',
+    more:'M4 12h.01m7.99 0h.01m7.99 0h.01'
+}; const svg = type => include('moderation-icon',{path:iconPath[type],type}); %>
+<% if(part==='selection'){ %>
+    <% if(canSelect){ %><input class="form-check-input mod-select" type="checkbox" form="modBatch" name="selected" aria-label="<%=tr('choose')%> #<%=item.id%>" value="<%=item.id%>:<%=item.review_version%>:<%=requestKey()%>"><% } %>
+<% } else if(part==='status'){ %>
+    <span class="mod-status badge text-bg-<%=tone%>"><%=tr(statusKey)%></span>
+<% } else if(part==='thumbnail'){ %>
+    <a class="mod-card-thumbnail" href="<%=detail%>" aria-label="<%=tr('openFullListing')%>">
+        <% if(item.image){ %><img src="<%=item.image%>" alt="" loading="lazy">
+        <% } else { %><span class="mod-card-placeholder">
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m4 17 5-5 4 4 3-3 5 5"/><circle cx="15" cy="9" r="1.5"/></svg>
+            <span class="<%=table?'visually-hidden':''%>"><%=tr('noPhoto')%></span>
+        </span><% } %>
+    </a>
+<% } else if(part==='price'){ %>
+    <strong class="mod-price"><%=money(item.price,item.currency)%></strong>
+<% } else if(part==='info'){ %>
+    <div class="mod-card-info">
+        <%- include('../partials/card-category',{listing:item}) %>
+        <a class="mod-card-title" href="<%=detail%>"><%=item.title%></a>
+        <div class="mod-card-meta"><a href="/admin/users/<%=item.user_id%>"><%=item.seller%></a></div>
+        <div class="mod-card-meta"><%=countryName(item.country_code,item.country)%><%=item.city?' · '+item.city:''%></div>
+    </div>
+<% } else if(part==='actions'){ const labelClass=table?'visually-hidden':''; %>
+    <div class="mod-card-actions">
+        <div class="mod-main-actions">
+            <a class="btn btn-sm btn-outline-secondary" href="<%=detail%>" title="<%=viewText%>"><%- svg('view') %><span class="<%=labelClass%>"><%=viewText%></span></a>
+            <div class="mod-card-menu">
+                <button id="mod-menu-trigger-<%=item.id%>" class="btn btn-sm btn-outline-secondary" type="button" popovertarget="mod-menu-<%=item.id%>" title="<%=tr('actions')%>" aria-label="<%=tr('actions')%>"><%- svg('more') %></button>
+                <div class="mod-card-menu-items" id="mod-menu-<%=item.id%>" popover="auto" aria-labelledby="mod-menu-trigger-<%=item.id%>" role="group">
+                    <% if(pending){ %><button class="btn btn-sm btn-light text-start" type="button" data-mod-dialog="<%=dialogId%>" data-mod-mode="correct"><%=tr('modRequestCorrection')%></button><% } %>
+                    <a class="btn btn-sm btn-light text-start" href="/admin/users/<%=item.user_id%>"><%=tr('manageUser')%></a>
+                </div>
+            </div>
+        </div>
+        <% if(pending){ %><div class="mod-decision-actions">
+            <% if(canApprove){ %><button class="btn btn-sm btn-outline-success" type="submit" form="<%=formId%>" name="mode" value="approve" formnovalidate title="<%=tr('approve')%>"><%- svg('approve') %><span class="<%=labelClass%>"><%=tr('approve')%></span></button><% } %>
+            <button class="btn btn-sm btn-outline-danger" type="button" data-mod-dialog="<%=dialogId%>" data-mod-mode="reject" title="<%=tr('reject')%>"><%- svg('reject') %><span class="<%=labelClass%>"><%=tr('reject')%></span></button>
+        </div><% } %>
+    </div>
+<% } else if(part==='dialog'&&pending){ %>
+    <dialog class="admin-status-dialog mod-decision-dialog" id="<%=dialogId%>" aria-labelledby="<%=dialogId%>-title">
+        <h2 class="h5" id="<%=dialogId%>-title" data-mod-dialog-title data-reject="<%=tr('reject')%>" data-correct="<%=tr('modRequestCorrection')%>"></h2>
+        <%- include('../partials/listing-review-actions',{item,key:requestKey(),reasons,back,compactFormId:formId}) %>
+        <form method="dialog" class="mt-2"><button class="btn btn-outline-secondary"><%=tr('cancel')%></button></form>
+    </dialog>
+<% } %>

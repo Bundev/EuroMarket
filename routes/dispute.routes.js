@@ -6,6 +6,7 @@ const csrf = require('../middleware/contactCsrf');
 const upload = require('../middleware/uploadDispute');
 const { createPhoneLimiter } = require('../middleware/phoneRateLimit');
 const logError = require('../services/logError');
+const { translate } = require('../services/i18n');
 
 function privateResponse(_req, res, next) {
     res.set({ 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow' });
@@ -20,7 +21,8 @@ const handle = fn => async (req, res, next) => {
             return res.status(409).send(res.locals.tr?.('disputeChangedRetry') ?? 'Спор изменился. Обновите страницу и повторите действие.');
         }
         logError('Ошибка обработки спора:', error);
-        res.status(500).send('Действие по спору не выполнено. Повторите попытку позже.');
+        const tr = res.locals?.tr ?? (key => translate('ru', key));
+        res.status(500).send(tr('serverError') + ' ' + tr('tryLater'));
     }
 };
 

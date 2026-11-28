@@ -34,7 +34,7 @@ module.exports.array = (field, count, fields = 16) => {
     const parse = parser(fields).array(field, count);
     return async (req, res, next) => {
     if (!req.is('multipart/form-data')) return next();
-    if (active >= 4) return res.status(503).send('Загрузка занята. Повторите попытку позже.');
+    if (active >= 4) return res.status(503).send(res.locals.tr?.('uploadBusy') ?? 'Загрузка занята. Повторите попытку позже.');
     active++;
     let released = false;
     const release = () => { if (!released) { active--; released = true; } };
@@ -50,7 +50,7 @@ module.exports.array = (field, count, fields = 16) => {
             if (error || req.aborted) {
                 await images.dispose(req, false);
                 release();
-                if (!req.aborted) res.status(error?.code === 'LIMIT_FILE_SIZE' ? 413 : 400).send('Не удалось загрузить фотографии. Проверьте формат и ограничения загрузки.');
+                if (!req.aborted) res.status(error?.code === 'LIMIT_FILE_SIZE' ? 413 : 400).send(res.locals.tr?.('uploadListingPhotosFailed') ?? 'Не удалось загрузить фотографии. Проверьте формат и ограничения загрузки.');
                 return;
             }
             req.imageUpload.release = release;
@@ -59,7 +59,7 @@ module.exports.array = (field, count, fields = 16) => {
     } catch (error) {
         if (req.imageUpload) await images.dispose(req, false);
         release();
-        res.status(503).send('Не удалось начать загрузку фотографий.');
+        res.status(503).send(res.locals.tr?.('uploadListingStartFailed') ?? 'Не удалось начать загрузку фотографий.');
     }
     };
 };

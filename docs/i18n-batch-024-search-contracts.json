@@ -1,0 +1,7 @@
+{
+  "id": "770650ae66edbd159440d34a",
+  "status": "ACTIVE",
+  "path": "searchConcepts → termsFor → smartSearch for-of → Set → SQL plan → listing.model",
+  "verified": "12 identical plans and corrections, tests of Set, label/URL contract and user consumers",
+  "blocker": "Нет сквозного доказательства экспорта коллекции, итогового SQL-параметра и всех потребителей."
+}

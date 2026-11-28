@@ -1,0 +1,43 @@
+{
+  "existing": 57,
+  "existing_passed": 57,
+  "new": [
+    {
+      "name": "diagnosticTable",
+      "status": "PASS"
+    },
+    {
+      "name": "leakedTable",
+      "status": "PASS"
+    },
+    {
+      "name": "writtenTable",
+      "status": "PASS"
+    },
+    {
+      "name": "escapedTable",
+      "status": "PASS"
+    },
+    {
+      "name": "tableWithImperativeGetter",
+      "status": "PASS"
+    },
+    {
+      "name": "tableWithCustomPrototype",
+      "status": "PASS"
+    }
+  ],
+  "boundary": [
+    "toast catalog → DOM",
+    "deal actions → EJS",
+    "closure notification compatibility",
+    "recipient locale and amount",
+    "deal error HTTP and CSRF"
+  ],
+  "prior_missing": "PARTIAL",
+  "not_complete": [
+    "сквозные API → DOM для всех потребителей",
+    "динамические и асинхронные потребители",
+    "полный набор P/N и мутаций"
+  ]
+}

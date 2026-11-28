@@ -39,9 +39,19 @@ function scope() {
     if (conditionOption('repair')) attributes.push(['condition','value','repair'],['condition','hint','repair']);
     return { categories,attributes };
 }
+function attributeRecords() {
+    const rows = records('i18n/attributes.psv',['field','part','source']);
+    for (const { id, labels } of rows) {
+        for (const [index, language] of translatedLocales.entries()) {
+            assert.ok(language === 'uk' || !/\p{Script=Cyrillic}/u.test(labels[index]),
+                'Cyrillic attribute translation in ' + language + ': ' + id.join('/'));
+        }
+    }
+    return rows;
+}
 function prepared() {
     const category = records('i18n/categories.psv',['slug']);
-    const attribute = records('i18n/attributes.psv',['field','part','source']);
+    const attribute = attributeRecords();
     const required = scope();
     const seeded = new Set([...read('migrations/029_multilingual.sql').matchAll(/SELECT '([^']+)'(?: AS slug)?,\s*'en'/g)].map(match => match[1]));
     const remaining = [...required.categories].filter(slug => !seeded.has(slug));
@@ -49,4 +59,4 @@ function prepared() {
     assert.deepEqual(attribute.map(row => row.id.join('\0')).sort(),required.attributes.map(row => row.join('\0')).sort(),'Attribute seed does not match definitions');
     return { category,attribute,required,seeded };
 }
-module.exports = { prepared,translatedLocales };
+module.exports = { prepared, attributeRecords, translatedLocales };

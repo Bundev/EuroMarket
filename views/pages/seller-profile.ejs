@@ -41,7 +41,7 @@
                     <input type="hidden" name="_csrf" value="<%= favoritesCsrfToken %>">
                     <label class="form-label" for="seller-report-reason"><%= typeof tr === 'function' ? tr('reason') : 'Причина' %></label>
                     <select id="seller-report-reason" class="form-select mb-2" name="reason" required>
-                        <% for (const [value, label] of Object.entries(reportReasons)) { %><option value="<%= value %>"><%= label %></option><% } %>
+                        <% for (const [value, label] of Object.entries(reportReasons)) { %><option value="<%= value %>"><%= uiText(label) %></option><% } %>
                     </select>
                     <label class="form-label" for="seller-report-comment"><%= typeof tr === 'function' ? tr('comment') : 'Комментарий' %></label>
                     <textarea id="seller-report-comment" class="form-control mb-2" name="comment" maxlength="1000" rows="3"></textarea>
