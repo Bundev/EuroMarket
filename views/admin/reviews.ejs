@@ -1,64 +1,89 @@
 <!DOCTYPE html>
-<html lang="<%= typeof contentLocale === 'undefined' ? 'ru' : contentLocale.language %>">
-<head><%- include('../partials/head', { pageTitle: typeof tr === 'function' ? tr('reviewModeration') : 'Модерация отзывов' }) %></head>
-<body class="bg-light">
-<%- include('../partials/toasts') %>
-<%- include('../partials/header', { adminHeader: true }) %>
-<%- include('layout-start',{section:'reviews'}) %>
-
-    <h1 class="h3 mb-3"><%= typeof tr === 'function' ? tr('reviewModeration') : "Модерация отзывов" %></h1>
-    <% if (detail) { %>
-        <a class="d-inline-block mb-3" href="/admin/reviews"><%= typeof tr === 'function' ? tr('backToReviews') : "Назад к списку отзывов" %></a>
-    <% } else { %>
-        <nav class="admin-tabs mb-3" aria-label="<%= typeof tr === 'function' ? tr('reviewStatus') : "Статус отзывов" %>">
-            <% for (const [status, label] of Object.entries(filters)) { %>
-                <a class="admin-tab<%= filter === status ? ' is-current' : '' %>" href="/admin/reviews?filter=<%= status %>" <% if (filter === status) { %>aria-current="page"<% } %>>
-                    <%= tr(label) %> <span class="badge text-bg-light" data-review-count="<%= status %>"><%= counts[status] %></span>
-                </a>
-            <% } %>
-        </nav>
-        <% if (!reviews.length) { %><p class="admin-record"><%= ({
-            pending: tr('reviewsAwaitingEmpty'), all: tr('reviewsEmpty'),
-            approved: tr('reviewsApprovedEmpty'), rejected: tr('reviewsRejectedEmpty')
-        })[filter] %></p><% } %>
-    <% } %>
-    <% for (const review of reviews) { %>
-        <% const status = review.moderation_status; %>
-        <article class="admin-record mb-3">
-            <div class="d-flex align-items-start justify-content-between flex-wrap gap-2 mb-2">
-                <h2 class="h6 mb-0"><%= typeof tr === 'function' ? tr('reviewNumber') : "Отзыв №" %><%= review.deal_id %></h2>
-                <%- include('status', { tone: status === 'approved' ? 'success' : status === 'rejected' ? 'danger' : 'warning',
-                    label: {pending:tr('awaitingModeration'),approved:tr('reviewApprovedStatus'),rejected:tr('disputeRejectedStatus')}[status] }) %>
+<html lang="<%=contentLocale.language%>">
+<head><%- include('../partials/head',{pageTitle:tr('reviewModeration')}) %></head>
+<body class="bg-light" data-review-retry="<%=tr('retryAction')%>">
+<%- include('../partials/toasts') %><%- include('../partials/header',{adminHeader:true}) %>
+<%- include('layout-start',{section:'reviews',contentClass:'report-workspace review-workspace'}) %>
+<h1 class="h3 mb-3"><%=tr('reviewModeration')%></h1>
+<div data-review-refresh="summary">
+    <div class="report-kpis">
+        <% for(const [key,glyph] of [['all','journal'],['pending','history'],['approved','administration'],['rejected','flag']]){ %>
+            <div class="purchase-panel purchase-kpi">
+                <%- include('../partials/account-menu-icon',{name:glyph}) %><span><strong><%=number(counts[key])%></strong><span><%=tr(filters[key])%></span></span>
             </div>
-            <p class="small text-muted"><time datetime="<%= review.created_at.toISOString() %>"><%= review.created_at.toLocaleString('ru-RU') %></time>
-                · <a href="/deals/<%= review.deal_id %>"><%= typeof tr === 'function' ? tr('dealNumberPrefix') : "Сделка №" %><%= review.deal_id %></a>
-                <% if (review.listing_title) { %> · <%= review.listing_title %><% } %>
-            </p>
-            <p><%= typeof tr === 'function' ? tr('reviewAuthor') : "Автор:" %> <a href="/admin/users/<%= review.buyer_id %>"><%= review.author %></a>
-                <%= typeof tr === 'function' ? tr('reviewSellerLabel') : "· Продавец:" %> <a href="/admin/users/<%= review.seller_id %>"><%= review.seller %></a></p>
-            <p><span class="text-warning" aria-hidden="true"><%= '★'.repeat(review.rating) + '☆'.repeat(5 - review.rating) %></span> <%= review.rating %> <%= typeof tr === 'function' ? tr('outOfFive') : "из 5" %></p>
-            <p class="review-comment"><%= review.comment || tr('reviewHasNoComment') %></p>
-            <% if (review.moderation_reason) { %><p class="review-comment"><strong><%= typeof tr === 'function' ? tr('rejectionReasonLabel') : "Причина отклонения:" %></strong> <%= review.moderation_reason %></p><% } %>
-            <% if (!detail) { %><p><a href="/admin/reviews/<%= review.deal_id %>"><%= typeof tr === 'function' ? tr('reviewDetails') : "Детали отзыва" %></a></p><% } %>
-            <form method="post" action="/admin/reviews/<%= review.deal_id %>" class="admin-action">
-                <input type="hidden" name="_csrf" value="<%= favoritesCsrfToken %>">
-                <input type="hidden" name="version" value="<%= review.moderation_version %>">
-                <input type="hidden" name="request_key" value="<%= requestKey() %>">
-                <% if (status !== 'rejected') { %>
-                    <label class="form-label" for="mod-reason-<%= review.deal_id %>"><%= typeof tr === 'function' ? tr('rejectReason') : 'Причина отклонения' %></label>
-                    <textarea class="form-control mb-2" id="mod-reason-<%= review.deal_id %>" name="reason" required maxlength="500" rows="2"></textarea>
-                <% } %>
-                <div class="d-flex flex-wrap gap-2">
-                    <% if (status !== 'approved') { %><button type="submit" class="btn btn-outline-success" name="mode" value="approve" formnovalidate><%= typeof tr === 'function' ? tr('approve') : 'Одобрить' %></button><% } %>
-                    <% if (status !== 'rejected') { %><button type="submit" class="btn btn-outline-danger" name="mode" value="reject" data-confirm="Отклонить отзыв?"><%= typeof tr === 'function' ? tr('reject') : 'Отклонить' %></button><% } %>
-                </div>
-            </form>
-        </article>
-    <% } %>
-    <% if (!detail) { %>
-        <%- include('../partials/account-pagination', { page, totalPages, linkTo: value => '/admin/reviews?filter=' + filter + '&page=' + value }) %>
-    <% } %>
-</main>
+        <% } %>
+    </div>
+    <nav class="admin-tabs mb-3" aria-label="<%=tr('reviewStatus')%>">
+        <% for(const [key,label] of Object.entries(filters)){ %>
+            <a class="admin-tab<%=filter===key?' is-current':''%>" href="<%=linkTo(1,key)%>" <% if(filter===key){ %>aria-current="page"<% } %>>
+                <%=tr(label)%> <span class="badge text-bg-light" data-review-count="<%=key%>"><%=number(counts[key])%></span>
+            </a>
+        <% } %>
+    </nav>
 </div>
-</body>
-</html>
+<form method="get" action="/admin/reviews" class="purchase-panel purchase-filter-form report-filters">
+    <div class="purchase-filter-bar">
+        <div class="input-group">
+            <label class="visually-hidden" for="review-search"><%=tr('reviewAdminSearch')%></label>
+            <input type="search" id="review-search" class="form-control" name="search" value="<%=criteria.search%>" placeholder="<%=tr('reviewAdminSearch')%>" maxlength="100">
+            <button class="btn btn-primary"><%=tr('find')%></button>
+        </div>
+        <%- include('../partials/filter-toggle',{panelId:'review-filters',applied:[criteria.rating,criteria.from,criteria.to,criteria.sort,filter==='pending'?'':filter].filter(Boolean).length}) %>
+    </div>
+    <div id="review-filters" class="filter-disclosure"><div class="filter-disclosure-inner">
+        <div class="purchase-filter-fields">
+            <label><%=tr('rating')%><select class="form-select" name="rating">
+                <option value=""><%=tr('all')%></option>
+                <% for(const rating of ['1','2','3','4','5']){ %><option value="<%=rating%>" <%=criteria.rating===rating?'selected':''%>><%=number(rating)%> ★</option><% } %>
+            </select></label>
+            <label><%=tr('reviewStatus')%><select class="form-select" name="filter">
+                <% for(const [key,label] of Object.entries(filters)){ %><option value="<%=key%>" <%=filter===key?'selected':''%>><%=tr(label)%></option><% } %>
+            </select></label>
+            <label><%=tr('reportFrom')%><input type="date" class="form-control" name="from" value="<%=criteria.from%>"></label>
+            <label><%=tr('reportTo')%><input type="date" class="form-control" name="to" value="<%=criteria.to%>"></label>
+            <label><%=tr('sort')%><select class="form-select" name="sort">
+                <% for(const [key,label] of [['','newest'],['oldest','oldest'],['highest','reviewRatingHigh'],['lowest','reviewRatingLow']]){ %><option value="<%=key%>" <%=criteria.sort===key?'selected':''%>><%=tr(label)%></option><% } %>
+            </select></label>
+            <div class="report-actions"><button class="btn btn-primary"><%=tr('apply')%></button><a class="btn btn-outline-secondary" href="/admin/reviews"><%=tr('filterReset')%></a></div>
+        </div>
+    </div></div>
+</form>
+<div data-review-refresh="results">
+    <% if(reviews.length){ %>
+        <div class="report-table-wrap" tabindex="0" role="region" aria-label="<%=tr('reviewModeration')%>">
+            <table class="table table-hover align-middle mb-0 report-table review-table">
+                <thead><tr>
+                    <th scope="col">ID</th>
+                    <% for(const label of ['listingTitle','reviewAdminAuthor','seller','rating','description','requestDate','status','actions']){ %><th scope="col"><%=tr(label)%></th><% } %>
+                </tr></thead>
+                <tbody>
+                    <% for(const review of reviews){ %><tr data-review-row="<%=review.deal_id%>">
+                        <th scope="row"><a href="/admin/reviews/<%=review.deal_id%>">#<%=review.deal_id%></a></th>
+                        <td><div class="report-object">
+                            <% if(review.image){ %><img src="<%=review.image%>" width="52" height="40" alt="" loading="lazy"><% } %>
+                            <span class="report-clamp"><%=review.listing_title||tr('unavailableListing')%></span>
+                        </div></td>
+                        <td><a class="report-clamp" href="/admin/users/<%=review.buyer_id%>"><%=review.author%></a></td>
+                        <td><a class="report-clamp" href="/admin/users/<%=review.seller_id%>"><%=review.seller%></a></td>
+                        <td><%- include('review-stars',{review}) %></td>
+                        <td><div class="report-clamp"><%=review.comment||tr('reviewHasNoComment')%></div>
+                            <% if(review.moderation_reason){ %><div class="report-clamp text-muted small"><strong><%=tr('rejectionReasonLabel')%></strong> <%=review.moderation_reason%></div><% } %></td>
+                        <td><time datetime="<%=new Date(review.created_at).toISOString()%>"><%=date(review.created_at)%></time></td>
+                        <td><%- include('review-status',{review}) %></td>
+                        <td><%- include('review-actions',{review,isDetail:false}) %></td>
+                    </tr><% } %>
+                </tbody>
+            </table>
+        </div>
+    <% } else { %>
+        <div class="purchase-panel text-center py-4"><%- include('../partials/account-menu-icon',{name:'recommendations'}) %>
+            <p class="mt-2 mb-0"><%=tr(criteria.search||criteria.rating||criteria.from||criteria.to?'noRecords':({pending:'reviewsAwaitingEmpty',all:'reviewsEmpty',approved:'reviewsApprovedEmpty',rejected:'reviewsRejectedEmpty'})[filter])%></p>
+        </div>
+    <% } %>
+    <%- include('../partials/account-pagination',{page,totalPages,linkTo}) %>
+</div>
+<%- include('report-dialog',{meta:{path:'/admin/reviews'},type:'review',reviewDialog:true}) %>
+<script src="/js/filter-disclosure.js" defer></script>
+<script src="/js/admin-reviews.js" defer></script>
+</main></div>
+</body></html>

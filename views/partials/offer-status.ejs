@@ -1,1 +1,4 @@
-<%= ({ open: tr('offerInNegotiation'), accepted: tr('offerPriceAgreed'), declined: 'Отклонено', expired: tr('offerExpired'), converted: tr('offerDealCreated') })[status] %>
+<% const waiting = status === 'open' && offer.available && offer.last_actor_id === user.id;
+   const label = ({open:waiting?'offerAwaitingReply':'offerInNegotiation',accepted:'offerPriceAgreed',declined:'offerDeclinedNotice',expired:'offerExpired',converted:'offerDealCreated'})[status];
+   const tone = ({open:waiting?'waiting':'progress',accepted:'completed',declined:'disputed',converted:'completed'})[status]; %>
+<span class="purchase-status" data-tone="<%=tone || 'closed'%>"><%=tr(label)%></span>

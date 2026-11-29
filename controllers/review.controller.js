@@ -5,6 +5,8 @@ const { flash } = require('../middleware/toasts');
 const seo = require('../services/seo');
 const { translate } = require('../services/i18n');
 const filters = { pending: 'awaitingModeration', all: 'allReviews', approved: 'reviewFilterApproved', rejected: 'reviewFilterRejected' };
+const dateInput = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && new Date(value).toJSON()?.slice(0,10) === value ? value : '';
+const withImage = review => ({ ...review, image:seo.localImage(review.image_path) });
 
 function id(value) {
     return typeof value === 'string' && /^[1-9]\d{0,9}$/.test(value) && Number(value) <= 4294967295 ? Number(value) : null;
@@ -50,14 +52,31 @@ async function report(req, res) {
 
 async function adminPage(req, res) {
     const filter = typeof req.query.filter === 'string' && Object.hasOwn(filters, req.query.filter) ? req.query.filter : 'pending';
-    const result = await reviews.moderation(id(req.query.page) || 1, filter);
-    res.render('admin/reviews', { ...result, filters, filter, detail: false, requestKey: crypto.randomUUID });
+    const criteria = {
+        search: typeof req.query.search === 'string' ? req.query.search.trim().slice(0,100) : '',
+        rating: ['1','2','3','4','5'].includes(req.query.rating) ? req.query.rating : '',
+        from: dateInput(req.query.from), to: dateInput(req.query.to),
+        sort: ['oldest','highest','lowest'].includes(req.query.sort) ? req.query.sort : ''
+    };
+    const result = await reviews.moderation(id(req.query.page) || 1, filter, criteria);
+    const linkTo = (page, tab = filter) => {
+        const query = new URLSearchParams(Object.entries(criteria).filter(([,value])=>value));
+        query.set('filter',tab);
+        if (page > 1) query.set('page',page);
+        return '/admin/reviews?' + query;
+    };
+    res.render('admin/reviews', { ...result, reviews:result.reviews.map(withImage), filters, filter, criteria, linkTo, requestKey: crypto.randomUUID });
 }
 
 async function adminDetail(req, res) {
     const dealId = id(req.params.id);
     if (!dealId) return res.sendStatus(404);
-    res.render('admin/reviews', { reviews: [await reviews.moderationDetail(dealId)], filters, detail: true, requestKey: crypto.randomUUID });
+    const [review, history] = await Promise.all([reviews.moderationDetail(dealId), reviews.moderationHistory(dealId)]);
+    res.locals.pageBreadcrumbs = require('../services/breadcrumbs').trail(
+        { name: res.locals.tr('administration'), path:'/admin' },
+        { name: res.locals.tr('reviewModeration'), path:'/admin/reviews' },
+        { name: '#' + dealId, path:'/admin/reviews/' + dealId, literal:true });
+    res.render('admin/review-detail', { review:withImage(review), history, requestKey: crypto.randomUUID });
 }
 
 async function adminComplaintQueue(req, res) {
@@ -82,6 +101,7 @@ async function adminChange(req, res) {
     }
     await moderateReview(Number(res.locals.admin.id), dealId, Number(version), mode, reason.trim(), key.toLowerCase());
     const noticeKey = { approve:'reviewApproved', reject:'reviewRejected', dismiss:'reportsClosed' }[mode];
+    if (!complaint && req.get('Accept') === 'application/json') return res.json({ message:res.locals.tr(noticeKey) });
     flash(req, 'success', translate('ru',noticeKey));
     res.redirect(303, mode === 'dismiss' ? '/admin/reports/reviews/' + dealId : '/admin/reviews/' + dealId);
 }

@@ -2,10 +2,13 @@
 <html lang="<%= contentLocale.language %>">
 <head><%- include('../partials/head', { pageTitle: tr('adminUserBlocked') }) %></head>
 <body>
-<%- include('../partials/header') %>
+<%- include('../partials/header',{hideAccountRestrictionBanner:true}) %>
 <main class="container py-4">
-    <section class="alert alert-danger" aria-labelledby="accountRestrictionTitle">
-        <h1 class="h4" id="accountRestrictionTitle"><span aria-hidden="true">⚠</span> <%= tr('accountBlockCreatedNotice') %></h1>
+    <section class="restriction-card restriction-detail" aria-labelledby="accountRestrictionTitle">
+        <div class="restriction-detail-heading">
+            <div class="restriction-icon"><%- include('../partials/account-menu-icon',{name:'restriction'}) %></div>
+            <h1 class="restriction-title h4" id="accountRestrictionTitle"><%= tr('accountBlockCreatedNotice') %></h1>
+        </div>
         <% const info = accountRestriction;
            const format = value => value ? new Intl.DateTimeFormat(contentLocale.language, {dateStyle:'medium', timeStyle:'short', timeZone:'UTC'}).format(value) : '—'; %>
         <dl class="mb-3">
@@ -16,9 +19,10 @@
             <dt><%= tr('accountBlockDuration') %></dt><dd><%= days === 1 ? tr('accountBlockOneDay') : days ? tr('accountBlockDays', {count: days}) : tr('accountBlockPermanent') %></dd>
             <dt><%= tr('accountBlockedUntil') %></dt><dd><%= info.account_block_until ? format(info.account_block_until) : tr('accountBlockPermanent') %></dd>
             <dt><%= tr('accountHiddenListings') %></dt><dd><%= info.account_blocked_at ? info.account_block_hidden : '—' %></dd>
+            <% if(restrictionAppealStatus){ %><dt><%=tr('supportCategoryAppeal')%></dt><dd><%=tr(restrictionAppealStatus)%></dd><% } %>
         </dl>
         <p><%= tr('accountBlockedActions') %></p>
-        <a class="btn btn-danger" href="/support/new"><%= tr('supportAppealAction') %></a>
+        <a class="btn btn-danger" href="<%=restrictionSupportPath%>"><%= tr(restrictionAppealStatus?'supportOpenTicket':'supportAppealAction') %></a>
         <a class="btn btn-outline-danger" href="/notifications"><%= tr('notifications') %></a>
         <a class="btn btn-outline-secondary" href="/my-purchases"><%= tr('accountDeals') %></a>
         <form class="d-inline-block" action="/logout" method="post">

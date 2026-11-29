@@ -1,0 +1,19 @@
+<dialog id="report-decision" class="report-decision" aria-labelledby="report-decision-title">
+    <form method="post" action="<%=meta.path%>" <% if(typeof reviewDialog !== 'undefined' && reviewDialog){ %>data-review-action<% } %>>
+        <div class="d-flex align-items-start justify-content-between gap-2 mb-3">
+            <h2 class="h5 mb-0" id="report-decision-title"><%=tr('reportDecision')%></h2>
+            <button type="button" class="btn-close" data-report-close aria-label="<%=tr('close')%>"></button>
+        </div>
+        <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+        <input type="hidden" name="request_key">
+        <input type="hidden" name="<%=type==='review'?'mode':'status'%>" data-report-mode>
+        <% if(type==='review'){ %><input type="hidden" name="version"><% } %>
+        <label class="form-label" for="report-decision-reason"><%=tr(typeof reviewDialog !== 'undefined' && reviewDialog?'rejectReason':'decisionReason')%></label>
+        <textarea id="report-decision-reason" class="form-control mb-3" rows="4" maxlength="500" name="reason" required autofocus></textarea>
+        <div class="report-actions">
+            <button type="button" class="btn btn-outline-secondary" data-report-close><%=tr('cancel')%></button>
+            <button type="submit" class="btn btn-primary"><%=tr('saveDecision')%></button>
+        </div>
+    </form>
+</dialog>
+<script src="/js/admin-reports.js" defer></script>

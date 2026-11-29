@@ -40,9 +40,18 @@ async function change(req, res) {
 
 async function page(req, res) {
     res.set('Cache-Control', 'private, no-store');
-    const result = await model.list(req.session.user.id, requestedPage(req.query.page));
+    const q = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 100) : '';
+    const sort = ['name', 'oldest'].includes(req.query.sort) ? req.query.sort : 'newest';
+    const result = await model.list(req.session.user.id, requestedPage(req.query.page), { q, sort });
     if (!result) return res.redirect('/login');
-    res.render('pages/following', result);
+    const linkTo = page => {
+        const query = new URLSearchParams();
+        if (q) query.set('q', q);
+        if (sort !== 'newest') query.set('sort', sort);
+        if (page > 1) query.set('page', page);
+        return '/following' + (query.size ? '?' + query : '');
+    };
+    res.render('pages/following', { ...result, q, sort, linkTo });
 }
 
 async function feed(req, res) {
@@ -67,9 +76,10 @@ async function feed(req, res) {
 }
 
 async function settings(req, res) {
-    const value = req.body?.notify_followed_sellers;
+    const value = req.body?.notify_followed_sellers ?? (req.body?.settings_switch === '1' ? 'off' : null);
     if (!['on', 'off'].includes(value)) return res.status(400).send((res.locals.tr?.('selectNotificationSetting') ?? 'Выберите настройку уведомлений.'));
     await model.setNotifications(req.session.user.id, value === 'on');
+    if (req.get('Accept') === 'application/json') return res.json({ enabled: value === 'on' });
     flash(req, 'success', value === 'on' ? 'Уведомления о новых объявлениях включены' : 'Уведомления о новых объявлениях отключены');
     res.redirect(303, '/following');
 }

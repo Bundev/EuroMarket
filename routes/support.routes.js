@@ -7,6 +7,8 @@ const csrf = require('../middleware/contactCsrf');
 const admin = require('../middleware/admin');
 const { createPhoneLimiter } = require('../middleware/phoneRateLimit');
 const { encode } = require('../services/listingImages');
+const labelKey = require('../services/supportLabels');
+const { reasons: blockReasons } = require('../models/accountRestriction.model');
 const formats = {'.jpg':'image/jpeg','.jpeg':'image/jpeg','.png':'image/png','.webp':'image/webp'};
 const upload = multer({storage:multer.memoryStorage(),limits:{files:5,fileSize:2*1024*1024,fields:8,parts:14,fieldSize:24000}}).array('files',5);
 const numeric = value => typeof value==='string' && /^[1-9]\d{0,9}$/.test(value) && Number(value)<=4294967295 ? Number(value) : 0;
@@ -65,7 +67,6 @@ function body(req) {
     return value.trim();
 }
 const prefix = req => req.supportActor.admin?'/admin/support':'/support';
-const labelKey = (type,value) => ('support_'+type+'_'+value).replace(/_([a-z])/g,(_,letter)=>letter.toUpperCase());
 const shared = (req,res) => ({ staff:req.supportActor.admin,base:prefix(req),statuses:model.statuses,categories:model.categories,priorities:model.priorities,issueKey,
     supportLabel:(type,value)=>res.locals.tr(labelKey(type,value)) });
 function supportBreadcrumbs(req,res,last) {
@@ -117,7 +118,7 @@ async function show(req,res) {
         [assignees]=staffResult; [events]=eventResult; [[owner]]=ownerResult; [[relatedListing]]=listingResult;
     }
     const number = 'SUP-'+data.ticket.created_at.getUTCFullYear()+'-'+String(id).padStart(6,'0');
-    res.render('pages/support-thread',{...shared(req,res),...data,assignees,events,owner,relatedListing,
+    res.render('pages/support-thread',{...shared(req,res),...data,assignees,events,owner,relatedListing,blockReasons,
         allowedStatuses:model.transitions[data.ticket.status],pageBreadcrumbs:supportBreadcrumbs(req,res,{name:number,path:prefix(req)+'/'+id})});
 }
 async function create(req,res) {

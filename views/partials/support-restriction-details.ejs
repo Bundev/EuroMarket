@@ -1,0 +1,13 @@
+<% const formatBlockDate = new Intl.DateTimeFormat(contentLocale.language,{dateStyle:'medium',timeStyle:'short',timeZone:'UTC'});
+   const blockDate = value => value ? formatBlockDate.format(new Date(value)) : '—'; %>
+<section class="support-thread-card support-restriction-details" aria-labelledby="supportRestrictionTitle">
+    <h2 class="h6 support-thread-card-title" id="supportRestrictionTitle"><%- include('./account-menu-icon',{name:'restriction'}) %><%=tr('accountRestrictionDetailsHeading')%></h2>
+    <dl class="support-restriction-facts">
+        <div><dt><%=tr('accountRestrictionType')%></dt><dd><%=tr(snapshot.until?'adminUserTemporary':'accountBlockPermanent')%></dd></div>
+        <div><dt><%=tr('reason')%></dt><dd><%=tr(blockReasons[snapshot.code]||'disputeOther')%></dd></div>
+        <div><dt><%=tr('accountBlockedAt')%></dt><dd><%=blockDate(snapshot.started)%></dd></div>
+        <div><dt><%=tr('accountBlockedUntil')%></dt><dd><%=snapshot.until?blockDate(snapshot.until):tr('accountBlockPermanent')%></dd></div>
+        <div><dt><%=tr('supportCategoryAppeal')%></dt><dd><span class="support-chip" data-status="<%=ticket.status%>" data-support-status><%=supportLabel('status',ticket.status)%></span></dd></div>
+        <% if(snapshot.reason){ %><div class="support-restriction-comment"><dt><%=tr('accountBlockPublic')%></dt><dd><%=snapshot.reason%></dd></div><% } %>
+    </dl>
+</section>

@@ -12,30 +12,43 @@
                 <a class="admin-tab<%= filters.tab===tab?' is-current':'' %>" href="<%=link('/admin/moderation',{tab})%>" <%=filters.tab===tab?'aria-current=page':''%>><%=tr(tabLabels[tab])%></a>
             <% } %>
         </nav>
-        <form action="/admin/moderation" method="get" class="admin-filters row g-2 mx-0 mb-3">
+        <% const applied = [filters.sellerStatus, filters.reason, filters.reported, filters.created, filters.updated].filter(Boolean).length; %>
+        <form action="/admin/moderation" method="get" class="admin-filters mod-queue-filters mb-3">
             <input name="tab" value="<%=filters.tab%>" type="hidden">
-            <label class="col-12 col-lg-6"><%=tr('modSearch')%><input class="form-control" name="q" value="<%=filters.q%>" maxlength="100"></label>
-            <label class="col-6 col-lg-3"><%=tr('country')%><select class="form-select" name="country"><option value=""><%=tr('allCountries')%></option>
-                <% for(const item of countries){ %><option value="<%=item.id%>" <%=Number(item.id)===filters.country?'selected':''%>><%=countryName(item.code,item.name)%></option><% } %>
-            </select></label>
-            <label class="col-6 col-lg-3"><%=tr('category')%><select class="form-select" name="category"><option value=""><%=tr('allCategories')%></option>
-                <% for(const item of categories){ %><option value="<%=item.id%>" <%=Number(item.id)===filters.category?'selected':''%>><%=item.name%></option><% } %>
-            </select></label>
-            <label class="col-6 col-lg-3"><%=tr('sort')%><select class="form-select" name="sort">
-                <% for(const [value,label] of Object.entries(sortLabels)){ %><option value="<%=value%>" <%=value===filters.sort?'selected':''%>><%=tr(label)%></option><% } %>
-            </select></label>
-            <label class="col-6 col-lg-3"><%=tr('modSellerStatus')%><select class="form-select" name="sellerStatus"><option value=""><%=tr('all')%></option>
-                <% for(const [value,label] of [['active','adminUserActive'],['blocked','adminUserBlocked']]){ %><option value="<%=value%>" <%=value===filters.sellerStatus?'selected':''%>><%=tr(label)%></option><% } %>
-            </select></label>
-            <label class="col-6 col-lg-3"><%=tr('rejectReason')%><select class="form-select" name="reason"><option value=""><%=tr('all')%></option>
-                <% for(const [value,label] of Object.entries(reasons)){ %><option value="<%=value%>" <%=value===filters.reason?'selected':''%>><%=tr(label)%></option><% } %>
-            </select></label>
-            <label class="col-6 col-lg-3"><%=tr('openReports')%><select class="form-select" name="reported"><option value=""><%=tr('all')%></option>
-                <% for(const [value,label] of [['yes','yes'],['no','no']]){ %><option value="<%=value%>" <%=value===filters.reported?'selected':''%>><%=tr(label)%></option><% } %>
-            </select></label>
-            <label class="col-6 col-lg-3"><%=tr('listingCreatedAt')%><input name="created" type="date" class="form-control" value="<%=filters.created%>"></label>
-            <label class="col-6 col-lg-3"><%=tr('modUpdated')%><input name="updated" type="date" class="form-control" value="<%=filters.updated%>"></label>
-            <div class="col-12 d-flex flex-wrap gap-2"><button class="btn btn-primary"><%=tr('apply')%></button><a href="/admin/moderation" class="btn btn-outline-secondary"><%=tr('filterReset')%></a></div>
+            <div class="mod-queue-filter-main">
+                <label><%=tr('modSearch')%><input class="form-control" name="q" value="<%=filters.q%>" maxlength="100"></label>
+                <label><%=tr('country')%><select class="form-select" name="country"><option value=""><%=tr('allCountries')%></option>
+                    <% for(const item of countries){ %><option value="<%=item.id%>" <%=Number(item.id)===filters.country?'selected':''%>><%=countryName(item.code,item.name)%></option><% } %>
+                </select></label>
+                <label><%=tr('category')%><select class="form-select" name="category"><option value=""><%=tr('allCategories')%></option>
+                    <% for(const item of categories){ %><option value="<%=item.id%>" <%=Number(item.id)===filters.category?'selected':''%>><%=item.name%></option><% } %>
+                </select></label>
+                <label><%=tr('sort')%><select class="form-select" name="sort">
+                    <% for(const [value,label] of Object.entries(sortLabels)){ %><option value="<%=value%>" <%=value===filters.sort?'selected':''%>><%=tr(label)%></option><% } %>
+                </select></label>
+                <div class="mod-queue-filter-actions">
+                    <button class="btn btn-primary" type="submit"><%=tr("apply")%></button>
+                    <a href="/admin/moderation?tab=<%=filters.tab%>" class="btn btn-outline-secondary"><%=tr("filterReset")%></a>
+                    <%- include("../partials/filter-toggle",{panelId:"moderation-advanced",applied}) %>
+                </div>
+            </div>
+            <div class="filter-disclosure" id="moderation-advanced" <% if(applied){ %>data-filter-initially-open<% } %>>
+                <div class="filter-disclosure-inner">
+                    <div class="purchase-filter-fields mod-queue-filter-extra">
+                        <label><%=tr('modSellerStatus')%><select class="form-select" name="sellerStatus"><option value=""><%=tr('all')%></option>
+                            <% for(const [value,label] of [['active','adminUserActive'],['blocked','adminUserBlocked']]){ %><option value="<%=value%>" <%=value===filters.sellerStatus?'selected':''%>><%=tr(label)%></option><% } %>
+                        </select></label>
+                        <label><%=tr('rejectReason')%><select class="form-select" name="reason"><option value=""><%=tr('all')%></option>
+                            <% for(const [value,label] of Object.entries(reasons)){ %><option value="<%=value%>" <%=value===filters.reason?'selected':''%>><%=tr(label)%></option><% } %>
+                        </select></label>
+                        <label><%=tr('openReports')%><select class="form-select" name="reported"><option value=""><%=tr('all')%></option>
+                            <% for(const [value,label] of [['yes','yes'],['no','no']]){ %><option value="<%=value%>" <%=value===filters.reported?'selected':''%>><%=tr(label)%></option><% } %>
+                        </select></label>
+                        <label><%=tr('listingCreatedAt')%><input name="created" type="date" class="form-control" value="<%=filters.created%>"></label>
+                        <label><%=tr('modUpdated')%><input name="updated" type="date" class="form-control" value="<%=filters.updated%>"></label>
+                    </div>
+                </div>
+            </div>
         </form>
         <p class="mb-3"><%=tr('adminTotal')%> <%= total %></p>
         <% const batchAvailable = ['pending','repeat'].includes(filters.tab) && items.some(item=>item.status==='pending_review'); %>
@@ -86,5 +99,6 @@
         <%- include('../partials/account-pagination',{page,totalPages,linkTo:value=>link('/admin/moderation',{page:value})}) %>
     </main>
 </div>
+<script src="/js/filter-disclosure.js" defer></script>
 <script src="/js/moderation-cards.js" defer></script>
 </body></html>

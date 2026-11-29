@@ -130,8 +130,8 @@
 
     </nav>
 </header>
-<% if (typeof accountRestriction !== 'undefined') { %>
-    <div class="container pt-2"><a class="alert alert-danger d-block py-2 mb-0" href="/account-restriction"><%= navText('accountBlockCreatedNotice') %></a></div>
+<% if (typeof accountRestriction !== 'undefined' && (typeof hideAccountRestrictionBanner === 'undefined' || !hideAccountRestrictionBanner)) { %>
+    <%- include('./account-restriction-banner') %>
 <% } %>
 <nav class="mobile-navigation" aria-label="<%= navText('headerMobileNavigation') %>">
     <% for (const [href,label,icon,section] of [

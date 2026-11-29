@@ -6,6 +6,7 @@ const reviews = require('../controllers/review.controller');
 const listingModeration = require('../controllers/listingModeration.controller');
 const disputes = require('../controllers/dispute.controller');
 const trust = require('../controllers/sellerTrust.controller');
+const reports = require('../controllers/adminReports.controller');
 const delivery = require('../controllers/deliveryCarrier.controller');
 const categories = require('../controllers/adminCategory.controller');
 const translations = require('../controllers/translation.controller');
@@ -46,16 +47,20 @@ router.post('/admin/moderation/:id', handle(listingModeration.decide));
 router.get('/admin/reviews', handle(reviews.adminPage));
 router.get('/admin/reviews/:id/reports', (req, res) => res.redirect(302, '/admin/reports/reviews/' + encodeURIComponent(req.params.id)));
 router.get('/admin/reviews/:id', handle(reviews.adminDetail));
-router.get('/admin/reports/reviews', handle(reviews.adminComplaintQueue));
+router.get('/admin/reports', handle(reports.queue('listing')));
+router.get('/admin/reports/reviews', handle(reports.queue('review')));
+router.get('/admin/reports/reviews/:id/:author', handle(reports.detail('review')));
 router.get('/admin/reports/reviews/:id', handle(reviews.adminComplaints));
 router.post('/admin/reports/reviews/:id', handle(reviews.adminChange));
+router.get('/admin/reports/:id', handle(reports.detail('listing')));
 router.post('/admin/reviews/:id', handle(reviews.adminChange));
 router.get('/admin/disputes', handle(disputes.queue));
-router.get('/admin/seller-reports', handle(trust.queue));
+router.get('/admin/seller-reports', handle(reports.queue('seller')));
+router.get('/admin/seller-reports/:id', handle(reports.detail('seller')));
 router.post('/admin/seller-reports/:id', handle(trust.decide));
 router.post('/admin/disputes/:id', createPhoneLimiter({ limit: 30, keyFor: req => String(req.session.user.id) }), handle(disputes.decide));
 for (const section of ['users', 'listings', 'reports', 'logs']) {
-    router.get('/admin/' + section, (req, res, next) => {
+    if (section !== 'reports') router.get('/admin/' + section, (req, res, next) => {
         req.params.section = section;
         return handle(controller.page)(req, res, next);
     });

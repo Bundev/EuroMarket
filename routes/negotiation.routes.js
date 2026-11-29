@@ -3,6 +3,10 @@ const auth = require('../middleware/auth');
 const csrf = require('../middleware/contactCsrf');
 const { flash } = require('../middleware/toasts');
 const model = require('../models/negotiation.model');
+const { localImage } = require('../services/seo');
+
+const statuses = { open:'offerInNegotiation', accepted:'offerPriceAgreed', declined:'offerDeclinedNotice', expired:'offerExpired', converted:'offerDealCreated' };
+const prepareOffer = offer => ({ ...offer, image: localImage(offer.image_path) });
 
 function uint(value, min = 1) {
     return typeof value === 'string' && /^\d{1,10}$/.test(value) &&
@@ -21,16 +25,29 @@ router.use('/offers', auth, (req, res, next) => {
 
 router.get('/offers', async (req, res) => {
     const received = req.query.side === 'received';
-    const offers = await model.list(req.session.user.id, received, uint(req.query.before) || 4294967296);
-    const nextBefore = offers.length > 20 ? offers[19].id : null;
-    res.render('pages/offers', { offers: offers.slice(0, 20), received, nextBefore });
+    const filters = {
+        q: typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 100) : '',
+        status: typeof req.query.status === 'string' && Object.hasOwn(statuses, req.query.status) ? req.query.status : '',
+        sort: req.query.sort === 'oldest' ? 'oldest' : 'newest',
+        page: uint(req.query.page) || 1, before: uint(req.query.before)
+    };
+    const result = await model.list(req.session.user.id, received, filters);
+    const link = (changes = {}) => {
+        const query = new URLSearchParams();
+        const values = { ...filters, side: received ? 'received' : '', page: 1, ...changes };
+        for (const key of ['side', 'q', 'status', 'sort', 'before', 'page']) {
+            if (values[key] && !(key === 'sort' && values[key] === 'newest') && !(key === 'page' && values[key] === 1)) query.set(key, values[key]);
+        }
+        return '/offers' + (query.size ? '?' + query : '');
+    };
+    res.render('pages/offers', { ...result, offers: result.offers.map(prepareOffer), received, filters, statuses, link });
 });
 
 router.get('/offers/:id', async (req, res) => {
     const id = uint(req.params.id);
     const result = id && await model.details(id, req.session.user.id);
     if (!result) return res.sendStatus(404);
-    res.render('pages/offer', result);
+    res.render('pages/offer', { ...result, offer: prepareOffer(result.offer) });
 });
 
 router.post('/offers', csrf, async (req, res) => {

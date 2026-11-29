@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="<%=contentLocale.language%>">
+<head><%- include('../partials/head',{pageTitle:tr('reviewDetails')}) %></head>
+<body class="bg-light" data-review-retry="<%=tr('retryAction')%>">
+<%- include('../partials/toasts') %><%- include('../partials/header',{adminHeader:true}) %>
+<%- include('layout-start',{section:'reviews',contentClass:'report-workspace review-workspace'}) %>
+<a class="btn btn-outline-secondary btn-sm mb-2" href="/admin/reviews"><%=tr('backToReviews')%></a>
+<div data-review-refresh="detail">
+    <div class="report-heading">
+        <h1 class="h3 mb-0"><%=tr('reviewNumber')%><%=review.deal_id%></h1>
+        <%- include('review-status') %>
+    </div>
+    <div class="report-detail-grid">
+        <section class="purchase-panel">
+            <h2><%=tr('rating')%></h2>
+            <p><%- include('review-stars') %> <strong><%=number(review.rating)%> / 5</strong></p>
+            <p class="report-copy"><%=review.comment||tr('reviewHasNoComment')%></p>
+            <time class="text-muted small" datetime="<%=new Date(review.created_at).toISOString()%>"><%=date(review.created_at)%></time>
+        </section>
+        <section class="purchase-panel">
+            <h2><%=tr('listingTitle')%></h2>
+            <div class="report-object mb-3">
+                <% if(review.image){ %><img src="<%=review.image%>" width="80" height="64" alt=""><% } %>
+                <a class="fw-semibold" href="/admin/moderation/<%=review.listing_id%>"><%=review.listing_title||tr('unavailableListing')%></a>
+            </div>
+            <dl class="report-parties">
+                <% for(const [key,id,label] of [['reviewAdminAuthor',review.buyer_id,review.author],['seller',review.seller_id,review.seller]]){ %>
+                    <div><dt><%=tr(key)%></dt><dd><a href="/admin/users/<%=id%>"><%=label%></a></dd></div>
+                <% } %>
+            </dl>
+            <a class="btn btn-outline-secondary btn-sm" href="/deals/<%=review.deal_id%>"><%=tr('dealNumberPrefix')%><%=review.deal_id%></a>
+        </section>
+        <section class="purchase-panel">
+            <h2><%=tr('reviewStatus')%></h2>
+            <% if(review.moderation_reason){ %><p class="report-copy"><strong><%=tr('rejectionReasonLabel')%></strong> <%=review.moderation_reason%></p><% } %>
+            <%- include('review-actions',{isDetail:true}) %>
+        </section>
+        <% if(history.length){ %><section class="purchase-panel">
+            <h2><%=tr('reportHistory')%></h2>
+            <ol class="report-history mb-0">
+                <% for(const event of history){ const eventKey=event.action.split('_')[1]; %>
+                    <li class="mb-2"><strong><%=tr({approve:'reviewApproved',reject:'reviewRejected',dismiss:'reportsClosed'}[eventKey])%></strong>
+                        <small class="text-muted d-block"><%=date(event.created_at)%> · <%=event.admin_name%></small>
+                        <% if(event.reason){ %><span class="report-copy"><%=event.reason%></span><% } %>
+                    </li>
+                <% } %>
+            </ol>
+        </section><% } %>
+    </div>
+</div>
+<%- include('report-dialog',{meta:{path:'/admin/reviews'},type:'review',reviewDialog:true}) %>
+<script src="/js/admin-reviews.js" defer></script>
+</main></div>
+</body></html>

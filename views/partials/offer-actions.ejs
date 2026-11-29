@@ -1,0 +1,33 @@
+<% const canReply = offer.available && offer.status === 'open' && offer.last_actor_id !== user.id;
+   const detail = '/offers/' + offer.id; %>
+<div class="purchase-actions">
+    <% if (!isDetail) { %><a class="btn btn-outline-primary" href="<%=detail%>"><%=tr('priceNegotiationTitle')%></a><% } %>
+    <% if (canReply) { %>
+        <form method="post" action="<%=detail%>/reply" class="purchase-actions m-0">
+            <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+            <input type="hidden" name="version" value="<%=offer.version%>">
+            <button class="btn btn-success" name="action" value="accepted" data-confirm="<%=tr('offerConfirmAccept')%>"><%=tr('accept')%></button>
+            <button class="btn btn-outline-danger" name="action" value="declined" data-confirm="<%=tr('offerConfirmReject')%>"><%=tr('reject')%></button>
+        </form>
+        <% if (!isDetail && offer.version < 98) { %><a class="btn btn-outline-primary" href="<%=detail%>#counter-amount"><%=tr('sendCounterOffer')%></a><% } %>
+    <% } %>
+    <% if (offer.conversation_id) { %><a class="btn btn-outline-secondary" href="/messages/<%=offer.conversation_id%>"><%=tr('openConversation')%></a><% } %>
+    <% if (offer.deal_id) { %><a class="btn btn-outline-primary" href="/deals/<%=offer.deal_id%>"><%=tr('openDeal')%></a><% } %>
+    <% if (isDetail && offer.available && offer.status === 'accepted' && user.id === offer.buyer_id) { %>
+        <form method="post" action="<%=detail%>/checkout">
+            <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+            <button class="btn btn-primary"><%=tr('requestAgreedPrice')%></button>
+        </form>
+    <% } %>
+</div>
+<% if (isDetail && canReply && offer.version < 98) { %>
+    <form method="post" action="<%=detail%>/reply" class="offer-counter">
+        <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+        <input type="hidden" name="version" value="<%=offer.version%>">
+        <label for="counter-amount" class="form-label"><%=tr('counterofferAmount')%> <%=offer.currency%></label>
+        <div class="purchase-actions">
+            <input id="counter-amount" name="amount" class="form-control" inputmode="decimal" maxlength="13" required>
+            <button class="btn btn-outline-primary" name="action" value="countered"><%=tr('sendCounterOffer')%></button>
+        </div>
+    </form>
+<% } %>

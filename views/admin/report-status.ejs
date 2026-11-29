@@ -1,0 +1,2 @@
+<% const tone={open:'warning',accepted:'success',rejected:'danger',dismissed:'danger'}[item.status] || 'secondary'; %>
+<span class="report-status" data-tone="<%=tone%>"><%=tr(labels[item.status])%></span>

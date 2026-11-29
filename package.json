@@ -5,6 +5,8 @@
   "main": "index.js",
   "scripts": {
     "test": "node tests/run.js",
+    "seed:demo": "node scripts/seed-demo-listings.js",
+    "seed:demo:clean": "node scripts/seed-demo-listings.js --clean",
     "test:i18n": "node tests/i18n-audit.js",
     "start": "node index.js",
     "dev": "nodemon index.js"

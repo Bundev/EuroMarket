@@ -25,7 +25,7 @@ async function participant(id, actor) {
 async function available(connection, listingId, buyer, seller) {
     if (!await lockParties(connection, buyer, seller)) fail('Объявление недоступно для торга.', 404);
     const listing = await lockListing(connection, listingId);
-    if (!listing || listing.user_id !== seller || listing.status !== 'active' ||
+    if (!listing || listing.demo_seller || listing.user_id !== seller || listing.status !== 'active' ||
         listing.is_expired || listing.moderation_locked) fail('Объявление недоступно для торга.', 404);
     await requireGoodsCategory(connection, listing.category_id);
     if (!listing.bargaining_enabled) fail('Объявление недоступно для торга.', 404);
@@ -97,29 +97,50 @@ async function reply(id, actor, version, action, amount) {
     });
 }
 
+const listingPublic = `l.status='active' AND (l.expires_at IS NULL OR l.expires_at>UTC_TIMESTAMP(3))
+    AND l.moderation_locked=0 AND l.user_id=n.seller_id AND s.status='active'`;
+const offerFields = `n.*, b.name AS buyer_name, s.name AS seller_name, c.id AS conversation_id,
+    CASE WHEN ${listingPublic} THEN l.id END AS public_listing_id,
+    CASE WHEN ${listingPublic} THEN (SELECT image_path FROM listing_images WHERE listing_id=l.id ORDER BY sort_order,id LIMIT 1) END AS image_path,
+    initial.amount AS initial_offer, initial.created_at,
+    (SELECT amount FROM price_negotiation_events WHERE negotiation_id=n.id AND action='countered' ORDER BY version DESC LIMIT 1) AS last_counter,
+    (${listingPublic} AND l.bargaining_enabled AND l.review_version=n.listing_version AND l.currency=n.currency
+      AND b.status='active' AND n.updated_at>CURRENT_TIMESTAMP(3)-INTERVAL 7 DAY
+      AND NOT EXISTS (SELECT 1 FROM deals WHERE reserved_listing_id=l.id)) AS available`;
+const offerJoins = `FROM price_negotiations n JOIN listings l ON l.id=n.listing_id
+    JOIN users b ON b.id=n.buyer_id JOIN users s ON s.id=n.seller_id
+    LEFT JOIN price_negotiation_events initial ON initial.negotiation_id=n.id AND initial.version=1
+    LEFT JOIN conversations c ON c.listing_id=n.listing_id AND c.buyer_id=n.buyer_id AND c.seller_id=n.seller_id`;
+
 async function details(id, actor) {
-    const [[offer]] = await db.execute(
-        `SELECT n.*, l.price AS current_price,
-         (l.status='active' AND (l.expires_at IS NULL OR l.expires_at>UTC_TIMESTAMP(3)) AND l.moderation_locked=0 AND l.bargaining_enabled AND l.user_id=n.seller_id
-          AND l.review_version=n.listing_version AND l.currency=n.currency AND b.status='active' AND s.status='active'
-          AND n.updated_at>CURRENT_TIMESTAMP(3)-INTERVAL 7 DAY
-          AND NOT EXISTS (SELECT 1 FROM deals WHERE reserved_listing_id=l.id)) AS available
-         FROM price_negotiations n JOIN listings l ON l.id=n.listing_id
-         JOIN users b ON b.id=n.buyer_id JOIN users s ON s.id=n.seller_id
+    const [[offer]] = await db.execute(`SELECT ${offerFields} ${offerJoins}
          WHERE n.id=? AND (n.buyer_id=? OR n.seller_id=?)`, [id, actor, actor]);
     if (!offer) return null;
-    if (!offer.available) offer.current_price = offer.listed_price;
     const [history] = await db.execute(
-        'SELECT actor_id,action,amount,created_at FROM price_negotiation_events WHERE negotiation_id=? ORDER BY version DESC LIMIT 100', [id]);
+        'SELECT actor_id,action,amount,created_at FROM price_negotiation_events WHERE negotiation_id=? ORDER BY version ASC LIMIT 100', [id]);
     return { offer, history };
 }
 
-async function list(actor, received, before) {
+async function list(actor, received, { q, status, sort, page, before }) {
     const side = received ? 'seller_id' : 'buyer_id';
-    const [rows] = await db.execute(
-        `SELECT id,listing_title,amount,currency,status,updated_at FROM price_negotiations
-         WHERE ${side}=? AND id<? ORDER BY id DESC LIMIT 21`, [actor, before]);
-    return rows;
+    const where = [`n.${side}=?`];
+    const params = [actor];
+    if (q) { where.push('LOCATE(?, n.listing_title)>0'); params.push(q); }
+    if (status) { where.push('n.status=?'); params.push(status); }
+    if (before) { where.push('n.id<?'); params.push(before); }
+    const scope = where.join(' AND ');
+    const [[[{ total }]], [[counts]]] = await Promise.all([
+        db.execute(`SELECT COUNT(*) AS total FROM price_negotiations n WHERE ${scope}`, params),
+        db.execute(`SELECT COUNT(CASE WHEN buyer_id=? THEN 1 END) AS sent,
+            COUNT(CASE WHEN seller_id=? THEN 1 END) AS received, COUNT(CASE WHEN status='open' THEN 1 END) AS open
+            FROM price_negotiations WHERE buyer_id=? OR seller_id=?`, [actor, actor, actor, actor])
+    ]);
+    const totalPages = Math.max(1, Math.ceil(total / 20));
+    page = Math.min(page, totalPages);
+    const direction = sort === 'oldest' ? 'ASC' : 'DESC';
+    const [offers] = await db.execute(`SELECT ${offerFields} ${offerJoins} WHERE ${scope}
+        ORDER BY initial.created_at ${direction}, n.id ${direction} LIMIT 20 OFFSET ?`, [...params, (page - 1) * 20]);
+    return { offers, counts, page, totalPages };
 }
 
 async function checkout(id, actor) {

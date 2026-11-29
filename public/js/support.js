@@ -11,6 +11,7 @@
     const refreshError = customerThread?.querySelector('[data-support-refresh-error]');
     const locale = document.documentElement.lang;
     const dateLabel = new Intl.DateTimeFormat(locale,{dateStyle:'long',timeZone:'UTC'});
+    const timeLabel = new Intl.DateTimeFormat(locale,{timeStyle:'short',timeZone:'UTC'});
     const relative = new Intl.RelativeTimeFormat(locale,{numeric:'auto'});
     function groupDates() {
         if(!styledThread) return;
@@ -63,7 +64,12 @@
                 }
                 name.append(item.internal?labels.note+' · '+author:author);
                 const text=document.createElement('p'); text.className='mb-1 support-body';text.textContent=item.body;
-                const time=document.createElement('small');time.textContent=new Date(item.created_at).toLocaleString(document.documentElement.lang);
+                const time=document.createElement(customerThread?'time':'small');
+                if(customerThread){
+                    time.className='support-entry-time';
+                    time.dateTime=article.dataset.date;
+                    time.textContent=timeLabel.format(new Date(item.created_at));
+                } else time.textContent=new Date(item.created_at).toLocaleString(locale);
                 article.append(name,text,time);
                 for(const id of item.attachments || []){
                     const link=document.createElement('a');link.className='support-file';
@@ -73,8 +79,10 @@
                 }
                 thread.append(article);cursor=item.id;
             }
-            const badge=document.querySelector('[data-support-status]');
-            if(badge){ badge.textContent=labels.statuses[status]||badge.textContent; if(styledThread) badge.dataset.status=status; }
+            for(const badge of document.querySelectorAll('[data-support-status]')){
+                badge.textContent=labels.statuses[status]||badge.textContent;
+                if(styledThread) badge.dataset.status=status;
+            }
             if(previous!==cursor){ groupDates(); if(styledThread&&stick)thread.scrollTop=thread.scrollHeight; }
             if(refreshError) refreshError.hidden=true;
             await markRead();

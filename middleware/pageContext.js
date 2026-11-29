@@ -6,6 +6,7 @@ const messageModel = require('../models/message.model');
 const notificationModel = require('../models/notification.model');
 const locale = require('./locale');
 const accountRestriction = require('../models/accountRestriction.model');
+const supportLabel = require('../services/supportLabels');
 const { attributeTextFor } = require('../services/attributePresentation');
 
 async function pageContext(req, res, next) {
@@ -32,6 +33,8 @@ async function pageContext(req, res, next) {
             else {
                 res.locals.accountRestriction = details;
                 res.locals.accountRestrictionReasons = accountRestriction.reasons;
+                res.locals.restrictionSupportPath = details.appeal_id ? '/support/' + details.appeal_id : '/support/new';
+                res.locals.restrictionAppealStatus = details.appeal_status ? supportLabel('status',details.appeal_status) : null;
                 res.set('Cache-Control', 'private, no-store');
             }
         }

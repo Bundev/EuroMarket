@@ -1,0 +1,2 @@
+<% const value=Number(review.rating); %>
+<span class="review-stars" role="img" aria-label="<%=tr('yourReviewRating',{rating:number(value)})%>"><span aria-hidden="true"><%='★'.repeat(value)+'☆'.repeat(5-value)%></span></span>

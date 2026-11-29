@@ -9,3 +9,4 @@ uploads/*
 .storage/
 public/uploads/listings/
 public/images/carriers/*.webp
+/backups/

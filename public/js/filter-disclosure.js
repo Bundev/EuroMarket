@@ -8,7 +8,7 @@
             panel.classList.toggle('is-collapsed',!expanded);
             panel.inert = !expanded;
         }
-        setExpanded(Boolean(form.querySelector('[data-filter-error]')));
+        setExpanded(panel.hasAttribute('data-filter-initially-open') || Boolean(form.querySelector('[data-filter-error]')));
         toggle.hidden = false;
         toggle.addEventListener('click',() => {
             panel.classList.add('is-animated');

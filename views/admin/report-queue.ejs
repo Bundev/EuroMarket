@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="<%=contentLocale.language%>">
+<head><%- include('../partials/head',{pageTitle:tr('adminReports')}) %></head>
+<body class="bg-light">
+<%- include('../partials/toasts') %><%- include('../partials/header',{adminHeader:true}) %>
+<%- include('layout-start',{section:'reports',contentClass:'report-workspace'}) %>
+<h1 class="h3 mb-3"><%=tr('adminReports')%></h1>
+<%- include('report-nav',{reportType:meta.tab}) %>
+<div class="report-kpis">
+    <% const metrics=[['total','allReports','flag'],['open',labels.open,'history']];
+       if(type==='review') metrics.push(['closed','reportClosed','journal']);
+       else metrics.push(['accepted',labels.accepted,'administration'],[type==='seller'?'dismissed':'rejected',labels.rejected,'flag']);
+       for(const [key,label,glyph] of metrics){ %>
+        <div class="purchase-panel purchase-kpi">
+            <%- include('../partials/account-menu-icon',{name:glyph}) %>
+            <span><strong><%=number(key==='total'?Object.values(counts).reduce((sum,value)=>sum+value,0):counts[key]??0)%></strong><span><%=tr(label)%></span></span>
+        </div>
+    <% } %>
+</div>
+<form method="get" action="<%=meta.path%>" class="purchase-panel purchase-filter-form report-filters">
+    <div class="purchase-filter-bar">
+        <div class="input-group">
+            <label class="visually-hidden" for="report-search"><%=tr('reportSearch')%></label>
+            <input type="search" id="report-search" class="form-control" name="search" value="<%=filters.search%>" placeholder="<%=tr('reportSearch')%>" maxlength="100">
+            <button class="btn btn-primary"><%=tr('find')%></button>
+        </div>
+        <%- include('../partials/filter-toggle',{panelId:'report-filters',applied:Object.entries(filters).filter(([key,value])=>key!=='search'&&value).length}) %>
+    </div>
+    <div class="filter-disclosure" id="report-filters"><div class="filter-disclosure-inner">
+        <div class="purchase-filter-fields">
+            <label><%=tr('statusReport')%><select name="status" class="form-select">
+                <option value=""><%=tr('all')%></option>
+                <% for(const key of meta.statuses){ %><option value="<%=key%>" <%=filters.status===key?'selected':''%>><%=tr(labels[key])%></option><% } %>
+            </select></label>
+            <label><%=tr('reportReason')%>
+                <% if(meta.reasons){ %><select name="reason" class="form-select">
+                    <option value=""><%=tr('all')%></option>
+                    <% for(const [key,label] of Object.entries(meta.reasons)){ %><option value="<%=key%>" <%=filters.reason===key?'selected':''%>><%=uiText(label)%></option><% } %>
+                </select><% } else { %><input class="form-control" name="reason" value="<%=filters.reason%>" maxlength="100"><% } %>
+            </label>
+            <label><%=tr('reportFrom')%><input type="date" class="form-control" name="from" value="<%=filters.from%>"></label>
+            <label><%=tr('reportTo')%><input type="date" class="form-control" name="to" value="<%=filters.to%>"></label>
+            <label><%=tr('sort')%><select name="sort" class="form-select"><option value=""><%=tr('newest')%></option><option value="oldest" <%=filters.sort?'selected':''%>><%=tr('oldest')%></option></select></label>
+            <div class="report-actions"><button class="btn btn-primary"><%=tr('apply')%></button><a class="btn btn-outline-secondary" href="<%=meta.path%>"><%=tr('filterReset')%></a></div>
+        </div>
+    </div></div>
+</form>
+<% if(items.length){ %>
+    <div class="report-table-wrap" tabindex="0" role="region" aria-label="<%=tr('adminReports')%>">
+        <table class="table table-hover align-middle mb-0 report-table">
+            <thead><tr>
+                <th scope="col">ID</th>
+                <% for(const label of ['reportTarget','reportReason','reportSender','reportSubject','requestDate','status','actions']){ %><th scope="col"><%=tr(label)%></th><% } %>
+            </tr></thead>
+            <tbody>
+            <% for(const item of items){ %>
+                <tr data-report-row>
+                    <th scope="row"><a href="<%=item.url%>">#<%=item.key%></a></th>
+                    <td><div class="report-object">
+                        <% if(item.image){ %><img src="<%=item.image%>" loading="lazy" alt="" width="52" height="40"><% } %>
+                        <div class="report-clamp">
+                            <a href="<%=item.url%>"><%=type==='review'?tr('reportsForReviewNumber')+item.id:item.object_name||tr(type==='seller'?'unavailableUser':'unavailableListing')%></a>
+                            <% if(type==='review'&&item.object_name){ %><small><%=item.object_name%></small><% } %>
+                        </div>
+                    </div></td>
+                    <td><div class="report-clamp"><%=meta.reasons?uiText(meta.reasons[item.reason]):item.reason%><% if(item.comment){ %><small><%=item.comment%></small><% } %></div></td>
+                    <td><div class="report-clamp"><%=item.author_name||tr('unavailableUser')%></div></td>
+                    <td><div class="report-clamp"><%=item.accused_name||tr('unavailableUser')%></div></td>
+                    <td><time datetime="<%=new Date(item.created_at).toISOString()%>"><%=date(item.created_at)%></time></td>
+                    <td><%- include('report-status',{item}) %></td>
+                    <td><%- include('report-actions',{item,isDetail:false}) %></td>
+                </tr>
+            <% } %>
+            </tbody>
+        </table>
+    </div>
+<% } else { %>
+    <div class="purchase-panel text-center py-4"><%- include('../partials/account-menu-icon',{name:'flag'}) %><p class="mb-0 mt-2"><%=tr('noReportsYet')%></p></div>
+<% } %>
+<%- include('../partials/account-pagination',{page,totalPages,linkTo}) %>
+<%- include('report-dialog') %>
+<script src="/js/filter-disclosure.js" defer></script>
+</main>
+</div>
+</body>
+</html>

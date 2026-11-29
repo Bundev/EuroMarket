@@ -41,7 +41,7 @@ function bind(req,res,preferred) {
     Object.assign(res.locals, {
         contentLocale:i18n.locale(language), explicitLocale:req.explicitLocale, languageChoices:i18n.languages,
         tr:(key,params) => i18n.translate(language,key,params),
-        toastTranslations:Object.fromEntries(['favoriteAdded','favoriteRemoved','messageSent','followed','unfollowed'].flatMap(key => {
+        toastTranslations:Object.fromEntries(['favoriteAdded','favoriteRemoved','messageSent','followed','unfollowed','notificationsEnabled','notificationsDisabled','followSettingsFailed'].flatMap(key => {
             const label = i18n.translate(language,key);
             return [[key,label],[i18n.translate('ru',key),label]];
         })),

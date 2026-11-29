@@ -427,6 +427,10 @@ async function run() {
         const pendingReviews = (await request(admin, '/admin/reviews', 200)).html;
         assert.equal(adminBadge(pendingReviews, 'reviews'), countsBefore.reviews + 1);
         assert.match(pendingReviews, /&lt;em&gt;Тест экранирования&lt;\/em&gt;/);
+        const matchedReview = (await request(admin, '/admin/reviews?search=' + accepted.id + '&rating=5&filter=pending&sort=highest', 200)).html;
+        assert.ok(matchedReview.includes('data-review-row="' + accepted.id + '"'));
+        const unmatchedReview = (await request(admin, '/admin/reviews?search=' + accepted.id + '&rating=1&filter=all', 200)).html;
+        assert.ok(!unmatchedReview.includes('data-review-row="' + accepted.id + '"'));
         const reviewContent = pendingReviews.slice(pendingReviews.indexOf('<h1'));
         assert.ok(!/Открытые жалобы|Жалобы на продавцов|\/admin\/reports\/reviews/.test(reviewContent), 'Review content contains a complaint control');
         await request(stranger, reviewAdminUrl, 403);
@@ -546,7 +550,7 @@ async function run() {
         assert.match(reviewPageTwo,/Страница 2 из 2/);
         const approvedOne = (await request(admin,'/admin/reviews?filter=approved',200)).html;
         const approvedTwo = (await request(admin,'/admin/reviews?filter=approved&page=2',200)).html;
-        assert.equal((approvedOne.match(/Детали отзыва/g) || []).length, 20);
+        assert.equal((approvedOne.match(/data-review-row=/g) || []).length, 20);
         assert.match(approvedTwo,/Страница 2 из/);
         const seoTitle = 'Городской велосипед +380501234567 buyer@example.invalid';
         const seoId = await listing(seoTitle, 'active');
@@ -740,6 +744,8 @@ async function run() {
         const buyerFollowing = await request(buyer, '/following', 200);
         assert.ok(buyerFollowing.html.includes('href="' + publicProfile + '">New profile name</a>'));
         assert.match(buyerFollowing.headers.get('x-robots-tag'), /noindex/);
+        assert.match((await request(buyer, '/following?q=New+profile&sort=name', 200)).html, /data-follow-seller=/);
+        assert.doesNotMatch((await request(buyer, '/following?q=unmatched&sort=oldest', 200)).html, /data-follow-seller=/);
         assert.match((await request({}, publicProfile, 200)).html, /data-follower-count aria-live="polite">1</);
         assert.deepEqual(await subscription(buyer, 'DELETE', 200), { total: 0, following: false });
         assert.deepEqual(await subscription(buyer, 'DELETE', 200), { total: 0, following: false });
@@ -750,7 +756,7 @@ async function run() {
         await subscription(admin, 'PUT', 200);
         await request(admin, '/following/settings', 403, { notify_followed_sellers: 'off' }, '');
         await request(admin, '/following/settings', 303, { notify_followed_sellers: 'off', user_id: buyer.id });
-        assert.match((await request(admin, '/following', 200)).html, /value="off" selected/);
+        assert.match((await request(admin, '/following', 200)).html, /id="follow-notifications"[^>]*value="on"\s*>/);
         async function publicationNotices(id) {
             return (await db.execute('SELECT id,user_id,text,link FROM notifications WHERE event_key=? ORDER BY user_id',
                 ['seller-listing:' + id]))[0];
@@ -1246,10 +1252,18 @@ async function run() {
         await request(other, openedOffer, 404);
         assert.match((await request(seller, '/offers?side=received', 200)).html, /Negotiation fixture/);
         const offerPage = await request(buyer, openedOffer, 200);
-        assert.match(offerPage.html, /10\.25 EUR/);
+        assert.ok(offerPage.html.includes(new Intl.NumberFormat('ru', { style: 'currency', currency: 'EUR' }).format(10.25)));
+        const filteredOffers = await request(seller, '/offers?side=received&q=Negotiation&status=open&sort=oldest', 200);
+        assert.match(filteredOffers.html, /data-offer-id=/);
+        assert.match(filteredOffers.html, /data-confirm=/);
+        const unmatchedOffers = await request(seller, '/offers?side=received&q=no-match&status=declined', 200);
+        assert.doesNotMatch(unmatchedOffers.html, /data-offer-id=/);
         assert.match(offerPage.headers.get('x-robots-tag'), /noindex/);
         await request(buyer, openedOffer + '/reply', 409, { version: '1', action: 'accepted' });
         await request(seller, openedOffer + '/reply', 303, { version: '1', action: 'countered', amount: '12,50' });
+        const timeline = (await request(buyer, openedOffer, 200)).html;
+        assert.match(timeline, /offer-timeline/);
+        assert.match(timeline, /<li aria-current="true">/);
         const racing = await Promise.all([
             request(buyer, openedOffer + '/reply', undefined, { version: '2', action: 'accepted' }),
             request(buyer, openedOffer + '/reply', undefined, { version: '2', action: 'accepted' })

@@ -1,0 +1,18 @@
+<% const action='/admin/reviews/'+review.deal_id;
+   const icon=name=>include('../partials/account-menu-icon',{name}); %>
+<div class="report-actions review-actions">
+    <% if(!isDetail){ %><a class="btn btn-outline-primary" href="<%=action%>" aria-label="<%=tr('modViewShort')%>" title="<%=tr('modViewShort')%>"><%- icon('listings') %></a><% } %>
+    <% if(review.moderation_status!=='approved'){ %>
+        <form method="post" action="<%=action%>" data-review-action data-confirm="<%=tr('reviewConfirmApproval')%>">
+            <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+            <input type="hidden" name="version" value="<%=review.moderation_version%>">
+            <input type="hidden" name="request_key" value="<%=requestKey()%>">
+            <input type="hidden" name="mode" value="approve">
+            <button class="btn btn-outline-success" type="submit" aria-label="<%=tr('approve')%>" title="<%=tr('approve')%>"><%- icon('administration') %></button>
+        </form>
+    <% } %>
+    <% if(review.moderation_status!=='rejected'){ %>
+        <button class="btn btn-outline-danger" type="button" data-report-dialog data-action="<%=action%>" data-mode="reject"
+            data-version="<%=review.moderation_version%>" data-key="<%=requestKey()%>" aria-label="<%=tr('reject')%>" title="<%=tr('reject')%>"><%- icon('flag') %></button>
+    <% } %>
+</div>

@@ -230,7 +230,8 @@ async function show(req, res) {
         const categories = await translations.localizeCategories(await getAllCategories({ includeInactive: true }),res.locals.contentLocale?.language);
         const translated = isPublic && res.locals.contentLocale?.language !== 'ru'
             ? await translations.listingText(listing,res.locals.contentLocale?.language) : null;
-        const displayText = translated && req.query.original !== '1' ? translated : listing;
+        const demoListing = listing.title.startsWith(require('../services/demoListings').titlePrefix);
+        const displayText = !demoListing && translated && req.query.original !== '1' ? translated : listing;
         const category = categories.find(item => Number(item.id) === Number(listing.category_id));
         const ancestors = category ? getCategoryAncestors(category, categories) : [];
         const isService = isServiceCategory(ancestors);
@@ -249,7 +250,7 @@ async function show(req, res) {
             const product = { '@type': 'Product', name, description, url };
             if (categoryName) product.category = categoryName;
             if (allowedImages.length) product.image = allowedImages.map(image => seo.absolute(res, image));
-            if (/^\d+(?:\.\d{1,2})?$/.test(String(listing.price)) && /^[A-Z]{3}$/.test(listing.currency)) {
+            if (!demoListing && /^\d+(?:\.\d{1,2})?$/.test(String(listing.price)) && /^[A-Z]{3}$/.test(listing.currency)) {
                 product.offers = {
                     '@type': 'Offer', url, price: String(listing.price), priceCurrency: listing.currency,
                     availability: listing.reserved ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock'
@@ -264,7 +265,7 @@ async function show(req, res) {
         }
 
         const canFollowSeller = isPublic && Number(currentUserId) !== Number(listing.user_id);
-        const canOfferPrice = Boolean(!isService && currentUserId && isPublic &&
+        const canOfferPrice = Boolean(!demoListing && !isService && currentUserId && isPublic &&
             Number(currentUserId) !== Number(listing.user_id) && listing.bargaining_enabled && !listing.reserved);
         const sellerFollow = canFollowSeller ? {
             following: currentUserId ? await isFollowing(listing.user_id, currentUserId) : false
@@ -278,6 +279,7 @@ async function show(req, res) {
             cardCategory: await cardCategories(categories),
             deliveryDisplay: isService ? null : { methods: delivery.methods, options: await delivery.load(id, db, listing) },
             listing,
+            demoListing,
             displayText,
             translated,
             originalText: req.query.original === '1',
@@ -286,7 +288,7 @@ async function show(req, res) {
                 { text:res.locals.attributeText, number:res.locals.contentLocale.language === 'ru' ? String : res.locals.number }),
             images,
             isService,
-            purchaseRequestKey: !isService && currentUserId && isPublic &&
+            purchaseRequestKey: !demoListing && !isService && currentUserId && isPublic &&
                 Number(currentUserId) !== Number(listing.user_id) ? require('node:crypto').randomUUID() : null,
             reviewKey: req.session.user?.role === 'admin' && listing.status === 'pending_review'
                 ? require('node:crypto').randomUUID() : null,

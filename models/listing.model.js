@@ -279,8 +279,8 @@ async function updateEditorPhotos(connection, listingId, { photoPaths = [], phot
     return true;
 }
 
-async function publishListing(listingId, userId) {
-    return transaction(async connection => {
+async function publishListing(listingId, userId, existingConnection = null) {
+    const publish = async connection => {
         const listing = await lockEditable(connection, listingId, userId);
         if (!['draft', 'rejected'].includes(listing.status) || listing.moderation_locked) return false;
         await connection.execute(
@@ -288,7 +288,8 @@ async function publishListing(listingId, userId) {
             [listingId]
         );
         return true;
-    });
+    };
+    return existingConnection ? publish(existingConnection) : transaction(publish);
 }
 
 async function unpublishListing(listingId, userId) {

@@ -1,0 +1,3 @@
+<% const statuses={pending:'awaitingModeration',approved:'reviewApprovedStatus',rejected:'reviewFilterRejected'};
+   const tones={pending:'warning',approved:'success',rejected:'danger'}; %>
+<span class="report-status" data-tone="<%=tones[review.moderation_status]%>"><%=tr(statuses[review.moderation_status])%></span>

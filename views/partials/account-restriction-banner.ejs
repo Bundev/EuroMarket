@@ -1,0 +1,18 @@
+<section class="restriction-banner-wrap" aria-labelledby="restrictionBannerTitle">
+    <div class="container">
+        <div class="restriction-card restriction-banner" data-restriction-banner>
+            <div class="restriction-icon"><%- include('./account-menu-icon',{name:'restriction'}) %></div>
+            <div class="restriction-summary">
+                <h2 class="restriction-title" id="restrictionBannerTitle"><%=tr('accountBlockCreatedNotice')%></h2>
+                <p class="restriction-facts">
+                    <span><%=tr('reason')%> · <%=tr(accountRestrictionReasons[accountRestriction.account_block_code] || 'disputeOther')%></span>
+                    <% if(accountRestriction.account_block_until){ %>
+                        <span><%=tr('accountBlockedUntil')%> · <time datetime="<%=new Date(accountRestriction.account_block_until).toISOString()%>"><%=new Intl.DateTimeFormat(contentLocale.language,{dateStyle:'medium',timeStyle:'short',timeZone:'UTC'}).format(new Date(accountRestriction.account_block_until))%></time></span>
+                    <% } else { %><span><%=tr('accountBlockPermanent')%></span><% } %>
+                </p>
+                <% if(accountRestriction.block_reason){ %><p class="restriction-comment"><%=accountRestriction.block_reason%></p><% } %>
+            </div>
+            <a class="btn btn-outline-danger btn-sm restriction-details-link" href="/account-restriction"><%=tr('accountRestrictionDetails')%></a>
+        </div>
+    </div>
+</section>

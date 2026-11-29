@@ -216,8 +216,8 @@ async function moderateReview(actorId, dealId, version, mode, reason, key) {
     });
 }
 
-async function decideListing(actorId, listingId, version, mode, reason, key, photosChecked, { code = null, internal = '' } = {}) {
-    const [[owner]] = await db.execute('SELECT user_id FROM listings WHERE id=?', [listingId]);
+async function decideListing(actorId, listingId, version, mode, reason, key, photosChecked, { code = null, internal = '', connection: existingConnection = null } = {}) {
+    const [[owner]] = await (existingConnection || db).execute('SELECT user_id FROM listings WHERE id=?', [listingId]);
     if (!owner) fail('Объявление не найдено.', 404);
     return mutate(actorId, 'listing_review_' + mode + '_v' + version, listingId, reason, key, async connection => {
         const [[seller]] = await connection.execute('SELECT status FROM users WHERE id=? FOR UPDATE', [owner.user_id]);
@@ -241,7 +241,7 @@ async function decideListing(actorId, listingId, version, mode, reason, key, pho
             await enqueue(connection, listingId, listing.user_id, version);
         }
         return { before: { status: listing.status, version }, after: { status, version, mode, code, internal } };
-    });
+    }, existingConnection);
 }
 
 async function setUserRole(actorId, targetId, { role, expectedRole, reason, key, verifiedHash }) {

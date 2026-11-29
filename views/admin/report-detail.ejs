@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="<%=contentLocale.language%>">
+<head><%- include('../partials/head',{pageTitle:tr('reportNumber',{id:item.key})}) %></head>
+<body class="bg-light">
+<%- include('../partials/toasts') %><%- include('../partials/header',{adminHeader:true}) %>
+<%- include('layout-start',{section:'reports',contentClass:'report-workspace'}) %>
+<div class="report-heading">
+    <div><a class="btn btn-outline-secondary btn-sm mb-2" href="<%=meta.path%>"><%=tr('back')%></a>
+        <h1 class="h3 mb-0"><%=tr('reportNumber',{id:item.key})%></h1></div>
+    <%- include('report-status') %>
+</div>
+<div class="report-detail-grid">
+    <section class="purchase-panel">
+        <h2><%=tr('reportReason')%></h2>
+        <p class="report-copy"><%=meta.reasons?uiText(meta.reasons[item.reason]):item.reason%></p>
+        <% if(item.comment){ %><h2><%=tr('description')%></h2><p class="report-copy"><%=item.comment%></p><% } %>
+        <time class="text-muted small" datetime="<%=new Date(item.created_at).toISOString()%>"><%=date(item.created_at)%></time>
+    </section>
+    <section class="purchase-panel">
+        <h2><%=tr('reportTarget')%></h2>
+        <div class="report-object mb-3">
+            <% if(item.image){ %><img src="<%=item.image%>" alt="" width="80" height="64"><% } %>
+            <strong><%=item.object_name|| (item.object_id?'#'+item.object_id:tr('unavailableListing'))%></strong>
+        </div>
+        <dl class="report-parties">
+            <% for(const [kind,id,name] of [['reportSender',item.author_id,item.author_name],['reportSubject',item.accused_id,item.accused_name]]){ %>
+                <div><dt><%=tr(kind)%></dt><dd><% if(id){ %><a href="/admin/users/<%=id%>"><%=name||'#'+id%></a><% } else { %><%=tr('unavailableUser')%><% } %></dd></div>
+            <% } %>
+        </dl>
+        <%- include('report-actions',{isDetail:true}) %>
+        <% if(type==='review'){ %><a class="btn btn-link px-0" href="/admin/reports/reviews/<%=item.id%>"><%=tr('reportsForReview')%></a><% } %>
+    </section>
+    <section class="purchase-panel">
+        <h2><%=tr('reportDecision')%></h2>
+        <% if(item.reviewed_at){ %>
+            <p class="text-muted small"><%=date(item.reviewed_at)%><% if(history[0]?.admin_name){ %> · <%=history[0].admin_name%><% } %></p>
+            <% if(item.decision||history[0]?.reason){ %><p class="report-copy mb-0"><%=item.decision||history[0].reason%></p><% } %>
+        <% } else { %><p class="mb-0 text-muted"><%=tr(labels.open)%></p><% } %>
+    </section>
+    <section class="purchase-panel">
+        <h2><%=tr('reportHistory')%></h2>
+        <ol class="report-history mb-0">
+            <li><%=tr(labels.open)%> · <%=date(item.created_at)%></li>
+            <% if(item.reviewed_at){ %><li><%=tr(labels[item.status])%> · <%=date(item.reviewed_at)%></li><% } %>
+        </ol>
+    </section>
+</div>
+<%- include('report-dialog') %>
+</main></div>
+</body></html>

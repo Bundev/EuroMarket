@@ -1,0 +1,12 @@
+<% const options=type==='review'?[['dismiss','closeReports','outline-danger']]:
+    [['accepted','acceptReport','outline-success'],[type==='seller'?'dismissed':'rejected','reject','outline-danger']]; %>
+<div class="report-actions">
+    <% if(!isDetail){ %><a class="btn btn-outline-primary" href="<%=item.url%>"><%=tr('modViewShort')%></a><% } %>
+    <% if(item.target){ %><a class="btn btn-outline-secondary" href="<%=item.target%>"><%=tr('reportManageTarget')%></a><% } %>
+    <% if(item.status==='open'){ const key=requestKey(); %>
+        <% for(const [value,label,style] of options){ %>
+            <button type="button" class="btn btn-<%=style%>" data-report-dialog data-action="<%=item.action%>"
+                data-mode="<%=value%>" data-version="<%=item.version??''%>" data-key="<%=key%>"><%=tr(label)%></button>
+        <% } %>
+    <% } %>
+</div>

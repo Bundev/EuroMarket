@@ -3,6 +3,7 @@ const transaction = require('../config/transaction');
 const { insertDealEvent } = require('./notification.model');
 const { translate } = require('../services/i18n');
 const { requireGoodsCategory } = require('./category.model');
+const { sellerEmails } = require('../services/demoListings');
 
 function fail(key, status = 409) {
     throw Object.assign(new Error(translate('ru', key)), { status, translationKey: key });
@@ -16,7 +17,9 @@ async function lockParties(connection, buyer, seller) {
 async function lockListing(connection, listingId) {
     const [[listing]] = await connection.execute(
         `SELECT id,user_id,category_id,title,status,moderation_locked,price,currency,bargaining_enabled,review_version,
-                COALESCE(expires_at<=UTC_TIMESTAMP(3),FALSE) AS is_expired FROM listings WHERE id=? FOR UPDATE`, [listingId]
+                COALESCE(expires_at<=UTC_TIMESTAMP(3),FALSE) AS is_expired,
+                EXISTS(SELECT 1 FROM users WHERE users.id=listings.user_id AND email IN (?,?,?,?,?,?,?,?)) AS demo_seller
+         FROM listings WHERE id=? FOR UPDATE`, [...sellerEmails, listingId]
     );
     return listing;
 }
@@ -28,7 +31,7 @@ async function requestPurchase(listingId, buyer, requestKey, negotiationId) {
     return transaction(async connection => {
         const active = await lockParties(connection, buyer, seller);
         const listing = await lockListing(connection, listingId);
-        if (!active || !listing || Number(listing.user_id) !== seller) {
+        if (!active || !listing || listing.demo_seller || Number(listing.user_id) !== seller) {
             fail('purchaseUnavailable', 404);
         }
         const [[replayed]] = await connection.execute(

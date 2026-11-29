@@ -1,0 +1,31 @@
+<% const listingHref = offer.public_listing_id ? localPath('/listings/' + offer.public_listing_id) : '';
+   const isSeller = offer.seller_id === user.id; %>
+<div class="offer-overview">
+    <div class="purchase-thumbnail">
+        <% if (offer.image) { %><img src="<%=offer.image%>" alt="" loading="lazy">
+        <% } else { %><%- include('./account-menu-icon',{name:'listings'}) %><% } %>
+    </div>
+    <div class="offer-overview-body">
+        <div class="purchase-item-top">
+            <div>
+                <% if (isDetail) { %><h1 class="h4 mb-1"><%=offer.listing_title%></h1>
+                <% } else { %><h2><% if(listingHref){ %><a href="<%=listingHref%>"><%=offer.listing_title%></a><% } else { %><%=offer.listing_title%><% } %></h2><% } %>
+                <p class="purchase-muted mb-1"><%=tr(isSeller?'buyer':'seller')%> ? <%=isSeller?offer.buyer_name:offer.seller_name%></p>
+            </div>
+            <%- include('./offer-status',{status:offer.status}) %>
+        </div>
+        <dl class="offer-prices">
+            <% for (const [label,value] of [
+                ['priceWhenOffered',offer.listed_price], ['offerEvent',offer.initial_offer],
+                ['counterOfferEvent',offer.last_counter], [['accepted','converted'].includes(offer.status)?'agreedPrice':'lastOffer',offer.amount]
+            ]) { if (value == null || (!isDetail && label==='lastOffer' && (offer.last_counter!=null || offer.initial_offer!=null))) continue; %>
+                <div><dt><%=tr(label)%></dt><dd><%=money(value,offer.currency)%></dd></div>
+            <% } %>
+        </dl>
+        <div class="purchase-meta">
+            <% if(offer.created_at){ %><time datetime="<%=new Date(offer.created_at).toISOString()%>"><%=tr('requestDate')%> ? <%=date(offer.created_at)%></time><% } %>
+            <time datetime="<%=new Date(offer.updated_at).toISOString()%>"><%=tr('modUpdated')%> ? <%=date(offer.updated_at)%></time>
+        </div>
+        <% if (isDetail && listingHref) { %><a class="btn btn-outline-secondary btn-sm mb-2" href="<%=listingHref%>"><%=tr('openListing')%></a><% } %>
+    </div>
+</div>

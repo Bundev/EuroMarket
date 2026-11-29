@@ -1,39 +1,63 @@
 <!DOCTYPE html>
-<html lang="<%= typeof contentLocale === 'undefined' ? 'ru' : contentLocale.language %>">
+<html lang="<%=contentLocale.language%>">
 <head>
-    <%- include('../partials/head', { pageTitle: (typeof tr === 'function' ? tr('following') : 'Подписки') }) %>
+    <%- include('../partials/head',{pageTitle:tr('following')}) %>
     <script src="/js/follow.js" defer></script>
 </head>
-<body>
+<body class="bg-light">
 <%- include('../partials/toasts') %>
 <%- include('../partials/header') %>
 <%- include('../partials/account-layout-start',{activeAccountPage:'/following'}) %>
-    <main class="account-content">
-        <h1 class="h3 mb-3"><%= typeof tr === 'function' ? tr('following') : 'Подписки' %></h1>
-        <form class="card card-body mb-4" method="post" action="/following/settings">
-            <input type="hidden" name="_csrf" value="<%= favoritesCsrfToken %>">
-            <div class="d-flex align-items-end flex-wrap gap-2">
-                <div>
-                    <label class="form-label" for="follow-notifications"><%= typeof tr === 'function' ? tr('newListingNotifications') : "Уведомления о новых объявлениях" %></label>
-                    <select class="form-select" id="follow-notifications" name="notify_followed_sellers">
-                        <option value="on" <%= notificationsEnabled ? 'selected' : '' %>><%= typeof tr === 'function' ? tr('notificationsEnabled') : "Включены" %></option>
-                        <option value="off" <%= !notificationsEnabled ? 'selected' : '' %>><%= typeof tr === 'function' ? tr('notificationsDisabled') : "Отключены" %></option>
-                    </select>
+<% const icon = name => include('../partials/account-menu-icon',{name}); %>
+<main class="account-content following-page">
+    <div class="following-heading">
+        <h1 class="h3 mb-0"><%=tr('following')%> <span class="badge rounded-pill text-bg-light" data-following-count="<%=total%>" aria-live="polite"><%=number(total)%></span></h1>
+        <a class="btn btn-outline-primary following-feed-link" href="/following/feed"><%- icon('feed') %><%=tr('followingFeed')%></a>
+    </div>
+    <form class="purchase-panel following-settings" method="post" action="/following/settings" data-follow-settings>
+        <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+        <input type="hidden" name="settings_switch" value="1">
+        <label for="follow-notifications" class="following-setting-label"><%- icon('notifications') %><%=tr('newListingNotifications')%></label>
+        <div class="form-check form-switch m-0">
+            <input class="form-check-input" role="switch" type="checkbox" id="follow-notifications" name="notify_followed_sellers" value="on" <% if(notificationsEnabled){ %>checked<% } %>>
+        </div>
+        <button class="btn btn-primary" type="submit"><%=tr('save')%></button>
+    </form>
+    <form action="/following" method="get" class="purchase-panel following-filters">
+        <label for="following-q" class="visually-hidden"><%=tr('followingSearch')%></label>
+        <input type="search" id="following-q" name="q" class="form-control" placeholder="<%=tr('followingSearch')%>" value="<%=q%>" maxlength="100">
+        <label for="following-sort" class="visually-hidden"><%=tr('sort')%></label>
+        <select id="following-sort" name="sort" class="form-select">
+            <% for(const [value,label] of [['newest','newest'],['oldest','oldest'],['name','name']]){ %><option value="<%=value%>" <%=sort===value?'selected':''%>><%=tr(label)%></option><% } %>
+        </select>
+        <button class="btn btn-primary" type="submit"><%=tr('find')%></button>
+    </form>
+    <div class="purchase-panel following-empty" data-follow-empty <%=sellers.length?'hidden':''%>>
+        <%- icon('following') %>
+        <p class="mb-2"><%=tr(q?'nothing':'noFollowsOnPage')%></p>
+        <a class="btn btn-outline-primary btn-sm" href="<%=q?'/following':page>1?linkTo(1):localPath('/search')%>"><%=tr(q?'filterReset':page>1?'back':'findSellers')%></a>
+    </div>
+    <ul class="purchase-list list-unstyled mb-0" data-following-list data-confirm-unfollow="<%=tr('followingConfirmUnfollow')%>">
+        <% for (const seller of sellers) { const profile=localPath('/users/'+seller.id); %>
+            <li class="purchase-panel following-seller">
+                <div class="following-avatar" aria-hidden="true"><%=seller.name.trim().split(/\s+/).slice(0,2).map(word=>Array.from(word)[0]).join('').toLocaleUpperCase(contentLocale.language)%></div>
+                <div class="following-seller-main">
+                    <h2><a href="<%=profile%>"><%=seller.name%></a></h2>
+                    <div class="following-meta">
+                        <span><%=tr('activeSellerListings')%> · <%=number(seller.listings)%></span>
+                        <% if(seller.rating){ %><span class="following-rating"><span aria-hidden="true">★</span> <%=tr('sellerRatingSummary',{average:number(seller.rating.average),total:number(seller.rating.total)})%></span><% } %>
+                    </div>
                 </div>
-                <button class="btn btn-primary" type="submit"><%= typeof tr === 'function' ? tr('save') : 'Сохранить' %></button>
-            </div>
-        </form>
-        <p class="card card-body" data-follow-empty <%= sellers.length ? 'hidden' : '' %>><%= typeof tr === 'function' ? tr('noFollowsOnPage') : "На этой странице нет подписок." %></p>
-        <ul class="list-group" data-following-list>
-            <% for (const seller of sellers) { %>
-                <li class="list-group-item d-flex align-items-center justify-content-between flex-wrap gap-2">
-                    <a href="/users/<%= seller.id %>"><%= seller.name %></a>
-                    <%- include('../partials/follow-button', { sellerId: seller.id, following: true }) %>
-                </li>
-            <% } %>
-        </ul>
-        <%- include('../partials/account-pagination', { page, totalPages, linkTo: value => '/following?page=' + value }) %>
-    </main>
+                <div class="purchase-actions">
+                    <a class="btn btn-outline-primary btn-sm" href="<%=profile%>#seller-listings"><%=tr('followingSellerListings')%></a>
+                    <a class="btn btn-outline-secondary btn-sm" href="<%=profile%>"><%=tr('followingOpenProfile')%></a>
+                    <%- include('../partials/follow-button',{sellerId:seller.id,following:true}) %>
+                </div>
+            </li>
+        <% } %>
+    </ul>
+    <%- include('../partials/account-pagination',{page,totalPages,linkTo}) %>
+</main>
 </div>
 </body>
 </html>

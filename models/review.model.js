@@ -77,24 +77,48 @@ async function report(dealId, reporterId, reason) {
     });
 }
 
-const adminSelect = `SELECT r.*, buyer.name AS author, d.buyer_id, seller.name AS seller, d.seller_id, d.listing_id, l.title AS listing_title
-    FROM reviews r JOIN deals d ON d.id=r.deal_id JOIN users buyer ON buyer.id=d.buyer_id
+const adminFrom = `FROM reviews r JOIN deals d ON d.id=r.deal_id JOIN users buyer ON buyer.id=d.buyer_id
     JOIN users seller ON seller.id=d.seller_id LEFT JOIN listings l ON l.id=d.listing_id`;
+const adminSelect = `SELECT r.*, buyer.name AS author, d.buyer_id, seller.name AS seller, d.seller_id, d.listing_id,
+    l.title AS listing_title, (SELECT image_path FROM listing_images WHERE listing_id=l.id ORDER BY sort_order,id LIMIT 1) AS image_path
+    ${adminFrom}`;
 
-async function moderation(requestedPage, filter) {
+async function moderation(requestedPage, filter, criteria) {
     const [groups] = await db.query('SELECT moderation_status AS status, COUNT(*) AS total FROM reviews GROUP BY moderation_status');
     const counts = { pending: 0, all: 0, approved: 0, rejected: 0 };
     for (const group of groups) {
         counts[group.status] = Number(group.total);
         counts.all += Number(group.total);
     }
-    const totalPages = Math.max(1, Math.ceil(counts[filter] / 20));
+    const conditions = [], params = [];
+    const add = (sql, ...values) => { conditions.push(sql); params.push(...values); };
+    if (filter !== 'all') add('r.moderation_status=?',filter);
+    if (criteria.search) add(`(CAST(r.deal_id AS CHAR)=? OR CAST(d.listing_id AS CHAR)=?
+        OR CAST(d.buyer_id AS CHAR)=? OR CAST(d.seller_id AS CHAR)=?
+        OR LOCATE(?,l.title)>0 OR LOCATE(?,buyer.name)>0 OR LOCATE(?,seller.name)>0)`, ...Array(7).fill(criteria.search));
+    if (criteria.rating) add('r.rating=?', criteria.rating);
+    if (criteria.from) add('r.created_at>=?',criteria.from);
+    if (criteria.to) add('r.created_at<DATE_ADD(?,INTERVAL 1 DAY)',criteria.to);
+    const condition = conditions.length ? ' WHERE ' + conditions.join(' AND ') : '';
+    let total = counts[filter];
+    if (criteria.search || criteria.rating || criteria.from || criteria.to) {
+        const [[count]] = await db.execute('SELECT COUNT(*) AS total ' + adminFrom + condition, params);
+        total = count.total;
+    }
+    const totalPages = Math.max(1, Math.ceil(total / 20));
     const page = Math.min(requestedPage, totalPages);
-    const options = filter === 'all' ? [] : [filter];
-    const condition = options.length ? ' WHERE r.moderation_status=?' : '';
-    const [reviews] = await db.execute(adminSelect + condition + ' ORDER BY r.created_at DESC,r.deal_id DESC LIMIT ? OFFSET ?',
-        [...options, 20, (page - 1) * 20]);
+    const sort = {oldest:'r.created_at ASC,r.deal_id ASC', highest:'r.rating DESC,r.created_at DESC,r.deal_id DESC',
+        lowest:'r.rating ASC,r.created_at DESC,r.deal_id DESC'}[criteria.sort] || 'r.created_at DESC,r.deal_id DESC';
+    const [reviews] = await db.execute(adminSelect + condition + ' ORDER BY ' + sort + ' LIMIT ? OFFSET ?',
+        [...params, 20, (page - 1) * 20]);
     return { reviews, page, totalPages, counts };
+}
+
+async function moderationHistory(dealId) {
+    const [rows] = await db.execute(`SELECT action,admin_name,reason,created_at FROM admin_logs
+        WHERE target_id=? AND action REGEXP '^review_(approve|reject|dismiss)_v[0-9]+$'
+        ORDER BY id DESC LIMIT 100`,[dealId]);
+    return rows;
 }
 
 async function moderationDetail(dealId) {
@@ -125,4 +149,4 @@ async function complaints(dealId, requestedPage) {
     return { dealId, review, reports, page, totalPages, openCount: Number(count.openCount) };
 }
 
-module.exports = { save, ratingFor, list, report, moderation, moderationDetail, complaintQueue, complaints };
+module.exports = { save, ratingFor, list, report, moderation, moderationDetail, moderationHistory, complaintQueue, complaints };

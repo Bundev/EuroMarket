@@ -1,58 +1,33 @@
 <!DOCTYPE html>
-<html lang="<%= typeof contentLocale === 'undefined' ? 'ru' : contentLocale.language %>">
-<head><%- include('../partials/head', { pageTitle: tr('priceNegotiationTitle') }) %></head>
-<body>
-<%- include('../partials/toasts') %>
-<%- include('../partials/header') %>
+<html lang="<%=contentLocale.language%>">
+<head><%- include('../partials/head',{pageTitle:tr('priceNegotiationTitle')}) %></head>
+<body class="bg-light">
+<%- include('../partials/toasts') %><%- include('../partials/header') %>
 <%- include('../partials/account-layout-start',{activeAccountPage:'/offers'}) %>
-    <main class="account-content">
-        <a href="/offers<%= user.id === offer.seller_id ? '?side=received' : '' %>"><%= typeof tr === 'function' ? tr('backToOffers') : "К предложениям" %></a>
-        <h1 class="h3 mt-2"><%= offer.listing_title %></h1>
-        <p><%- include('../partials/offer-status', { status: offer.status }) %></p>
-        <div class="card card-body mb-4">
-            <p class="mb-1"><%= offer.available ? tr('listingPrice') : tr('priceWhenOffered') %> · <%= offer.current_price %> <%= offer.currency %></p>
-            <p class="fw-semibold mb-1"><%= ['accepted', 'converted'].includes(offer.status) ? tr('agreedPrice') : tr('lastOffer') %>
-                · <%= offer.amount %> <%= offer.currency %></p>
-            <% if (!offer.available && ['open','accepted'].includes(offer.status)) { %>
-                <p class="mb-0 text-muted"><%= typeof tr === 'function' ? tr('offerNoLongerValid') : "Срок предложения истёк, объявление изменилось или стало недоступно для торга." %></p>
-            <% } %>
-            <% if (offer.available && offer.status === 'open' && offer.last_actor_id !== user.id) { %>
-                <form method="post" action="/offers/<%= offer.id %>/reply" class="d-flex flex-wrap gap-2 mt-3">
-                    <input type="hidden" name="_csrf" value="<%= favoritesCsrfToken %>">
-                    <input type="hidden" name="version" value="<%= offer.version %>">
-                    <button class="btn btn-success" name="action" value="accepted"><%= typeof tr === 'function' ? tr('accept') : 'Принять' %></button>
-                    <button class="btn btn-outline-danger" name="action" value="declined"><%= typeof tr === 'function' ? tr('reject') : 'Отклонить' %></button>
-                </form>
-                <% if (offer.version < 98) { %>
-                    <form method="post" action="/offers/<%= offer.id %>/reply" class="mt-3">
-                        <input type="hidden" name="_csrf" value="<%= favoritesCsrfToken %>">
-                        <input type="hidden" name="version" value="<%= offer.version %>">
-                        <label for="counter-amount" class="form-label"><%= typeof tr === 'function' ? tr('counterofferAmount') : "Встречная цена," %> <%= offer.currency %></label>
-                        <input id="counter-amount" name="amount" class="form-control mb-2" inputmode="decimal" maxlength="13" required>
-                        <button class="btn btn-outline-primary" name="action" value="countered"><%= typeof tr === 'function' ? tr('sendCounterOffer') : "Отправить встречную цену" %></button>
-                    </form>
-                <% } %>
-            <% } %>
-            <% if (offer.available && offer.status === 'accepted' && user.id === offer.buyer_id) { %>
-                <form method="post" action="/offers/<%= offer.id %>/checkout" class="mt-3">
-                    <input type="hidden" name="_csrf" value="<%= favoritesCsrfToken %>">
-                    <button class="btn btn-primary"><%= typeof tr === 'function' ? tr('requestAgreedPrice') : "Запросить покупку по согласованной цене" %></button>
-                </form>
-            <% } %>
-            <% if (offer.deal_id) { %><a class="mt-2" href="/deals/<%= offer.deal_id %>"><%= typeof tr === 'function' ? tr('openDeal') : "Открыть сделку" %></a><% } %>
-        </div>
-        <h2 class="h5"><%= typeof tr === 'function' ? tr('negotiationHistory') : "История переговоров" %></h2>
-        <ol class="list-group">
-            <% const actions = { offered: tr('offerEvent'), countered: tr('counterOfferEvent'), accepted: tr('offerAcceptedEvent'), declined: 'Отклонено', converted: tr('offerPurchaseRequested') }; %>
-            <% for (const item of history) { %>
-                <li class="list-group-item d-flex flex-wrap justify-content-between gap-2">
-                    <span><%= item.actor_id === offer.buyer_id ? 'Покупатель' : 'Продавец' %> · <%= actions[item.action] %> · <%= item.amount %> <%= offer.currency %></span>
-                    <time datetime="<%= new Date(item.created_at).toISOString() %>"><%= new Date(item.created_at).toLocaleString('ru-RU') %></time>
+<main class="account-content offers-page">
+    <a class="btn btn-outline-secondary btn-sm mb-3" href="/offers<%=user.id===offer.seller_id?'?side=received':''%>"><%=tr('backToOffers')%></a>
+    <div class="purchase-panel mb-3">
+        <%- include('../partials/offer-summary',{isDetail:true}) %>
+        <% if (!offer.available && ['open','accepted'].includes(offer.status)) { %>
+            <p class="text-muted small"><%=tr('offerNoLongerValid')%></p>
+        <% } %>
+        <%- include('../partials/offer-actions',{isDetail:true}) %>
+    </div>
+    <section class="purchase-panel" aria-labelledby="offer-history-heading">
+        <h2 id="offer-history-heading"><%- include('../partials/account-menu-icon',{name:'history'}) %><%=tr('negotiationHistory')%></h2>
+        <ol class="offer-timeline">
+            <% const actions = {offered:'offerEvent',countered:'counterOfferEvent',accepted:'offerAcceptedEvent',declined:'offerDeclinedNotice',converted:'offerPurchaseRequested'};
+               const latest = history.at(-1);
+               for (const item of history) { const buyer = item.actor_id === offer.buyer_id; %>
+                <li <% if (item === latest) { %>aria-current="true"<% } %>>
+                    <div><strong><%=tr(actions[item.action])%></strong><span class="purchase-muted"><%=buyer?offer.buyer_name:offer.seller_name%> ? <%=tr(buyer?'buyer':'seller')%></span></div>
+                    <div><strong><%=money(item.amount,offer.currency)%></strong><time class="purchase-muted" datetime="<%=new Date(item.created_at).toISOString()%>"><%=new Intl.DateTimeFormat(contentLocale.language,{dateStyle:'medium',timeStyle:'short'}).format(new Date(item.created_at))%></time></div>
                 </li>
             <% } %>
         </ol>
-        <p class="small text-muted mt-3"><%= typeof tr === 'function' ? tr('negotiationTimeLimits') : "Переговоры и согласованная цена действуют 7 дней с последнего ответа. После отказа новое предложение доступно через 24 часа." %></p>
-    </main>
+        <p class="small text-muted mt-3 mb-0"><%=tr('negotiationTimeLimits')%></p>
+    </section>
+</main>
 </div>
 </body>
 </html>

@@ -34,7 +34,10 @@ async function expireDue() {
 }
 
 async function findBlocked(id) {
-    const [[row]] = await db.execute('SELECT ' + fields + " FROM users WHERE id=? AND status='blocked'", [id]);
+    const [[row]] = await db.execute(
+        `SELECT ${fields}, t.id AS appeal_id,t.status AS appeal_status
+         FROM users u LEFT JOIN support_tickets t ON t.user_id=u.id AND t.block_id=u.account_block_id AND t.category='appeal'
+         WHERE u.id=? AND u.status='blocked'`, [id]);
     return row || null;
 }
 

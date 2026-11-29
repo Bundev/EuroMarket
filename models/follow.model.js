@@ -35,15 +35,40 @@ async function change(sellerId, actorId, following) {
     });
 }
 
-async function list(actorId, requestedPage) {
+async function list(actorId, requestedPage, { q, sort }) {
     const [[actor]] = await db.execute("SELECT notify_followed_sellers FROM users WHERE id=? AND status='active'", [actorId]);
     if (!actor) return null;
     const from = "FROM seller_follows f JOIN users seller ON seller.id=f.seller_id AND seller.status='active' WHERE f.follower_id=?";
-    const [[count]] = await db.execute('SELECT COUNT(*) AS total ' + from, [actorId]);
-    const totalPages = Math.max(1, Math.ceil(Number(count.total) / 20));
+    const [[count]] = await db.execute(
+        'SELECT COUNT(*) AS total, COUNT(CASE WHEN LOCATE(?,seller.name)>0 THEN 1 END) AS matched ' + from,
+        [q, actorId]);
+    const total = Number(count.total);
+    const totalPages = Math.max(1, Math.ceil((q ? Number(count.matched) : total) / 20));
     const page = Math.min(requestedPage, totalPages);
-    const [sellers] = await db.execute('SELECT seller.id,seller.name ' + from + ' ORDER BY f.id DESC LIMIT 20 OFFSET ?', [actorId, (page - 1) * 20]);
-    return { sellers, page, totalPages, notificationsEnabled: Boolean(actor.notify_followed_sellers) };
+    const order = sort === 'name' ? 'seller.name ASC, f.id DESC' : sort === 'oldest' ? 'f.id ASC' : 'f.id DESC';
+    const condition = q ? ' AND LOCATE(?,seller.name)>0' : '';
+    const [sellers] = await db.execute(
+        `SELECT seller.id,seller.name
+         ${from}${condition} ORDER BY ${order} LIMIT 20 OFFSET ?`,
+        [actorId, ...(q ? [q] : []), (page - 1) * 20]);
+    if (sellers.length) {
+        const ids = sellers.map(seller => seller.id);
+        const [ [listings], [ratings] ] = await Promise.all([
+            db.query(`SELECT user_id AS id, COUNT(*) AS total FROM listings
+                WHERE user_id IN (?) AND status='active' AND moderation_locked=0
+                AND (expires_at IS NULL OR expires_at>UTC_TIMESTAMP(3)) GROUP BY user_id`, [ids]),
+            db.query(`SELECT d.seller_id AS id, COUNT(*) AS total, ROUND(AVG(r.rating),2) AS average
+                FROM deals d JOIN reviews r ON r.deal_id=d.id AND r.moderation_status='approved'
+                WHERE d.seller_id IN (?) GROUP BY d.seller_id`, [ids])
+        ]);
+        const listingCounts = new Map(listings.map(row => [row.id, Number(row.total)]));
+        const reviewRatings = new Map(ratings.map(row => [row.id, { total: Number(row.total), average: Number(row.average) }]));
+        for (const seller of sellers) {
+            seller.listings = listingCounts.get(seller.id) ?? 0;
+            seller.rating = reviewRatings.get(seller.id);
+        }
+    }
+    return { sellers, total, page, totalPages, notificationsEnabled: Boolean(actor.notify_followed_sellers) };
 }
 
 async function setNotifications(actorId, enabled) {
