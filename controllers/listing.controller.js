@@ -205,7 +205,7 @@ async function show(req, res) {
             return res.status(404).send((res.locals.tr?.('listingNotFound') ?? 'Объявление не найдено'));
         }
 
-        const isPublic = listing.status === 'active' && !listing.is_expired && !listing.moderation_locked && listing.seller_status === 'active';
+        const isPublic = Boolean(listing.country_active) && listing.status === 'active' && !listing.is_expired && !listing.moderation_locked && listing.seller_status === 'active';
         if (
             !isPublic &&
             Number(currentUserId) !== Number(listing.user_id) &&
@@ -341,10 +341,10 @@ async function editPage(req, res) {
             listingId
         );
         const [countries] = await db.execute(
-            `SELECT id, code, name, currency
+            `SELECT id, code, name, currency, is_active
             FROM countries
-            WHERE is_active = 1
-            ORDER BY name`
+            WHERE is_active = 1 OR id = ?
+            ORDER BY name`, [listing.country_id]
         );
         res.render('pages/listing-edit', {
             listing,
@@ -436,9 +436,9 @@ async function update(req, res) {
         const [validCountries] = await db.execute(
             `SELECT id, currency
             FROM countries
-            WHERE id = ? AND is_active = 1
+            WHERE id = ? AND (is_active = 1 OR id=(SELECT country_id FROM listings WHERE id=? AND user_id=?))
             LIMIT 1`,
-            [countryId]
+            [countryId,listingId,req.session.user.id]
         );
 
         if (!validCountries.length) {

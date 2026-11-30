@@ -1,3 +1,4 @@
+const { activeCountry } = require('../services/marketSettings');
 const transaction = require('../config/transaction');
 const { matchesSavedAttributes, validatedSearches } = require('./attributeMatch');
 const { translate } = require('../services/i18n');
@@ -66,7 +67,7 @@ async function processBatch() {
         if (!job) return false;
         const [[listing]] = await connection.execute(
             `SELECT l.user_id,l.title,l.category_id,l.price,l.currency FROM listings l JOIN users seller ON seller.id=l.user_id AND seller.status='active'
-             WHERE l.id=? AND l.review_version=? AND l.status='active' AND (l.expires_at IS NULL OR l.expires_at>UTC_TIMESTAMP(3)) AND l.moderation_locked=0 LOCK IN SHARE MODE`,
+             WHERE l.id=? AND l.review_version=? AND l.status='active' AND (l.expires_at IS NULL OR l.expires_at>UTC_TIMESTAMP(3)) AND l.moderation_locked=0 AND ${activeCountry()} LOCK IN SHARE MODE`,
             [job.listing_id, job.review_version]
         );
         const [batch] = listing ? await connection.execute(

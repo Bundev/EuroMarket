@@ -1,5 +1,6 @@
+const { activeCountry } = require('../services/marketSettings');
 const db = require('../config/db');
-const publicListing = "l.status='active' AND l.moderation_locked=0 AND (l.expires_at IS NULL OR l.expires_at>UTC_TIMESTAMP(3)) AND seller.status='active'";
+const publicListing = `l.status='active' AND l.moderation_locked=0 AND (l.expires_at IS NULL OR l.expires_at>UTC_TIMESTAMP(3)) AND seller.status='active'`;
 const listingPreview = `CASE WHEN ${publicListing} THEN 1 ELSE 0 END AS listing_public,
     CASE WHEN ${publicListing} THEN (SELECT i.image_path FROM listing_images i WHERE i.listing_id=l.id ORDER BY i.sort_order,i.id LIMIT 1) END AS listing_image`;
 
@@ -19,7 +20,7 @@ async function start(userId, listingId) {
          SELECT l.id, ?, l.user_id, l.title FROM listings l
          JOIN users seller ON seller.id = l.user_id AND seller.status = 'active'
          JOIN users buyer ON buyer.id = ? AND buyer.status = 'active'
-         WHERE l.id = ? AND l.status = 'active' AND (l.expires_at IS NULL OR l.expires_at>UTC_TIMESTAMP(3)) AND l.moderation_locked=0 AND l.user_id <> ?
+         WHERE l.id = ? AND l.status = 'active' AND (l.expires_at IS NULL OR l.expires_at>UTC_TIMESTAMP(3)) AND l.moderation_locked=0 AND ${activeCountry()} AND l.user_id <> ?
          ON DUPLICATE KEY UPDATE conversations.id = LAST_INSERT_ID(conversations.id)`,
         [userId, userId, listingId, userId]
     );

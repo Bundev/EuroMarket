@@ -74,7 +74,7 @@ async function listingCounts(categories, { countryId = null, publicOnly = true }
     const counts = new Map();
     const [rows] = await db.execute(
         `SELECT l.category_id,COUNT(*) AS total FROM listings l
-         ${publicOnly ? "JOIN users u ON u.id=l.user_id AND u.status='active' WHERE l.status='active' AND l.moderation_locked=0 AND (l.expires_at IS NULL OR l.expires_at>UTC_TIMESTAMP(3))" : 'WHERE 1=1'}
+         ${publicOnly ? "JOIN users u ON u.id=l.user_id AND u.status='active' JOIN countries co ON co.id=l.country_id AND co.is_active=1 WHERE l.status='active' AND l.moderation_locked=0 AND (l.expires_at IS NULL OR l.expires_at>UTC_TIMESTAMP(3))" : 'WHERE 1=1'}
          ${countryId === null ? '' : 'AND l.country_id=?'} GROUP BY l.category_id`, countryId === null ? [] : [countryId]);
     for (const row of rows) {
         for (const item of getCategoryAncestors(byId.get(Number(row.category_id)), byId).reverse()) {

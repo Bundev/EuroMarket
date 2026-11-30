@@ -1,15 +1,19 @@
 const i18n = require('../services/i18n');
-const cookieName = 'em_locale';
-function remember(req,res,language) {
-    res.cookie(cookieName,language,{ httpOnly:true,sameSite:'lax',secure:req.secure,maxAge:180*86400*1000 });
+const market = require('../services/marketSettings');
+const adminPath = path => /^\/admin(?:\/|\?|$)/i.test(path);
+const cookieName = admin => admin ? 'em_admin_locale' : 'em_locale';
+function remember(req,res,language,admin = false) {
+    res.cookie(cookieName(admin),language,{ httpOnly:true,sameSite:'lax',secure:req.secure,maxAge:180*86400*1000 });
 }
 
-function route(req,res,next) {
+async function route(req,res,next) {
+    const settings = req.marketSettings = await market.read();
     const match = /^\/([a-z]{2})(?=\/|\?|$)/.exec(req.url);
     if (match && i18n.valid(match[1]) && ['GET','HEAD'].includes(req.method)) {
         let target = req.url.slice(match[0].length);
         if (!target.startsWith('/')) target = '/' + target;
         if (i18n.publicPath(target.split('?')[0])) {
+            if (!settings.public.includes(match[1])) return res.redirect(302,i18n.prefix(settings.publicDefault,target));
             req.url = target;
             req.explicitLocale = match[1];
             req.session.locale = match[1];
@@ -32,14 +36,21 @@ const clientKeys = ['moveEditorPhotoLeft', 'moveEditorPhotoRight', 'makeEditorPh
     'pendingPhotoRemoval', 'duplicatesSkipped', 'listingConnectionLost', 'cityLoadError'];
 
 function bind(req,res,preferred) {
-    const stored = /(?:^|;\s*)em_locale=([a-z]{2})(?=;|$)/.exec(req.get('Cookie') || '')?.[1];
-    const language = req.explicitLocale || (req.session.localeOverride && i18n.valid(req.session.locale) && req.session.locale) ||
-        (i18n.valid(preferred) && preferred) || (i18n.valid(req.session.locale) && req.session.locale) ||
-        (i18n.valid(stored) && stored) ||
-        i18n.accept(req.get('Accept-Language')) || 'ru';
-    if (i18n.valid(preferred) && !req.session.localeOverride) req.session.locale = preferred;
+    const settings = req.marketSettings || market.legacy;
+    const admin = adminPath(req.path);
+    const choices = admin ? settings.admin : settings.public;
+    const fallback = admin ? settings.adminDefault : settings.publicDefault;
+    const stored = new RegExp('(?:^|;\\s*)'+cookieName(admin)+'=([a-z]{2})(?=;|$)').exec(req.get('Cookie') || '')?.[1];
+    const preference = admin ? [req.session.adminLocale,stored] :
+        [req.explicitLocale,req.session.localeOverride && req.session.locale,preferred,req.session.locale,stored];
+    const selected = preference.find(Boolean);
+    const language = preference.find(value=>choices.includes(value)) ||
+        (!selected && !settings.configured && i18n.accept(req.get('Accept-Language'),choices)) || fallback;
+    if (!admin && choices.includes(preferred) && !req.session.localeOverride) req.session.locale = preferred;
     Object.assign(res.locals, {
-        contentLocale:i18n.locale(language), explicitLocale:req.explicitLocale, languageChoices:i18n.languages,
+        contentLocale:i18n.locale(language), explicitLocale:req.explicitLocale,
+        publicLanguages:settings.public, publicDefault:settings.publicDefault,
+        languageChoices:Object.fromEntries(choices.map(code=>[code,i18n.languages[code]])),
         tr:(key,params) => i18n.translate(language,key,params),
         toastTranslations:Object.fromEntries(['favoriteAdded','favoriteRemoved','messageSent','followed','unfollowed','notificationsEnabled','notificationsDisabled','followSettingsFailed'].flatMap(key => {
             const label = i18n.translate(language,key);
@@ -63,4 +74,4 @@ function bind(req,res,preferred) {
     res.set('Content-Language',language);
 }
 
-module.exports = { route, bind, remember };
+module.exports = { route, bind, remember, adminPath };

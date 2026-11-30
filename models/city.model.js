@@ -3,11 +3,10 @@ const db = require('../config/db');
 
 async function getCitiesByCountry(countryId) {
     const [rows] = await db.execute(
-        `SELECT id, name
-         FROM cities
-         WHERE country_id = ?
-           AND is_active = 1
-         ORDER BY name`,
+        `SELECT ci.id, ci.name
+         FROM cities ci JOIN countries co ON co.id=ci.country_id AND co.is_active=1
+         WHERE ci.country_id = ? AND ci.is_active = 1
+         ORDER BY ci.name`,
         [countryId]
     );
 

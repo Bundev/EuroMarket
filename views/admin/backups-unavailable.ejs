@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="<%=contentLocale.language%>">
+<head><%- include('../partials/head',{pageTitle:tr('backupTitle')}) %></head>
+<body class="bg-light">
+<%- include('../partials/toasts') %><%- include('../partials/header',{adminHeader:true}) %>
+<%- include('layout-start',{section:'backups',contentClass:'report-workspace'}) %>
+<h1 class="h3 mb-3"><%=tr('backupTitle')%></h1>
+<p class="alert alert-warning"><%=tr(message)%></p>
+</main></div>
+</body></html>

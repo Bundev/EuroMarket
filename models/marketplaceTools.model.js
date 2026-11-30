@@ -1,3 +1,4 @@
+const { activeCountry } = require('../services/marketSettings');
 const db = require('../config/db');
 const transaction = require('../config/transaction');
 const attributes = require('./listingAttributes.model');
@@ -20,7 +21,7 @@ async function comparison(ids, presentation) {
          FROM listings l JOIN users u ON u.id=l.user_id AND u.status='active'
          JOIN countries co ON co.id=l.country_id JOIN categories c ON c.id=l.category_id
          LEFT JOIN cities ci ON ci.id=l.city_id
-         WHERE l.status='active' AND (l.expires_at IS NULL OR l.expires_at>UTC_TIMESTAMP(3)) AND l.moderation_locked=0 AND l.id IN (${ids.map(() => '?').join(',')})`, ids);
+         WHERE l.status='active' AND (l.expires_at IS NULL OR l.expires_at>UTC_TIMESTAMP(3)) AND l.moderation_locked=0 AND ${activeCountry()} AND l.id IN (${ids.map(() => '?').join(',')})`, ids);
     const values = await attributes.load(rows.map(row => row.id), db, true);
     const byId = new Map(rows.map(row => [row.id, { ...row, characteristics: attributes.formatted(values.get(row.id), row.item_condition,presentation) }]));
     return ids.map(id => byId.get(id)).filter(Boolean);

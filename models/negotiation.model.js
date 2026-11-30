@@ -1,3 +1,4 @@
+const { activeCountry } = require('../services/marketSettings');
 const db = require('../config/db');
 const transaction = require('../config/transaction');
 const { lockParties, lockListing, requestPurchase } = require('./deal.model');
@@ -25,7 +26,7 @@ async function participant(id, actor) {
 async function available(connection, listingId, buyer, seller) {
     if (!await lockParties(connection, buyer, seller)) fail('Объявление недоступно для торга.', 404);
     const listing = await lockListing(connection, listingId);
-    if (!listing || listing.demo_seller || listing.user_id !== seller || listing.status !== 'active' ||
+    if (!listing || listing.demo_seller || !listing.country_active || listing.user_id !== seller || listing.status !== 'active' ||
         listing.is_expired || listing.moderation_locked) fail('Объявление недоступно для торга.', 404);
     await requireGoodsCategory(connection, listing.category_id);
     if (!listing.bargaining_enabled) fail('Объявление недоступно для торга.', 404);
@@ -98,7 +99,7 @@ async function reply(id, actor, version, action, amount) {
 }
 
 const listingPublic = `l.status='active' AND (l.expires_at IS NULL OR l.expires_at>UTC_TIMESTAMP(3))
-    AND l.moderation_locked=0 AND l.user_id=n.seller_id AND s.status='active'`;
+    AND l.moderation_locked=0 AND ${activeCountry()} AND l.user_id=n.seller_id AND s.status='active'`;
 const offerFields = `n.*, b.name AS buyer_name, s.name AS seller_name, c.id AS conversation_id,
     CASE WHEN ${listingPublic} THEN l.id END AS public_listing_id,
     CASE WHEN ${listingPublic} THEN (SELECT image_path FROM listing_images WHERE listing_id=l.id ORDER BY sort_order,id LIMIT 1) END AS image_path,

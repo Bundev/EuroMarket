@@ -1,3 +1,4 @@
+const { activeCountry } = require('../services/marketSettings');
 const db = require('../config/db');
 const transaction = require('../config/transaction');
 const { insertDealEvent } = require('./notification.model');
@@ -17,7 +18,7 @@ async function lockParties(connection, buyer, seller) {
 async function lockListing(connection, listingId) {
     const [[listing]] = await connection.execute(
         `SELECT id,user_id,category_id,title,status,moderation_locked,price,currency,bargaining_enabled,review_version,
-                COALESCE(expires_at<=UTC_TIMESTAMP(3),FALSE) AS is_expired,
+                COALESCE(expires_at<=UTC_TIMESTAMP(3),FALSE) AS is_expired, ${activeCountry('listings')} AS country_active,
                 EXISTS(SELECT 1 FROM users WHERE users.id=listings.user_id AND email IN (?,?,?,?,?,?,?,?)) AS demo_seller
          FROM listings WHERE id=? FOR UPDATE`, [...sellerEmails, listingId]
     );
@@ -39,7 +40,7 @@ async function requestPurchase(listingId, buyer, requestKey, negotiationId) {
             [buyer, listingId, requestKey]
         );
         if (replayed) fail('purchaseAlreadyRequested');
-        if (listing.status !== 'active' || listing.is_expired || listing.moderation_locked) {
+        if (!listing.country_active || listing.status !== 'active' || listing.is_expired || listing.moderation_locked) {
             fail('purchaseUnavailable', 404);
         }
         await requireGoodsCategory(connection, listing.category_id);

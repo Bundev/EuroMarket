@@ -1,3 +1,4 @@
+const { activeCountry } = require('../services/marketSettings');
 const db = require('../config/db');
 const { matchesSavedAttributes, validatedSearches } = require('./attributeMatch');
 const { SEARCH_SORTS } = require('./listing.model');
@@ -6,7 +7,7 @@ const preferredFields = "'car_brand','car_model','car_year','car_mileage','car_f
 const sameValue = `((a.text_value IS NOT NULL AND BINARY a.text_value=BINARY p.text_value) OR
     (a.number_value IS NOT NULL AND a.number_value=p.number_value))`;
 
-const visible = "l.status='active' AND (l.expires_at IS NULL OR l.expires_at>UTC_TIMESTAMP(3)) AND l.moderation_locked=0 AND seller.status='active'";
+const visible = `l.status='active' AND (l.expires_at IS NULL OR l.expires_at>UTC_TIMESTAMP(3)) AND l.moderation_locked=0 AND seller.status='active' AND ${activeCountry()}`;
 const newest = 'l.created_at DESC, l.id DESC';
 // Cold start: recent listings first, then number of favorites, then newest.
 const popular = "(l.created_at >= CURRENT_DATE - INTERVAL 30 DAY) DESC, (SELECT COUNT(*) FROM favorites f WHERE f.listing_id=l.id) DESC";

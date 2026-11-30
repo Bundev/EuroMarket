@@ -124,6 +124,7 @@
         form.querySelector('[data-editor-currency]').textContent = currency();
     }
 
+    const retainedCity = city.value ? { id:city.value, name:labelOf(city) } : null;
     async function loadCities(desired = '') {
         const request = ++cityRequest;
         const note = form.querySelector('[data-editor-city-status]');
@@ -136,10 +137,17 @@
                 else city.replaceChildren(new Option(ui('Выберите город'), ''));
                 return;
             }
-            note.textContent = ui('Загрузка городов…');
-            const response = await fetch('/api/cities?country_id=' + encodeURIComponent(selectedCountry), { signal: AbortSignal.timeout(8000) });
-            if (!response.ok) throw new Error('city-load');
-            const cities = await response.json();
+            const inactive = country.selectedOptions[0]?.hasAttribute('data-country-inactive');
+            let cities;
+            if (inactive) {
+                cities = retainedCity ? [retainedCity] : [];
+                desired ||= retainedCity?.id || '';
+            } else {
+                note.textContent = ui('Загрузка городов…');
+                const response = await fetch('/api/cities?country_id=' + encodeURIComponent(selectedCountry), { signal: AbortSignal.timeout(8000) });
+                if (!response.ok) throw new Error('city-load');
+                cities = await response.json();
+            }
             if (request !== cityRequest) return;
             if (picker) {
                 picker.clear(true); picker.clearOptions(); picker.addOptions(cities);

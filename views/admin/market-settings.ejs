@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="<%=contentLocale.language%>">
+<head><%- include('../partials/head',{pageTitle:tr('marketSettingsTitle')}) %></head>
+<body class="bg-light">
+<%- include('../partials/toasts') %><%- include('../partials/header',{adminHeader:true}) %>
+<%- include('layout-start',{section:'market-settings',contentClass:'report-workspace'}) %>
+<h1 class="h3 mb-3"><%=tr('marketSettingsTitle')%></h1>
+<nav class="admin-tabs mb-3" aria-label="<%=tr('marketSettingsTitle')%>">
+    <% for(const [key,label] of [['countries','countries'],['languages','marketLanguages']]){ %>
+        <a class="admin-tab<%=tab===key?' is-current':''%>" href="/admin/market-settings?tab=<%=key%>" <% if(tab===key){ %>aria-current="page"<% } %>><%=tr(label)%></a>
+    <% } %>
+</nav>
+<form class="input-group market-settings-search mb-3" method="get" action="/admin/market-settings">
+    <input type="hidden" name="tab" value="<%=tab%>">
+    <label class="visually-hidden" for="market-q"><%=tr('search')%></label>
+    <input type="search" id="market-q" class="form-control" name="q" maxlength="100" value="<%=q%>" placeholder="<%=tr('search')%>">
+    <button type="submit" class="btn btn-primary"><%=tr('find')%></button>
+</form>
+<% if(tab==='countries'){ %>
+<div class="report-table-wrap" role="region" tabindex="0" aria-label="<%=tr('countries')%>">
+    <table class="table table-hover mb-0 market-settings-table">
+        <thead><tr>
+            <% for(const label of ['marketFlag','country','code','currency','language','citySuggestions','listing','status','marketActivity']){ %><th scope="col"><%=tr(label)%></th><% } %>
+        </tr></thead>
+        <tbody>
+        <% for(const item of countries){ const active=Boolean(item.is_active); %><tr>
+            <td><span aria-hidden="true" class="market-flag"><%=flag(item.code)%></span></td>
+            <th scope="row"><%=countryName(item.code,item.name)%></th>
+            <td><%=item.code%></td><td><%=item.currency%></td><td><%=languageName(item.language)%></td>
+            <td><%=number(item.cities)%></td><td><%=number(item.listings)%></td>
+            <td><span class="report-status" data-tone="<%=active?'success':'secondary'%>"><%=tr(active?'marketEnabled':'marketDisabled')%></span></td>
+            <td><form method="post" action="/admin/market-settings/countries/<%=item.id%>" <% if(active){ %>data-confirm="<%=tr('marketDisableCountry',{country:countryName(item.code,item.name),count:number(item.listings)})%>"<% } %>>
+                <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+                <button type="submit" class="market-switch" role="switch" name="active" value="<%=active?'0':'1'%>"
+                    aria-checked="<%=active%>" aria-label="<%=countryName(item.code,item.name)%> · <%=tr(active?'marketDisable':'marketEnable')%>"
+                    title="<%=tr(active?'marketDisable':'marketEnable')%>"></button>
+            </form></td>
+        </tr><% } %>
+        <% if(!countries.length){ %><tr><td colspan="9"><%=tr('noRecords')%></td></tr><% } %>
+        </tbody>
+    </table>
+</div>
+<% } else { %>
+<form method="post" action="/admin/market-settings/languages">
+    <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+    <div class="report-table-wrap" role="region" tabindex="0" aria-label="<%=tr('marketLanguages')%>">
+        <table class="table table-hover mb-0 market-settings-table">
+            <thead><tr><% for(const label of ['language','marketNativeName','code','marketPublic','administration','status']){ %><th scope="col"><%=tr(label)%></th><% } %></tr></thead>
+            <tbody><% for(const item of languages){ %><tr <%=item.match?'':'hidden'%>>
+                <th scope="row"><%=item.label%></th><td lang="<%=item.code%>"><%=item.native%></td><td><%=item.code%></td>
+                <% for(const [surface,label] of [['public','marketPublic'],['admin','administration']]){ %>
+                    <td><label class="market-switch"><input type="checkbox" role="switch" name="<%=surface%>_languages" value="<%=item.code%>" <%=config[surface].includes(item.code)?'checked':''%> aria-label="<%=item.label%> · <%=tr(label)%>"></label></td>
+                <% } %>
+                <td><span class="report-status" data-tone="<%=config.public.includes(item.code)||config.admin.includes(item.code)?'success':'secondary'%>"><%=tr(config.public.includes(item.code)||config.admin.includes(item.code)?'marketEnabled':'marketDisabled')%></span></td>
+            </tr><% } %>
+            <% if(!languages.some(item=>item.match)){ %><tr><td colspan="6"><%=tr('noRecords')%></td></tr><% } %>
+            </tbody>
+        </table>
+    </div>
+    <div class="market-settings-defaults mt-3">
+        <% for(const [surface,label] of [['public','marketPublic'],['admin','administration']]){ %>
+            <label><%=tr('marketDefaultLanguage')%> · <%=tr(label)%>
+                <select class="form-select" name="<%=surface%>_default" required>
+                    <% for(const item of languages){ %><option value="<%=item.code%>" <%=config[surface+'Default']===item.code?'selected':''%>><%=item.label%></option><% } %>
+                </select>
+            </label>
+        <% } %>
+        <button class="btn btn-primary" type="submit"><%=tr('save')%></button>
+    </div>
+</form>
+<% } %>
+</main></div>
+</body></html>

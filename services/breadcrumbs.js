@@ -7,6 +7,8 @@ const sections = {
     '/following': 'Подписки', '/recently-viewed': 'Недавно просмотренные', '/recommendations': 'Рекомендации'
 };
 const admin = {
+    backups: 'Резервное копирование',
+    'market-settings': 'Страны и языки',
     delivery: 'Доставка',
     categories: 'Категории',
     users: 'Пользователи', listings: 'Объявления', reports: 'Жалобы', logs: 'Журнал действий',

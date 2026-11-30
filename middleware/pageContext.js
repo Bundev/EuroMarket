@@ -7,6 +7,7 @@ const notificationModel = require('../models/notification.model');
 const locale = require('./locale');
 const accountRestriction = require('../models/accountRestriction.model');
 const supportLabel = require('../services/supportLabels');
+const marketSettings = require('../services/marketSettings');
 const { attributeTextFor } = require('../services/attributePresentation');
 
 async function pageContext(req, res, next) {
@@ -26,6 +27,7 @@ async function pageContext(req, res, next) {
                 preferred = users[0].preferred_locale;
             }
         }
+        req.marketSettings ??= await marketSettings.read();
         locale.bind(req,res,preferred);
         if (!isSearchSuggestion && req.session.restrictedUserId && !req.session.user) {
             const details = await accountRestriction.findBlocked(req.session.restrictedUserId);

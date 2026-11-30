@@ -1,3 +1,4 @@
+const { activeCountry } = require('../services/marketSettings');
 
 const db = require('../config/db');
 const transaction = require('../config/transaction');
@@ -18,6 +19,11 @@ const SEARCH_SORTS = Object.freeze({
     price_desc: 'l.currency ASC, l.price DESC, l.created_at DESC, l.id DESC'
 });
 
+async function requireActiveCountry(connection,id) {
+    const [[country]] = await connection.execute('SELECT is_active FROM countries WHERE id=? LOCK IN SHARE MODE',[id]);
+    if(!country?.is_active) throw Object.assign(new Error('countryNotFound'),{status:400,key:'countryNotFound'});
+}
+
 // Создать объявление
 async function createListing(data, connection = db) {
     const {
@@ -32,6 +38,7 @@ async function createListing(data, connection = db) {
         itemCondition = null,
         bargainingEnabled = false
     } = data;
+    await requireActiveCountry(connection,countryId);
     const shipping = data.delivery === undefined ? [] : delivery.parse(data.delivery);
     await delivery.validate(shipping, categoryId, countryId, connection);
 
@@ -131,6 +138,7 @@ async function getActiveListings(countryId = null) {
             ) AS main_image
          FROM listings l
          JOIN users u ON u.id = l.user_id AND u.status = 'active'
+         JOIN countries market_country ON market_country.id=l.country_id AND market_country.is_active=1
          WHERE l.status = 'active' AND (l.expires_at IS NULL OR l.expires_at>UTC_TIMESTAMP(3)) AND l.moderation_locked = 0
          ${countryId === null ? '' : 'AND l.country_id = ?'}
          ORDER BY ${SEARCH_SORTS.newest}
@@ -167,7 +175,7 @@ async function getListingById(id) {
             l.created_at,
             EXISTS(SELECT 1 FROM deals d WHERE d.reserved_listing_id=l.id AND d.status='accepted') AS reserved,
             c.name AS category_name,
-            co.code AS country_code,co.name AS country_name,
+            co.code AS country_code,co.name AS country_name,co.is_active AS country_active,
             ci.name AS city_name,
             u.name AS seller_name,
             (u.phone_public=1 AND u.phone IS NOT NULL AND u.phone<>'') AS seller_phone_public,
@@ -178,7 +186,7 @@ async function getListingById(id) {
             (SELECT COUNT(*) FROM listings active_listing
              WHERE active_listing.user_id = l.user_id AND active_listing.status = 'active'
                AND (active_listing.expires_at IS NULL OR active_listing.expires_at>UTC_TIMESTAMP(3))
-               AND active_listing.moderation_locked = 0 AND u.status = 'active') AS seller_active_count
+               AND active_listing.moderation_locked = 0 AND u.status = 'active' AND ${activeCountry('active_listing')}) AS seller_active_count
          FROM listings l
          LEFT JOIN cities ci ON ci.id=l.city_id
          JOIN categories c ON c.id = l.category_id
@@ -202,6 +210,7 @@ async function updateListing(listingId, userId, data) {
             throw Object.assign(new Error('Объявление изменилось в другой вкладке. Откройте актуальную версию.'), { status: 409 });
         }
         const { title, description, categoryId, countryId, cityId, price, currency } = data;
+        if(Number(listing.country_id)!==countryId) await requireActiveCountry(connection,countryId);
         let nextDelivery;
         if (data.delivery !== undefined || Number(listing.country_id) !== countryId || Number(listing.category_id) !== categoryId) {
             const previous = (await delivery.load(listingId, connection)).map(({ carrierEntries, ...option }) => option);
@@ -327,7 +336,7 @@ async function searchListings(
         sort, favoriteUserId, sellerId, followerId, recentViewerId, attributeFilters = [], smartPlan },
     requestedPage = 1
 ) {
-    const conditions = ["l.status = 'active' AND (l.expires_at IS NULL OR l.expires_at>UTC_TIMESTAMP(3))", 'l.moderation_locked = 0'];
+    const conditions = ["l.status = 'active' AND (l.expires_at IS NULL OR l.expires_at>UTC_TIMESTAMP(3))", 'l.moderation_locked = 0', 'co.is_active=1'];
     const params = [];
     const recent = recentViewerId !== undefined;
     const orderBy = recent ? 'v.id DESC' : Object.hasOwn(SEARCH_SORTS, sort) ? SEARCH_SORTS[sort] : SEARCH_SORTS.newest;
@@ -467,7 +476,7 @@ async function getPublicPhone(listingId) {
         `SELECT u.phone
          FROM listings l JOIN users u ON u.id = l.user_id
          WHERE l.id = ? AND l.status = 'active' AND (l.expires_at IS NULL OR l.expires_at>UTC_TIMESTAMP(3)) AND l.moderation_locked=0
-           AND u.status = 'active' AND u.phone_public = 1
+           AND u.status = 'active' AND u.phone_public = 1 AND ${activeCountry()}
            AND u.phone IS NOT NULL AND u.phone <> ''
          LIMIT 1`,
         [listingId]

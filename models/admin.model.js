@@ -1,3 +1,4 @@
+const { activeCountry } = require('../services/marketSettings');
 const db = require('../config/db');
 const transaction = require('../config/transaction');
 const { enqueue } = require('./publicationJob.model');
@@ -181,7 +182,7 @@ async function createReport(authorId, listingId, reason, comment) {
     const [result] = await db.execute(
         `INSERT INTO reports(author_id,listing_id,reason,comment)
          SELECT ?,l.id,?,? FROM listings l JOIN users u ON u.id=? AND u.status='active'
-         WHERE l.id=? AND l.user_id<>? AND l.status='active' AND (l.expires_at IS NULL OR l.expires_at>UTC_TIMESTAMP(3)) AND l.moderation_locked=0
+         WHERE l.id=? AND l.user_id<>? AND l.status='active' AND (l.expires_at IS NULL OR l.expires_at>UTC_TIMESTAMP(3)) AND l.moderation_locked=0 AND ${activeCountry()}
          ON DUPLICATE KEY UPDATE reports.id=LAST_INSERT_ID(reports.id)`,
         [authorId, reason, comment, authorId, listingId, authorId]
     );

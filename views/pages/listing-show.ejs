@@ -201,7 +201,7 @@
                         </div>
                     <% } %>
 
-                    <% if (listing.status === 'active' && !listing.is_expired) { %>
+                    <% if (isPublic) { %>
                         <% if (!user) { %>
                             <a href="/login" class="btn btn-outline-primary w-100 mt-3"><%= tr(isService ? 'signInMessageProvider' : 'signInToMessage') %></a>
                         <% } else if (Number(user.id) !== Number(listing.user_id)) { %>

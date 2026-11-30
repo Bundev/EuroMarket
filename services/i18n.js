@@ -1,6 +1,55 @@
 const languages = Object.freeze({ en:'English', uk:'Українська', de:'Deutsch', pl:'Polski', fr:'Français', es:'Español', it:'Italiano', ru:'Русский' });
 const social = { en:'en_GB',uk:'uk_UA',de:'de_DE',pl:'pl_PL',fr:'fr_FR',es:'es_ES',it:'it_IT',ru:'ru_RU' };
 const messages = {
+    marketActivity:["Activity","Активність","Aktivität","Aktywność","Activité","Actividad","Attività","Активность"],
+    backupTitle:["Database backups","Резервне копіювання","Datenbanksicherungen","Kopie zapasowe bazy danych","Sauvegardes de la base","Copias de seguridad de la base de datos","Backup del database","Резервное копирование"],
+    backupStart:["Create backup","Створити резервну копію","Sicherung erstellen","Utwórz kopię zapasową","Créer une sauvegarde","Crear copia de seguridad","Crea backup","Создать резервную копию"],
+    backupRunning:["Backup in progress","Створюється резервна копія","Sicherung läuft","Trwa tworzenie kopii","Sauvegarde en cours","Copia en curso","Backup in corso","Создаётся резервная копия"],
+    backupReady:["Backup verified","Резервну копію перевірено","Sicherung geprüft","Kopia została zweryfikowana","Sauvegarde vérifiée","Copia verificada","Backup verificato","Резервная копия проверена"],
+    backupMissing:["Backup unavailable","Резервна копія недоступна","Sicherung nicht verfügbar","Kopia jest niedostępna","Sauvegarde indisponible","Copia no disponible","Backup non disponibile","Резервная копия недоступна"],
+    backupFailed:["Backup failed","Помилка резервного копіювання","Sicherung fehlgeschlagen","Błąd tworzenia kopii","Échec de la sauvegarde","Error al crear la copia","Backup non riuscito","Ошибка резервного копирования"],
+    backupCorrupt:["Backup integrity check failed","Копія не пройшла перевірку цілісності","Integritätsprüfung fehlgeschlagen","Błąd kontroli integralności kopii","Échec du contrôle d’intégrité","Error de integridad de la copia","Verifica di integrità non riuscita","Копия не прошла проверку целостности"],
+    backupStorage:["Backup storage unavailable","Сховище резервних копій недоступне","Sicherungsspeicher nicht verfügbar","Magazyn kopii jest niedostępny","Stockage des sauvegardes indisponible","Almacenamiento de copias no disponible","Archivio dei backup non disponibile","Хранилище резервных копий недоступно"],
+    backupBusy:["A backup operation is already running","Операція з резервною копією вже виконується","Ein Sicherungsvorgang läuft bereits","Operacja kopii już trwa","Une opération de sauvegarde est déjà en cours","Ya hay una operación de copia en curso","È già in corso un’operazione di backup","Операция с резервной копией уже выполняется"],
+    backupPassword:["Confirm your current admin password","Підтвердьте поточний пароль адміністратора","Aktuelles Administratorpasswort bestätigen","Potwierdź aktualne hasło administratora","Confirmez votre mot de passe administrateur","Confirma tu contraseña de administrador","Conferma la password dell’amministratore","Подтвердите текущий пароль администратора"],
+    backupDatabase:["Unexpected database target","Неочікувана цільова база даних","Unerwartete Zieldatenbank","Nieoczekiwana docelowa baza danych","Base de données cible inattendue","Base de datos de destino inesperada","Database di destinazione inatteso","Неожиданная целевая база данных"],
+    backupEngine:["Backup requires transactional tables","Для копіювання потрібні транзакційні таблиці","Sicherung erfordert transaktionale Tabellen","Kopia wymaga tabel transakcyjnych","La sauvegarde exige des tables transactionnelles","La copia requiere tablas transaccionales","Il backup richiede tabelle transazionali","Для копирования требуются транзакционные таблицы"],
+    backupSpace:["Insufficient backup storage space","Недостатньо місця для резервної копії","Nicht genug Speicherplatz für die Sicherung","Za mało miejsca na kopię zapasową","Espace de sauvegarde insuffisant","Espacio insuficiente para la copia","Spazio insufficiente per il backup","Недостаточно места для резервной копии"],
+    backupInterrupted:["Backup interrupted","Копіювання перервано","Sicherung unterbrochen","Tworzenie kopii przerwane","Sauvegarde interrompue","Copia interrumpida","Backup interrotto","Копирование прервано"],
+    backupCheck:["Verify archive","Перевірити архів","Archiv prüfen","Sprawdź archiwum","Vérifier l’archive","Verificar archivo","Verifica archivio","Проверить архив"],
+    backupEmpty:["No matching backups","Немає відповідних резервних копій","Keine passenden Sicherungen","Brak pasujących kopii","Aucune sauvegarde correspondante","No se encontraron copias","Nessun backup corrispondente","Нет подходящих резервных копий"],
+    backupManual:["Manual backup","Ручна копія","Manuelle Sicherung","Kopia ręczna","Sauvegarde manuelle","Copia manual","Backup manuale","Ручная копия"],
+    backupAutomatic:["Automatic backup","Автоматична копія","Automatische Sicherung","Kopia automatyczna","Sauvegarde automatique","Copia automática","Backup automatico","Автоматическая копия"],
+    backupSchedule:["Backup schedule","Розклад копіювання","Sicherungszeitplan","Harmonogram kopii","Planification des sauvegardes","Programación de copias","Pianificazione dei backup","Расписание копирования"],
+    backupDaily:["Daily","Щодня","Täglich","Codziennie","Tous les jours","Cada día","Ogni giorno","Ежедневно"],
+    backupWeekly:["Weekly on Monday","Щопонеділка","Montags","W poniedziałki","Chaque lundi","Cada lunes","Ogni lunedì","По понедельникам"],
+    backupMonthly:["Monthly on the first day","Першого числа місяця","Am Monatsersten","Pierwszego dnia miesiąca","Le premier jour du mois","El primer día del mes","Il primo giorno del mese","Первого числа месяца"],
+    backupZone:["Time zone","Часовий пояс","Zeitzone","Strefa czasowa","Fuseau horaire","Zona horaria","Fuso orario","Часовой пояс"],
+    backupDays:["Retention in days","Зберігання в днях","Aufbewahrung in Tagen","Przechowywanie w dniach","Conservation en jours","Conservación en días","Conservazione in giorni","Хранение в днях"],
+    backupMaximum:["Maximum archives","Максимум архівів","Maximale Archivanzahl","Maksymalna liczba archiwów","Nombre maximal d’archives","Máximo de archivos","Numero massimo di archivi","Максимум архивов"],
+    backupNext:["Next scheduled backup","Наступне копіювання","Nächste Sicherung","Następna kopia","Prochaine sauvegarde prévue","Próxima copia programada","Prossimo backup pianificato","Следующее копирование"],
+    backupLast:["Last successful backup","Остання успішна копія","Letzte erfolgreiche Sicherung","Ostatnia udana kopia","Dernière sauvegarde réussie","Última copia correcta","Ultimo backup riuscito","Последняя успешная копия"],
+    backupFree:["Free disk space","Вільне місце на диску","Freier Speicherplatz","Wolne miejsce na dysku","Espace disque disponible","Espacio libre en disco","Spazio libero su disco","Свободное место на диске"],
+    backupFootprint:["Total archive size","Загальний розмір архівів","Gesamtgröße der Archive","Łączny rozmiar archiwów","Taille totale des archives","Tamaño total de los archivos","Dimensione totale degli archivi","Общий размер архивов"],
+    backupConfirmDelete:["Permanently delete this archive?","Остаточно видалити цей архів?","Dieses Archiv endgültig löschen?","Trwale usunąć to archiwum?","Supprimer définitivement cette archive ?","¿Eliminar definitivamente este archivo?","Eliminare definitivamente questo archivio?","Окончательно удалить этот архив?"],
+    backupByteSize:["Archive size","Розмір архіву","Archivgröße","Rozmiar archiwum","Taille de l’archive","Tamaño del archivo","Dimensione dell’archivio","Размер архива"],
+    backupElapsed:["Backup duration","Тривалість копіювання","Sicherungsdauer","Czas tworzenia kopii","Durée de la sauvegarde","Duración de la copia","Durata del backup","Длительность копирования"],
+    backupAccessRequired:["Ask the system operator to grant your account access to backups.","Зверніться до системного адміністратора, щоб отримати доступ до резервних копій.","Bitten Sie die Systemadministration um Zugriff auf Sicherungen.","Poproś administratora systemu o dostęp do kopii zapasowych.","Demandez à l’administration système l’accès aux sauvegardes.","Solicita al administrador del sistema acceso a las copias de seguridad.","Chiedi all’amministratore di sistema l’accesso ai backup.","Обратитесь к системному администратору за доступом к резервным копиям."],
+    backupDownload:["Download archive","Завантажити архів","Archiv herunterladen","Pobierz archiwum","Télécharger l’archive","Descargar archivo","Scarica archivio","Скачать архив"],
+    marketSettingsTitle:["Countries and languages","Країни та мови","Länder und Sprachen","Kraje i języki","Pays et langues","Países e idiomas","Paesi e lingue","Страны и языки"],
+    marketLanguages:["Languages","Мови","Sprachen","Języki","Langues","Idiomas","Lingue","Языки"],
+    marketFlag:["Flag","Прапор","Flagge","Flaga","Drapeau","Bandera","Bandiera","Флаг"],
+    marketEnabled:["Available","Доступно","Verfügbar","Dostępne","Disponible","Disponible","Disponibile","Доступно"],
+    marketDisabled:["Disabled","Вимкнено","Deaktiviert","Wyłączono","Désactivé","Desactivado","Disattivato","Отключено"],
+    marketDisable:["Disable","Вимкнути","Deaktivieren","Wyłącz","Désactiver","Desactivar","Disattiva","Отключить"],
+    marketEnable:["Enable","Увімкнути","Aktivieren","Włącz","Activer","Activar","Attiva","Включить"],
+    marketNativeName:["Native name","Назва мовою оригіналу","Eigenbezeichnung","Nazwa oryginalna","Nom d’origine","Nombre original","Nome originale","Оригинальное название"],
+    marketPublic:["Public site","Публічний сайт","Öffentliche Website","Strona publiczna","Site public","Sitio público","Sito pubblico","Публичный сайт"],
+    marketDefaultLanguage:["Default language","Мова за замовчуванням","Standardsprache","Język domyślny","Langue par défaut","Idioma predeterminado","Lingua predefinita","Язык по умолчанию"],
+    marketLastCountry:["At least one country must remain active.","Щонайменше одна країна має залишатися активною.","Mindestens ein Land muss aktiv bleiben.","Co najmniej jeden kraj musi pozostać aktywny.","Au moins un pays doit rester actif.","Debe quedar al menos un país activo.","Almeno un paese deve rimanere attivo.","Хотя бы одна страна должна оставаться активной."],
+    marketDisableCountry:["Disable {country}? Listings affected: {count}.","Вимкнути {country}? Оголошень у країні: {count}.","{country} deaktivieren? Betroffene Anzeigen: {count}.","Wyłączyć kraj {country}? Ogłoszenia: {count}.","Désactiver {country} ? Annonces concernées : {count}.","¿Desactivar {country}? Anuncios afectados: {count}.","Disattivare {country}? Annunci interessati: {count}.","Отключить страну {country}? Объявлений в стране: {count}."],
+    marketLanguageInvalid:["Keep a supported default language enabled for each section.","Залиште в кожному розділі ввімкнену підтримувану мову за замовчуванням.","Lassen Sie in jedem Bereich eine unterstützte Standardsprache aktiviert.","Pozostaw w każdej sekcji włączony obsługiwany język domyślny.","Conservez une langue par défaut prise en charge pour chaque section.","Mantén un idioma predeterminado compatible activo en cada sección.","Mantieni attiva una lingua predefinita supportata per ogni sezione.","Оставьте в каждом разделе включённый поддерживаемый язык по умолчанию."],
+    marketSettingsMigration:["Apply the market settings migration first.","Спочатку застосуйте міграцію налаштувань ринку.","Führen Sie zuerst die Migration der Markteinstellungen aus.","Najpierw zastosuj migrację ustawień rynku.","Appliquez d’abord la migration des paramètres du marché.","Aplica primero la migración de la configuración del mercado.","Applica prima la migrazione delle impostazioni del mercato.","Сначала примените миграцию настроек рынка."],
     listingArchivedNotification: ['The listing was archived', 'Оголошення перенесено до архіву', 'Die Anzeige wurde archiviert', 'Ogłoszenie zostało przeniesione do archiwum', 'L’annonce a été archivée', 'El anuncio se ha archivado', 'L’annuncio è stato archiviato', 'Объявление перенесено в архив'],
     listingExpiringSoon: ['This listing expires soon: {title}', 'Термін публікації скоро мине: {title}', 'Diese Anzeige läuft bald ab: {title}', 'To ogłoszenie wkrótce wygaśnie: {title}', 'Cette annonce expire bientôt : {title}', 'Este anuncio caduca pronto: {title}', 'Questo annuncio scade a breve: {title}', 'Срок публикации скоро истечёт: {title}'],
     toastDone: ['Done', 'Готово', 'Erledigt', 'Gotowe', 'Terminé', 'Listo', 'Fatto', 'Готово'],
@@ -1367,12 +1416,12 @@ function prefix(language, target) {
     if (!valid(language) || !target.startsWith('/') || !publicPath(target.split(/[?#]/)[0])) return target;
     return '/' + language + target;
 }
-function accept(header) {
+function accept(header, choices = keys) {
     if (typeof header !== 'string') return null;
     return header.slice(0,1024).split(',').map(part => {
         const [tag, weight] = part.trim().split(';');
         return { language:tag.toLowerCase().split('-')[0], q:weight ? Number(weight.trim().replace(/^q=/,'')) : 1 };
-    }).filter(item => item.q > 0 && item.q <= 1 && valid(item.language)).sort((a,b) => b.q-a.q)[0]?.language;
+    }).filter(item => item.q > 0 && item.q <= 1 && choices.includes(item.language)).sort((a,b) => b.q-a.q)[0]?.language;
 }
 function safeReturn(value) {
     if (typeof value !== 'string' || value.length > 2048 || !/^\/(?!\/)/.test(value) || /[\\\p{Cc}]/u.test(value)) return '/';
@@ -1387,4 +1436,6 @@ function safeReturn(value) {
     return '/';
 }
 
-module.exports = { languages, keys, valid, locale, translate, localText, dictionary, countryName, listingModerationReason, adminAuditReason, prefix, publicPath, accept, safeReturn };
+const completeLanguage = code => valid(code) &&
+    Object.values(messages).every(values=>typeof values[keys.indexOf(code)]==='string' && values[keys.indexOf(code)].trim());
+module.exports = { languages, keys, valid, locale, translate, localText, dictionary, countryName, listingModerationReason, adminAuditReason, prefix, publicPath, accept, safeReturn, completeLanguage };

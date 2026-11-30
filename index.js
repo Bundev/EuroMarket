@@ -56,11 +56,13 @@ async function start() {
 
     console.log('EuroMarket принимает соединения на порту ' + settings.port);
     const stopPublications = require('./services/publicationWorker').start();
+    const stopBackups = require('./services/databaseBackupScheduler')();
 
     let stopping = false;
     async function shutdown(signal, exitCode = 0) {
         if (stopping) return;
         stopping = true;
+        stopBackups();
         console.log('Остановка EuroMarket (' + signal + ')');
         const deadline = setTimeout(() => {
             logError('Истекло время остановки EuroMarket');

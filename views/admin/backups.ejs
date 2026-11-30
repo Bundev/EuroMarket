@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="<%=contentLocale.language%>">
+<head><%- include('../partials/head',{pageTitle:tr('backupTitle')}) %></head>
+<body class="bg-light">
+<%- include('../partials/toasts') %><%- include('../partials/header',{adminHeader:true}) %>
+<%- include('layout-start',{section:'backups',contentClass:'report-workspace'}) %>
+<% const number = new Intl.NumberFormat(contentLocale.language,{maximumFractionDigits:1});
+   const date = value => value ? new Date(value).toLocaleString(contentLocale.language,{timeZone:config.zone}) : '—';
+   const size = value => value<1048576 ? number.format(value/1024)+' KiB' : number.format(value/1048576)+' MiB'; %>
+<div class="d-flex flex-wrap gap-2 align-items-center justify-content-between mb-3">
+    <h1 class="h3 mb-0"><%=tr('backupTitle')%></h1>
+    <form method="post" action="/admin/backups/start" data-backup-start>
+        <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+        <button type="submit" class="btn btn-primary"><%=tr('backupStart')%></button>
+    </form>
+</div>
+<p role="status" data-backup-progress data-running="<%=tr('backupRunning')%>" data-error="<%=tr('backupFailed')%>" data-active="<%=active?.id||''%>" hidden></p>
+<dl class="row g-2 mb-3" data-backup-summary>
+    <% for(const [label,value] of [['backupLast',date(ready[0]?.started)],['backupFootprint',size(ready.reduce((sum,item)=>sum+item.size,0))],['backupFree',size(free)],['backupSchedule',tr(config.enabled&&schedulerEnabled?'enabled':'disabled')],['backupNext',date(nextRun)]]){ %>
+        <div class="col-12 col-sm-6 col-xl"><div class="bg-white border rounded-3 p-3 h-100">
+            <dt class="small text-secondary"><%=tr(label)%></dt><dd class="mb-0 fw-semibold"><%=value%></dd>
+        </div></div>
+    <% } %>
+</dl>
+<details class="bg-white border rounded-3 p-3 mb-3">
+    <summary class="fw-semibold"><%=tr('backupSchedule')%></summary>
+    <form method="post" action="/admin/backups/schedule" class="row g-2 align-items-end mt-1">
+        <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+        <label class="col-12 col-sm-6 col-lg-3"><%=tr('status')%>
+            <select name="enabled" class="form-select">
+                <option value="0"><%=tr('disabled')%></option>
+                <option value="1" <%=config.enabled?'selected':''%>><%=tr('enabled')%></option>
+            </select>
+        </label>
+        <label class="col-12 col-sm-6 col-lg-3"><%=tr('backupSchedule')%>
+            <select name="frequency" class="form-select">
+                <% for(const [key,label] of [['daily','backupDaily'],['weekly','backupWeekly'],['monthly','backupMonthly']]){ %>
+                    <option value="<%=key%>" <%=config.frequency===key?'selected':''%>><%=tr(label)%></option>
+                <% } %>
+            </select>
+        </label>
+        <label class="col-12 col-sm-6 col-lg-3"><%=tr('backupNext')%><input type="time" name="time" class="form-control" value="<%=config.time%>" required></label>
+        <label class="col-12 col-sm-6 col-lg-3"><%=tr('backupZone')%><input name="zone" class="form-control" value="<%=config.zone%>" maxlength="80" required></label>
+        <label class="col-12 col-sm-6 col-lg-3"><%=tr('backupDays')%><input name="days" type="number" class="form-control" min="1" max="365" value="<%=config.days%>" required></label>
+        <label class="col-12 col-sm-6 col-lg-3"><%=tr('backupMaximum')%><input name="maximum" type="number" class="form-control" min="1" max="365" value="<%=config.maximum%>" required></label>
+        <div class="col-auto"><button class="btn btn-primary" type="submit"><%=tr('save')%></button></div>
+    </form>
+</details>
+<form method="get" action="/admin/backups" class="d-flex flex-wrap gap-2 align-items-end mb-3">
+    <label><%=tr('backupTitle')%>
+        <select name="type" class="form-select">
+            <% for(const [key,label] of [['','all'],['manual','backupManual'],['automatic','backupAutomatic']]){ %>
+                <option value="<%=key%>" <%=type===key?'selected':''%>><%=tr(label)%></option>
+            <% } %>
+        </select>
+    </label>
+    <label>UTC<input type="date" name="day" class="form-control" value="<%=day%>"></label>
+    <label><%=tr('sort')%><select name="sort" class="form-select">
+        <% for(const key of ['newest','oldest']){ %><option value="<%=key%>" <%=sort===key?'selected':''%>><%=tr(key)%></option><% } %>
+    </select></label>
+    <button type="submit" class="btn btn-outline-primary"><%=tr('apply')%></button>
+</form>
+<div data-backup-history>
+<% if(!rows.length){ %><p class="bg-white rounded-3 border p-3"><%=tr('backupEmpty')%></p><% } else { %>
+<div class="report-table-wrap" role="region" tabindex="0" aria-label="<%=tr('backupTitle')%>">
+    <table class="table align-middle mb-0">
+        <thead><tr><th scope="col"><%=tr('backupTitle')%> · <%=ready.length%></th><th scope="col"><%=tr('backupByteSize')%></th><th scope="col"><%=tr('status')%></th><th scope="col"><%=tr('actions')%></th></tr></thead>
+        <tbody>
+        <% for(const item of rows){ %>
+            <tr>
+                <td><strong><%=date(item.started)%></strong><div class="small text-secondary"><%=tr(item.type==='manual'?'backupManual':'backupAutomatic')%><% if(item.actor){ %> · <%=item.actor%><% } %></div>
+                    <details class="small"><summary><%=item.file%></summary>
+                        <% if(item.elapsed!=null){ %><div><%=tr('backupElapsed')%> · <%=number.format(item.elapsed/1000)%> s</div><% } %>
+                        <% if(item.sha256){ %><div class="text-break">SHA-256 <%=item.sha256%></div><% } %>
+                    </details>
+                </td>
+                <td class="text-nowrap"><%=item.size?size(item.size):'—'%></td>
+                <td><span class="badge text-bg-<%=item.status==='ready'?'success':item.status==='running'?'warning':'danger'%>"><%=tr(item.error||({ready:'backupReady',running:'backupRunning'})[item.status]||'backupFailed')%></span></td>
+                <td>
+                    <div class="d-flex flex-wrap gap-2">
+                    <% if(item.status==='ready'){ %>
+                        <form method="post" action="/admin/backups/<%=item.id%>/check">
+                            <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+                            <button type="submit" class="btn btn-sm btn-outline-secondary"><%=tr('backupCheck')%></button>
+                        </form>
+                        <button type="button" class="btn btn-sm btn-outline-primary" data-backup-operation="/admin/backups/<%=item.id%>/download"><%=tr('backupDownload')%></button>
+                    <% } %>
+                    <% if(item.status!=='running'){ %>
+                        <button type="button" class="btn btn-sm btn-outline-danger" data-backup-operation="/admin/backups/<%=item.id%>/delete" data-confirm="<%=tr('backupConfirmDelete')%>"><%=tr('delete')%></button>
+                    <% } %>
+                    </div>
+                </td>
+            </tr>
+        <% } %>
+        </tbody>
+    </table>
+</div>
+<% if(totalPages>1){ %>
+<nav class="d-flex gap-2 align-items-center mt-3" aria-label="<%=tr('backupTitle')%>">
+    <% if(page>1){ %><a class="btn btn-outline-secondary" href="<%=linkTo(page-1)%>" aria-label="<%=tr('back')%>">←</a><% } %>
+    <span><%=page%> / <%=totalPages%></span>
+    <% if(page<totalPages){ %><a class="btn btn-outline-secondary" href="<%=linkTo(page+1)%>" aria-label="<%=tr('next')%>">→</a><% } %>
+</nav>
+<% } %>
+<% } %>
+</div>
+<dialog class="border rounded-3 shadow p-3" data-backup-dialog aria-labelledby="backup-dialog-title">
+    <form method="post">
+        <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+        <h2 class="h5" id="backup-dialog-title"></h2>
+        <p data-backup-confirm hidden></p>
+        <label class="form-label"><%=tr('backupPassword')%>
+            <input name="password" type="password" autocomplete="current-password" class="form-control" required autofocus>
+        </label>
+        <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="btn btn-outline-secondary" data-backup-cancel><%=tr('cancel')%></button>
+            <button type="submit" class="btn btn-primary" data-backup-submit></button>
+        </div>
+    </form>
+</dialog>
+<script src="/js/admin-backups.js" defer></script>
+</main></div>
+</body></html>

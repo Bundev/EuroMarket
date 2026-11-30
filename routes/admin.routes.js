@@ -2,11 +2,13 @@ const { translate } = require('../services/i18n');
 const logError = require('../services/logError');
 const router = require('express').Router();
 const controller = require('../controllers/admin.controller');
+const backups = require('../controllers/databaseBackup.controller');
 const reviews = require('../controllers/review.controller');
 const listingModeration = require('../controllers/listingModeration.controller');
 const disputes = require('../controllers/dispute.controller');
 const trust = require('../controllers/sellerTrust.controller');
 const reports = require('../controllers/adminReports.controller');
+const marketSettings = require('../controllers/marketSettings.controller');
 const delivery = require('../controllers/deliveryCarrier.controller');
 const categories = require('../controllers/adminCategory.controller');
 const translations = require('../controllers/translation.controller');
@@ -30,6 +32,18 @@ const handle = fn => async (req, res, next) => {
 };
 router.use('/admin', (req, res, next) => req.method === 'POST' ? csrf(req, res, next) : next(), requireAdmin);
 router.get('/admin', handle(controller.page));
+router.get('/admin/backups',backups.handle(backups.page));
+router.use('/admin/backups',backups.permitted);
+router.get('/admin/backups/:id/status',backups.handle(backups.status));
+router.post('/admin/backups/start',backups.handle(backups.start));
+router.post('/admin/backups/schedule',backups.handle(backups.schedule));
+router.post('/admin/backups/:id/check',backups.handle(backups.check));
+for(const [operation,handler] of [['download',backups.download],['delete',backups.remove]]){
+    router.post('/admin/backups/:id/'+operation,createPhoneLimiter({limit:8,keyFor:req=>String(req.session.user.id)}),backups.handle(handler));
+}
+router.get('/admin/market-settings', handle(marketSettings.page));
+router.post('/admin/market-settings/countries/:id', handle(marketSettings.country));
+router.post('/admin/market-settings/languages', handle(marketSettings.languages));
 router.get('/admin/translations', handle(translations.page));
 router.post('/admin/translations', handle(translations.save));
 router.get('/admin/categories', handle(categories.list));

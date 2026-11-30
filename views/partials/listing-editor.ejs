@@ -71,7 +71,7 @@
                     <label for="countrySelect" class="form-label"><%= typeof tr === 'function' ? tr('country') : 'Страна' %> <span aria-hidden="true">*</span></label>
                     <select id="countrySelect" name="country_id" class="form-select" required>
                         <option value=""><%= typeof tr === 'function' ? tr('chooseCountry') : 'Выберите страну' %></option>
-                        <% for (const country of countries) { %><option value="<%= country.id %>" data-currency="<%= country.currency %>" <%= Number(country.id) === Number(listing?.country_id) ? 'selected' : '' %>><%= countryName(country.code, country.name) %></option><% } %>
+                        <% for (const country of countries) { %><option value="<%= country.id %>" data-currency="<%= country.currency %>" <% if(country.is_active===0){ %>data-country-inactive<% } %> <%= Number(country.id) === Number(listing?.country_id) ? 'selected' : '' %>><%= countryName(country.code, country.name) %></option><% } %>
                     </select>
                 </div>
                 <div class="col-md-6">

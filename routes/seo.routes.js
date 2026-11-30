@@ -3,9 +3,10 @@ const db = require('../config/db');
 const { getAllCategories } = require('../models/category.model');
 const seo = require('../services/seo');
 const i18n = require('../services/i18n');
+const market = require('../services/marketSettings');
 
 const chunkSize = 10000;
-const publicListings = `FROM listings l JOIN users u ON u.id=l.user_id AND u.status='active'
+const publicListings = `FROM listings l JOIN users u ON u.id=l.user_id AND u.status='active' JOIN countries co ON co.id=l.country_id AND co.is_active=1
     WHERE l.status='active' AND (l.expires_at IS NULL OR l.expires_at>UTC_TIMESTAMP(3)) AND l.moderation_locked=0`;
 const xml = value => String(value).replace(/[<>&"']/g, char => ({
     '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;'
@@ -23,10 +24,13 @@ function sendXml(res, root, entries) {
 function entry(res, path, updatedAt, languages = []) {
     const date = updatedAt && new Date(updatedAt);
     const lastmod = date && Number.isFinite(date.getTime()) ? '<lastmod>' + date.toISOString() + '</lastmod>' : '';
-    const alternate = languages.length ? [...new Set(['ru',...languages,'x-default'])].map(language =>
+    const { public:enabled,publicDefault } = res.locals.marketLocale;
+    const target = language => language === 'ru' ? path : i18n.prefix(language,path);
+    const alternate = languages.length ? [...new Set(['ru',...languages])].filter(language=>enabled.includes(language)).concat('x-default').map(language =>
         '<xhtml:link rel="alternate" hreflang="' + xml(language) + '" href="' +
-        xml(seo.absolute(res, language === 'ru' || language === 'x-default' ? path : i18n.prefix(language,path))) + '"/>').join('') : '';
-    return '<url><loc>' + xml(seo.absolute(res, path)) + '</loc>' + lastmod + alternate + '</url>';
+        xml(seo.absolute(res,target(language==='x-default'?(languages.includes(publicDefault)?publicDefault:'ru'):language))) + '"/>').join('') : '';
+    const canonical = languages.includes(publicDefault) || path==='/' ? target(publicDefault) : path;
+    return '<url><loc>' + xml(seo.absolute(res, canonical)) + '</loc>' + lastmod + alternate + '</url>';
 }
 
 async function catalogEntries(res) {
@@ -58,6 +62,7 @@ async function listingEntries(res,listings) {
 }
 
 router.get('/sitemap.xml', async (req, res) => {
+    res.locals.marketLocale = await market.read();
     const [listings] = await db.execute('SELECT l.id,l.title,l.updated_at ' + publicListings + ' ORDER BY l.id LIMIT ?', [chunkSize + 1]);
     const catalog = await catalogEntries(res);
     if (catalog.length + listings.length <= chunkSize) {
@@ -74,6 +79,7 @@ router.get('/sitemap.xml', async (req, res) => {
 router.get('/sitemap-:name.xml', async (req, res, next) => {
     const match = /^(catalog|listings)-(0|[1-9]\d{0,5})$/.exec(req.params.name);
     if (!match) return next();
+    res.locals.marketLocale = await market.read();
     const offset = Number(match[2]) * chunkSize;
     if (match[1] === 'catalog') {
         const catalog = await catalogEntries(res);

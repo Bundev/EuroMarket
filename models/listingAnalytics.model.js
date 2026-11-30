@@ -1,8 +1,9 @@
+const { activeCountry } = require('../services/marketSettings');
 const db = require('../config/db');
 const transaction = require('../config/transaction');
 const logError = require('../services/logError');
 
-const publicListing = "l.status='active' AND l.moderation_locked=0 AND (l.expires_at IS NULL OR l.expires_at>UTC_TIMESTAMP(3))";
+const publicListing = `l.status='active' AND l.moderation_locked=0 AND ${activeCountry()} AND (l.expires_at IS NULL OR l.expires_at>UTC_TIMESTAMP(3))`;
 
 async function recordRepeatable(connection, listingId, visitorId, event) {
     const [[existing]] = await connection.execute(

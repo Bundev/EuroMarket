@@ -9,6 +9,7 @@ async function brandValues(query, countryId) {
          JOIN listings l ON l.id=candidate.listing_id AND l.status='active' AND l.moderation_locked=0
               AND (l.expires_at IS NULL OR l.expires_at>UTC_TIMESTAMP(3))
          JOIN users u ON u.id=l.user_id AND u.status='active'
+         JOIN countries co ON co.id=l.country_id AND co.is_active=1
          JOIN categories c ON c.id=l.category_id AND c.is_active=1
          ${countryId == null ? '' : 'WHERE l.country_id=?'}
          ORDER BY label LIMIT 16`, [like(query) + '%', ...(countryId == null ? [] : [countryId])]);

@@ -47,7 +47,9 @@ function jsonForHtml(data) {
 }
 
 function apply(res, { path, title, description, image, structured, indexable = true, languages = [] }) {
-    const active = res.locals.explicitLocale;
+    const available = res.locals.publicLanguages || i18n.keys;
+    const preferred = res.locals.publicDefault || 'ru';
+    const active = res.locals.explicitLocale || (languages.includes(preferred) ? preferred : 'ru');
     if (active && active !== 'ru' && !languages.includes(active)) indexable = false;
     const variant = (language, target) => language && language !== 'ru' ? i18n.prefix(language,target) : target;
     const canonical = absolute(res, variant(active,path));
@@ -61,8 +63,8 @@ function apply(res, { path, title, description, image, structured, indexable = t
     res.locals.seo = {
         title, description, canonical: indexable ? canonical : null,
         alternates: indexable && languages.length ? [
-            ...[...new Set(['ru',...languages])].filter(i18n.valid).map(language => ({ language, href:absolute(res,variant(language,path)) })),
-            { language:'x-default',href:absolute(res,path) }
+            ...[...new Set(['ru',...languages])].filter(language=>available.includes(language)).map(language => ({ language, href:absolute(res,variant(language,path)) })),
+            { language:'x-default',href:absolute(res,variant(languages.includes(preferred)?preferred:'ru',path)) }
         ] : [],
         image: image && absolute(res, image), json: structured && jsonForHtml(structured),
         indexable, socialLocale: (res.locals.contentLocale || russian).socialLocale
