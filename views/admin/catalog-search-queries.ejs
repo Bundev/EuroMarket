@@ -1,0 +1,103 @@
+<section class="admin-overview-card" id="catalog-search-queries" aria-labelledby="catalog-search-queries-title">
+    <div class="catalog-heading">
+        <h2 id="catalog-search-queries-title"><%=tr('catalogSearchTitle')%></h2>
+        <% if(searchStats){ %><%- include('catalog-export',{title:'catalogSearchTitle',report:'searches',data:searchStats}) %><% } %>
+    </div>
+    <% if(!searchStats){ %>
+        <p class="admin-overview-muted mb-0"><%=tr('catalogStatsMigration')%></p>
+    <% } else {
+        const data=searchStats, scope=data.scope;
+        const saved=[...catalogPeriod,...catalogParams,...zeroParams,...(zeroOpen?[['zero_open','1']]:[])];
+        const link=(changes={},reset=false)=>{
+            const query=new URLSearchParams(reset ? saved : [...saved,...searchParams]);
+            for(const [key,value] of Object.entries(changes)){
+                if(value)query.set(key,value);
+                else query.delete(key);
+            }
+            return '/admin?'+query+'#catalog-search-queries';
+        };
+        const dateTime=new Intl.DateTimeFormat(contentLocale.language,{dateStyle:'short',timeStyle:'short',timeZone:'UTC'});
+        const share=new Intl.NumberFormat(contentLocale.language,{style:'percent',maximumFractionDigits:1}); %>
+        <% if(!data.hasText){ %><p class="admin-overview-muted"><%=tr('catalogSearchMigration')%></p><% } %>
+        <p class="admin-overview-muted"><%=tr('catalogSearchPrivacy')%></p>
+        <nav class="nav nav-pills gap-1 mb-3" aria-label="<%=tr('catalogSearchTitle')%>">
+            <% for(const [key,label] of Object.entries(data.tabs)){ %>
+                <a class="nav-link py-1 <%=scope.tab===key?'active':''%>" <%- scope.tab===key?'aria-current="page"':'' %>
+                   href="<%=link({sq_tab:key==='all'?null:key,sq_page:null})%>"><%=tr(label)%></a>
+            <% } %>
+        </nav>
+        <form class="admin-overview-period catalog-filters mb-3" action="/admin#catalog-search-queries" method="get" data-location-filters>
+            <% for(const [key,value] of saved){ %><input type="hidden" name="<%=key%>" value="<%=value%>"><% } %>
+            <% if(scope.tab!=='all'){ %><input type="hidden" name="sq_tab" value="<%=scope.tab%>"><% } %>
+            <label><%=tr('catalogStatsPhrase')%><input type="search" class="form-control" name="sq_q" maxlength="100" value="<%=scope.q%>"></label>
+            <label><%=tr('country')%><select class="form-select" name="sq_country" data-filter-country>
+                <option value=""><%=tr('all')%></option>
+                <% for(const item of data.countries){ %>
+                    <option value="<%=item.id%>" <%=item.id===scope.country?'selected':''%>><%=data.country(item.id)%></option>
+                <% } %>
+            </select></label>
+            <label><%=tr('city')%><select class="form-select" name="sq_city" data-filter-city>
+                <option value=""><%=tr('all')%></option>
+                <% for(const item of data.cities){ %>
+                    <option value="<%=item.id%>" data-country="<%=item.country_id%>" <%=item.id===scope.city?'selected':''%>><%=item.name%></option>
+                <% } %>
+            </select></label>
+            <label><%=tr('category')%><select class="form-select" name="sq_category">
+                <option value=""><%=tr('all')%></option>
+                <% for(const item of data.byCategory.values()){ %>
+                    <option value="<%=item.id%>" <%=item.id===scope.category?'selected':''%>><%=data.category(item.id)%></option>
+                <% } %>
+            </select></label>
+            <label><%=tr('catalogZeroLanguage')%><select class="form-select" name="sq_language">
+                <option value=""><%=tr('all')%></option>
+                <% for(const [key,label] of Object.entries(data.languageNames)){ %>
+                    <option value="<%=key%>" <%=key===scope.language?'selected':''%>><%=label%></option>
+                <% } %>
+            </select></label>
+            <label><%=tr('catalogSearchType')%><select class="form-select" name="sq_type">
+                <option value=""><%=tr('all')%></option>
+                <% for(const [key,label] of Object.entries(data.types)){ %>
+                    <option value="<%=key%>" <%=key===scope.type?'selected':''%>><%=tr(label)%></option>
+                <% } %>
+            </select></label>
+            <label><%=tr('sort')%><select class="form-select" name="sq_sort">
+                <% for(const [key,[label]] of Object.entries(data.sorts)){ %>
+                    <option value="<%=key%>" <%=key===scope.sort?'selected':''%>><%=tr(label)%></option>
+                <% } %>
+            </select></label>
+            <button type="submit" class="btn btn-primary"><%=tr('apply')%></button>
+            <a class="btn btn-outline-secondary" href="<%=link({sq_tab:scope.tab==='all'?null:scope.tab},true)%>"><%=tr('filterReset')%></a>
+        </form>
+        <% if(!data.rows.length){ %>
+            <p class="admin-overview-muted mb-0"><%=tr('analyticsEmpty')%></p>
+        <% } else { %>
+            <div class="catalog-scroll" tabindex="0" role="region" aria-label="<%=tr('catalogSearchTitle')%>">
+                <table class="table table-sm catalog-wide-table mb-0">
+                    <thead><tr><% for(const key of data.columns){ %><th scope="col"><%=tr(key)%></th><% } %></tr></thead>
+                    <tbody>
+                        <% for(const row of data.rows){ %>
+                            <tr>
+                                <th scope="row"><%=row.term||tr('catalogSearchFiltersOnly')%></th>
+                                <td><%=data.country(row.country_id)%></td><td><%=data.city(row.city_id)%></td>
+                                <td><%=data.category(row.category_id)%></td>
+                                <td><%=number(row.searches)%></td><td><%=number(row.results)%></td>
+                                <td><%=number(row.misses)%></td><td><%=share.format(row.share)%></td>
+                                <td><time datetime="<%=row.last_search%>"><%=dateTime.format(new Date(row.last_search))%></time></td>
+                                <td><a href="<%=row.replayUrl%>"><%=tr('catalogSearchReplay')%></a></td>
+                            </tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        <% } %>
+        <% if(data.pages>1 || scope.page>1){ const page=Math.min(scope.page,data.pages); %>
+            <nav class="catalog-controls mt-3" aria-label="<%=tr('catalogSearchTitle')%>">
+                <% if(scope.page>1){ const previous=scope.page>data.pages ? data.pages : page-1; %>
+                    <a class="btn btn-sm btn-outline-secondary" href="<%=link({sq_page:previous===1?null:previous})%>"><%=tr('catalogZeroPrevious')%></a>
+                <% } %>
+                <span aria-current="page"><%=number(page)%> / <%=number(data.pages)%></span>
+                <% if(page<data.pages){ %><a class="btn btn-sm btn-outline-secondary" href="<%=link({sq_page:page+1})%>"><%=tr('next')%></a><% } %>
+            </nav>
+        <% } %>
+    <% } %>
+</section>

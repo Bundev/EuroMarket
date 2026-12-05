@@ -43,7 +43,9 @@ function notificationGroups(items,{uiText,tr,contentLocale},restricted) {
     return groups(items.map(item=>presentation(item,notificationText(item,uiText,tr),tr,restricted)),contentLocale.language);
 }
 
-function notificationText({ type, text, account_role: role }, uiText, tr) {
+function notificationText({ type, text, account_role: role, event_key: eventKey }, uiText, tr) {
+    if (eventKey?.startsWith('referral:registered:')) return tr('referralNoticeRegistered');
+    if (eventKey?.startsWith('referral:confirmed:')) return tr('referralNoticeConfirmed');
     if (role) return tr('adminRoleNotice', { role: tr(role === 'admin' ? 'adminRoleAdministrator' : 'adminRoleUser') });
     if (type === 'listing_status' && text.startsWith(correctionPrefix)) return tr('modCorrectionNotification',{reason:text.slice(correctionPrefix.length)});
     const expiryPrefix = translate('ru', 'listingExpiringSoon', { title: '' });
@@ -85,7 +87,7 @@ async function open(req, res) {
     const id = parseId(req.params.id);
     const link = id && await model.target(req.session.user.id, id);
     let permitted = false;
-    if (link === '/my-listings' || link === '/profile') permitted = true;
+    if (link === '/my-listings' || link === '/profile' || link === '/referrals') permitted = true;
     if (link && /^\/support\/[1-9]\d{0,9}$/.test(link)) permitted = true;
     if (req.session.user.role === 'admin' && link && /^\/admin\/support\/[1-9]\d{0,9}$/.test(link)) permitted = true;
     const chat = link && /^\/messages\/([1-9]\d*)$/.exec(link);

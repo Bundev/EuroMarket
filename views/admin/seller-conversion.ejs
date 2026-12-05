@@ -1,0 +1,101 @@
+<% const sellerSaved=[...catalogPeriod,...catalogParams,...searchParams,...zeroParams,...(zeroOpen?[['zero_open','1']]:[])];
+   const sellerLink='/admin?'+new URLSearchParams([...sellerSaved,['seller_open','1']])+'#seller-conversion'; %>
+<details class="admin-overview-card catalog-detail" id="seller-conversion" <%=sellerOpen?'open':''%> data-seller-conversion <% if(!sellerOpen){ %>data-seller-url="<%=sellerLink%>"<% } %>>
+    <summary><%=tr('sellerConvTitle')%></summary>
+    <% if(!sellerOpen){ %><p class="mb-0 mt-2"><a href="<%=sellerLink%>"><%=tr('sellerConvLoad')%></a></p>
+    <% } else if(!sellerStats){ %><p class="admin-overview-muted mb-0 mt-2"><%=tr('sellerConvMigration')%></p>
+    <% } else {
+        const data=sellerStats, m=data.metrics, previous=data.previous, scope=data.scope;
+        const pct=new Intl.NumberFormat(contentLocale.language,{style:'percent',maximumFractionDigits:1});
+        const asPercent=value=>value==null?'—':pct.format(value);
+        const compare=(value,old,formatter=number)=>{
+            if(value==null||old==null)return '';
+            const diff=value-old;
+            return (diff>0?'+':'')+formatter(diff)+' · '+tr('analyticsPrevious');
+        }; %>
+        <div class="catalog-heading mt-3">
+            <p class="admin-overview-muted mb-0"><%=tr('sellerConvNote')%> <%=tr('analyticsOptInCoverage')%></p>
+            <%- include('catalog-export',{title:'sellerConvTitle',report:'seller-conversion',data}) %>
+        </div>
+        <form class="admin-overview-period catalog-filters mb-3" action="/admin#seller-conversion" method="get">
+            <% for(const [key,value] of sellerSaved){ %><input type="hidden" name="<%=key%>" value="<%=value%>"><% } %>
+            <input type="hidden" name="seller_open" value="1">
+            <label><%=tr('sellerConvWindow')%><input name="seller_window" class="form-control" type="number" min="1" max="90" value="<%=scope.window%>" required></label>
+            <% for(const [key,title,choices] of [
+                ['country','sellerConvVisitorCountry',data.countries.map(x=>[x.code,data.name('country',x.code)])],
+                ['city','sellerConvListingCity',data.cities.map(x=>[x.id,x.name])],
+                ['category','sellerConvListingCategory',data.categories.map(x=>[x.id,x.name])],
+                ['source','visitSources',Object.entries(data.sources).map(([id,label])=>[id,tr(label)])],
+                ['device','visitDevices',Object.entries(data.devices).map(([id,label])=>[id,tr(label)])]
+            ]){ %>
+                <label><%=tr(title)%><select class="form-select" name="seller_<%=key%>"><option value=""><%=tr('all')%></option>
+                    <% for(const [id,label] of choices){ %><option value="<%=id%>" <%=String(scope[key])===String(id)?'selected':''%>><%=label%></option><% } %>
+                </select></label>
+            <% } %>
+            <button class="btn btn-primary"><%=tr('apply')%></button>
+            <a class="btn btn-outline-secondary" href="<%=sellerLink%>"><%=tr('filterReset')%></a>
+        </form>
+        <% if(!m.visitors){ %><p class="admin-overview-muted mb-0"><%=tr('analyticsEmpty')%></p><% } else { %>
+            <div class="admin-overview-kpis mb-3">
+                <% for(const [key,value,delta] of [
+                    ...data.cards.map(key=>[data.labels[key],number(m[key]),compare(m[key],previous?.[key])]),
+                    ['sellerConvRate',asPercent(m.rate),compare(m.rate,previous?.rate,difference=>number(Math.round(difference*1000)/10)+' '+tr('catalogZeroPoints'))],
+                    ['sellerConvTime',m.average==null?'—':number(Math.round(m.average/60)),compare(m.average==null?null:Math.round(m.average/60),previous?.average==null?null:Math.round(previous.average/60))],
+                    ['sellerConvOpen',number(m.visitors-m.mature),'']
+                ]){ %>
+                    <div class="admin-overview-card">
+                        <small class="admin-overview-muted"><%=tr(key)%></small><strong class="d-block fs-5"><%=value%></strong>
+                        <% if(delta){ %><small class="admin-overview-muted"><%=delta%></small><% } %>
+                    </div>
+                <% } %>
+            </div>
+            <div class="admin-overview-pair mb-3">
+                <section class="admin-overview-card">
+                    <h2><%=tr('sellerConvFunnel')%></h2>
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-0 seller-conversion-funnel">
+                            <thead><tr><th scope="col"><%=tr('editorSteps')%></th><th scope="col"><%=tr('sellerConvTransition')%></th><th scope="col"><%=tr('sellerConvBypass')%></th><th scope="col"><%=tr('sellerConvLoss')%></th></tr></thead>
+                            <tbody><% for(const [i,key] of data.funnel.entries()){ %><tr>
+                                <th scope="row"><%=tr(data.labels[key])%> · <%=number(m[key])%><progress class="d-block w-100" max="<%=m.visitors%>" value="<%=m[key]%>" aria-label="<%=tr(data.labels[key])%>"></progress></th>
+                                <td class="text-nowrap"><%=i&&m[data.funnel[i-1]]?asPercent(m['transition_'+i]/m[data.funnel[i-1]]):'—'%></td>
+                                <td><%=i?number(m['bypass_'+i]):'—'%></td><td><%=i?number(m['loss_'+i]):'—'%></td>
+                            </tr><% } %></tbody>
+                        </table>
+                    </div>
+                </section>
+                <%- include('overview-timeline',{title:'sellerConvTrend',keys:['visitors','published'],labels:data.labels,series:data.series,day,numberOrDash}) %>
+            </div>
+            <section class="admin-overview-card mb-3">
+                <h2><%=tr('sellerConvDrop')%></h2>
+                <div class="table-responsive"><table class="table table-sm mb-0">
+                    <thead><tr><th scope="col"><%=tr('editorSteps')%></th><% for(const label of Object.values(data.outcomes)){ %><th scope="col"><%=tr(label)%></th><% } %></tr></thead>
+                    <tbody><% for(const [step,label] of Object.entries(data.steps)){ %><tr>
+                        <th scope="row"><%=tr(label)%></th>
+                        <% for(const outcome of Object.keys(data.outcomes)){ %><td><%=number(m['drop_'+step+'_'+outcome])%></td><% } %>
+                    </tr><% } %></tbody>
+                </table></div>
+            </section>
+            <section class="admin-overview-card mb-3">
+                <h2><%=tr('sellerConvRetention')%></h2>
+                <dl class="row mb-0">
+                    <% for(const key of data.retention){ %><dt class="col-9"><%=tr(data.labels[key])%></dt><dd class="col-3"><%=number(m[key])%></dd><% } %>
+                </dl>
+            </section>
+            <div class="admin-overview-pair">
+            <% for(const [key,label] of Object.entries(data.groups)){ const acquisition=!key.startsWith('listing_'); %>
+                <section class="admin-overview-card">
+                    <h2><%=tr(label)%></h2>
+                    <% if(!data.segments[key].length){ %><p class="admin-overview-muted mb-0"><%=tr('analyticsEmpty')%></p><% } else { %>
+                        <div class="table-responsive"><table class="table table-sm mb-0">
+                            <thead><tr><th scope="col"><%=tr(label)%></th><% if(acquisition){ %><th scope="col"><%=tr('sellerConvVisitors')%></th><% } %><th scope="col"><%=tr('sellerConvPublished')%></th><% if(acquisition){ %><th scope="col"><%=tr('sellerConvRate')%></th><% } %></tr></thead>
+                            <tbody><% for(const row of data.segments[key]){ %><tr>
+                                <th scope="row"><%=data.name(key,row.id)%></th><% if(acquisition){ %><td><%=number(row.visitors)%></td><% } %><td><%=number(row.sellers)%></td><% if(acquisition){ %><td class="text-nowrap"><%=asPercent(row.visitors?row.sellers/row.visitors:null)%></td><% } %>
+                            </tr><% } %></tbody>
+                        </table></div>
+                    <% } %>
+                </section>
+            <% } %>
+            </div>
+        <% } %>
+    <% } %>
+</details>

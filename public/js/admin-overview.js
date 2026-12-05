@@ -1,6 +1,9 @@
 (() => {
-    const form = document.querySelector('[data-overview-period]');
+    function init(root = document) {
+    const form = root.querySelector('[data-overview-period]');
     if (!form) return;
+    const seller=root.querySelector('[data-seller-conversion][data-seller-url]');
+    if(seller)seller.addEventListener('toggle',()=>{if(seller.open)location.assign(seller.dataset.sellerUrl);});
     const dates = form.querySelector('[data-overview-dates]');
     const syncPeriod = () => {
         dates.hidden = form.elements.period.value !== 'custom';
@@ -9,12 +12,24 @@
     form.elements.period.addEventListener('change', syncPeriod);
     syncPeriod();
 
+    for (const filters of root.querySelectorAll('[data-location-filters]')) {
+        const country=filters.querySelector('[data-filter-country]'), city=filters.querySelector('[data-filter-city]');
+        const sync=()=>{
+            for(const option of city.options){
+                option.hidden=option.disabled=Boolean(country.value && option.dataset.country && option.dataset.country!==country.value);
+            }
+            if(city.selectedOptions[0]?.disabled)city.value='';
+        };
+        country.addEventListener('change',sync);
+        sync();
+    }
+
     const locale = document.documentElement.lang;
     const date = new Intl.DateTimeFormat(locale,{timeZone:'UTC',month:'short',day:'numeric'});
     const number = new Intl.NumberFormat(locale);
     const colors = ['#2458a6','#047857','#a23b76','#8454b4'];
 
-    for (const chart of document.querySelectorAll('[data-overview-chart]')) {
+    for (const chart of root.querySelectorAll('[data-overview-chart]')) {
         const points = JSON.parse(chart.dataset.points);
         const labels = JSON.parse(chart.dataset.labels);
         const canvas = chart.querySelector('canvas');
@@ -107,4 +122,7 @@
         });
         new ResizeObserver(draw).observe(canvas);
     }
+    }
+    window.initAdminOverview = init;
+    init();
 })();

@@ -1,0 +1,65 @@
+<section class="admin-visit-section" aria-labelledby="site-visits-heading">
+    <div class="admin-overview-section-head admin-visit-heading">
+        <div><h2 id="site-visits-heading"><%=tr('visitOverview')%></h2><p class="admin-overview-muted mb-0"><%=tr('visitMethodNote')%></p></div>
+        <% if(visitStats){const qs=new URLSearchParams({period:period.period});if(period.period==='custom'){qs.set('from',period.start);qs.set('to',period.last)} %>
+            <div class="admin-visit-export"><a class="btn btn-outline-secondary btn-sm" href="/admin/visits/export.csv?<%=qs%>">CSV</a><a class="btn btn-outline-secondary btn-sm" href="/admin/visits/export.xlsx?<%=qs%>">Excel</a></div>
+        <% } %>
+    </div>
+    <% if(!visitStats){ %><div class="admin-overview-card"><p class="admin-overview-muted mb-0"><%=tr('visitMigrationNeeded')%></p></div><% } else {
+        const stats=visitStats;
+        const metrics=[['visits','visitVisits','analytics'],['visitors','visitVisitors','following'],
+            ['page_views','visitPageViews','listings'],['online','visitOnline','profile'],
+            ['new_visitors','visitNew','profile'],['returning_visitors','visitReturning','history'],
+            ['avg_duration','visitAverageDuration','history'],['avg_pages','visitAveragePages','listings']];
+        const duration=value=>Math.floor(value/60)+':'+String(value%60).padStart(2,'0');
+        const max=Math.max(1,...stats.points.map(p=>Math.max(p.visits,p.visitors,p.page_views)));
+        const x=index=>35+(index/Math.max(1,stats.points.length-1))*650;
+        const y=value=>155-(value/max)*125;
+        const colors={visits:'#2563eb',visitors:'#16a34a',page_views:'#a855f7'};
+        const countryRows={UA:0,PL:0,DE:0,other:0,unknown:0};
+        for(const item of stats.country){countryRows[item.label==='unknown'?'unknown':Object.hasOwn(countryRows,item.label)?item.label:'other']+=item.visits}
+        const countryLabels={UA:'visitUkraine',PL:'visitPoland',DE:'visitGermany',other:'visitOtherCountries',unknown:'visitUnknownCountry'};
+        const pageLabel=item=>item.path==='/'?tr('home'):item.path==='/search'?tr('search'):item.name||item.path;
+    %>
+    <div class="admin-visit-kpis">
+        <% for(const [key,label,glyph] of metrics){const value=key==='online'?stats.online.total:stats.current[key];const delta=stats.changes[key]; %>
+            <article class="admin-overview-metric"><div class="admin-overview-metric-label"><%- icon(glyph)%><span><%=tr(label)%></span></div>
+                <strong data-visit-online="<%=key==='online'?'total':''%>"><%=key==='avg_duration'?duration(value):key==='avg_pages'?new Intl.NumberFormat(contentLocale.language,{maximumFractionDigits:1}).format(value):number(value)%></strong>
+                <% if(key==='online'){ %><small><%=tr('visitOnlineEstimate')%></small><small><%=tr('visitSignedIn')%>: <span data-visit-online="signed_in"><%=number(stats.online.signed_in)%></span> · <%=tr('visitGuests')%>: <span data-visit-online="guests"><%=number(stats.online.guests)%></span></small>
+                <% } else if(delta!==null){ %><small class="admin-overview-delta"><%=percent.format(delta)%> · <%=tr('analyticsPrevious')%></small><% } %>
+            </article>
+        <% } %>
+    </div>
+    <div class="admin-visit-layout">
+        <section class="admin-overview-card admin-visit-wide"><h3><%=tr('visitChart')%></h3>
+            <% if(!stats.points.some(point=>point.visits||point.visitors||point.page_views)){ %><p class="admin-overview-muted"><%=tr('analyticsEmpty')%></p><% } else { %>
+            <div class="admin-visit-legend"><% for(const key of ['visits','visitors','page_views']){ %><span><i style="background:<%=colors[key]%>"></i><%=tr({visits:'visitVisits',visitors:'visitVisitors',page_views:'visitPageViews'}[key])%></span><% } %></div>
+            <svg class="admin-visit-chart" viewBox="0 0 720 180" role="img" aria-label="<%=tr('visitChart')%>">
+                <path d="M35 155H685 M35 30V155" fill="none" stroke="#d8e1ef" stroke-width="1"/>
+                <% for(const key of ['visits','visitors','page_views']){ %>
+                    <polyline points="<%=stats.points.map((point,index)=>x(index)+','+y(point[key])).join(' ')%>" fill="none" stroke="<%=colors[key]%>" stroke-width="2.5" stroke-linejoin="round"/>
+                    <% for(const [index,point] of stats.points.entries()){ %><circle cx="<%=x(index)%>" cy="<%=y(point[key])%>" r="3" fill="<%=colors[key]%>"><title><%=point.bucket%> · <%=tr({visits:'visitVisits',visitors:'visitVisitors',page_views:'visitPageViews'}[key])%>: <%=number(point[key])%></title></circle><% } %>
+                <% } %>
+            </svg><div class="admin-visit-axis"><span><%=stats.points[0]?.bucket%></span><span><%=stats.points.at(-1)?.bucket%></span></div>
+            <% } %>
+            <details><summary><%=tr('visitExactData')%></summary><div class="table-responsive"><table class="table table-sm"><thead><tr><th>UTC</th><th><%=tr('visitVisits')%></th><th><%=tr('visitVisitors')%></th><th><%=tr('visitPageViews')%></th></tr></thead><tbody><% for(const point of stats.points){ %><tr><td><%=point.bucket%></td><td><%=number(point.visits)%></td><td><%=number(point.visitors)%></td><td><%=number(point.page_views)%></td></tr><% } %></tbody></table></div></details>
+        </section>
+        <section class="admin-overview-card"><h3><%=tr('visitGeography')%></h3><p class="admin-overview-muted"><%=tr('visitGeoNotice')%></p><div class="admin-visit-rows">
+            <% for(const [key,count] of Object.entries(countryRows)){ %><div><span><%=tr(countryLabels[key])%></span><strong><%=number(count)%></strong><span><%=stats.current.visits?new Intl.NumberFormat(contentLocale.language,{style:'percent',maximumFractionDigits:1}).format(count/stats.current.visits):'0%'%></span></div><% } %>
+        </div></section>
+        <% for(const [key,label] of [['device','visitDevices'],['source','visitSources']]){const items=stats[key],total=items.reduce((sum,item)=>sum+item.visits,0);let offset=0; %>
+            <section class="admin-overview-card"><h3><%=tr(label)%></h3>
+                <div class="admin-visit-distribution"><svg viewBox="0 0 120 120" role="img" aria-label="<%=tr(label)%>">
+                    <% for(const [index,item] of items.entries()){const share=total?item.visits/total*100:0; %><circle cx="60" cy="60" r="44" pathLength="100" fill="none" stroke="<%=['#2563eb','#16a34a','#f59e0b','#a855f7','#64748b'][index%5]%>" stroke-width="14" stroke-dasharray="<%=share%> <%=100-share%>" stroke-dashoffset="<%=-offset%>" transform="rotate(-90 60 60)"><title><%=item.label%>: <%=number(item.visits)%></title></circle><% offset+=share; } %>
+                    <text x="60" y="65" text-anchor="middle"><%=number(total)%></text></svg>
+                    <div class="admin-visit-rows"><% for(const item of items){ %><div><span><%=key==='device'?tr({mobile:'visitMobile',desktop:'visitDesktop',tablet:'visitTablet',unknown:'visitUnknownDevice'}[item.label]||'visitUnknownDevice'):tr({direct:'visitDirect',search:'visitSearchSource',social:'visitSocial',referral:'visitReferral',campaign:'visitCampaign'}[item.label]||'visitDirect')%></span><strong><%=number(item.visits)%></strong></div><% } %></div>
+                </div>
+            </section>
+        <% } %>
+        <% for(const [key,label] of [['browser','visitBrowsers'],['os','visitOperatingSystems']]){ %><section class="admin-overview-card"><h3><%=tr(label)%></h3><div class="admin-visit-rows"><% for(const item of stats[key].slice(0,6)){ %><div><span><%=item.label%></span><strong><%=number(item.visits)%></strong></div><% } %></div></section><% } %>
+        <section class="admin-overview-card admin-visit-wide"><h3><%=tr('visitPopularPages')%></h3><div class="table-responsive"><table class="table table-sm align-middle"><thead><tr><th><%=tr('visitPage')%></th><th>URL</th><th><%=tr('visitPageViews')%></th><th><%=tr('visitVisitors')%></th></tr></thead><tbody><% for(const item of stats.top.pages){ %><tr><td><%=pageLabel(item)%></td><td><a href="<%=item.path%>" class="text-break"><%=item.path%></a></td><td><%=number(item.views)%></td><td><%=number(item.visitors)%></td></tr><% } %></tbody></table></div><% if(!stats.top.pages.length){ %><p class="admin-overview-muted"><%=tr('analyticsEmpty')%></p><% } %></section>
+        <% for(const [key,label] of [['categories','visitPopularCategories'],['listings','visitPopularListings'],['countries','visitCatalogCountries'],['languages','visitLanguages']]){ %><section class="admin-overview-card"><h3><%=tr(label)%></h3><div class="admin-visit-rows"><% for(const item of stats.top[key]){ %><div><span><%=item.name||item.title||(key==='countries'?countryName(item.label,item.label):key==='languages'?new Intl.DisplayNames([contentLocale.language],{type:'language'}).of(item.label):item.label)%></span><strong><%=number(item.views)%></strong></div><% } %></div><% if(!stats.top[key].length){ %><p class="admin-overview-muted"><%=tr('analyticsEmpty')%></p><% } %></section><% } %>
+        <section class="admin-overview-card admin-visit-wide"><h3><%=tr('visitFunnel')%></h3><p class="admin-overview-muted"><%=tr('visitFunnelNote')%></p><div class="admin-visit-funnel"><% for(const [key,label] of [['visits','visitVisits'],['registrations','overviewRegistrations'],['created','overviewCreated'],['published','overviewPublished'],['conversations','visitConversations'],['deals','overviewDeals'],['completed','visitCompletedDeals']]){ %><div><span><%=tr(label)%></span><strong><%=number(stats.funnel[key])%></strong></div><% } %></div></section>
+    </div>
+    <% } %>
+</section>

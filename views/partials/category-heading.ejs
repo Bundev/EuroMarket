@@ -2,7 +2,7 @@
     <div class="category-heading-main">
         <%- include('./category-icon',{icon:category.icon}) %>
         <div>
-            <h1 id="category-title"><%=category.name%></h1>
+            <h1 id="category-title"><%=typeof seoH1 !== 'undefined' && seoH1 || category.name%></h1>
             <p class="category-count mb-0"><%=tr('activeListings')%> <%=number(categoryCounts.get(category.id)||0)%></p>
         </div>
         <% if(!parentCategory){ %><a class="category-catalog-link" href="/#catalog-categories"><%=tr('allCategories')%></a><% } %>

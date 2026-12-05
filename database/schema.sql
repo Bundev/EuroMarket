@@ -1345,3 +1345,529 @@ WHERE EXISTS (SELECT 1 FROM (SELECT id FROM countries WHERE code IN ('UA','PL','
 INSERT IGNORE INTO market_locale_settings (id,public_languages,admin_languages,public_default,admin_default)
 VALUES (1,'["uk","pl","de"]','["uk","pl","de","ru"]','uk','ru');
 COMMIT;
+
+CREATE TABLE IF NOT EXISTS listing_import_jobs (
+    id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,
+    user_id INT UNSIGNED NOT NULL,
+    filename VARCHAR(200) NOT NULL,
+    status ENUM('mapping','preview','queued','running','done') NOT NULL,
+    mode ENUM('draft','review') NOT NULL DEFAULT 'draft',
+    payload JSON NOT NULL,
+    created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    started_at DATETIME(3) NULL,
+    finished_at DATETIME(3) NULL,
+    KEY idx_import_owner (user_id,created_at),
+    KEY idx_import_queue (status,created_at),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS listing_import_refs (
+    user_id INT UNSIGNED NOT NULL,
+    external_id VARCHAR(120) COLLATE utf8mb4_bin NOT NULL,
+    listing_id INT UNSIGNED NOT NULL,
+    created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    PRIMARY KEY (user_id,external_id),
+    KEY idx_import_daily (user_id,created_at),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (listing_id) REFERENCES listings(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS listing_import_settings (
+    id TINYINT UNSIGNED PRIMARY KEY,
+    enabled BOOLEAN NOT NULL DEFAULT TRUE,
+    max_rows SMALLINT UNSIGNED NOT NULL DEFAULT 100,
+    max_daily SMALLINT UNSIGNED NOT NULL DEFAULT 300,
+    max_table_mib TINYINT UNSIGNED NOT NULL DEFAULT 5,
+    CHECK (id=1 AND max_rows BETWEEN 1 AND 100 AND max_daily BETWEEN 1 AND 300 AND max_table_mib BETWEEN 1 AND 5)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+INSERT IGNORE INTO listing_import_settings (id) VALUES (1);
+
+CREATE TABLE IF NOT EXISTS listing_price_update_settings (
+    id TINYINT UNSIGNED PRIMARY KEY,
+    enabled BOOLEAN NOT NULL DEFAULT TRUE,
+    max_rows SMALLINT UNSIGNED NOT NULL DEFAULT 500,
+    max_daily SMALLINT UNSIGNED NOT NULL DEFAULT 2000,
+    max_table_mib TINYINT UNSIGNED NOT NULL DEFAULT 5,
+    CHECK (id=1 AND max_rows BETWEEN 1 AND 500 AND max_daily BETWEEN 1 AND 2000 AND max_table_mib BETWEEN 1 AND 5)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT IGNORE INTO listing_price_update_settings(id) VALUES (1);
+
+CREATE TABLE IF NOT EXISTS listing_price_update_jobs (
+    id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,
+    user_id INT UNSIGNED NOT NULL,
+    filename VARCHAR(200) NOT NULL,
+    status ENUM('preview','queued','running','done') NOT NULL DEFAULT 'preview',
+    undo_of CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NULL,
+    payload JSON NOT NULL,
+    created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    finished_at DATETIME(3) NULL,
+    KEY idx_price_job_owner (user_id,created_at),
+    KEY idx_price_job_queue (status,created_at),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS listing_price_update_events (
+    job_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    listing_id INT UNSIGNED NOT NULL,
+    user_id INT UNSIGNED NOT NULL,
+    source ENUM('bulk','rollback') NOT NULL,
+    old_price DECIMAL(12,2) NOT NULL,
+    new_price DECIMAL(12,2) NOT NULL,
+    currency CHAR(3) NOT NULL,
+    changed_at DATETIME(3) NOT NULL,
+    PRIMARY KEY (job_id,listing_id),
+    KEY idx_price_updates_daily (user_id,changed_at),
+    FOREIGN KEY (job_id) REFERENCES listing_price_update_jobs(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS listing_photo_batch_settings (
+    id TINYINT UNSIGNED PRIMARY KEY,
+    enabled BOOLEAN NOT NULL DEFAULT TRUE,
+    max_zip_mib SMALLINT UNSIGNED NOT NULL DEFAULT 200,
+    max_photos SMALLINT UNSIGNED NOT NULL DEFAULT 500,
+    max_daily SMALLINT UNSIGNED NOT NULL DEFAULT 1000,
+    max_active TINYINT UNSIGNED NOT NULL DEFAULT 1,
+    CHECK (id=1 AND max_zip_mib BETWEEN 1 AND 200 AND max_photos BETWEEN 1 AND 500 AND max_daily BETWEEN 1 AND 5000 AND max_active BETWEEN 1 AND 4)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT IGNORE INTO listing_photo_batch_settings(id) VALUES (1);
+
+CREATE TABLE IF NOT EXISTS listing_photo_batches (
+    id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,
+    user_id INT UNSIGNED NOT NULL,
+    filename VARCHAR(200) NOT NULL,
+    status ENUM('mapping','preview','queued','running','done') NOT NULL DEFAULT 'mapping',
+    payload JSON NOT NULL,
+    created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    started_at DATETIME(3) NULL,
+    finished_at DATETIME(3) NULL,
+    KEY idx_photo_batch_owner(user_id,created_at),
+    KEY idx_photo_batch_queue(status,created_at),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS listing_photo_batch_events (
+    batch_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    listing_id INT UNSIGNED NOT NULL,
+    user_id INT UNSIGNED NOT NULL,
+    added SMALLINT UNSIGNED NOT NULL,
+    replaced SMALLINT UNSIGNED NOT NULL,
+    created_at DATETIME(3) NOT NULL,
+    PRIMARY KEY(batch_id,listing_id),
+    KEY idx_photo_batch_daily(user_id,created_at),
+    FOREIGN KEY (batch_id) REFERENCES listing_photo_batches(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS seo_global_settings (
+    locale CHAR(2) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,
+    site_name VARCHAR(120) NOT NULL DEFAULT 'EuroMarket',
+    meta_title VARCHAR(300) NULL,
+    meta_description VARCHAR(1000) NULL,
+    social_name VARCHAR(120) NULL,
+    og_image VARCHAR(255) NULL,
+    title_template VARCHAR(300) NULL,
+    title_separator VARCHAR(8) NOT NULL DEFAULT ' — ',
+    google_verification VARCHAR(160) NULL,
+    bing_verification VARCHAR(160) NULL,
+    updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS seo_page_settings (
+    target_path VARCHAR(240) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    locale CHAR(2) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    meta_title VARCHAR(300) NULL,
+    meta_description VARCHAR(1000) NULL,
+    h1 VARCHAR(240) NULL,
+    og_title VARCHAR(300) NULL,
+    og_description VARCHAR(1000) NULL,
+    og_image VARCHAR(255) NULL,
+    index_mode ENUM('inherit','index','noindex') NOT NULL DEFAULT 'inherit',
+    seo_text TEXT NULL,
+    updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+    PRIMARY KEY(target_path,locale),
+    KEY idx_seo_page_locale(locale)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS seo_listing_templates (
+    locale CHAR(2) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,
+    meta_title VARCHAR(300) NULL,
+    meta_description VARCHAR(1000) NULL,
+    updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS seo_redirects (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    source_path VARCHAR(240) CHARACTER SET ascii COLLATE ascii_bin NOT NULL UNIQUE,
+    target_path VARCHAR(240) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    code SMALLINT UNSIGNED NOT NULL DEFAULT 301,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+    CHECK (code IN (301,302))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS seo_change_history (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    actor_id INT UNSIGNED NOT NULL,
+    kind VARCHAR(32) CHARACTER SET ascii NOT NULL,
+    target_key VARCHAR(240) CHARACTER SET ascii NOT NULL,
+    before_json JSON NULL,
+    after_json JSON NULL,
+    created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    KEY idx_seo_history_target(kind,target_key,created_at),
+    FOREIGN KEY (actor_id) REFERENCES users(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS seo_audit_runs (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    actor_id INT UNSIGNED NOT NULL,
+    url_count INT UNSIGNED NOT NULL,
+    findings JSON NOT NULL,
+    created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    FOREIGN KEY (actor_id) REFERENCES users(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+
+CREATE TABLE IF NOT EXISTS seo_robots_rules (
+    path VARCHAR(180) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS seo_sitemap_state (
+    id TINYINT UNSIGNED PRIMARY KEY,
+    refreshed_at DATETIME(3) NULL,
+    url_count INT UNSIGNED NOT NULL DEFAULT 0,
+    error_text VARCHAR(500) NULL,
+    CHECK(id=1)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT IGNORE INTO seo_sitemap_state(id) VALUES (1);
+
+CREATE TABLE IF NOT EXISTS site_visitors (
+    visitor_hash BINARY(32) PRIMARY KEY,
+    first_seen DATETIME(3) NOT NULL,
+    last_seen DATETIME(3) NOT NULL,
+    KEY idx_site_visitors_last (last_seen)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS site_visits (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    visitor_hash BINARY(32) NOT NULL,
+    started_at DATETIME(3) NOT NULL,
+    last_seen DATETIME(3) NOT NULL,
+    page_count SMALLINT UNSIGNED NOT NULL DEFAULT 1,
+    authenticated BOOLEAN NOT NULL DEFAULT FALSE,
+    source ENUM('direct','search','social','referral','campaign') NOT NULL DEFAULT 'direct',
+    country CHAR(2) CHARACTER SET ascii COLLATE ascii_bin NULL,
+    device ENUM('mobile','desktop','tablet','unknown') NOT NULL DEFAULT 'unknown',
+    browser VARCHAR(32) NOT NULL DEFAULT 'Unknown',
+    os VARCHAR(32) NOT NULL DEFAULT 'Unknown',
+    locale CHAR(2) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    KEY idx_site_visits_period (started_at,id),
+    KEY idx_site_visits_visitor (visitor_hash,last_seen),
+    KEY idx_site_visits_country (started_at,country),
+    KEY idx_site_visits_device (started_at,device),
+    KEY idx_site_visits_source (started_at,source)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS site_page_views (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    visit_id BIGINT UNSIGNED NOT NULL,
+    page_path VARCHAR(240) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
+    page_kind ENUM('home','search','category','listing','seller') NOT NULL,
+    target_id INT UNSIGNED NULL,
+    catalog_country CHAR(2) CHARACTER SET ascii COLLATE ascii_bin NULL,
+    locale CHAR(2) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    viewed_at DATETIME(3) NOT NULL,
+    KEY idx_site_pages_period (viewed_at,page_path),
+    KEY idx_site_pages_kind (page_kind,target_id,viewed_at),
+    KEY idx_site_pages_visit (visit_id,viewed_at),
+    CONSTRAINT fk_site_page_visit FOREIGN KEY (visit_id) REFERENCES site_visits(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS site_presence (
+    visitor_hash BINARY(32) PRIMARY KEY,
+    visit_id BIGINT UNSIGNED NOT NULL,
+    last_seen DATETIME(3) NOT NULL,
+    authenticated BOOLEAN NOT NULL DEFAULT FALSE,
+    KEY idx_site_presence_recent (last_seen,authenticated)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS site_daily_rollups (
+    day DATE PRIMARY KEY,
+    visits INT UNSIGNED NOT NULL DEFAULT 0,
+    visitors INT UNSIGNED NOT NULL DEFAULT 0,
+    page_views INT UNSIGNED NOT NULL DEFAULT 0,
+    duration_seconds BIGINT UNSIGNED NOT NULL DEFAULT 0,
+    page_count BIGINT UNSIGNED NOT NULL DEFAULT 0,
+    calculated_at DATETIME(3) NOT NULL
+) ENGINE=InnoDB;
+
+ALTER TABLE users ADD INDEX IF NOT EXISTS idx_users_created_at (created_at,id);
+
+CREATE TABLE IF NOT EXISTS referral_settings (
+    id TINYINT UNSIGNED PRIMARY KEY,
+    enabled BOOLEAN NOT NULL DEFAULT FALSE,
+    attribution_days TINYINT UNSIGNED NOT NULL DEFAULT 30,
+    referral_days TINYINT UNSIGNED NOT NULL DEFAULT 30,
+    minimum_age_days TINYINT UNSIGNED NOT NULL DEFAULT 1,
+    require_phone BOOLEAN NOT NULL DEFAULT FALSE,
+    require_listing BOOLEAN NOT NULL DEFAULT FALSE,
+    require_deal BOOLEAN NOT NULL DEFAULT FALSE,
+    invitation_limit INT UNSIGNED NOT NULL DEFAULT 0,
+    attribution_started_at DATETIME(3) NOT NULL,
+    revision INT UNSIGNED NOT NULL DEFAULT 1,
+    CHECK (id=1),
+    CHECK (attribution_days BETWEEN 1 AND 90 AND referral_days BETWEEN 1 AND 90),
+    CHECK (minimum_age_days BETWEEN 0 AND 90),
+    CHECK (minimum_age_days>0 OR require_phone OR require_listing OR require_deal)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+INSERT IGNORE INTO referral_settings (id,attribution_started_at) VALUES (1,UTC_TIMESTAMP(3));
+
+CREATE TABLE IF NOT EXISTS referral_program_texts (
+    locale CHAR(2) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,
+    description VARCHAR(600) NOT NULL DEFAULT '',
+    rules VARCHAR(2400) NOT NULL DEFAULT ''
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS referral_codes (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    owner_id INT UNSIGNED NULL,
+    code CHAR(12) CHARACTER SET ascii COLLATE ascii_bin NOT NULL UNIQUE,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    invitations_used INT UNSIGNED NOT NULL DEFAULT 0,
+    burst_since DATETIME(3) NULL,
+    burst_count INT UNSIGNED NOT NULL DEFAULT 0,
+    created_at DATETIME(3) NOT NULL,
+    UNIQUE KEY uq_referral_owner (owner_id),
+    CONSTRAINT fk_referral_code_owner FOREIGN KEY (owner_id) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS referral_clicks (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    code_id INT UNSIGNED NOT NULL,
+    visitor_hash BINARY(32) NOT NULL,
+    clicked_day DATE NOT NULL,
+    clicked_at DATETIME(3) NOT NULL,
+    UNIQUE KEY uq_referral_click_day (code_id,visitor_hash,clicked_day),
+    KEY idx_referral_click_age (clicked_day,id),
+    KEY idx_referral_click_visitor (visitor_hash,clicked_day),
+    CONSTRAINT fk_referral_click_code FOREIGN KEY (code_id) REFERENCES referral_codes(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS referral_click_totals (
+    code_id INT UNSIGNED NOT NULL,
+    day DATE NOT NULL,
+    clicks INT UNSIGNED NOT NULL,
+    PRIMARY KEY (code_id,day),
+    KEY idx_referral_click_total_day (day,code_id),
+    CONSTRAINT fk_referral_click_total_code FOREIGN KEY (code_id) REFERENCES referral_codes(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS registration_touches (
+    visitor_hash BINARY(32) PRIMARY KEY,
+    first_touch JSON NULL,
+    first_at DATETIME(3) NULL,
+    last_touch JSON NULL,
+    last_at DATETIME(3) NULL,
+    referral_click_id BIGINT UNSIGNED NULL,
+    referral_at DATETIME(3) NULL,
+    captured_at DATETIME(3) NOT NULL,
+    KEY idx_registration_touch_age (captured_at),
+    KEY idx_registration_touch_first (first_at),
+    KEY idx_registration_touch_last (last_at),
+    KEY idx_registration_touch_referral (referral_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS registration_attributions (
+    user_id INT UNSIGNED PRIMARY KEY,
+    first_source VARCHAR(16) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    first_touch JSON NULL,
+    last_touch JSON NULL,
+    campaign VARCHAR(80) NULL,
+    visit_id BIGINT UNSIGNED NULL,
+    KEY idx_registration_source (first_source,user_id),
+    KEY idx_registration_campaign (campaign,user_id),
+    KEY idx_registration_visit (visit_id,user_id),
+    CONSTRAINT fk_registration_attribution_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS referral_invitations (
+    invitee_id INT UNSIGNED PRIMARY KEY,
+    inviter_id INT UNSIGNED NULL,
+    code_id INT UNSIGNED NOT NULL,
+    click_id BIGINT UNSIGNED NULL,
+    click_day DATE NULL,
+    status ENUM('registered','pending','confirmed','rejected') NOT NULL DEFAULT 'registered',
+    review_flag ENUM('burst','repeat_browser') NULL,
+    created_at DATETIME(3) NOT NULL,
+    review_after DATETIME(3) NOT NULL,
+    decided_at DATETIME(3) NULL,
+    KEY idx_referral_invitation_code (code_id,created_at,invitee_id),
+    KEY idx_referral_invitation_period (created_at,status),
+    KEY idx_referral_invitation_review (status,review_flag,review_after),
+    KEY idx_referral_invitation_click (click_day,code_id,click_id),
+    KEY idx_referral_invitation_click_id (click_id),
+    CONSTRAINT fk_referral_invitation_owner FOREIGN KEY (inviter_id) REFERENCES users(id) ON DELETE SET NULL,
+    CONSTRAINT fk_referral_invitation_user FOREIGN KEY (invitee_id) REFERENCES users(id) ON DELETE CASCADE,
+    CONSTRAINT fk_referral_invitation_code FOREIGN KEY (code_id) REFERENCES referral_codes(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+DELIMITER $$
+CREATE TRIGGER IF NOT EXISTS trg_referral_invitation_owner_insert
+BEFORE INSERT ON referral_invitations FOR EACH ROW
+BEGIN
+    IF NEW.inviter_id IS NULL OR NEW.inviter_id=NEW.invitee_id THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Invalid referral parties';
+    END IF;
+END$$
+
+CREATE TRIGGER IF NOT EXISTS trg_referral_invitation_owner_update
+BEFORE UPDATE ON referral_invitations FOR EACH ROW
+BEGIN
+    IF NEW.invitee_id<>OLD.invitee_id OR NEW.code_id<>OLD.code_id OR NOT (NEW.inviter_id <=> OLD.inviter_id) THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Referral parties are immutable';
+    END IF;
+END$$
+DELIMITER ;
+
+ALTER TABLE site_page_views
+    ADD COLUMN IF NOT EXISTS catalog_category_id INT UNSIGNED NULL,
+    ADD COLUMN IF NOT EXISTS catalog_country_id INT UNSIGNED NULL,
+    ADD COLUMN IF NOT EXISTS catalog_city_id INT UNSIGNED NULL,
+    ADD COLUMN IF NOT EXISTS catalog_search_key BINARY(32) NULL,
+    ADD COLUMN IF NOT EXISTS catalog_empty BOOLEAN NOT NULL DEFAULT FALSE,
+    ADD COLUMN IF NOT EXISTS catalog_phrase VARCHAR(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL,
+    ADD UNIQUE INDEX IF NOT EXISTS uq_catalog_visit_search (visit_id,catalog_search_key);
+
+ALTER TABLE listings ADD INDEX IF NOT EXISTS idx_catalog_listing_created (created_at);
+ALTER TABLE messages ADD INDEX IF NOT EXISTS idx_catalog_message_created (created_at),
+    ADD INDEX IF NOT EXISTS idx_catalog_first_message (conversation_id,sender_id,id);
+ALTER TABLE deals ADD INDEX IF NOT EXISTS idx_catalog_deal_created (created_at),
+    ADD INDEX IF NOT EXISTS idx_catalog_deal_completed (completed_at);
+
+CREATE TABLE IF NOT EXISTS catalog_analytics_state (
+    id TINYINT UNSIGNED PRIMARY KEY CHECK (id=1),
+    first_day DATE NOT NULL
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS catalog_analytics_days (
+    day DATE PRIMARY KEY,
+    activity_at DATETIME(3) NULL,
+    supply_at DATETIME(3) NULL
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS catalog_activity_daily (
+    day DATE NOT NULL,
+    category_id INT UNSIGNED NOT NULL,
+    country_id INT UNSIGNED NOT NULL,
+    city_id INT UNSIGNED NOT NULL,
+    category_views INT UNSIGNED NOT NULL,
+    listing_views INT UNSIGNED NOT NULL,
+    searches INT UNSIGNED NOT NULL,
+    empty_searches INT UNSIGNED NOT NULL,
+    favorites INT UNSIGNED NOT NULL,
+    conversations INT UNSIGNED NOT NULL,
+    new_listings INT UNSIGNED NOT NULL,
+    deals INT UNSIGNED NOT NULL,
+    completed INT UNSIGNED NOT NULL,
+    PRIMARY KEY (day,country_id,city_id,category_id)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS catalog_terms_daily (
+    day DATE NOT NULL,
+    category_id INT UNSIGNED NOT NULL,
+    country_id INT UNSIGNED NOT NULL,
+    city_id INT UNSIGNED NOT NULL,
+    phrase VARCHAR(100) NOT NULL,
+    searches INT UNSIGNED NOT NULL,
+    empty_searches INT UNSIGNED NOT NULL,
+    PRIMARY KEY (day,country_id,city_id,category_id,phrase)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS catalog_supply_daily (
+    day DATE NOT NULL,
+    category_id INT UNSIGNED NOT NULL,
+    country_id INT UNSIGNED NOT NULL,
+    city_id INT UNSIGNED NOT NULL,
+    listings INT UNSIGNED NOT NULL,
+    PRIMARY KEY (day,country_id,city_id,category_id)
+) ENGINE=InnoDB;
+
+INSERT IGNORE INTO catalog_analytics_state (id,first_day) VALUES (1,UTC_DATE());
+
+CREATE TABLE IF NOT EXISTS schema_migrations (
+    version INT UNSIGNED NOT NULL UNIQUE,
+    filename VARCHAR(190) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,
+    checksum CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    status ENUM('baseline','running','applied','failed') NOT NULL,
+    started_at DATETIME(3) NOT NULL,
+    applied_at DATETIME(3) NULL,
+    execution_ms BIGINT UNSIGNED NULL,
+    batch_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    backup_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    error_code VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin NULL,
+    error_statement INT UNSIGNED NULL,
+    KEY idx_schema_migrations_batch (batch_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+ALTER TABLE site_page_views
+    ADD COLUMN IF NOT EXISTS catalog_replay VARCHAR(512) CHARACTER SET ascii COLLATE ascii_bin NULL,
+    ADD COLUMN IF NOT EXISTS catalog_empty_hint ENUM('typo','strict','price','city','supply') NULL,
+    ADD COLUMN IF NOT EXISTS catalog_query_locale CHAR(2) CHARACTER SET ascii COLLATE ascii_bin NULL,
+    ADD INDEX IF NOT EXISTS idx_site_pages_catalog_report (viewed_at, catalog_search_key, locale);
+
+-- Migration 043: privacy-filtered search phrases and filter-only events.
+ALTER TABLE site_page_views
+    ADD COLUMN IF NOT EXISTS catalog_search_text VARCHAR(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL;
+
+-- Migration 044: consented seller cohort linkage and editor steps.
+CREATE TABLE IF NOT EXISTS seller_visitor_links (
+    visitor_hash BINARY(32) NOT NULL PRIMARY KEY,
+    user_id INT UNSIGNED NOT NULL,
+    linked_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    KEY idx_seller_links_user (user_id, linked_at),
+    CONSTRAINT fk_seller_links_visitor FOREIGN KEY (visitor_hash) REFERENCES site_visitors(visitor_hash) ON DELETE CASCADE,
+    CONSTRAINT fk_seller_links_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS seller_editor_steps (
+    visitor_hash BINARY(32) NOT NULL,
+    step ENUM('click','start','category','location','content','price','attributes','photos','preview','submit','error') NOT NULL,
+    first_at DATETIME(3) NOT NULL,
+    last_at DATETIME(3) NOT NULL,
+    PRIMARY KEY (visitor_hash,step),
+    CONSTRAINT fk_seller_steps_visitor FOREIGN KEY (visitor_hash) REFERENCES site_visitors(visitor_hash) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+ALTER TABLE listings ADD INDEX IF NOT EXISTS idx_seller_first_publication (user_id,published_at,id);
+ALTER TABLE site_visitors ADD COLUMN IF NOT EXISTS seller_analytics_excluded BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE site_visitors ADD INDEX IF NOT EXISTS idx_seller_cohort_first_seen (first_seen,visitor_hash);
+ALTER TABLE admin_logs ADD INDEX IF NOT EXISTS idx_seller_review_events (target_id,action,created_at);
+
+CREATE TABLE IF NOT EXISTS site_branding_assets (
+    file_name VARCHAR(70) CHARACTER SET ascii COLLATE ascii_bin NOT NULL PRIMARY KEY,
+    contents MEDIUMBLOB NOT NULL
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS site_branding_revisions (
+    id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    settings JSON NULL,
+    actor_id INT UNSIGNED NULL,
+    operation ENUM('standard','save','reset','restore') NOT NULL,
+    created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    CONSTRAINT fk_site_branding_actor FOREIGN KEY (actor_id) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB;
+
+INSERT IGNORE INTO site_branding_revisions (id, settings, operation) VALUES (1, NULL, 'standard');
+
+ALTER TABLE site_page_views MODIFY COLUMN visit_id BIGINT UNSIGNED NULL;
+
+CREATE TABLE IF NOT EXISTS site_traffic_hourly (
+    bucket DATETIME NOT NULL,
+    dimension ENUM('total','country','device','source','browser','os') NOT NULL,
+    label VARCHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    entries BIGINT UNSIGNED NOT NULL DEFAULT 0,
+    PRIMARY KEY (dimension,bucket,label)
+) ENGINE=InnoDB;

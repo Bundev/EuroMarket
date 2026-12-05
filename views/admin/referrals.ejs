@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="<%=contentLocale.language%>">
+<head>
+    <%- include('../partials/head',{pageTitle:tr('referralProgramTitle')}) %>
+    <link rel="stylesheet" href="/css/referrals.css">
+</head>
+<body>
+<%- include('../partials/toasts') %>
+<%- include('../partials/header',{adminHeader:true}) %>
+<%- include('layout-start',{section:'referrals'}) %>
+<div class="admin-overview referral-module">
+    <header class="referral-heading">
+        <div>
+            <h1><%=tr('referralProgramTitle')%></h1>
+            <% if (config) { %><span class="referral-badge referral-badge-<%=config.enabled?'green':'gray'%>">
+                <%=tr(config.enabled ? 'referralProgramActive' : 'referralProgramPaused')%></span><% } %>
+        </div>
+        <% if (config && ['overview','invitations','codes'].includes(tab)) { %>
+            <%- include('referral-export-links',{exportBase:'/admin/referrals/export'}) %>
+        <% } %>
+    </header>
+    <nav class="referral-tabs" aria-label="<%=tr('referralProgramTitle')%>">
+        <% for (const [value,label] of Object.entries(tabs)) { %>
+            <a href="<%=pageUrl(value)%>" <% if (value===tab) { %>aria-current="page"<% } %>><%=tr(label)%></a>
+        <% } %>
+    </nav>
+    <% if (!config) { %>
+        <p class="referral-card mb-0"><%=tr('referralMigrationRequired')%></p>
+    <% } else if (tab === 'settings') { %>
+        <%- include('referral-settings') %>
+    <% } else if (tab === 'log') { %>
+        <%- include('referral-table') %>
+    <% } else { %>
+        <%- include('referral-filters') %>
+        <% if (tab === 'overview') { %>
+            <%- include('referral-overview') %>
+        <% } else { %>
+            <%- include('referral-table') %>
+        <% } %>
+    <% } %>
+</div>
+</main>
+</div>
+<script src="/js/admin-overview.js" defer></script>
+</body>
+</html>

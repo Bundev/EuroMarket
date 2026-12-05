@@ -39,7 +39,7 @@ async function show(req, res) {
         Object.keys(req.query).every(key => /^(?:page|sort|utm_[a-z_]+|gclid|fbclid)$/.test(key));
     seo.apply(res, {
         path: seo.pagedPath(profilePath, catalog.page),
-        title: sellerLabel + pageLabel + ' — EuroMarket',
+        title: sellerLabel + pageLabel + ' — ' + res.locals.siteBranding.name,
         description: res.locals.tr('sellerSeoDescription', {
             id: sellerId, name: label ? ' «' + label + '»' : '', listings: catalog.total, reviews: rating.total, page: pageLabel
         }),

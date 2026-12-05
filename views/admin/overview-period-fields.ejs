@@ -1,0 +1,12 @@
+<label><%=tr('analyticsPeriod')%>
+    <select name="period" class="form-select">
+        <% for (const [option, key] of [['today','analyticsToday'],['yesterday','visitYesterday'],['7','analyticsDays'],
+            ['30','analyticsDays'],['90','analyticsDays'],['month','visitThisMonth'],['custom','analyticsCustom']]) { %>
+            <option value="<%=option%>" <%=period.choice === option ? 'selected' : ''%>><%=tr(key,{count:option})%></option>
+        <% } %>
+    </select>
+</label>
+<div class="admin-overview-dates" data-overview-dates>
+    <label><%=tr('overviewFrom')%><input class="form-control" type="date" name="from" value="<%=period.start%>" min="<%=period.minimum%>" max="<%=period.today%>" required></label>
+    <label><%=tr('overviewTo')%><input class="form-control" type="date" name="to" value="<%=period.last%>" min="<%=period.minimum%>" max="<%=period.today%>" required></label>
+</div>

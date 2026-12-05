@@ -7,8 +7,11 @@ const sections = {
     '/following': 'Подписки', '/recently-viewed': 'Недавно просмотренные', '/recommendations': 'Рекомендации'
 };
 const admin = {
+    'listing-import': 'Импорт объявлений',
     backups: 'Резервное копирование',
     'market-settings': 'Страны и языки',
+    seo: 'SEO-управление',
+    referrals: 'Реферальная программа',
     delivery: 'Доставка',
     categories: 'Категории',
     users: 'Пользователи', listings: 'Объявления', reports: 'Жалобы', logs: 'Журнал действий',
@@ -19,6 +22,10 @@ function trail(...items) { return [home, ...items]; }
 
 function forRequest(req) {
     const path = req.path;
+    if (path === '/admin/system/migrations') {
+        return trail({ name: sections['/admin'], path: '/admin' }, { name: 'Система', path: '/admin/system' },
+            { name: 'Миграции базы данных', path });
+    }
     if (/^\/admin\/categories\/(?:new|\d+)$/.test(path)) {
         return trail({ name: sections['/admin'], path: '/admin' }, { name: admin.categories, path: '/admin/categories' },
             { name: path.endsWith('/new') ? 'Новая категория' : 'Настройки категории', path });
@@ -29,9 +36,18 @@ function forRequest(req) {
     }
     const section = (parent, name) => trail({ name: sections[parent], path: parent }, { name, path });
     if (path === '/profile' && req.query.edit === '1') return section('/profile', 'Редактирование профиля');
+    if (path === '/referrals') return section('/profile', 'Пригласить друзей');
+    if (path === '/my-listings/bulk-edit') return trail(
+        { name: 'Личный кабинет', path: '/profile' },
+        { name: sections['/my-listings'], path: '/my-listings' },
+        { name: 'Массовое редактирование', path }
+    );
     if (Object.hasOwn(sections, path)) return trail({ name: sections[path], path });
     if (/^\/listings\/\d+\/edit$/.test(path)) return section('/my-listings', 'Редактирование объявления');
     if (path === '/listings/create') return section('/my-listings', 'Новое объявление');
+    if (/^\/my-listings\/import(?:\/[^/]+)?$/.test(path)) return section('/my-listings', 'Импорт объявлений');
+    if (/^\/my-listings\/prices(?:\/[^/]+)?$/.test(path)) return section('/my-listings', 'Обновление цен');
+    if (/^\/my-listings\/photos(?:\/[^/]+)?$/.test(path)) return section('/my-listings', 'Загрузка фотографий');
     if (path === '/seller-stats') return section('/profile', 'Статистика продавца');
     if (path === '/following/feed') return section('/following', 'Лента подписок');
     if (path === '/saved-searches/new') return section('/saved-searches', 'Новый поиск');

@@ -1,3 +1,4 @@
+const branding = require('../services/siteBranding');
 const i18n = require('../services/i18n');
 const market = require('../services/marketSettings');
 const adminPath = path => /^\/admin(?:\/|\?|$)/i.test(path);
@@ -47,18 +48,22 @@ function bind(req,res,preferred) {
     const language = preference.find(value=>choices.includes(value)) ||
         (!selected && !settings.configured && i18n.accept(req.get('Accept-Language'),choices)) || fallback;
     if (!admin && choices.includes(preferred) && !req.session.localeOverride) req.session.locale = preferred;
+    // Pre-CSRF and throttled authentication requests reuse the last brand without querying the database.
+    res.locals.siteBranding ??= branding.cached();
+    res.locals.brandImage = slot => branding.imageUrl(res.locals.siteBranding, slot);
+    const brandParams = { siteName: res.locals.siteBranding.name };
     Object.assign(res.locals, {
         contentLocale:i18n.locale(language), explicitLocale:req.explicitLocale,
         publicLanguages:settings.public, publicDefault:settings.publicDefault,
         languageChoices:Object.fromEntries(choices.map(code=>[code,i18n.languages[code]])),
-        tr:(key,params) => i18n.translate(language,key,params),
+        tr:(key,params) => i18n.translate(language,key,{ ...params, ...brandParams }),
         toastTranslations:Object.fromEntries(['favoriteAdded','favoriteRemoved','messageSent','followed','unfollowed','notificationsEnabled','notificationsDisabled','followSettingsFailed'].flatMap(key => {
             const label = i18n.translate(language,key);
             return [[key,label],[i18n.translate('ru',key),label]];
         })),
         clientTranslations:Object.fromEntries(clientKeys.map(key =>
             [i18n.translate('ru',key),i18n.translate(language,key)])),
-        uiText:value => i18n.localText(language,value),
+        uiText:value => i18n.localText(language,value,brandParams),
         countryName:(code,fallback) => i18n.countryName(language,code,fallback),
         listingModerationReason:value => i18n.listingModerationReason(language,value),
         adminAuditReason:(action,value) => i18n.adminAuditReason(language,action,value),

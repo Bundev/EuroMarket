@@ -115,7 +115,12 @@ async function myListings(req, res, next) {
         const cardCategory = result.listings.length ? await cardCategories(undefined,res.locals.contentLocale?.language) : null;
         const tr = res.locals?.tr ?? (key => translate('ru', key));
         const labels = options => Object.fromEntries(Object.entries(options).map(([value, key]) => [value, tr(key)]));
+        const prices=await require('../services/listingPriceUpdate').settings();
+        const photoBatches=await require('../services/listingPhotoBatch').settings();
         res.render('pages/my-listings', { ...result, tabs: labels(tabs), sorts: labels(sorts), status, sort, q, pageUrl, cardCategory,
+            bulkSelect: req.query.bulk === 'select',
+            priceUpdateEnabled:Boolean(prices?.enabled),
+            photoBatchEnabled:Boolean(photoBatches?.enabled),
             moderationReasons: require('../models/listingModeration.model').reasons,
             lifecycleKey: require('node:crypto').randomUUID });
     } catch (error) { next(error); }

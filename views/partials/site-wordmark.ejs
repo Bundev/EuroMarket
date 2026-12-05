@@ -1,0 +1,12 @@
+<% const mainLogo = brandImage('logo'), mobileLogo = brandImage('mobileLogo'); %>
+<% if (mainLogo) { %>
+    <picture class="site-brand-picture">
+        <% if (mobileLogo) { %><source media="(max-width: 767.98px)" srcset="<%= mobileLogo %>"><% } %>
+        <img src="<%= mainLogo %>" alt="<%= siteBranding.name %>">
+    </picture>
+<% } else { %>
+    <span class="site-brand-desktop"><%= siteBranding.name %></span>
+    <% if (mobileLogo) { %><img class="site-brand-mobile site-brand-mobile-image" src="<%= mobileLogo %>" alt="<%= siteBranding.name %>"><% } else { %>
+        <span class="site-brand-mobile"><%= siteBranding.shortName %></span>
+    <% } %>
+<% } %>

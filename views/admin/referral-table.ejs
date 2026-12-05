@@ -1,0 +1,98 @@
+<%
+const label = tabs[tab];
+const when = value => value ? new Intl.DateTimeFormat(contentLocale.language,
+    {dateStyle:'medium',timeStyle:'short',timeZone:'UTC'}).format(new Date(value)) : '—';
+const fields = [...new URLSearchParams(exportQuery).entries(),['page',data.page]];
+%>
+<section class="referral-card" aria-labelledby="referral-table-title">
+    <div class="referral-heading">
+        <h2 id="referral-table-title"><%=tr(label)%></h2>
+        <span class="text-secondary small"><%=tr('adminTotal')%> <%=number(data.total)%></span>
+    </div>
+    <% if (!data.items.length) { %><p class="referral-empty"><%=tr('noRecords')%></p><% } else { %>
+    <div class="referral-scroll table-responsive" tabindex="0" role="region" aria-label="<%=tr(label)%>">
+        <table class="table table-sm table-hover align-middle mb-0 referral-admin-table">
+            <thead>
+                <% if (tab==='codes') { %>
+                <tr><th scope="col">ID</th><th scope="col"><%=tr('referralParticipant')%></th><th scope="col"><%=tr('referralCode')%></th>
+                    <th scope="col"><%=tr('referralClicks')%></th><th scope="col"><%=tr('referralRegistrations')%></th><th scope="col"><%=tr('referralConfirmed')%></th>
+                    <th scope="col"><%=tr('modListingCreatedAt')%></th><th scope="col"><%=tr('status')%></th><th scope="col"><%=tr('actions')%></th></tr>
+                <% } else if (tab==='invitations') { %>
+                <tr><th scope="col"><%=tr('referralInvited')%></th><th scope="col"><%=tr('referralInviter')%></th><th scope="col"><%=tr('referralCode')%></th>
+                    <th scope="col"><%=tr('registrationDate')%></th><th scope="col"><%=tr('status')%></th><th scope="col"><%=tr('actions')%></th></tr>
+                <% } else { %>
+                <tr><th scope="col"><%=tr('modListingCreatedAt')%></th><th scope="col"><%=tr('adminRoleAdministrator')%></th><th scope="col"><%=tr('actions')%></th>
+                    <th scope="col"><%=tr('reason')%></th><th scope="col"><%=tr('changes')%></th></tr>
+                <% } %>
+            </thead>
+            <tbody>
+            <% for (const item of data.items) { %>
+                <% if (tab==='codes') { %>
+                    <tr>
+                        <td><%=number(item.id)%></td>
+                        <th scope="row"><% if (item.owner_id) { %><a href="/admin/users/<%=item.owner_id%>"><%=item.name%></a><% } else { %><%=tr('unavailableUser')%><% } %></th>
+                        <td><a href="/admin/referrals?tab=invitations&amp;code=<%=item.code%>"><code><%=item.code%></code></a></td>
+                        <% for (const key of ['clicks','registrations','confirmed']) { %><td class="referral-number"><%=number(item[key])%></td><% } %>
+                        <td class="referral-date"><%=when(item.created_at)%></td>
+                        <td><span class="referral-badge referral-badge-<%=item.is_active?'green':'gray'%>"><%=tr(item.is_active?'referralEnabledCode':'referralDisabledCode')%></span></td>
+                        <td>
+                            <% if (item.owner_id || item.is_active) { const action = item.is_active?'referralDisableCode':'referralEnableCode'; %>
+                            <form action="/admin/referrals/codes/<%=item.id%>" method="post">
+                                <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+                                <input type="hidden" name="request_key" value="<%=requestKey()%>">
+                                <input type="hidden" name="mode" value="<%=item.is_active?'disable':'enable'%>">
+                                <% for (const [name,value] of fields) { %><input type="hidden" name="<%=name%>" value="<%=value%>"><% } %>
+                                <button class="btn btn-sm btn-outline-<%=item.is_active?'danger':'primary'%>" data-confirm="<%=tr(action)%>?"><%=tr(action)%></button>
+                            </form>
+                            <% } else { %>—<% } %>
+                        </td>
+                    </tr>
+                <% } else if (tab==='invitations') { %>
+                    <tr>
+                        <th scope="row"><a href="/admin/users/<%=item.invitee_id%>"><%=item.invitee_name%></a></th>
+                        <td><% if (item.inviter_id) { %><a href="/admin/users/<%=item.inviter_id%>"><%=item.name%></a><% } else { %><%=tr('unavailableUser')%><% } %></td>
+                        <td><code><%=item.code%></code></td>
+                        <td class="referral-date"><%=when(item.created_at)%></td>
+                        <td>
+                            <%- include('../partials/referral-status',{status:item.status}) %>
+                            <% if (item.review_flag) { %><small class="d-block text-warning-emphasis"><%=tr(flagLabels[item.review_flag])%></small><% } %>
+                            <% if (item.decided_at) { %><small class="d-block"><%=when(item.decided_at)%></small><% } %>
+                        </td>
+                        <td>
+                            <% if (['registered','pending'].includes(item.status)) { %>
+                            <details class="referral-review">
+                                <summary><%=tr('referralReview')%></summary>
+                                <form method="post" action="/admin/referrals/invitations/<%=item.invitee_id%>" class="referral-form">
+                                    <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+                                    <input type="hidden" name="request_key" value="<%=requestKey()%>">
+                                    <% for (const [name,value] of fields) { %><input type="hidden" name="<%=name%>" value="<%=value%>"><% } %>
+                                    <label><%=tr('reason')%><textarea class="form-control" name="reason" maxlength="500" rows="2" required></textarea></label>
+                                    <div class="referral-actions">
+                                        <% for (const [decision,key,tone] of [['confirm','referralConfirm','success'],['clear','referralClearFlag','primary'],['reject','referralReject','danger']]) {
+                                            if (decision==='clear' && !item.review_flag || decision==='confirm' && !config.enabled) continue; %>
+                                            <button class="btn btn-sm btn-outline-<%=tone%>" name="decision" value="<%=decision%>" data-confirm="<%=tr(key)%>?"><%=tr(key)%></button>
+                                        <% } %>
+                                    </div>
+                                </form>
+                            </details>
+                            <% } else { %>—<% } %>
+                        </td>
+                    </tr>
+                <% } else { %>
+                    <tr>
+                        <td class="referral-date"><%=when(item.created_at)%></td><td><%=item.admin_name%></td>
+                        <th scope="row"><%=tr(auditLabels[item.action] || item.action)%> · #<%=item.target_id%></th>
+                        <td><%=item.action.startsWith('referral_review_') ? item.reason : tr(item.reason)%></td>
+                        <td><details class="referral-review"><summary><%=tr('changes')%></summary>
+                            <dl class="mb-0"><dt><%=tr('auditBefore')%></dt><dd><code><%=item.before_state%></code></dd>
+                                <dt><%=tr('auditAfter')%></dt><dd><code><%=item.after_state%></code></dd></dl>
+                        </details></td>
+                    </tr>
+                <% } %>
+            <% } %>
+            </tbody>
+        </table>
+    </div>
+    <%- include('../partials/account-pagination',{page:data.page,totalPages:data.totalPages,linkTo:value=>pageUrl(tab,value)}) %>
+    <% } %>
+</section>

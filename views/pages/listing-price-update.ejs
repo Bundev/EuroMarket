@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="<%=contentLocale.language%>">
+<head><%- include('../partials/head',{pageTitle:tr('priceUpdateTitle')}) %></head>
+<body class="bg-light">
+<%- include('../partials/toasts') %><%- include('../partials/header') %>
+<%- include('../partials/account-layout-start',{activeAccountPage:'/my-listings'}) %>
+<main class="account-content listing-import">
+    <h1 class="h3 mb-3"><%=tr('priceUpdateTitle')%></h1>
+    <% if(!current){ %>
+        <section class="bg-white border rounded-3 p-3 mb-3">
+            <h2 class="h5"><%=tr('priceUpdateExport')%></h2>
+            <p class="text-secondary small"><%=tr('priceUpdateInstructions')%></p>
+            <form method="get" action="<%=base%>/export" class="row g-2 align-items-end">
+                <% if(selected){ %>
+                    <input type="hidden" name="ids" value="<%=selected%>">
+                    <p class="mb-1"><%=tr('priceUpdateExportSelected')%> · <%=selected.split(',').length%></p>
+                <% }else{ %>
+                    <label class="col-sm-6 col-xl"><%=tr('category')%><select name="category" class="form-select"><option value=""><%=tr('all')%></option>
+                        <% for(const category of categories){ %><option value="<%=category.id%>"><%=category.name%></option><% } %>
+                    </select></label>
+                    <label class="col-sm-6 col-xl"><%=tr('country')%><select name="country" class="form-select"><option value=""><%=tr('all')%></option>
+                        <% for(const country of countries){ %><option value="<%=country.id%>"><%=countryName(country.code,country.name)%></option><% } %>
+                    </select></label>
+                    <% const states={draft:'listingDraftsTab',active:'activeListingsTab',pending_review:'awaitingModeration',rejected:'listingRejectedTab'}; %>
+                    <label class="col-sm-6 col-xl"><%=tr('status')%><select name="status" class="form-select"><option value=""><%=tr('all')%></option>
+                        <% for(const status of statuses){ %><option value="<%=status%>"><%=tr(states[status])%></option><% } %>
+                    </select></label>
+                <% } %>
+                <label class="col-sm-auto"><%=tr('listingImportFormat')%><select name="format" class="form-select"><option value="xlsx">XLSX</option><option value="csv">CSV</option></select></label>
+                <div class="col-sm-auto"><button class="btn btn-primary"><%=tr('priceUpdateExport')%></button></div>
+            </form>
+        </section>
+        <section class="bg-white border rounded-3 p-3 mb-3">
+            <h2 class="h5"><%=tr('listingImportUpload')%></h2>
+            <%- include('../partials/listing-table-upload',{base,config}) %>
+        </section>
+    <% }else{ const rows=current.payload; const done=current.status==='done'; const review=current.status==='preview'; %>
+        <section class="bg-white border rounded-3 p-3 mb-3">
+            <h2 class="h5 text-break"><%=tr(current.undo_of?'priceUpdateUndoPreview':review?'listingImportPreview':stateLabels[current.status])%> · <%=current.filename%></h2>
+            <dl class="d-flex flex-wrap column-gap-3 row-gap-2 small">
+                <% for(const [label,value] of [['listingImportTotal',rows.length],
+                    ['priceUpdateIncrease',rows.filter(row=>['ready','created'].includes(row.state)&&Number(row.newPrice)>Number(row.current)).length],
+                    ['priceUpdateDecrease',rows.filter(row=>['ready','created'].includes(row.state)&&Number(row.newPrice)<Number(row.current)).length],
+                    ['priceUpdateUnchanged',rows.filter(row=>row.state==='unchanged').length],
+                    ['listingImportStateFailed',rows.filter(row=>['invalid','failed'].includes(row.state)).length],
+                    ['priceUpdateConflicts',rows.filter(row=>row.state==='conflict').length]]){ %>
+                    <div><dt><%=tr(label)%></dt><dd class="mb-0"><%=number(value)%></dd></div>
+                <% } %>
+            </dl>
+            <% if(['queued','running'].includes(current.status)){ %>
+                <progress class="w-100" data-import-progress="<%=base%>/<%=current.id%>/status" max="<%=rows.length%>" value="<%=rows.filter(row=>row.state!=='ready').length%>"></progress>
+            <% } %>
+            <form method="post" action="<%=base%>/<%=current.id%>/confirm">
+                <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+                <div class="table-responsive"><table class="table align-middle">
+                    <thead><tr><th scope="col">ID</th><th scope="col"><%=tr('listingTitle')%></th><th scope="col"><%=tr('priceUpdateCurrent')%></th><th scope="col"><%=tr('priceUpdateNew')%></th><th scope="col"><%=tr('priceUpdateDifference')%></th><th scope="col"><%=tr('status')%></th></tr></thead>
+                    <tbody><% for(const row of rows){ const comparable=row.current!==null&&['ready','created'].includes(row.state); const delta=comparable?Number(row.newPrice)-Number(row.current):null; %>
+                    <tr>
+                        <td class="text-nowrap"><%=row.id||'—'%><% if(review&&row.state==='ready'){ %><label class="d-block small"><input type="checkbox" name="exclude" value="<%=row.line%>"> <%=tr('listingImportExclude')%></label><% } %></td>
+                        <td class="text-break"><% if(row.image){ %><img class="listing-import-preview-image" src="<%=row.image%>" alt="" loading="lazy"><% } %><%=row.title||'—'%></td>
+                        <td class="text-nowrap"><%=row.current!==null&&row.currentCurrency?money(row.current,row.currentCurrency):'—'%></td>
+                        <td class="text-nowrap"><%=row.newPrice&&row.currency&&/^[A-Z]{3}$/.test(row.currency)&&Number.isFinite(Number(row.newPrice))?money(row.newPrice,row.currency):'—'%></td>
+                        <td class="text-nowrap"><%=delta===null?'—':money(delta,row.currency)%><% if(delta!==null&&Number(row.current)>0){ %><span class="d-block small"><%=new Intl.NumberFormat(contentLocale.language,{style:'percent',maximumFractionDigits:1}).format(delta/Number(row.current))%></span><% } %></td>
+                        <td><strong><%=tr(stateLabels[row.state])%></strong><% if(row.reason){ %><div class="small text-danger"><%=tr(row.reason)%></div><% } %></td>
+                    </tr><% } %></tbody>
+                </table></div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="<%=base%>/<%=current.id%>/report.csv" class="btn btn-outline-secondary"><%=tr('listingImportReport')%></a>
+                    <% if(review&&rows.some(row=>row.state==='ready')){ %><button class="btn btn-primary"><%=tr(current.undo_of?'priceUpdateConfirmUndo':'priceUpdateConfirm')%></button><% } %>
+                </div>
+            </form>
+            <% if(done&&!current.undo_of&&rows.some(row=>row.state==='created')){ %>
+                <form method="post" action="<%=base%>/<%=current.id%>/undo" class="mt-2">
+                    <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>"><button class="btn btn-outline-danger"><%=tr('priceUpdateUndoPreview')%></button>
+                </form>
+            <% } %>
+        </section>
+        <a href="<%=base%>" class="btn btn-outline-primary mb-3"><%=tr('priceUpdateTitle')%></a>
+    <% } %>
+    <section class="bg-white border rounded-3 p-3">
+        <h2 class="h5"><%=tr('priceUpdateHistory')%></h2>
+        <% if(!history.length){ %><p class="listing-import-empty mb-0"><%=tr('priceUpdateEmpty')%></p><% }else{ %>
+            <div class="table-responsive"><table class="table table-sm align-middle mb-0">
+                <thead><tr><th scope="col"><%=tr('listingImportFilename')%></th><th scope="col"><%=tr('listingImportDate')%></th><th scope="col"><%=tr('listingImportTotal')%></th><th scope="col"><%=tr('priceUpdateChanged')%></th><th scope="col"><%=tr('listingImportStateFailed')%></th><th scope="col"><%=tr('status')%></th></tr></thead>
+                <tbody><% for(const item of history){ %><tr><td class="text-break"><a href="<%=base%>/<%=item.id%>"><%=item.filename%></a><% if(item.undo_of){ %><span class="small d-block"><%=tr('priceUpdateUndoPreview')%></span><% } %></td>
+                    <td class="text-nowrap"><%=date(item.created_at)%></td><td><%=number(item.total)%></td><td><%=number(item.changed)%></td><td><%=number(item.errors)%></td><td><%=tr(stateLabels[item.status])%></td>
+                </tr><% } %></tbody>
+            </table></div>
+        <% } %>
+    </section>
+</main></div>
+<script src="/js/listing-import.js" defer></script>
+</body></html>

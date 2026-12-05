@@ -1,0 +1,64 @@
+<div class="admin-overview-pair">
+    <section class="referral-card">
+        <h2><%=tr('referralSettings')%></h2>
+        <form action="/admin/referrals/settings" method="post" class="referral-form">
+            <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+            <input type="hidden" name="request_key" value="<%=requestKey()%>">
+            <input type="hidden" name="revision" value="<%=config.revision%>">
+            <label class="referral-check"><input class="form-check-input" type="checkbox" name="enabled" value="1" <%=config.enabled?'checked':''%>>
+                <span><%=tr('referralEnableProgram')%></span>
+            </label>
+            <div class="referral-setting-grid">
+                <% for (const [field,key,min,max] of [
+                    ['attribution_days','registrationWindow',1,90], ['referral_days','referralWindow',1,90],
+                    ['minimum_age_days','referralMinAge',0,90], ['invitation_limit','referralLimit',0,100000]
+                ]) { %>
+                    <label><span><%=tr(key)%></span>
+                        <input class="form-control" type="number" name="<%=field%>" value="<%=config[field]%>" min="<%=min%>" max="<%=max%>" required>
+                    </label>
+                <% } %>
+            </div>
+            <fieldset>
+                <legend><%=tr('referralConditions')%></legend>
+                <p class="small text-secondary"><%=tr('referralConditionsHelp')%></p>
+                <% for (const [field,key] of [['require_phone','referralRequirePhone'],['require_listing','referralRequireListing'],['require_deal','referralRequireDeal']]) {
+                    const phoneDisabled = field==='require_phone' && !phoneAvailable && !config.require_phone; %>
+                    <label class="referral-check">
+                        <input class="form-check-input" type="checkbox" name="<%=field%>" value="1" <%=config[field]?'checked':''%> <%=phoneDisabled?'disabled':''%>>
+                        <span><%=tr(key)%></span>
+                    </label>
+                <% } %>
+                <% if (!phoneAvailable) { %><p class="small text-secondary mb-0"><%=tr('referralPhoneUnavailable')%></p><% } %>
+            </fieldset>
+            <button class="btn btn-primary"><%=tr('save')%></button>
+        </form>
+    </section>
+    <section class="referral-card">
+        <h2><%=tr('referralProgramText')%></h2>
+        <form action="/admin/referrals" method="get" class="admin-overview-period mb-3">
+            <input type="hidden" name="tab" value="settings">
+            <label><%=tr('language')%>
+                <select class="form-select" name="text_locale">
+                    <% const names = new Intl.DisplayNames([contentLocale.language],{type:'language'}); %>
+                    <% for (const value of languages) { %>
+                        <option value="<%=value%>" <%=value===textLocale?'selected':''%>><%=names.of(value)%> (<%=value.toUpperCase()%>)</option>
+                    <% } %>
+                </select>
+            </label>
+            <button class="btn btn-outline-secondary"><%=tr('apply')%></button>
+        </form>
+        <form method="post" action="/admin/referrals/text" class="referral-form">
+            <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+            <input type="hidden" name="request_key" value="<%=requestKey()%>">
+            <input type="hidden" name="revision" value="<%=config.revision%>">
+            <input type="hidden" name="locale" value="<%=textLocale%>">
+            <label><span><%=tr('description')%></span>
+                <textarea class="form-control" name="description" rows="3" maxlength="600"><%=data.description || ''%></textarea>
+            </label>
+            <label><span><%=tr('referralRules')%></span>
+                <textarea class="form-control" name="rules" rows="5" maxlength="2400"><%=data.rules || ''%></textarea>
+            </label>
+            <button class="btn btn-primary"><%=tr('save')%></button>
+        </form>
+    </section>
+</div>

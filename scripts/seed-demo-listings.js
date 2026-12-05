@@ -254,6 +254,10 @@ async function main() {
     if (database==='euromarket' && (!args.includes('--confirm=euromarket') || process.env.DEMO_GUARD_DEPLOYED!=='yes')) {
         throw new Error('Production writes require --confirm=euromarket and a deployed demo purchase guard');
     }
+    await require('../services/userFileLock')(run);
+}
+
+async function run() {
     const lock = await db.getConnection();
     try {
         const [[target]] = await lock.query('SELECT DATABASE() AS name');

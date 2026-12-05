@@ -1,4 +1,5 @@
 const db = require('../config/db');
+const branding = require('../services/siteBranding');
 const breadcrumbs = require('../services/breadcrumbs');
 const crypto = require('crypto');
 const favoriteModel = require('../models/favorite.model');
@@ -28,7 +29,12 @@ async function pageContext(req, res, next) {
             }
         }
         req.marketSettings ??= await marketSettings.read();
+        [res.locals.seoConfig, res.locals.siteBranding] = await Promise.all([require('../services/seoSettings').snapshot(), branding.read()]);
         locale.bind(req,res,preferred);
+        res.locals.brandSlogan = branding.slogan(res.locals.siteBranding, res.locals.contentLocale.language, res.locals.publicDefault);
+        const siteVisits = require('../services/siteVisits');
+        res.locals.siteAnalyticsEnabled = !req.path.startsWith('/admin') &&
+            (req.path === '/' || req.path === '/privacy' || siteVisits.optedIn(req)) && await siteVisits.enabled();
         if (!isSearchSuggestion && req.session.restrictedUserId && !req.session.user) {
             const details = await accountRestriction.findBlocked(req.session.restrictedUserId);
             if (!details) delete req.session.restrictedUserId;

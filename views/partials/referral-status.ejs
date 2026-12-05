@@ -1,0 +1,2 @@
+<% const tone = {registered:'blue',pending:'amber',confirmed:'green',rejected:'red'}[status] || 'gray'; %>
+<span class="referral-badge referral-badge-<%=tone%>"><%=tr(statuses[status])%></span>

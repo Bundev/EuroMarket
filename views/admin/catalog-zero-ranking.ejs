@@ -1,0 +1,8 @@
+<section class="admin-overview-card">
+    <h3><%=tr(title)%></h3>
+    <% if(!items.length){ %><p class="admin-overview-muted mb-0"><%=tr('analyticsEmpty')%></p><% } else { %>
+        <ol class="catalog-list">
+            <% for(const item of items){ %><li><span><%=labelOf(item)%></span><strong><%=number(countOf(item))%></strong></li><% } %>
+        </ol>
+    <% } %>
+</section>

@@ -35,7 +35,7 @@ function presentation(item, localized, tr, restricted) {
         else if (suffix) body += ' · ' + suffix;
     }
     const direct = restricted ? account === '/account-restriction' ? account : /^\/support\/[1-9]\d*$/.test(support) ? support : null : null;
-    const open = !restricted && (link === '/profile' || link === '/my-listings' ||
+    const open = !restricted && (link === '/profile' || link === '/my-listings' || link === '/referrals' ||
         /^\/(?:messages|listings|deals|my-purchases|disputes|offers|support|admin\/support)\/[1-9]\d*$/.test(link) ||
         /^\/users\/[1-9]\d*\/reviews$/.test(link));
     return { id,type:item.type,text:body,created_at:item.created_at,read_at:item.read_at,

@@ -293,12 +293,17 @@ async function publishListing(listingId, userId, existingConnection = null) {
         const listing = await lockEditable(connection, listingId, userId);
         if (!['draft', 'rejected'].includes(listing.status) || listing.moderation_locked) return false;
         await connection.execute(
-            "UPDATE listings SET status='pending_review', review_version=review_version+1, review_submitted_at=CURRENT_TIMESTAMP(3), review_reason=NULL WHERE id=?",
+            "UPDATE listings SET status='pending_review', review_version=review_version+1, review_submitted_at=UTC_TIMESTAMP(3), review_reason=NULL WHERE id=?",
             [listingId]
         );
         return true;
     };
     return existingConnection ? publish(existingConnection) : transaction(publish);
+}
+
+async function editListingPrice(connection,listing,price) {
+    await contentChanged(connection,listing);
+    await connection.execute('UPDATE listings SET price=? WHERE id=?',[price,listing.id]);
 }
 
 async function unpublishListing(listingId, userId) {
@@ -458,6 +463,8 @@ async function searchListings(
 
 
 module.exports = {
+    updateEditorPhotos,
+    editListingPrice,
     getPublicPhone,
     createListing,
     getUserListings,

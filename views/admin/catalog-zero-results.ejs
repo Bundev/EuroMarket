@@ -1,0 +1,109 @@
+<details class="admin-overview-card catalog-detail catalog-zero" id="catalog-zero-results" <%=zeroOpen?'open':''%>>
+    <summary><%=tr('catalogStatsNoResults')%></summary>
+    <% if(!zeroStats){ %>
+        <p class="admin-overview-muted mt-2 mb-0"><%=tr('catalogStatsMigration')%></p>
+    <% } else {
+        const data=zeroStats, scope=data.scope;
+        const asPercent=new Intl.NumberFormat(contentLocale.language,{style:'percent',maximumFractionDigits:1});
+        const change=(value,previous)=>previous==null?'—':(value-previous>0?'+':'')+number(value-previous);
+        const dateTime=new Intl.DateTimeFormat(contentLocale.language,{dateStyle:'short',timeStyle:'short',timeZone:'UTC'});
+        const pageLink=page=>{
+            const params=new URLSearchParams([...catalogPeriod,...catalogParams,...searchParams,...zeroParams]);
+            if(page>1)params.set('zero_page',page);
+            else params.delete('zero_page');
+            params.set('zero_open','1');
+            return '/admin?'+params+'#catalog-zero-results';
+        };
+        const board=(title,items,labelOf,countOf)=>include('catalog-zero-ranking',{title,items,labelOf,countOf}); %>
+        <div class="catalog-heading mt-3">
+            <p class="admin-overview-muted mb-0"><%=tr('catalogZeroPrivacy')%></p>
+            <div class="catalog-controls">
+                <%- include('catalog-export',{title:'catalogStatsNoResults',report:'no-results',data:{exportUrl:(_report,format)=>data.exportUrl(format)}}) %>
+            </div>
+        </div>
+        <% if(data.partial || !data.compare){ %><p class="admin-overview-muted mb-2"><%=tr(data.partial?'catalogStatsPartial':'catalogStatsNoCompare')%></p><% } %>
+        <form class="admin-overview-period catalog-filters mb-3" action="/admin#catalog-zero-results" method="get" data-location-filters>
+            <% for(const [key,value] of [...catalogPeriod,...catalogParams,...searchParams]){ %><input type="hidden" name="<%=key%>" value="<%=value%>"><% } %>
+            <input type="hidden" name="zero_open" value="1">
+            <label><%=tr('catalogStatsPhrase')%><input class="form-control" type="search" name="zero_q" maxlength="100" value="<%=scope.q%>"></label>
+            <label><%=tr('country')%><select class="form-select" name="zero_country" data-filter-country><option value=""><%=tr('all')%></option>
+                <% for(const item of data.countries){ if(!item.is_active && item.id!==scope.country)continue; %>
+                    <option value="<%=item.id%>" <%=item.id===scope.country?'selected':''%>><%=data.country(item.id)%></option>
+                <% } %>
+            </select></label>
+            <label><%=tr('city')%><select class="form-select" name="zero_city" data-filter-city><option value=""><%=tr('all')%></option>
+                <% for(const item of data.cities){ if(!item.is_active && item.id!==scope.city)continue; %>
+                    <option value="<%=item.id%>" data-country="<%=item.country_id%>" <%=item.id===scope.city?'selected':''%>><%=item.name%></option>
+                <% } %>
+            </select></label>
+            <label><%=tr('category')%><select class="form-select" name="zero_category"><option value=""><%=tr('all')%></option>
+                <% for(const item of data.byCategory.values()){ %><option value="<%=item.id%>" <%=item.id===scope.category?'selected':''%>><%=data.category(item.id)%></option><% } %>
+            </select></label>
+            <label><%=tr('catalogZeroLanguage')%><select class="form-select" name="zero_language"><option value=""><%=tr('all')%></option>
+                <% for(const [key,name] of Object.entries(data.languageNames)){ %><option value="<%=key%>" <%=key===scope.language?'selected':''%>><%=name%></option><% } %>
+            </select></label>
+            <label><%=tr('catalogZeroMinimum')%><input class="form-control" type="number" name="zero_min" min="5" max="100000" value="<%=scope.minimum%>"></label>
+            <label><%=tr('sort')%><select class="form-select" name="zero_sort">
+                <% for(const [key,[label]] of Object.entries(data.sorts)){ %><option value="<%=key%>" <%=key===scope.sort?'selected':''%>><%=tr(label)%></option><% } %>
+            </select></label>
+            <button class="btn btn-primary"><%=tr('apply')%></button>
+            <a class="btn btn-outline-secondary" href="/admin?<%=new URLSearchParams([...catalogPeriod,...catalogParams,...searchParams,['zero_open','1']])%>#catalog-zero-results"><%=tr('filterReset')%></a>
+        </form>
+
+        <div class="admin-overview-kpis mb-3">
+            <% for(const [label,value,delta] of [
+                ['catalogStatsSearches',number(data.current.searches),change(data.current.searches,data.previous?.searches)],
+                ['catalogStatsNoResults',number(data.current.misses),change(data.current.misses,data.previous?.misses)],
+                ['catalogStatsNoResultsShare',asPercent.format(data.current.share),data.previous ? (data.current.share-data.previous.share>0?'+':'')+number(Math.round((data.current.share-data.previous.share)*1000)/10)+' '+tr('catalogZeroPoints'):'—'],
+                ['catalogZeroUnique',number(data.unique),'']
+            ]){ %>
+                <div class="admin-overview-card"><small class="admin-overview-muted"><%=tr(label)%></small>
+                    <strong class="d-block fs-5"><%=value%></strong>
+                    <% if(delta){ %><small class="admin-overview-muted" title="<%=tr('catalogStatsChange')%>"><%=delta%></small><% } %>
+                </div>
+            <% } %>
+        </div>
+        <%- include('overview-timeline',{title:'catalogZeroTrend',keys:['searches','misses'],
+            labels:{searches:'catalogStatsSearches',misses:'catalogStatsNoResults'},series:data.series,day,numberOrDash}) %>
+
+        <h3 class="mt-3"><%=tr('catalogZeroTable')%></h3>
+        <% if(!data.rows.length){ %><p class="admin-overview-muted"><%=tr('analyticsEmpty')%></p><% } else { %>
+            <div class="catalog-scroll" tabindex="0" role="region" aria-label="<%=tr('catalogZeroTable')%>">
+                <table class="table table-sm catalog-wide-table mb-0">
+                    <thead><tr>
+                        <% for(const key of ['catalogStatsPhrase','country','city','category','catalogStatsSearches','catalogStatsNoResults',
+                            'catalogStatsNoResultsShare','catalogZeroLast','catalogStatsChange','catalogZeroHint']){ %><th scope="col"><%=tr(key)%></th><% } %>
+                    </tr></thead>
+                    <tbody>
+                        <% for(const row of data.rows){ %>
+                            <tr><th scope="row"><%=data.phraseLabel(row.phrase)%><small><%=data.languageNames[row.locale]||'—'%></small></th>
+                                <td><%=data.country(row.country_id)%></td><td><%=data.city(row.city_id)%></td><td><%=data.category(row.category_id)%></td>
+                                <td><%=number(row.searches)%></td><td><%=number(row.misses)%></td><td><%=asPercent.format(row.share)%></td>
+                                <td><time datetime="<%=row.last_search%>"><%=dateTime.format(new Date(row.last_search))%></time></td>
+                                <td><%=change(row.searches,row.previous)%></td>
+                                <td><%=data.hints[row.hint]?tr(data.hints[row.hint]):'—'%>
+                                    <% if(row.replayUrl){ %><a class="d-block" href="<%=localPath(row.replayUrl)%>"><%=tr('catalogZeroReplay')%></a><% } %>
+                                </td>
+                            </tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        <% } %>
+        <% if(data.pages>1 || scope.page>1){ const page=Math.min(scope.page,data.pages); %>
+            <nav class="catalog-controls mt-3" aria-label="<%=tr('catalogZeroTable')%>">
+                <% if(page>1 || scope.page>data.pages){ %><a class="btn btn-sm btn-outline-secondary" href="<%=pageLink(scope.page>data.pages?page:page-1)%>"><%=tr('catalogZeroPrevious')%></a><% } %>
+                <span aria-current="page"><%=number(page)%> / <%=number(data.pages)%></span>
+                <% if(page<data.pages){ %><a class="btn btn-sm btn-outline-secondary" href="<%=pageLink(page+1)%>"><%=tr('next')%></a><% } %>
+            </nav>
+        <% } %>
+        <div class="admin-overview-pair mt-3">
+            <%- board('catalogZeroTop',data.top,item=>data.phraseLabel(item.phrase),item=>item.misses) %>
+            <%- board('catalogZeroCategoryDemand',data.categoriesDemand,item=>data.category(item.label),item=>Number(item.misses)) %>
+            <%- board('catalogZeroCityDemand',data.citiesDemand,item=>data.city(item.label),item=>Number(item.misses)) %>
+            <%- board('catalogZeroGrowth',data.growing,item=>data.phraseLabel(item.phrase),item=>item.searches-item.previous) %>
+            <%- board('catalogZeroRepeat',data.repeat,item=>data.phraseLabel(item.phrase),item=>item.misses) %>
+        </div>
+        <p class="admin-overview-muted small mt-2 mb-0"><%=tr('catalogZeroReplayNote')%></p>
+    <% } %>
+</details>

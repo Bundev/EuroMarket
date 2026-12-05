@@ -2,7 +2,7 @@ const { translate } = require('../services/i18n');
 const logError = require('../services/logError');
 const db = require('../config/db');
 
-async function requireAdmin(req, res, next) {
+async function checkAdmin(req, res, next, includeCounters) {
     res.set('Cache-Control', 'no-store');
     if (!req.session.user) return res.redirect('/login');
     try {
@@ -12,7 +12,7 @@ async function requireAdmin(req, res, next) {
         );
         if (!rows.length) return res.status(403).send(res.locals.tr?.('forbidden') || 'Доступ запрещён.');
         res.locals.admin = rows[0];
-        if (req.method === 'GET') {
+        if (includeCounters && req.method === 'GET') {
             res.locals.adminCounts = await require('../models/admin.model').counters();
         }
         next();
@@ -21,4 +21,7 @@ async function requireAdmin(req, res, next) {
         res.status(503).send((res.locals?.tr?.('tryLater') ?? translate('ru', 'tryLater')));
     }
 }
+const requireAdmin = (req,res,next) => checkAdmin(req,res,next,true);
+requireAdmin.withoutCounters = (req,res,next) => checkAdmin(req,res,next,false);
+
 module.exports = requireAdmin;

@@ -6,7 +6,8 @@
     <meta name="viewport"
           content="width=device-width, initial-scale=1">
 
-    <title><%= typeof tr === 'function' ? tr('signInTitle') : 'Вход' %> — EuroMarket</title>
+    <title><%= typeof tr === 'function' ? tr('signInTitle') : 'Вход' %> — <%= siteBranding.name %></title>
+    <%- include('../partials/site-brand-meta') %>
 
     <link
         href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
@@ -27,7 +28,7 @@
                 <div class="card-body p-4">
 
                     <h2 class="text-center mb-4">
-                        <%= typeof tr === 'function' && contentLocale.language !== 'ru' ? tr('signInTitle') : tr('signInBrandTitle') %>
+                        <%= tr('signInBrandTitle') %>
                     </h2>
 
                     <form action="/login" method="POST">

@@ -19,10 +19,18 @@
                         </p>
                     </div>
 
-                    <a href="/listings/create"
-                    class="btn btn-primary">
-                        <%= typeof tr === 'function' ? tr('publishPlus') : "+ Подать объявление" %>
-                    </a>
+                    <div class="listing-import-heading-actions">
+                        <details class="dropdown listing-bulk-menu">
+                            <summary class="btn btn-outline-primary dropdown-toggle"><%- include('../partials/account-menu-icon',{name:'fileImport'}) %><%=tr('photoBatchOperations')%></summary>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <% if(process.env.LISTING_IMPORT_ENABLED==='1'){ %><li><a class="dropdown-item" href="/my-listings/import"><%=tr('listingImportTitle')%></a></li><% } %>
+                                <% if(typeof priceUpdateEnabled!=='undefined'&&priceUpdateEnabled){ %><li><a class="dropdown-item" href="/my-listings/prices"><%=tr('priceUpdateTitle')%></a></li><% } %>
+                                <% if(typeof photoBatchEnabled!=='undefined'&&photoBatchEnabled){ %><li><a class="dropdown-item" href="/my-listings/photos"><%=tr('photoBatchTitle')%></a></li><% } %>
+                                <li><a class="dropdown-item" href="/my-listings?bulk=select#listing-bulk"><%=tr('bulkEditTitle')%></a></li>
+                            </ul>
+                        </details>
+                        <a href="/listings/create" class="btn btn-primary"><%=tr('publishPlus')%></a>
+                    </div>
 
                 </div>
 
@@ -64,6 +72,7 @@
                     </div>
 
                 <% } else { %>
+                    <% if (bulkSelect) { %><p class="alert alert-info py-2"><%=tr('bulkEditSelect')%></p><% } %>
                     <form id="listing-bulk" class="d-flex flex-wrap gap-2 mb-3" method="post" action="/my-listings/lifecycle" aria-label="<%= typeof tr === 'function' ? tr('selectedListingActions') : "Действия с выбранными объявлениями" %>">
                         <input type="hidden" name="_csrf" value="<%= favoritesCsrfToken %>">
                         <input type="hidden" name="request_key" value="<%= lifecycleKey() %>">
@@ -71,6 +80,9 @@
                         <button class="btn btn-outline-secondary btn-sm" name="action" value="archive"
                                 data-confirm="Перенести выбранные объявления в архив?"><%= typeof tr === 'function' ? tr('archiveSelectedListings') : "Архивировать выбранные" %></button>
                         <button class="btn btn-outline-primary btn-sm" name="action" value="restore"><%= typeof tr === 'function' ? tr('republishListing') : "Вернуть в публикацию" %></button>
+                        <% if(typeof priceUpdateEnabled!=='undefined'&&priceUpdateEnabled){ %><button class="btn btn-outline-secondary btn-sm" formaction="/my-listings/prices/selected"><%=tr('priceUpdateExportSelected')%></button><% } %>
+                        <% if(typeof photoBatchEnabled!=='undefined'&&photoBatchEnabled){ %><button class="btn btn-outline-secondary btn-sm" formaction="/my-listings/photos/selected"><%=tr('photoBatchTemplate')%></button><% } %>
+                        <button class="btn btn-outline-primary btn-sm" formaction="/my-listings/bulk-edit/selected"><%=tr('bulkEditTitle')%></button>
                     </form>
 
                     <div class="my-listings-list">

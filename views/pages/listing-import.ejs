@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="<%=contentLocale.language%>">
+<head><%- include('../partials/head',{pageTitle:tr('listingImportTitle')}) %></head>
+<body class="bg-light">
+<%- include('../partials/toasts') %><%- include('../partials/header') %>
+<%- include('../partials/account-layout-start',{activeAccountPage:'/my-listings'}) %>
+<main class="account-content listing-import">
+    <h1 class="h3"><%=tr('listingImportTitle')%></h1>
+    <% const step=current ? ['mapping','preview'].includes(current.status) ? (current.status==='mapping'?2:3) : 4 : 1; %>
+    <ol class="listing-import-steps">
+        <% for(const [i,key] of ['listingImportStepUpload','listingImportStepVerify','listingImportPreview','listingImportStepRun'].entries()){ %>
+            <li class="<%=step===i+1?'is-current':step>i+1?'is-complete':''%>" <% if(step===i+1){ %>aria-current="step"<% } %>>
+                <span class="listing-import-step-number" aria-hidden="true"><%=step>i+1?'✓':i+1%></span>
+                <span><%=tr(key)%></span>
+            </li>
+        <% } %>
+    </ol>
+    <% if(!current){ %>
+        <section class="bg-white border rounded-3 p-3 mb-3">
+            <h2 class="h5"><%=tr('listingImportTemplates')%></h2>
+            <form method="get" action="<%=base%>/template.csv" class="listing-import-template" data-import-template>
+                <label class="form-label mb-0"><%=tr('category')%>
+                    <select name="category" class="form-select">
+                        <% for(const category of categories.filter(item=>!item.parent_id)){ %><option value="<%=category.id%>"><%=category.name%></option><% } %>
+                    </select>
+                </label>
+                <label class="form-label mb-0"><%=tr('subcategory')%>
+                    <select name="subcategory" class="form-select">
+                        <option value=""><%=tr('all')%></option>
+                        <% for(const category of categories.filter(item=>item.parent_id)){ %><option value="<%=category.id%>" data-parent="<%=category.parent_id%>"><%=category.name%></option><% } %>
+                    </select>
+                </label>
+                <label class="form-label mb-0"><%=tr('listingImportFormat')%>
+                    <select name="format" class="form-select"><option value="csv">CSV</option><option value="xlsx">Excel XLSX</option></select>
+                </label>
+                <button class="btn btn-outline-primary d-inline-flex align-items-center justify-content-center gap-2"><%- include('../partials/account-menu-icon',{name:'fileDownload'}) %><%=tr('listingImportTemplate')%></button>
+            </form>
+            <p class="small text-secondary mt-3 mb-2"><%=tr('listingImportTemplateHelp')%></p>
+            <details>
+                <summary><%=tr('listingImportReference')%></summary>
+                <dl class="small mt-2 mb-0">
+                    <dt><%=tr('country')%></dt>
+                    <dd><%=countries.map(country=>country.name+' ('+country.code+')').join(' · ')%></dd>
+                    <dt><%=tr('categories')%></dt>
+                    <dd class="mb-0 listing-import-reference" data-import-reference>
+                        <% for(const category of categories){ %><span data-category="<%=category.id%>" data-parent="<%=category.parent_id||''%>"><%=category.name%> <code><%=category.slug%></code></span><% } %>
+                    </dd>
+                </dl>
+            </details>
+        </section>
+        <section class="bg-white border rounded-3 p-3 mb-3">
+            <h2 class="h5"><%=tr('listingImportUpload')%></h2>
+            <%- include('../partials/listing-table-upload',{base,config}) %>
+        </section>
+    <% } else { %>
+        <p class="text-break fw-semibold"><%=current.filename%></p>
+        <% if(step===2||(step===3&&!current.payload.archive)){ %>
+            <section class="bg-white rounded-3 border p-3 mb-3">
+                <h2 class="h5"><%=tr('listingImportPhotoZip')%></h2>
+                <p class="small text-secondary"><%=tr('listingImportPhotoHelp')%></p>
+                <% if(current.payload.archive){ %>
+                    <p class="mb-0"><%=tr('photos')%> · <%=number(current.payload.archive.files.length)%></p>
+                <% }else{ %>
+                    <form action="<%=base%>/<%=current.id%>/photos" data-import-zip>
+                        <input name="_csrf" type="hidden" value="<%=favoritesCsrfToken%>">
+                        <input name="archive" type="file" accept=".zip,application/zip" hidden>
+                        <div class="d-flex flex-wrap gap-2 align-items-center">
+                            <button type="button" class="btn btn-outline-primary" data-import-zip-choose><%=tr('listingImportChooseZip')%></button>
+                            <span class="text-break" data-import-zip-name></span>
+                            <button type="submit" class="btn btn-primary" disabled><%=tr('listingImportPhotoZip')%></button>
+                        </div>
+                        <p class="small mb-0 mt-2" data-import-zip-progress role="status" hidden><span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span><%=tr('listingImportUploading')%></p>
+                        <p class="small text-danger mb-0 mt-2" data-import-zip-error="<%=tr('listingImportInvalidZip')%>" data-import-zip-limit="<%=tr('listingImportZipLimit')%>" role="alert"></p>
+                    </form>
+                <% } %>
+            </section>
+        <% } %>
+        <% if(step===2||step===3){ %>
+            <details class="bg-white border rounded-3 p-3 mb-3" <%=step===2?'open':''%>>
+                <summary class="fw-semibold"><%=tr('listingImportVerify')%></summary>
+                <form action="<%=base%>/<%=current.id%>/verify" method="post" class="mt-3">
+                    <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+                    <div class="row g-2">
+                    <% for(const [index,name] of current.payload.headers.entries()){ %>
+                        <label class="col-sm-6 col-lg-4 text-break"><%=name||index+1%>
+                            <select class="form-select" name="column_<%=index%>">
+                                <option value=""><%=tr('listingImportIgnore')%></option>
+                                <% for(const key of options){ %><option value="<%=key%>" <%=mapping[index]===key?'selected':''%>><%=labels[key]?tr(labels[key]):key.slice(5)%></option><% } %>
+                            </select>
+                        </label>
+                    <% } %>
+                    </div>
+                    <button class="btn btn-primary mt-3"><%=tr('listingImportVerify')%></button>
+                </form>
+            </details>
+        <% } %>
+        <% if(current.payload.output){ const rows=current.payload.output; %>
+            <section class="bg-white border rounded-3 p-3 mb-3">
+            <div class="d-flex flex-wrap gap-3 mb-3">
+                <strong><%=tr('listingImportTotal')%> · <%=rows.length%></strong>
+                <% for(const state of ['ready','invalid','duplicate','created','failed','skipped']){ %>
+                    <span><%=tr(stateKey(state))%> · <%=rows.filter(row=>row.state===state).length%></span>
+                <% } %>
+            </div>
+            <% if(['queued','running'].includes(current.status)){ %>
+                <p role="status"><%=tr(stateKey(current.status))%></p>
+                <progress class="w-100" data-import-progress="<%=base%>/<%=current.id%>/status" max="<%=rows.length%>" value="<%=rows.filter(row=>row.state!=='ready').length%>"></progress>
+            <% } %>
+            <form method="post" action="<%=base%>/<%=current.id%>/queue">
+                <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+                <div class="table-responsive"><table class="table align-middle">
+                    <thead><tr><th scope="col"><%=tr('listingImportRow')%></th><th scope="col"><%=tr('listingTitle')%></th><th scope="col"><%=tr('category')%></th><th scope="col"><%=tr('city')%></th><th scope="col"><%=tr('price')%></th><th scope="col"><%=tr('status')%></th></tr></thead>
+                    <tbody>
+                    <% for(const row of rows){ %>
+                        <tr><td><%=row.line%>
+                            <% if(step===3&&row.state==='ready'){ %><label class="d-block small"><input type="checkbox" name="exclude" value="<%=row.line%>"> <%=tr('listingImportExclude')%></label><% } %>
+                        </td><td class="text-break">
+                            <% if(step===3&&row.photos?.length){ %><img src="<%=base%>/<%=current.id%>/photo/<%=row.photos[0]%>" alt="" class="listing-import-preview-image"><% } %>
+                            <% if(row.listingId){ %><a href="/listings/<%=row.listingId%>/edit"><%=row.data.title%></a><% }else{ %><%=row.data.title%><% } %>
+                        </td><td><%=row.categoryName||'—'%></td><td><%=row.cityName||'—'%></td><td class="text-nowrap"><%=row.data.currency&&row.data.price!=null?money(row.data.price,row.data.currency):'—'%></td>
+                        <td><strong><%=tr(stateKey(row.state))%></strong>
+                            <% for(const [column,message] of row.errors){ %><div class="small text-danger"><%=labels[column]?tr(labels[column]):column%> <%=tr(message)%></div><% } %>
+                        </td></tr>
+                    <% } %>
+                    </tbody>
+                </table></div>
+                <div class="d-flex align-items-center flex-wrap gap-2">
+                    <a class="btn btn-outline-secondary" href="<%=base%>/<%=current.id%>/report.csv"><%=tr('listingImportReport')%></a>
+                    <% if(step===3&&rows.some(row=>row.state==='ready')){ %>
+                        <select class="form-select w-auto" name="mode" aria-label="<%=tr('listingImportStart')%>"><option value="draft"><%=tr('saveDraft')%></option><option value="review"><%=tr('listingImportReview')%></option></select>
+                        <button class="btn btn-primary"><%=tr('listingImportStart')%></button>
+                    <% } %>
+                </div>
+            </form>
+            </section>
+        <% } %>
+        <a class="btn btn-outline-primary mb-3" href="<%=base%>"><%=tr('listingImportUpload')%></a>
+    <% } %>
+    <section class="bg-white border rounded-3 p-3">
+        <h2 class="h5"><%=tr('listingImportHistory')%></h2>
+        <% if(!history.length){ %>
+            <div class="listing-import-empty"><%- include('../partials/account-menu-icon',{name:'history'}) %><p class="mb-0"><%=tr('listingImportEmpty')%></p></div>
+        <% }else{ %>
+            <div class="table-responsive"><table class="table table-sm align-middle mb-0">
+                <thead><tr><th scope="col"><%=tr('listingImportFilename')%></th><th scope="col"><%=tr('listingImportDate')%></th><th scope="col"><%=tr('listingImportTotal')%></th><th scope="col"><%=tr(stateKey('created'))%></th><th scope="col"><%=tr(stateKey('failed'))%></th><th scope="col"><%=tr('status')%></th><th scope="col"><%=tr('actions')%></th></tr></thead>
+                <tbody><% for(const item of history){ %><tr>
+                    <td class="text-break"><%=item.filename%></td><td class="text-nowrap"><%=date(item.created_at)%></td>
+                    <td><%=number(item.total)%></td><td><%=number(item.created)%></td><td><%=number(item.errors)%></td><td><%=tr(stateKey(item.status))%></td>
+                    <td><a class="btn btn-sm btn-outline-primary text-nowrap" href="<%=base%>/<%=item.id%>"><%=tr('listingImportOpen')%></a></td>
+                </tr><% } %></tbody>
+            </table></div>
+        <% } %>
+    </section>
+</main>
+</div>
+<script src="/js/listing-import.js" defer></script>
+</body></html>

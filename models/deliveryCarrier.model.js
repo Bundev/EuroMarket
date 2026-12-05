@@ -3,6 +3,7 @@ const db = require('../config/db');
 const { mutate } = require('./admin.model');
 const { removeUnused, save: saveLogo } = require('../services/carrierLogos');
 const logError = require('../services/logError');
+const withUserFileLock = require('../services/userFileLock');
 
 const fail = (status, message) => { throw Object.assign(new Error(message), { status }); };
 
@@ -93,4 +94,4 @@ async function save(actor, id, input, file) {
     return id;
 }
 
-module.exports = { countries, list, get, save };
+module.exports = { countries, list, get, save: (...args) => withUserFileLock(()=>save(...args)) };

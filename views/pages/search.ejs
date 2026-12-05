@@ -19,7 +19,7 @@
     <% if (category) { %>
         <%- include('../partials/category-heading') %>
     <% } else { %>
-        <h1 class="<%=isSearchPage?"h4 mb-3":"h2 mb-4"%> fw-bold search-heading"><%= isFavoritesPage ? tr('favorites') : search ? tr('queryHeading',{query:search}) : tr('search') %></h1>
+        <h1 class="<%=isSearchPage?"h4 mb-3":"h2 mb-4"%> fw-bold search-heading"><%= typeof seoH1 !== 'undefined' && seoH1 || (isFavoritesPage ? tr('favorites') : search ? tr('queryHeading',{query:search}) : tr('search')) %></h1>
     <% } %>
     <% if (isFavoritesPage && unavailableFavorites > 0) { %>
         <div class="alert alert-info" role="status">
@@ -271,6 +271,7 @@
 
     <% } %>
 
+<% if(category && typeof seoText !== 'undefined' && seoText){ %><section class="category-seo-text border-top mt-4 pt-3"><%=seoText%></section><% } %>
 </main>
 
 <script src="/js/search-location.js"></script>

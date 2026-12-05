@@ -48,5 +48,6 @@
             </dialog>
         <% } else { %><p class="text-muted"><%= tr(Number(profile.id) === Number(admin.id) ? 'cannotBlockOwnAccount' : 'accountBlockAdminForbidden') %></p><% } %>
     </section>
+    <%- include('user-attribution') %>
 </main>
 </div><script src="/js/admin-user.js" defer></script></body></html>

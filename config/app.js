@@ -1,5 +1,6 @@
 const express = require('express');
 const path = require('node:path');
+const branding = require('../services/siteBranding');
 const securityHeaders = require('../middleware/httpSecurity');
 const { notFound, handleError } = require('../middleware/httpErrors');
 
@@ -9,7 +10,11 @@ module.exports = function createApp({ settings, trustedProxies, sessionMiddlewar
     app.set('trust proxy', trustedProxies);
     app.set('view engine', 'ejs');
     app.set('views', path.resolve(__dirname, '../views'));
+    app.locals.priceUpdateAvailable = require('../services/listingPriceUpdate').available();
+    app.locals.photoBatchAvailable = require('../services/listingPhotoBatch').available();
+    app.locals.siteBranding = branding.defaults;
     app.use(securityHeaders(settings));
+    app.get('/site-brand/:file', branding.serve);
     app.use(require('../middleware/publicAssets'));
     app.use(require('../middleware/accountExpiry'));
     app.use(require('../services/seo').init(settings.publicOrigin));
@@ -22,11 +27,20 @@ module.exports = function createApp({ settings, trustedProxies, sessionMiddlewar
     app.use('/uploads/listings', require('../services/listingImages').serve);
     app.use(require('../middleware/authProtection'));
     app.use(require('../middleware/pageContext'));
+    app.use(require('../middleware/seoRedirect'));
+    app.use(require('../routes/siteVisits.routes'));
+    app.use(require('../services/registrationAttribution').middleware);
+    app.use(require('../services/siteVisits').middleware());
     app.use(require('../routes/locale.routes'));
 
     app.use(require('../routes/home.routes'));
     app.use(require('../routes/auth.routes'));
     app.use(require('../routes/profile.routes'));
+    app.use(require('../routes/referral.routes'));
+    app.use(require('../routes/listingImport.routes'));
+    app.use(require('../routes/listingPriceUpdate.routes'));
+    app.use(require('../routes/listingPhotoBatch.routes'));
+    app.use(require('../routes/listingBulkEdit.routes'));
     app.use(require('../routes/follow.routes'));
     app.use(require('../routes/listing.routes'));
     app.use(require('../routes/recentlyViewed.routes'));

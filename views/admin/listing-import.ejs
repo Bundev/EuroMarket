@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="<%=contentLocale.language%>">
+<head><%- include('../partials/head',{pageTitle:tr('listingImportTitle')}) %></head>
+<body class="bg-light">
+<%- include('../partials/toasts') %><%- include('../partials/header',{adminHeader:true}) %>
+<%- include('layout-start',{section:'listing-import'}) %>
+<h1 class="h3"><%=tr('listingImportTitle')%></h1>
+<form method="post" action="/admin/listing-import" class="row align-items-end g-2 mb-4">
+    <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+    <label class="col-sm-6 col-xl"><%=tr('status')%><select class="form-select" name="enabled">
+        <option value="1" <%=config.enabled?'selected':''%>><%=tr('enabled')%></option>
+        <option value="0" <%=config.enabled?'':'selected'%>><%=tr('disabled')%></option>
+    </select></label>
+    <% for(const [key,label,max] of [['max_rows','listingImportRowsLimit',100],['max_daily','listingImportDayLimit',300],['max_table_mib','listingImportTableLimit',5]]){ %>
+        <label class="col-sm-6 col-xl"><%=tr(label)%><input class="form-control" name="<%=key%>" value="<%=config[key]%>" type="number" min="1" max="<%=max%>" required></label>
+    <% } %>
+    <div class="col-auto"><button class="btn btn-primary"><%=tr('save')%></button></div>
+</form>
+<% if(priceConfig){ %>
+<h2 class="h5"><%=tr('priceUpdateTitle')%></h2>
+<form method="post" action="/admin/listing-import/prices" class="row align-items-end g-2 mb-4">
+    <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+    <label class="col-sm-6 col-xl"><%=tr('status')%><select class="form-select" name="enabled">
+        <option value="1" <%=priceConfig.enabled?'selected':''%>><%=tr('enabled')%></option>
+        <option value="0" <%=priceConfig.enabled?'':'selected'%>><%=tr('disabled')%></option>
+    </select></label>
+    <% for(const [key,label,max] of [['max_rows','listingImportRowsLimit',500],['max_daily','priceUpdateDailyLimit',2000],['max_table_mib','listingImportTableLimit',5]]){ %>
+        <label class="col-sm-6 col-xl"><%=tr(label)%><input class="form-control" name="<%=key%>" value="<%=priceConfig[key]%>" type="number" min="1" max="<%=max%>" required></label>
+    <% } %>
+    <div class="col-auto"><button class="btn btn-primary"><%=tr('save')%></button></div>
+</form>
+<% } %>
+<% if(photoConfig){ %>
+<h2 class="h5"><%=tr('photoBatchTitle')%></h2>
+<form method="post" action="/admin/listing-import/photos" class="row align-items-end g-2 mb-4">
+    <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+    <label class="col-sm-6 col-xl"><%=tr('status')%><select class="form-select" name="enabled">
+        <option value="1" <%=photoConfig.enabled?'selected':''%>><%=tr('enabled')%></option>
+        <option value="0" <%=photoConfig.enabled?'':'selected'%>><%=tr('disabled')%></option>
+    </select></label>
+    <% for(const [key,label,max] of [['max_zip_mib','photoBatchZipLimit',200],['max_photos','photoBatchCountLimit',500],['max_daily','photoBatchDayLimit',5000],['max_active','photoBatchActiveLimit',4]]){ %>
+        <label class="col-sm-6 col-xl"><%=tr(label)%><input class="form-control" name="<%=key%>" value="<%=photoConfig[key]%>" type="number" min="1" max="<%=max%>" required></label>
+    <% } %>
+    <div class="col-auto"><button class="btn btn-primary"><%=tr('save')%></button></div>
+</form>
+<% } %>
+<% if(priceConfig||photoConfig){ %>
+<nav class="admin-tabs mb-3">
+    <a class="admin-tab<%=kind==='imports'?' is-current':''%>" href="/admin/listing-import"><%=tr('listingImportHistory')%></a>
+    <% if(priceConfig){ %><a class="admin-tab<%=kind==='prices'?' is-current':''%>" href="/admin/listing-import?kind=prices"><%=tr('priceUpdateHistory')%></a><% } %>
+    <% if(photoConfig){ %><a class="admin-tab<%=kind==='photos'?' is-current':''%>" href="/admin/listing-import?kind=photos"><%=tr('photoBatchHistory')%></a><% } %>
+</nav>
+<% } %>
+<h2 class="h5"><%=tr(kind==='photos'?'photoBatchHistory':kind==='prices'?'priceUpdateHistory':'listingImportHistory')%></h2>
+<form method="get" action="/admin/listing-import" class="d-flex flex-wrap align-items-end gap-2 mb-3">
+    <% if(kind!=='imports'){ %><input type="hidden" name="kind" value="<%=kind%>"><% } %>
+    <label><%=tr('seller')%><input type="search" class="form-control" maxlength="100" name="q" value="<%=q%>"></label>
+    <label><%=tr('backupDateUtc')%><input type="date" class="form-control" name="day" value="<%=day%>"></label>
+    <label><%=tr('status')%><select class="form-select" name="status"><option value=""><%=tr('all')%></option>
+        <% for(const key of statuses){ %><option value="<%=key%>" <%=key===status?'selected':''%>><%=tr(stateKey(key))%></option><% } %>
+    </select></label>
+    <button class="btn btn-outline-primary"><%=tr('apply')%></button>
+</form>
+<% if(!rows.length){ %><p><%=tr('listingImportEmpty')%></p><% }else{ %>
+<div class="report-table-wrap"><table class="table align-middle mb-0">
+    <thead><tr><th scope="col">ID</th><th scope="col"><%=tr('listingImportFilename')%></th><th scope="col"><%=tr('seller')%></th><th scope="col"><%=tr('backupDateUtc')%></th><th scope="col"><%=tr('status')%></th></tr></thead>
+    <tbody><% for(const row of rows){ %><tr><td><%=row.id%></td><td><%=row.filename%></td><td><%=row.name%></td><td><%=date(row.created_at)%></td><td><%=tr(stateKey(row.status))%></td></tr><% } %></tbody>
+</table></div>
+<% } %>
+</main></div>
+</body></html>

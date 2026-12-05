@@ -5,6 +5,10 @@
   "main": "index.js",
   "scripts": {
     "test": "node tests/run.js",
+    "migrate": "node scripts/migrate.js apply",
+    "migrate:status": "node scripts/migrate.js status",
+    "migrate:create": "node scripts/migrate.js create",
+    "migrate:backup": "node scripts/migrate.js backup",
     "seed:demo": "node scripts/seed-demo-listings.js",
     "seed:demo:clean": "node scripts/seed-demo-listings.js --clean",
     "test:i18n": "node tests/i18n-audit.js",
@@ -25,7 +29,11 @@
     "file-type": "^22.3.0",
     "multer": "^2.5.0",
     "mysql2": "^3.24.6",
-    "sharp": "0.35.5"
+    "qrcode-generator": "2.0.4",
+    "saxes": "6.0.0",
+    "sharp": "0.35.5",
+    "yauzl": "3.4.0",
+    "yazl": "3.3.1"
   },
   "devDependencies": {
     "acorn": "8.15.0",

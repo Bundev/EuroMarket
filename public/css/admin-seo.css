@@ -1,0 +1,28 @@
+.seo-workspace{min-width:0;width:100%;overflow-wrap:normal}
+.seo-workspace .seo-tabs{display:flex;flex-wrap:wrap;gap:8px;max-width:100%}
+.seo-workspace .seo-tabs .admin-tab{white-space:normal;min-height:42px;display:inline-flex;align-items:center}
+.seo-workspace .seo-stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}
+.seo-workspace .card{min-width:0;background:#fff;border:1px solid #dbe3ed;border-radius:14px;box-shadow:0 3px 12px rgba(21,45,83,.04)}
+.seo-workspace .card-body{padding:18px}
+.seo-workspace .seo-stat-grid .card{display:flex;flex-direction:column;gap:4px;color:#263b59;text-decoration:none}
+.seo-workspace .seo-stat-grid strong{font-size:1.5rem;color:#1557ad;line-height:1.1}
+.seo-workspace .seo-stat-grid span{font-size:.88rem}
+.seo-workspace .seo-field-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.seo-workspace .seo-field-grid .seo-wide{grid-column:1/-1}
+.seo-workspace .seo-field-grid label{display:flex;flex-direction:column;gap:5px;min-width:0;font-weight:600;font-size:.88rem}
+.seo-workspace .seo-field-grid input,.seo-workspace .seo-field-grid textarea,.seo-workspace .seo-field-grid select,.seo-workspace .seo-search input,.seo-workspace .seo-search select{box-sizing:border-box;max-width:100%;min-height:40px}
+.seo-workspace .seo-search{display:flex;flex-wrap:wrap;align-items:end;gap:10px;min-width:0}
+.seo-workspace .seo-search>label{min-width:min(100%,210px);flex:1 1 210px}
+.seo-workspace .seo-search>.form-control{min-width:min(100%,240px);flex:1 1 240px}
+.seo-workspace .seo-locale-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.seo-workspace .seo-locale-row select{width:min(100%,260px)}
+.seo-workspace .table-responsive{width:100%;max-width:100%;overflow-x:auto}
+.seo-workspace .table{width:100%;border-collapse:collapse;min-width:580px}
+.seo-workspace .table th,.seo-workspace .table td{padding:10px 12px;text-align:left;vertical-align:middle;border-bottom:1px solid #e5ebf3}
+.seo-workspace .table th{white-space:nowrap;color:#52647d;font-weight:650;font-size:.85rem}
+.seo-workspace .table td{font-size:.9rem}
+.seo-workspace .seo-serp{background:#f7f9fc;border:1px solid #e4eaf3;border-radius:10px;display:flex;flex-direction:column;gap:4px}
+.seo-workspace .seo-serp strong{color:#1756b5;font-size:1rem;font-weight:600}
+.seo-workspace .seo-serp p{margin:0;color:#586984}
+.seo-workspace .seo-category-list{display:flex;flex-wrap:wrap;gap:8px}
+@media(max-width:575px){.seo-workspace .card-body{padding:14px}.seo-workspace .seo-tabs .admin-tab{min-height:38px;padding:7px 10px;font-size:.84rem}.seo-workspace .seo-search>*{width:100%}.seo-workspace .seo-search>label{flex-basis:100%}}

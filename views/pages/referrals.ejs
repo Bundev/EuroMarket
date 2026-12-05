@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="<%=contentLocale.language%>">
+<head>
+    <%- include('../partials/head',{pageTitle:tr('referralInviteFriends')}) %>
+    <link rel="stylesheet" href="/css/referrals.css">
+    <script src="/js/referrals.js" defer></script>
+</head>
+<body>
+<%- include('../partials/toasts') %>
+<%- include('../partials/header') %>
+<%- include('../partials/account-layout-start',{activeAccountPage:'/referrals'}) %>
+<main class="referral-module referral-personal">
+    <header class="referral-heading">
+        <div>
+            <h1><%=tr('referralInviteFriends')%></h1>
+            <p class="text-secondary mb-0"><%=description%></p>
+        </div>
+    </header>
+
+    <section class="referral-card referral-link-card" aria-labelledby="referral-link-title">
+        <div>
+            <div class="referral-card-title">
+                <span class="referral-icon"><%- include('../partials/account-menu-icon',{name:'following'}) %></span>
+                <h2 id="referral-link-title"><%=tr('referralYourLink')%></h2>
+            </div>
+            <% if (link) { %>
+            <p class="referral-code"><%=tr('referralCode')%> <code><%=code.code%></code></p>
+            <label class="visually-hidden" for="referral-link"><%=tr('referralYourLink')%></label>
+            <input class="form-control referral-link-input" id="referral-link" readonly value="<%=link%>" spellcheck="false">
+            <div class="referral-actions mt-3">
+                <button type="button" class="btn btn-primary" data-referral-copy><%=tr('referralCopy')%></button>
+                <button type="button" class="btn btn-outline-primary" data-referral-share><%=tr('referralShare')%></button>
+            </div>
+            <p class="referral-feedback text-secondary small mb-0" role="status" data-referral-feedback
+               data-copied="<%=tr('referralLinkCopied')%>" data-copy-hint="<%=tr('referralCopyHint')%>"></p>
+            <% } else if (available && !code) { %>
+            <form method="post" action="/referrals/code">
+                <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+                <button type="submit" class="btn btn-primary"><%=tr('referralCreateLink')%></button>
+            </form>
+            <% } else { %>
+            <p class="text-secondary mb-0"><%=tr(!programEnabled ? 'referralProgramPaused' : !available ? 'referralOwnerIneligible' : 'referralCodeDisabled')%></p>
+            <% } %>
+        </div>
+        <% if (qr) { %><figure class="referral-qr">
+            <img src="<%=qr%>" alt="<%=tr('referralQrLabel')%>" width="136" height="136">
+            <figcaption><%=tr('referralQrLabel')%></figcaption>
+        </figure><% } %>
+    </section>
+
+    <div class="referral-metrics">
+        <%- include('../admin/referral-metrics',{entries:[
+            ['referralClicks',number(history?.clicks || 0),'analytics'],
+            ['referralRegistrations',number(history?.registrations || 0),'following'],
+            ['referralConfirmed',number(history?.confirmed || 0),'administration']
+        ]}) %>
+    </div>
+
+    <section class="referral-card">
+        <h2><%=tr('referralHistory')%></h2>
+        <% if (history?.items.length) {
+            const when = value => value ? new Intl.DateTimeFormat(contentLocale.language,
+                {dateStyle:'medium',timeStyle:'short'}).format(new Date(value)) : '—'; %>
+            <div class="referral-scroll table-responsive" tabindex="0" role="region" aria-label="<%=tr('referralHistory')%>">
+                <table class="table table-sm align-middle mb-0">
+                    <thead><tr><th scope="col"><%=tr('registrationDate')%></th><th scope="col"><%=tr('status')%></th><th scope="col"><%=tr('referralDecisionDate')%></th></tr></thead>
+                    <tbody><% for (const invitation of history.items) { %>
+                        <tr>
+                            <td><time datetime="<%=invitation.created_at%>"><%=when(invitation.created_at)%></time></td>
+                            <td><%- include('../partials/referral-status',{status:invitation.status,statuses:statusLabels}) %></td>
+                            <td><% if (invitation.decided_at) { %><time datetime="<%=invitation.decided_at%>"><%=when(invitation.decided_at)%></time><% } else { %>—<% } %></td>
+                        </tr>
+                    <% } %></tbody>
+                </table>
+            </div>
+            <%- include('../partials/account-pagination',{page:history.page,totalPages:history.totalPages,linkTo:page=>'/referrals?page='+page}) %>
+        <% } else { %><p class="text-secondary mb-0"><%=tr('referralHistoryEmpty')%></p><% } %>
+    </section>
+
+    <section class="referral-card">
+        <h2><%=tr('referralRules')%></h2>
+        <p class="referral-rules mb-0"><%=rules%></p>
+    </section>
+</main>
+</div>
+</body>
+</html>

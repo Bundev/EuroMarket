@@ -47,8 +47,15 @@ async function save(req, res) {
         new Set(origins.map(item => item.code)).size !== origins.length) {
         return res.status(400).send((res.locals.tr?.('carrierFieldsInvalid') ?? 'Проверьте название, код, статус и страны перевозчика.'));
     }
-    const saved = await carriers.save(Number(res.locals.admin.id), id, { name, code, key:key.toLowerCase(), version:Number(version),
-        active:body.active === '1', removeLogo:body.remove_logo === '1', origins }, req.file);
+    let saved;
+    try {
+        saved = await carriers.save(Number(res.locals.admin.id), id, { name, code, key:key.toLowerCase(), version:Number(version),
+            active:body.active === '1', removeLogo:body.remove_logo === '1', origins }, req.file);
+    } catch (error) {
+        if (error.key!=='userFileBackupBusy') throw error;
+        res.set('Retry-After','3');
+        return res.status(503).send(res.locals.tr('userFileBackupBusy'));
+    }
     flash(req, 'success', id ? 'Перевозчик обновлён.' : 'Перевозчик добавлен.');
     if (req.get('Accept') === 'application/json') return res.json({ redirect: path + '/' + saved });
     res.redirect(303, path + '/' + saved);

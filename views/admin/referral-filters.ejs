@@ -1,0 +1,31 @@
+<form class="admin-overview-period referral-card referral-filters" method="get" action="/admin/referrals" data-overview-period>
+    <input type="hidden" name="tab" value="<%=tab%>">
+    <%- include('overview-period-fields') %>
+    <label><%=tr('referralSearchCode')%><input class="form-control" type="search" name="q" maxlength="100" value="<%=filters.q%>"></label>
+    <% if (filters.code) { %>
+        <label><%=tr('referralCode')%><input class="form-control" name="code" maxlength="12" value="<%=filters.code%>"></label>
+    <% } %>
+    <label><%=tr('referralCodeStatus')%>
+        <select class="form-select" name="code_status">
+            <option value=""><%=tr('all')%></option>
+            <option value="active" <%=filters.codeStatus==='active' ? 'selected' : ''%>><%=tr('referralEnabledCode')%></option>
+            <option value="inactive" <%=filters.codeStatus==='inactive' ? 'selected' : ''%>><%=tr('referralDisabledCode')%></option>
+        </select>
+    </label>
+    <% if (tab==='codes') { %>
+        <label><%=tr('sort')%><select name="sort" class="form-select">
+            <% for (const [value,label] of Object.entries(sorts)) { %><option value="<%=value%>" <%=filters.sort===value ? 'selected' : ''%>><%=tr(label)%></option><% } %>
+        </select></label>
+    <% } else { %>
+        <label><%=tr('referralInvitationStatus')%><select class="form-select" name="invite_status">
+            <option value=""><%=tr('all')%></option>
+            <% for (const [value,label] of [...Object.entries(statuses),['flagged','referralNeedsReview']]) { %>
+                <option value="<%=value%>" <%=filters.inviteStatus===value ? 'selected' : ''%>><%=tr(label)%></option>
+            <% } %>
+        </select></label>
+    <% } %>
+    <div class="referral-actions">
+        <button class="btn btn-primary"><%=tr('apply')%></button>
+        <a class="btn btn-outline-secondary" href="/admin/referrals?tab=<%=tab%>"><%=tr('filterReset')%></a>
+    </div>
+</form>

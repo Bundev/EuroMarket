@@ -6,6 +6,7 @@ const recentlyViewed = require('../models/recentlyViewed.model');
 const seo = require('../services/seo');
 const recommendations = require('../models/recommendation.model');
 const cardCategories = require('../services/cardCategories');
+const { priceReductions } = require('../models/marketplaceTools.model');
 const { localizeCategories } = require('../models/translations.model');
 const { keys, translate } = require('../services/i18n');
 
@@ -19,6 +20,7 @@ async function feed(req, res) {
     const result = await recommendations({ ...preferences(req, res), sort, requestedPage: Number(req.query.page) });
     res.set({ 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow' });
     res.render('pages/recommendations', { ...result, sort, listingPath: seo.listingPath,
+        priceReductions: await priceReductions(result.listings),
         cardCategory: result.listings.length ? await cardCategories(undefined,res.locals.contentLocale?.language) : null,
         headerCountryAction: '/recommendations', headerCountrySort: sort,
         linkTo: page => '/recommendations?' + new URLSearchParams({ sort, page }) });
@@ -34,7 +36,7 @@ async function index(req, res) {
         const recommended = await recommendations({ ...preferences(req, res), previewSize: 8 });
         res.set('Cache-Control', 'private, no-store');
         seo.apply(res, {
-            path: '/', title: 'EuroMarket — ' + (res.locals.tr?.('catalog') ?? translate('ru', 'catalog')),
+            path: '/', title: res.locals.siteBranding.name + ' — ' + (res.locals.tr?.('catalog') ?? translate('ru', 'catalog')),
             description: res.locals.tr?.('marketplace') ?? translate('ru', 'marketplace'),
             languages: keys,
             indexable: req.query.country === undefined
@@ -44,6 +46,7 @@ async function index(req, res) {
             categoryCounts: await listingCounts(categoryTree, { countryId: selectedCountryInfo?.id ?? null }),
             cardCategory: await cardCategories(categoryTree),
             listings,
+            priceReductions: await priceReductions([...listings, ...recentListings, ...recommended.listings]),
             recentListings,
             recommended: recommended.listings,
             listingPath: listing => res.locals.localPath(seo.listingPath(listing)),

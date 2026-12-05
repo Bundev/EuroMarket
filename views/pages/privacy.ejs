@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="<%=contentLocale.language%>">
+<head><%- include('../partials/head',{pageTitle:tr('analyticsPrivacyTitle')}) %></head>
+<body>
+<%- include('../partials/toasts') %>
+<%- include('../partials/header') %>
+<main class="container py-4">
+    <h1 class="h3 mb-3"><%=tr('analyticsPrivacyTitle')%></h1>
+    <section aria-labelledby="anonymous-traffic">
+        <h2 class="h5" id="anonymous-traffic"><%=tr('visitOverview')%></h2>
+        <p><%=tr('analyticsPrivacyAnonymous')%></p>
+        <p><%=tr('analyticsPrivacyLimits')%></p>
+    </section>
+    <% if(siteAnalyticsEnabled){ %>
+    <section class="mt-4" aria-labelledby="optional-traffic">
+        <h2 class="h5" id="optional-traffic"><%=tr('visitConsentTitle')%></h2>
+        <p><%=tr('analyticsPrivacyOptional')%></p>
+        <%- include('../partials/site-analytics-controls') %>
+    </section>
+    <% } %>
+</main>
+</body>
+</html>

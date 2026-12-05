@@ -1,0 +1,18 @@
+<% const columns=byCity?data.cityColumns:data.categoryColumns; %>
+<div class="catalog-scroll" tabindex="0" role="region" aria-label="<%=tr(byCity?'catalogStatsCitiesDetail':'catalogStatsCategoriesDetail')%>">
+    <table class="table table-sm mb-0 catalog-wide-table">
+        <thead><tr>
+            <% if(byCity) { %><th scope="col"><%=tr('city')%></th><th scope="col"><%=tr('country')%></th><% } %>
+            <% for(const key of columns) { %><th scope="col"><%=tr(data.columnLabels[key])%></th><% } %>
+            <th scope="col"><%=tr('catalogStatsChange')%></th>
+        </tr></thead>
+        <tbody><% for(const row of rows) { %>
+            <tr>
+                <% if(byCity) { %><th scope="row"><%=data.name(row)%><% if(!row.item.is_active || !data.byCountry.get(row.item.country_id)?.is_active) { %>
+                    <small><%=tr('catalogStatsInactive')%></small><% } %></th><td><%=data.country(row.item.country_id)%></td><% } %>
+                <% for(const key of columns) { %><td><%=numberOf(data.cell(row,key))%></td><% } %>
+                <td class="catalog-delta" data-trend="<%=Math.sign(row.change?.value||0)%>"><%=changeOf(row)%></td>
+            </tr>
+        <% } %></tbody>
+    </table>
+</div>

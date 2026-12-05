@@ -10,10 +10,11 @@ function configuration(env = process.env) {
 }
 
 async function send({ url, token }, phone, code, language) {
+    const brand = await require('./siteBranding').read();
     const response = await fetch(url, {
         method: 'POST', redirect: 'error', signal: AbortSignal.timeout(5000),
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
-        body: JSON.stringify({ to: phone, text: translate(language, 'phoneVerificationSms', { code }) })
+        body: JSON.stringify({ to: phone, text: translate(language, 'phoneVerificationSms', { code, siteName: brand.name }) })
     });
     if (response.body) await response.body.cancel();
     if (!response.ok) throw new Error('SMS provider rejected delivery');

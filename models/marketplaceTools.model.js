@@ -36,6 +36,49 @@ async function prices(id, userId) {
     return rows;
 }
 
+// Include the price in force at the start of the 30-day reference period.
+async function priceReductions(listings) {
+    const ids = [...new Set(listings.map(row => Number(row.id)).filter(id => Number.isSafeInteger(id) && id > 0))];
+    if (!ids.length) return new Map();
+
+    const [rows] = await db.query(
+        `SELECT l.id,latest.price AS current_price,latest.currency,MIN(prior.price) AS prior_price,
+                previous.price AS previous_price,anchor.id IS NOT NULL AS full_history,
+                co.code IN ('UA','PL') AND MIN(prior.published_at)=TIMESTAMPADD(SECOND,
+                    TIMESTAMPDIFF(SECOND,UTC_TIMESTAMP(3),CURRENT_TIMESTAMP(3)),l.published_at) AS since_publication
+         FROM listings l JOIN users u ON u.id=l.user_id AND u.status='active'
+         JOIN countries co ON co.id=l.country_id
+         JOIN listing_price_history latest ON latest.id=(
+             SELECT h.id FROM listing_price_history h WHERE h.listing_id=l.id ORDER BY h.id DESC LIMIT 1
+         )
+         JOIN listing_price_history previous ON previous.id=(
+             SELECT h.id FROM listing_price_history h WHERE h.listing_id=l.id AND h.id<latest.id ORDER BY h.id DESC LIMIT 1
+         )
+         LEFT JOIN listing_price_history anchor ON anchor.id=(
+             SELECT h.id FROM listing_price_history h
+             WHERE h.listing_id=l.id AND h.id<latest.id AND h.published_at<=latest.published_at-INTERVAL 30 DAY
+             ORDER BY h.id DESC LIMIT 1
+         )
+         JOIN listing_price_history prior ON prior.listing_id=l.id AND prior.id>=COALESCE(anchor.id,0) AND prior.id<latest.id
+         WHERE l.id IN (?) AND ${analytics.publicListing}
+           AND latest.is_drop=1 AND latest.price=l.price AND BINARY latest.currency=BINARY l.currency
+           AND latest.published_at BETWEEN CURRENT_TIMESTAMP(3)-INTERVAL 30 DAY AND CURRENT_TIMESTAMP(3)
+         GROUP BY l.id,latest.price,latest.currency,previous.price,anchor.id,co.code,l.published_at
+         HAVING MIN(prior.price)>latest.price AND COUNT(*)=SUM(BINARY prior.currency=BINARY latest.currency)`, [ids]);
+
+    return new Map(rows.map(row => {
+        // A short reference period is eligible only when the first price was recorded at initial publication.
+        // Published prices use database local time and the listing's publication timestamp is UTC.
+        const reference = row.full_history ? 'pricePriorThirtyDays' : row.since_publication ? 'pricePriorSincePublication' : null;
+        const priorPrice = reference ? row.prior_price : row.previous_price;
+        const currentCents = Math.round(Number(row.current_price) * 100);
+        const priorCents = Math.round(Number(priorPrice) * 100);
+        // Round down to a hundredth of a percentage point to avoid overstating the reduction.
+        const hundredths = reference ? Number(BigInt(priorCents - currentCents) * 10000n / BigInt(priorCents)) : null;
+        return [Number(row.id), { currentPrice: row.current_price, priorPrice, currency: row.currency, hundredths, reference }];
+    }));
+}
+
 async function recordView(id, userId) {
     const [[listing]] = await db.execute(
         `SELECT user_id FROM listings l WHERE id=? AND ${analytics.publicListing} AND user_id<>?`,
@@ -82,4 +125,4 @@ async function setPriceAlert(id, userId, enabled) {
     return result.affectedRows > 0;
 }
 
-module.exports = { comparison, prices, recordView, sellerStats, listingMetrics, priceAlert, setPriceAlert };
+module.exports = { comparison, prices, priceReductions, recordView, sellerStats, listingMetrics, priceAlert, setPriceAlert };

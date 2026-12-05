@@ -1,0 +1,4 @@
+<meta name="application-name" content="<%= siteBranding.shortName %>">
+<% const favicon = typeof brandImage === 'function' ? brandImage('favicon') : null; if (favicon) { %>
+<link rel="icon" type="image/png" href="<%= favicon %>">
+<% } %>

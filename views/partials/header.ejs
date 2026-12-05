@@ -1,7 +1,7 @@
 <% const navText = typeof tr === 'function' ? tr : (() => 'Что вы ищете?'); %>
 <header class="site-header<%= typeof adminHeader !== 'undefined' && adminHeader ? ' site-header-admin' : '' %>">
     <nav class="container header-row" aria-label="<%= typeof tr === 'function' ? tr('mainNavigation') : 'Основная навигация' %>">
-        <a class="header-brand" href="<%= typeof localPath === 'function' ? localPath('/') : '/' %>" aria-label="EuroMarket">EuroMarket<% if (typeof adminHeader !== 'undefined' && adminHeader) { %><small><%= tr('administration') %></small><% } %></a>
+        <a class="header-brand" href="<%= typeof localPath === 'function' ? localPath('/') : '/' %>" aria-label="<%= siteBranding.name %>"><%- include('site-wordmark') %><% if (typeof adminHeader !== 'undefined' && adminHeader) { %><small><%= tr('administration') %></small><% } %></a>
         <form action="<%= typeof localPath === 'function' ? localPath('/search') : '/search' %>" method="GET" role="search" class="header-search">
             <label for="headerSearch" class="visually-hidden"><%= typeof tr === 'function' ? tr('listingSearchTitle') : 'Поиск' %></label>
             <input type="search" id="headerSearch" name="search" class="form-control"

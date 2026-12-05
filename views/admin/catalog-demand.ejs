@@ -1,0 +1,47 @@
+<%
+const scalar = new Intl.NumberFormat(contentLocale.language,{maximumFractionDigits:1});
+const share = new Intl.NumberFormat(contentLocale.language,{style:'percent',maximumFractionDigits:1});
+const gaps=data.demand.filter(item=>item.gap);
+const shown=data.demand.slice(0,15);
+const scale=Math.max(1,...shown.map(item=>Math.max(item.current.searches,item.current.supply||0)));
+%>
+<section class="admin-overview-card">
+    <div class="catalog-heading">
+        <h3><%=tr('catalogStatsDemand')%></h3>
+        <%- include('catalog-export',{data,title:'catalogStatsDemand',report:'demand'}) %>
+    </div>
+    <p class="admin-overview-muted"><%=tr('catalogStatsDemandNote')%></p>
+    <% if(!data.coverage.supply) { %><p class="admin-overview-muted"><%=tr('catalogStatsNoStock')%></p><% } %>
+    <h4><%=tr('catalogStatsGap')%></h4>
+    <% if(!gaps.length) { %><p class="admin-overview-muted"><%=tr('catalogStatsNoGap')%></p><% } else { %>
+        <ul class="catalog-list">
+            <% for(const row of gaps.slice(0,10)) { %><li>
+                <span><%=data.name(row)%> · <%=tr(row.type==='category'?'category':'city')%></span>
+                <strong><%=tr('catalogStatsGapCounts',{searches:numberOf(row.current.searches),listings:numberOf(row.current.supply)})%></strong>
+            </li><% } %>
+        </ul>
+    <% } %>
+    <% if(shown.length) { %>
+        <details class="catalog-detail" data-catalog-details id="catalog-demand-details">
+            <summary><%=tr('catalogStatsDemandDetail')%></summary>
+            <div class="catalog-scroll mt-2" tabindex="0" role="region" aria-label="<%=tr('catalogStatsDemand')%>">
+                <table class="table mb-0 table-sm catalog-wide-table">
+                    <thead><tr><th scope="col"><%=tr('catalogStatsSegment')%></th><th scope="col"><%=tr('catalogStatsSearches')%></th>
+                        <th scope="col"><%=tr('catalogStatsStockAtEnd')%></th><th scope="col"><%=tr('catalogStatsNoResults')%></th>
+                        <th scope="col"><%=tr('catalogStatsNoResultsShare')%></th><th scope="col"><%=tr('catalogStatsPerListing')%></th></tr></thead>
+                    <tbody>
+                    <% for(const row of shown) { %>
+                        <tr>
+                            <th scope="row"><%=data.name(row)%><small><%=row.type==='category'?tr('category'):data.country(row.item.country_id)%></small></th>
+                            <td><%=numberOf(row.current.searches)%><meter class="catalog-demand-meter" max="<%=scale%>" value="<%=row.current.searches%>" aria-label="<%=tr('catalogStatsSearches')%>"></meter></td>
+                            <td><%=numberOf(row.current.supply)%><% if(row.current.supply!==null) { %><meter class="catalog-stock-meter" max="<%=scale%>" value="<%=row.current.supply%>" aria-label="<%=tr('catalogStatsStockAtEnd')%>"></meter><% } %></td>
+                            <td><%=numberOf(row.current.empty_searches)%></td><td><%=row.noResults===null?'—':share.format(row.noResults)%></td>
+                            <td><%=row.perListing===null?'—':scalar.format(row.perListing)%></td>
+                        </tr>
+                    <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </details>
+    <% } %>
+</section>

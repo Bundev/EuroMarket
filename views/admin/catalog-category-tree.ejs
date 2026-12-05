@@ -1,0 +1,14 @@
+<% if(branches.length) { %>
+    <ul class="catalog-tree">
+        <% for(const row of branches) { const children=categoryGroups.get(row.id)||[]; %>
+            <li>
+                <details data-catalog-details id="catalog-category-<%=row.id%>">
+                    <summary><%=data.name(row)%> · <%=numberOf(row.metric)%>
+                        <% if(!row.item.is_active) { %><span class="text-muted"> · <%=tr('catalogStatsInactive')%></span><% } %></summary>
+                    <%- include('catalog-metrics-table',{data,rows:[row],byCity:false,numberOf,changeOf}) %>
+                    <% if(children.length) { %><%- include('catalog-category-tree',{branches:children,data,categoryGroups,numberOf,changeOf}) %><% } %>
+                </details>
+            </li>
+        <% } %>
+    </ul>
+<% } %>

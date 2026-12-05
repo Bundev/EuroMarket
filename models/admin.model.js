@@ -48,15 +48,29 @@ async function counters() {
 
 async function users(filters, page) {
     const { search = '', userId, role, status, registered, sort } = typeof filters === 'string' ? { search: filters } : filters;
+    const report = require('./referralReport.model');
+    const tracking = await require('./referral.model').installed();
     const params = ['%' + search + '%', '%' + search + '%'];
-    const clauses = ['(name LIKE ? OR email LIKE ?' + (userId ? ' OR id=?' : '') + ')'];
+    const clauses = ['(u.name LIKE ? OR u.email LIKE ?' + (userId ? ' OR u.id=?' : '') + ')'];
     if (userId) params.push(userId);
-    if (role) { clauses.push('role=?'); params.push(role); }
-    if (status) { clauses.push('status=?'); params.push(status); }
-    if (registered) { clauses.push('created_at >= ? AND created_at < DATE_ADD(?, INTERVAL 1 DAY)'); params.push(registered, registered); }
-    const order = sort === 'name' ? 'name ASC, id DESC' : 'created_at DESC, id DESC';
-    const result = await paginate('SELECT id,name,email,role,status,created_at, block_reason, account_block_until, account_block_hidden', 'FROM users WHERE ' + clauses.join(' AND '),
-        params, page, userId ? '(id=?) DESC, ' + order : order, userId ? [userId] : []);
+    if (role) { clauses.push('u.role=?'); params.push(role); }
+    if (status) { clauses.push('u.status=?'); params.push(status); }
+    if (registered) {
+        const start = Date.parse(registered) / 1000;
+        clauses.push('u.created_at>=FROM_UNIXTIME(?) AND u.created_at<FROM_UNIXTIME(?)');
+        params.push(start, start + 86400);
+    }
+    const attribution = report.registrationFilter(filters, tracking);
+    clauses.push(...attribution.clauses);
+    params.push(...attribution.params);
+    const dimensions = tracking ? "COALESCE(a.first_source,'unknown') AS registration_source,a.campaign,c.code AS referral_code" :
+        "'unknown' AS registration_source,NULL AS campaign,NULL AS referral_code";
+    const order = sort === 'name' ? 'u.name ASC,u.id DESC' : 'u.created_at DESC,u.id DESC';
+    const result = await paginate(
+        `SELECT u.id,u.name,u.email,u.role,u.status,u.created_at,u.block_reason,u.account_block_until,u.account_block_hidden,${dimensions}`,
+        'FROM users u ' + (tracking ? report.joins : '') + ' WHERE ' + clauses.join(' AND '),
+        params, page, userId ? '(u.id=?) DESC, ' + order : order, userId ? [userId] : []
+    );
     if (result.items.length) {
         const ids = result.items.map(item => item.id);
         const [counts] = await db.execute(`SELECT user_id, COUNT(*) AS total FROM listings WHERE user_id IN (${ids.map(() => '?').join(',')}) GROUP BY user_id`, ids);

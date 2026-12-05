@@ -4,6 +4,8 @@ const categoryModel = require('../models/category.model');
 const reasons = require('../config/reportReasons');
 const { flash } = require('../middleware/toasts');
 const cardCategories = require('../services/cardCategories');
+const registration = require('../services/registrationSources');
+const referralReport = require('../models/referralReport.model');
 const { reasons: blockReasons, durations } = require('../models/accountRestriction.model');
 
 function id(value) {
@@ -20,22 +22,44 @@ async function page(req, res) {
     const query = new URLSearchParams();
     let data;
     if (section === 'dashboard') {
-        const { parsePeriod } = require('../routes/analytics.routes');
-        const period = parsePeriod({period:req.query.period,from:req.query.from,to:req.query.to});
+        const visits = require('../models/siteVisitReport.model');
+        const period = visits.parsePeriod({period:req.query.period,from:req.query.from,to:req.query.to});
         if (!period) return res.status(400).send(res.locals.tr('analyticsInvalidPeriod'));
-        const data = await require('../models/adminOverview.model').overview(period);
+        const catalogModel = require('../models/catalogReport.model');
+        const catalogScope = catalogModel.filters(req.query);
+        const catalogController = require('./catalogAnalytics.controller');
+        const zeroModel = require('../models/catalogZeroResults.model');
+        const zeroScope = zeroModel.filters(req.query);
+        const searchModel = require('../models/catalogSearchQueries.model');
+        const searchScope = searchModel.filters(req.query);
+        const sellerModel=require('../models/sellerConversion.model');
+        const sellerScope=sellerModel.filters(req.query);
+        const includeSeller=req.query.seller_open==='1'||Object.keys(req.query).some(key=>key.startsWith('seller_'));
+        const [data,visitStats,registrationStats,catalogStats,zeroStats,searchStats,sellerStats] = await Promise.all([
+            require('../models/adminOverview.model').overview(period), visits.report(period), referralReport.registrations(period),
+            catalogController.present(period,catalogScope,res.locals), catalogController.presentZero(period,zeroScope,res.locals),
+            catalogController.presentSearches(period,searchScope,res.locals),
+            includeSeller ? require('./sellerConversion.controller').present(period,sellerScope,res.locals) : null
+        ]);
         const localized = await require('../models/translations.model').localizeCategories(data.categories,res.locals.contentLocale.language);
-        return res.render('admin/overview',{period,...data,categories:localized});
+        return res.render('admin/overview',{period,...data,categories:localized,visitStats,registrationStats,sourceLabels:registration.sourceLabels,
+            zeroStats, zeroOpen:req.query.zero_open==='1', zeroParams:zeroModel.parameters(zeroStats?.scope || zeroScope),
+            sellerStats, sellerOpen:includeSeller,sellerParams:includeSeller?sellerModel.parameters(sellerScope):new URLSearchParams(),
+            searchStats, searchParams:searchModel.parameters(searchStats?.scope || searchScope),
+            catalogStats, catalogParams:catalogModel.parameters(catalogStats?.scope || catalogScope), catalogPeriod:catalogController.periodParams(period)});
     }
     if (section === 'users') {
         const search = text(req.query.search, 100);
-        const { role = '', status = '', registered = '', sort = 'newest' } = req.query;
+        const { role = '', status = '', registered = '', sort = 'newest', source = '', campaign = '', ref = '' } = req.query;
         if (!['', 'admin', 'user'].includes(role) || !['', 'active', 'blocked'].includes(status) || !['newest', 'name'].includes(sort) ||
             (registered !== '' && (typeof registered !== 'string' || !/^[1-9]\d{3}-\d{2}-\d{2}$/.test(registered) ||
                 new Date(registered).toJSON()?.slice(0, 10) !== registered))) return invalid(res);
-        const filters = { search, role, status, registered, sort };
+        if (![source, campaign, ref].every(value => typeof value === 'string') ||
+            (source && !Object.hasOwn(registration.sourceLabels, source)) || (campaign && !registration.tag(campaign)) ||
+            (ref && !registration.code(ref))) return invalid(res);
+        const filters = { search, role, status, registered, sort, source, campaign: registration.tag(campaign), ref: registration.code(ref) };
         for (const [key, value] of Object.entries(filters)) if (value) query.set(key, value);
-        data = { ...await model.users({ ...filters, userId: id(search) }, page), filters };
+        data = { ...await model.users({ ...filters, userId: id(search) }, page), filters, sourceLabels: registration.sourceLabels };
     } else if (section === 'listings') {
         const status = text(req.query.status, 20), country = req.query.country || '', category = req.query.category || '';
         if ((status && !['draft','active','sold','archived','pending_review','rejected'].includes(status)) || (country && !id(country)) || (category && !id(category))) return invalid(res);
@@ -54,7 +78,9 @@ async function page(req, res) {
         const userId = id(req.query.user);
         if (req.query.user !== undefined && !userId) return invalid(res);
         if (userId) query.set('user', userId);
-        data = await model.logs(page, userId);
+        data = { ...await model.logs(page, userId), auditLabels:{...require('../models/referral.model').auditLabels,
+            ...require('./databaseMigrations.controller').eventLabels,
+            site_branding_save:'brandSettingsTitle',site_branding_restore:'brandRestore',site_branding_reset:'brandReset'} };
     }
     res.render('admin/panel', {
         section, data, requestKey: () => crypto.randomUUID(),
@@ -65,7 +91,9 @@ async function page(req, res) {
 async function user(req, res) {
     const userId = id(req.params.id), row = userId && await model.user(userId);
     if (!row) return res.status(404).send((res.locals.tr?.('adminUserNotFound') ?? 'Пользователь не найден.'));
-    res.render('admin/user', { profile: row, requestKey: crypto.randomUUID(), blockReasons, durations });
+    const attribution = await referralReport.userAttribution(userId);
+    res.render('admin/user', { profile: row, requestKey: crypto.randomUUID(), blockReasons, durations,
+        attribution, sourceLabels: registration.sourceLabels, tagLabels: registration.tagLabels });
 }
 
 async function change(req, res) {

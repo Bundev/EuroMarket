@@ -20,6 +20,19 @@
                 <div class="col-12 col-sm-6 col-lg-3"><label for="adminUserSort" class="form-label"><%= tr('sort') %></label><select id="adminUserSort" name="sort" class="form-select">
                     <option value="newest" <%= filters.sort === 'newest' ? 'selected' : '' %>><%= tr('newest') %></option><option value="name" <%= filters.sort === 'name' ? 'selected' : '' %>><%= tr('name') %></option>
                 </select></div>
+                <div class="col-12 col-sm-6 col-lg-3"><label for="adminUserSource" class="form-label"><%=tr('registrationSource')%></label>
+                    <select id="adminUserSource" name="source" class="form-select"><option value=""><%=tr('all')%></option>
+                        <% for (const [value,label] of Object.entries(data.sourceLabels)) { %>
+                            <option value="<%=value%>" <%=filters.source===value ? 'selected' : ''%>><%=tr(label)%></option>
+                        <% } %>
+                    </select>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-3"><label for="adminUserCampaign" class="form-label"><%=tr('registrationCampaign')%></label>
+                    <input id="adminUserCampaign" name="campaign" class="form-control" maxlength="80" value="<%=filters.campaign%>">
+                </div>
+                <div class="col-12 col-sm-6 col-lg-3"><label for="adminUserReferral" class="form-label"><%=tr('referralCode')%></label>
+                    <input id="adminUserReferral" name="ref" class="form-control text-uppercase" maxlength="12" value="<%=filters.ref%>">
+                </div>
                 <div class="col-12 d-flex flex-wrap gap-2"><button class="btn btn-primary"><%= tr('find') %></button><a class="btn btn-outline-secondary" href="/admin/users"><%= tr('filterReset') %></a></div>
             </form>
         <% } %>
@@ -54,7 +67,7 @@
         <% if (section === 'users' && data.items.length) { %>
         <div class="table-responsive admin-table admin-user-table" tabindex="0" role="region" aria-label="<%= tr('adminUsers') %>">
             <table class="table table-hover">
-                <thead class="table-light"><tr><th scope="col">ID</th><th scope="col"><%= tr('name') %></th><th scope="col">Email</th><th scope="col"><%= tr('adminRoleLabel') %></th><th scope="col"><%= tr('status') %></th><th scope="col"><%= tr('publicListings') %></th><th scope="col"><%= tr('registrationDate') %></th><th scope="col"><%= tr('actions') %></th></tr></thead>
+                <thead class="table-light"><tr><th scope="col">ID</th><th scope="col"><%= tr('name') %></th><th scope="col">Email</th><th scope="col"><%= tr('adminRoleLabel') %></th><th scope="col"><%= tr('status') %></th><th scope="col"><%= tr('publicListings') %></th><th scope="col"><%= tr('registrationDate') %></th><th scope="col"><%=tr('registrationSource')%></th><th scope="col"><%= tr('actions') %></th></tr></thead>
                 <tbody><% for (const item of data.items) { const href='/admin/users/'+item.id; const other=Number(item.id)!==Number(admin.id); const temporary=item.status==='blocked'&&item.account_block_until; %><tr>
                     <td><%= item.id %></td>
                     <th scope="row"><a class="admin-user-identity" href="<%= href %>"><span class="admin-avatar" aria-hidden="true"><%= Array.from(item.name.trim()).slice(0, 2).join('').toUpperCase() %></span><span><%= item.name %></span></a></th>
@@ -64,6 +77,10 @@
                             <small class="d-block"><%= item.block_reason %></small><small class="d-block"><%= tr('accountHiddenListings') %> · <%= item.account_block_hidden %></small><% } %>
                     </td>
                     <td><%= item.listings_count %></td><td><%= new Date(item.created_at).toLocaleDateString(contentLocale.language, {timeZone:'UTC'}) %></td>
+                    <td><%=tr(data.sourceLabels[item.registration_source] || data.sourceLabels.unknown)%>
+                        <% if (item.campaign) { %><small class="d-block text-secondary"><%=item.campaign%></small><% } %>
+                        <% if (item.referral_code) { %><small class="d-block"><code><%=item.referral_code%></code></small><% } %>
+                    </td>
                     <td>
                         <div class="admin-user-actions">
                             <a class="btn btn-sm btn-outline-secondary" href="<%= href %>" title="<%=tr('adminViewProfile')%>" aria-label="<%=tr('adminViewProfile')%>"><%- include('moderation-icon',{type:'profile',path:'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z'}) %></a>
@@ -115,9 +132,11 @@
                         </form>
                     <% } else { %><p><%= typeof tr === 'function' ? tr('decisionLabel') : "Решение:" %> <%= item.review_reason %></p><% } %>
                 <% } else { %>
-                    <strong><%= item.admin_name %> · <%= item.action === 'user_role' ? tr('adminRoleChange') : item.action %> · № <%= item.target_id %></strong>
+                    <strong><%= item.admin_name %> · <%= item.action === 'user_role' ? tr('adminRoleChange') : tr(data.auditLabels?.[item.action] || item.action) %> · № <%= item.target_id %></strong>
                     <time><%= new Date(item.created_at).toLocaleString('ru-RU') %></time>
-                    <p><%= /^listing_review_approve_v\d+$/.test(item.action) && item.reason === 'Проверка пройдена' ? tr('moderationReviewPassed') : typeof adminAuditReason === 'function' ? adminAuditReason(item.action, item.reason) : item.reason %></p>
+                    <p><%= data.auditLabels?.[item.action] && [item.action,data.auditLabels[item.action]].includes(item.reason) ? tr(data.auditLabels[item.action]) :
+                        /^listing_review_approve_v\d+$/.test(item.action) && item.reason === 'Проверка пройдена' ? tr('moderationReviewPassed') :
+                        typeof adminAuditReason === 'function' ? adminAuditReason(item.action, item.reason) : item.reason %></p>
                     <details><summary><%= typeof tr === 'function' ? tr('changes') : "Изменения" %></summary><pre class="admin-comment"><%= tr('auditBefore') %> <%= item.before_state %>
 <%= tr('auditAfter') %> <%= item.after_state %></pre></details>
                 <% } %>

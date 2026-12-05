@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><%= typeof tr === 'function' ? tr('actionResultTitle') : "Результат действия — EuroMarket" %></title>
+    <title><%= typeof tr === 'function' ? tr('actionResultTitle') : siteBranding.name %></title>
+    <%- include('../partials/site-brand-meta') %>
     <link rel="stylesheet" href="/css/main.css">
     <meta name="ui-translations" content="<%= JSON.stringify(typeof clientTranslations === 'undefined' ? {} : clientTranslations) %>">
     <script src="/js/ui-text.js" defer></script>
@@ -12,7 +13,7 @@
 <body class="action-result-page">
     <%- include('../partials/toasts') %>
     <main class="action-result">
-        <a class="action-result-brand" href="/">EuroMarket</a>
+        <a class="action-result-brand" href="/"><%= siteBranding.name %></a>
         <h1><%= typeof tr === 'function' ? tr('operationFailed') : "Не удалось выполнить действие" %></h1>
         <p><%= typeof tr === 'function' ? tr('actionResultRetry') : "Проверьте уведомление и повторите попытку, когда будете готовы." %></p>
         <a class="action-result-back" href="<%= backUrl %>"><%= typeof tr === 'function' ? tr('returnAction') : "Вернуться" %></a>

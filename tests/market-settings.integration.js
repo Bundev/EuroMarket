@@ -91,7 +91,8 @@ async function run() {
         assert.equal((await request('/?country=FR')).headers.get('content-language'),'uk');
         assert.equal((await request(panel+'/countries/'+ids.FR,admin,{active:'1'})).status,303);
         assert.equal((await request('/listings/'+listing.insertId)).status,301);
-        assert.match(await (await request('/sitemap.xml')).text(),new RegExp('/listing/'+listing.insertId+'/'));
+        // An active country restores public access, but an untranslated listing remains out of localized sitemaps.
+        assert.doesNotMatch(await (await request('/sitemap.xml')).text(),new RegExp('/listing/'+listing.insertId+'/'));
         assert.equal((await request(panel+'/countries/'+ids.FR,admin,{active:'0'})).status,303);
         assert.equal((await request('/listings/'+listing.insertId)).status,404);
         assert.equal((await db.execute('SELECT status FROM listings WHERE id=?',[listing.insertId]))[0][0].status,'active');
@@ -129,4 +130,4 @@ async function run() {
     }
 }
 
-run().catch(error=>{console.error(error.code||error.stack);process.exitCode=1;});
+run().catch(error=>{console.error(error.stack||error.code);process.exitCode=1;});

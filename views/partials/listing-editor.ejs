@@ -9,14 +9,15 @@
 <%- include('./header') %>
 <main class="container py-4 listing-editor">
     <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-3">
-        <div><h1 class="h3 mb-1"><%= listing ? tr('editListingTitle') : tr('newListingTitle') %></h1>
-            <p class="text-muted mb-0"><%= listing ? listing.title : tr('saveAndSubmitDraftHint') %></p></div>
-        <a class="btn btn-outline-secondary" href="/my-listings"><%= typeof tr === 'function' ? tr('listings') : 'Мои объявления' %></a>
+        <div><h1 class="h3 mb-1"><%= typeof bulkMode !== 'undefined' && bulkMode ? tr('bulkEditTitle') : listing ? tr('editListingTitle') : tr('newListingTitle') %></h1>
+            <p class="text-muted mb-0"><%= typeof bulkMode !== 'undefined' && bulkMode ? tr('bulkEditHint') : listing ? listing.title : tr('saveAndSubmitDraftHint') %></p></div>
+        <% if (typeof bulkMode === 'undefined' || !bulkMode) { %><a class="btn btn-outline-secondary" href="/my-listings"><%= typeof tr === 'function' ? tr('listings') : 'Мои объявления' %></a><% } %>
     </div>
     <% if (listing && ['active','pending_review'].includes(listing.status)) { %>
         <p class="alert alert-info"><%= typeof tr === 'function' ? tr('editorModerationNotice') : "Изменения отправляются на проверку. До одобрения объявление скрыто из каталога." %></p>
     <% } %>
     <% const steps = [tr('editorCategoryPlace'), tr('editorDescriptionPrice'), tr('characteristics'), tr('photos'), tr('preview')]; %>
+    <% if (typeof bulkMode !== 'undefined' && bulkMode) { %><div class="alert alert-info"><strong><%=tr('bulkEditCount',{count:bulkRows.length})%></strong><ul class="mb-0 mt-2"><% for(const row of bulkRows){ %><li><%=row.title%> · ID <%=row.id%></li><% } %></ul></div><% } %>
     <nav class="editor-progress mb-3" aria-label="<%= typeof tr === 'function' ? tr('editorSteps') : "Этапы объявления" %>" hidden>
         <p class="small fw-semibold mb-2" data-editor-progress aria-live="polite"></p>
         <ol class="list-unstyled mb-0">
@@ -30,9 +31,14 @@
         <button class="btn btn-sm btn-outline-primary" type="button" data-editor-restore hidden><%= typeof tr === 'function' ? tr('restoreDraft') : 'Восстановить локальные изменения' %></button>
     </div>
     <noscript><p class="alert alert-warning"><%= typeof tr === 'function' ? tr('editorJsRequired') : "Включите JavaScript для сохранения и загрузки фотографий." %></p></noscript>
-    <form action="<%= listing ? '/listings/' + listing.id + '/edit' : '/listings' %>" method="post"
-          enctype="multipart/form-data" data-listing-editor data-draft-key="<%= user.id %>:<%= listing?.id || 'new' %>"
-          data-version="<%= listing?.review_version ?? 'new' %>" data-status="<%= listing?.status || 'new' %>">
+    <form action="<%= typeof bulkMode !== 'undefined' && bulkMode ? '/my-listings/bulk-edit' : listing ? '/listings/' + listing.id + '/edit' : '/listings' %>" method="post"
+          enctype="multipart/form-data" data-listing-editor <% if(!(typeof bulkMode !== 'undefined' && bulkMode) && (!listing || ['draft','rejected','pending_review'].includes(listing.status))){ %>data-seller-funnel<% } %> data-draft-key="<%= user.id %>:<%= typeof bulkMode !== 'undefined' && bulkMode ? 'bulk:' + bulkRows.map(row=>row.id).join('-') : listing?.id || 'new' %>"
+          data-version="<%= typeof bulkMode !== 'undefined' && bulkMode ? bulkRows.map(row=>row.review_version).join('-') : listing?.review_version ?? 'new' %>" data-status="<%= typeof bulkMode !== 'undefined' && bulkMode ? 'bulk' : listing?.status || 'new' %>" <%= typeof bulkMode !== 'undefined' && bulkMode ? 'data-bulk-edit' : '' %> data-bulk-saved="<%=tr('saved')%>" data-bulk-failed="<%=tr('bulkEditFailed')%>">
+        <% if (typeof bulkMode !== 'undefined' && bulkMode) { %>
+            <input type="hidden" name="bulk_ids" value="<%=bulkRows.map(row=>row.id).join(',')%>">
+            <input type="hidden" name="bulk_versions" value="<%=JSON.stringify(Object.fromEntries(bulkRows.map(row=>[row.id,Number(row.review_version)])))%>">
+            <input type="hidden" name="photo_order" value="">
+        <% } %>
         <% if (listing) { %>
             <input type="hidden" name="editor_version" value="<%= listing.review_version %>">
             <input type="hidden" name="photo_order" value="<%= photos.map(photo => 'id:' + photo.id).join(',') %>">
@@ -110,6 +116,7 @@
         </section>
         <section class="card card-body shadow-sm editor-section" data-editor-step aria-labelledby="editor-photos">
             <h2 class="h5" id="editor-photos" tabindex="-1"><%= typeof tr === 'function' ? tr('photos') : 'Фотографии' %></h2>
+            <% if (typeof bulkMode !== 'undefined' && bulkMode) { %><p class="small text-muted"><%=tr('bulkEditPhotoHint')%></p><label class="form-check mb-3"><input class="form-check-input" type="checkbox" name="bulk_replace_photos" value="1"><span class="form-check-label"><%=tr('bulkEditReplacePhotos')%></span></label><% } %>
             <p class="text-muted small" id="editor-photo-rules"><%= typeof tr === 'function' ? tr('editorPhotoLimits') : "До 10 фотографий JPEG, PNG или WebP, до 5 МБ каждая." %></p>
             <div class="listing-upload-zone editor-drop-zone rounded-3 mb-3" data-editor-drop>
                 <span class="editor-camera" aria-hidden="true">
@@ -146,9 +153,10 @@
                     <div class="small" data-preview-delivery hidden></div>
                 </div>
             </div>
-            <p class="small text-muted mt-3 mb-0"><%= listing ? tr('saveBeforeModerationHint') : tr('submitAfterSavingDraftHint') %></p>
+            <p class="small text-muted mt-3 mb-0"><%= typeof bulkMode !== 'undefined' && bulkMode ? tr('bulkEditHint') : listing ? tr('saveBeforeModerationHint') : tr('submitAfterSavingDraftHint') %></p>
+            <% if (typeof bulkMode !== 'undefined' && bulkMode) { %><label class="form-check mt-3"><input class="form-check-input" type="checkbox" name="bulk_confirm" value="1" required><span class="form-check-label"><%=tr('bulkEditConfirm')%></span></label><% } %>
         </section>
-        <p data-editor-error class="alert alert-danger mt-3 mb-0" role="alert" hidden></p>
+        <% if (typeof bulkMode !== 'undefined' && bulkMode) { %><div data-editor-error class="alert alert-danger mt-3 mb-0" role="alert" hidden></div><% } else { %><p data-editor-error class="alert alert-danger mt-3 mb-0" role="alert" hidden></p><% } %>
         <div class="editor-actions d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
             <div class="d-flex gap-2">
                 <button class="btn btn-outline-secondary" type="button" data-editor-back hidden><%= typeof tr === 'function' ? tr('back') : 'Назад' %></button>
@@ -156,7 +164,7 @@
             </div>
             <div class="d-flex flex-wrap gap-2">
                 <button class="btn btn-outline-primary" type="button" data-editor-local hidden><%= typeof tr === 'function' ? tr('saveOnDevice') : 'Сохранить на устройстве' %></button>
-                <button class="btn btn-primary" type="submit" data-editor-submit disabled><%= listing && typeof tr === 'function' ? tr('saveChanges') : listing ? 'Сохранить изменения' : tr('saveDraft') %></button>
+                <button class="btn btn-primary" type="submit" data-editor-submit disabled><%= typeof bulkMode !== 'undefined' && bulkMode ? tr('bulkEditApply') : listing && typeof tr === 'function' ? tr('saveChanges') : listing ? 'Сохранить изменения' : tr('saveDraft') %></button>
                 <% if (listing && ['draft','rejected'].includes(listing.status) && !listing.moderation_locked) { %>
                     <button class="btn btn-success" type="submit" form="editor-publish" data-editor-publish hidden><%= typeof tr === 'function' ? tr('submitReview') : 'Отправить на проверку' %></button>
                 <% } %>

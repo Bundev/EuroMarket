@@ -67,7 +67,7 @@
                 <div class="card-body">
 
                     <h1 class="h3 mb-3">
-                        <%= typeof displayText !== 'undefined' ? displayText.title : listing.title %>
+                        <%= typeof seoH1 !== 'undefined' && seoH1 || (typeof displayText !== 'undefined' ? displayText.title : listing.title) %>
                     </h1>
 
                     <div class="d-flex gap-3 flex-wrap text-muted mb-4">
@@ -148,8 +148,7 @@
                     <% } %>
                     <div class="listing-price-row mb-3">
                         <div class="listing-price">
-                            <%= Number(listing.price).toLocaleString('ru-RU') %>
-                            <%= listing.currency %>
+                            <%- include('../partials/published-listing-price',{listing,regularPrice:Number(listing.price).toLocaleString('ru-RU')+' '+listing.currency}) %>
                         </div>
                         <% if (listing.status === 'active') { %>
                             <%- include('../partials/favorite-button', { listing, extraClass: 'listing-detail-favorite' }) %>
@@ -176,7 +175,7 @@
                                 <% } %>
                             </div>
                             <div class="small text-muted">
-                                <%= typeof tr === 'function' ? tr('onEuroMarketSince') : 'На EuroMarket с' %> <%= new Date(listing.seller_created_at).toLocaleDateString('ru-RU') %>
+                                <%= tr('onEuroMarketSince') %> <%= new Date(listing.seller_created_at).toLocaleDateString('ru-RU') %>
                             </div>
                             <div class="small text-muted"><%= typeof tr === 'function' ? tr('activeListings') : 'Активных объявлений:' %> <%= listing.seller_active_count %></div>
                             <div class="small text-muted"><%= typeof tr === 'function' ? tr('completedListings') : 'Завершённых сделок:' %> <%= listing.seller_completed_deals ?? 0 %></div>
@@ -270,7 +269,6 @@
 <% if (typeof priceHistory !== 'undefined' && priceHistory.length) { %>
     <section class="container my-4">
         <h2 class="h4"><%= typeof tr === 'function' ? tr('priceHistory') : 'История опубликованных цен' %></h2>
-        <% if (isPublic && priceHistory[0].is_drop) { %><p class="badge text-bg-success"><%= typeof tr === 'function' ? tr('priceReduced') : 'Цена снижена' %></p><% } %>
         <ul class="list-group">
             <% for (const entry of priceHistory) { %>
                 <li class="list-group-item"><%= new Date(entry.published_at).toLocaleDateString('ru-RU') %> ·

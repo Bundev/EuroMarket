@@ -1,0 +1,19 @@
+<form method="post" action="<%=base%>" enctype="multipart/form-data" data-import-upload data-max-bytes="<%=config.max_table_mib*1024**2%>" data-format-error="<%=tr('listingImportWrongFormat')%>" data-size-error="<%=tr('listingImportTooLarge')%>">
+    <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+    <div class="listing-import-drop" data-import-drop>
+        <span class="listing-import-upload-icon"><%- include('../partials/account-menu-icon',{name:'fileUpload'}) %></span>
+        <strong><%=tr('listingImportDrop')%></strong>
+        <span class="small text-secondary"><%=tr('listingImportUploadLimit',{mib:config.max_table_mib})%></span>
+        <input name="table" type="file" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+        <button type="button" class="btn btn-outline-primary" data-import-choose><%=tr('listingImportChooseFile')%></button>
+        <div class="listing-import-file" data-import-file hidden>
+            <div class="text-break"><strong data-import-name></strong><span class="small text-secondary d-block" data-import-size></span></div>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-import-clear><%=tr('delete')%></button>
+        </div>
+    </div>
+    <div class="d-flex flex-wrap align-items-center gap-3 mt-3">
+        <button type="submit" class="btn btn-primary" disabled><%=tr('listingImportUpload')%></button>
+        <p class="small mb-0" data-import-uploading role="status" hidden><span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span><%=tr('listingImportUploading')%></p>
+    </div>
+    <p class="text-danger mt-2 mb-0" data-import-error="<%=tr('listingImportInvalid')%>" role="alert"></p>
+</form>

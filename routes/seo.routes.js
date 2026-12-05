@@ -4,6 +4,7 @@ const { getAllCategories } = require('../models/category.model');
 const seo = require('../services/seo');
 const i18n = require('../services/i18n');
 const market = require('../services/marketSettings');
+const seoSettings = require('../services/seoSettings');
 
 const chunkSize = 10000;
 const publicListings = `FROM listings l JOIN users u ON u.id=l.user_id AND u.status='active' JOIN countries co ON co.id=l.country_id AND co.is_active=1
@@ -25,11 +26,22 @@ function entry(res, path, updatedAt, languages = []) {
     const date = updatedAt && new Date(updatedAt);
     const lastmod = date && Number.isFinite(date.getTime()) ? '<lastmod>' + date.toISOString() + '</lastmod>' : '';
     const { public:enabled,publicDefault } = res.locals.marketLocale;
+    const config = res.locals.seoConfig;
     const target = language => language === 'ru' ? path : i18n.prefix(language,path);
-    const alternate = languages.length ? [...new Set(['ru',...languages])].filter(language=>enabled.includes(language)).concat('x-default').map(language =>
+    if (!config?.enabled) {
+        const alternate = languages.length ? [...new Set(['ru',...languages])].filter(language=>enabled.includes(language)).concat('x-default').map(language =>
+            '<xhtml:link rel="alternate" hreflang="' + xml(language) + '" href="' +
+            xml(seo.absolute(res,target(language==='x-default'?(languages.includes(publicDefault)?publicDefault:'ru'):language))) + '"/>').join('') : '';
+        const canonical = languages.includes(publicDefault) || path==='/' ? target(publicDefault) : path;
+        return '<url><loc>' + xml(seo.absolute(res, canonical)) + '</loc>' + lastmod + alternate + '</url>';
+    }
+    if (enabled.every(language => seoSettings.page(config, language, path)?.index_mode === 'noindex')) return null;
+    const available = [...new Set([...(enabled.includes('ru') ? ['ru'] : []),...languages])].filter(language=>enabled.includes(language) && seoSettings.page(config,language,path)?.index_mode!=='noindex');
+    const alternate = available.length > 1 ? available.concat('x-default').map(language =>
         '<xhtml:link rel="alternate" hreflang="' + xml(language) + '" href="' +
-        xml(seo.absolute(res,target(language==='x-default'?(languages.includes(publicDefault)?publicDefault:'ru'):language))) + '"/>').join('') : '';
-    const canonical = languages.includes(publicDefault) || path==='/' ? target(publicDefault) : path;
+        xml(seo.absolute(res,target(language==='x-default'?(available.includes(publicDefault)?publicDefault:available[0]):language))) + '"/>').join('') : '';
+    if (!available.length) return null;
+    const canonical = target(available.includes(publicDefault)?publicDefault:available[0]);
     return '<url><loc>' + xml(seo.absolute(res, canonical)) + '</loc>' + lastmod + alternate + '</url>';
 }
 
@@ -42,7 +54,7 @@ async function catalogEntries(res) {
         byId.get(row.category_id).push(row.locale);
     }
     return [entry(res, '/', null, i18n.keys), ...categories.map(category =>
-        entry(res, seo.categoryPath(category.slug), null, byId.get(category.id)))];
+        entry(res, seo.categoryPath(category.slug), null, byId.get(category.id)||[]))].filter(Boolean);
 }
 
 async function listingEntries(res,listings) {
@@ -58,11 +70,12 @@ async function listingEntries(res,listings) {
         if (!byId.has(row.listing_id)) byId.set(row.listing_id,[]);
         byId.get(row.listing_id).push(row.locale);
     }
-    return listings.map(listing => entry(res,seo.listingPath(listing),listing.updated_at,byId.get(listing.id)));
+    return listings.map(listing => entry(res,seo.listingPath(listing),listing.updated_at,byId.get(listing.id)||[])).filter(Boolean);
 }
 
 router.get('/sitemap.xml', async (req, res) => {
     res.locals.marketLocale = await market.read();
+    res.locals.seoConfig = await seoSettings.snapshot();
     const [listings] = await db.execute('SELECT l.id,l.title,l.updated_at ' + publicListings + ' ORDER BY l.id LIMIT ?', [chunkSize + 1]);
     const catalog = await catalogEntries(res);
     if (catalog.length + listings.length <= chunkSize) {
@@ -80,6 +93,7 @@ router.get('/sitemap-:name.xml', async (req, res, next) => {
     const match = /^(catalog|listings)-(0|[1-9]\d{0,5})$/.exec(req.params.name);
     if (!match) return next();
     res.locals.marketLocale = await market.read();
+    res.locals.seoConfig = await seoSettings.snapshot();
     const offset = Number(match[2]) * chunkSize;
     if (match[1] === 'catalog') {
         const catalog = await catalogEntries(res);
@@ -90,12 +104,13 @@ router.get('/sitemap-:name.xml', async (req, res, next) => {
     return listings.length ? sendXml(res, 'urlset', await listingEntries(res, listings)) : next();
 });
 
-router.get('/robots.txt', (req, res) => {
+router.get('/robots.txt', async (req, res) => {
     res.removeHeader('X-Robots-Tag');
-    const privatePaths = ['/profile', '/my-listings', '/my-purchases', '/deals', '/disputes', '/admin', '/messages', '/notifications',
+    const privatePaths = ['/profile', '/referrals', '/my-listings', '/my-purchases', '/deals', '/disputes', '/admin', '/messages', '/notifications',
         '/following', '/saved-searches', '/recently-viewed', '/recommendations', '/compare', '/seller-stats', '/offers', '/favorites', '/api/', '/login', '/register', '/logout',
         '/listings/create', '/listings/*/edit'];
-    res.type('text/plain').send(['User-agent: *', ...privatePaths.map(path => 'Disallow: ' + path),
+    const extra = (await seoSettings.snapshot()).robots;
+    res.type('text/plain').send(['User-agent: *', ...new Set([...privatePaths,...extra].map(path => 'Disallow: ' + path)),
         '', 'Sitemap: ' + seo.absolute(res, '/sitemap.xml'), ''].join('\n'));
 });
 

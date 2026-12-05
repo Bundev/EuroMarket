@@ -6,7 +6,8 @@
     <meta name="viewport"
           content="width=device-width, initial-scale=1">
 
-    <title><%= typeof tr === 'function' ? tr('register') : 'Регистрация' %> — EuroMarket</title>
+    <title><%= typeof tr === 'function' ? tr('register') : 'Регистрация' %> — <%= siteBranding.name %></title>
+    <%- include('../partials/site-brand-meta') %>
 
     <link
         href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
@@ -14,6 +15,7 @@
 <link rel="stylesheet" href="/css/main.css">
 <meta name="favorites-csrf-token" content="<%= favoritesCsrfToken %>">
 <script src="/js/toasts.js" defer></script>
+<%- include('../partials/site-visit-consent') %>
 </head>
 <body class="bg-light">
 <%- include('../partials/toasts') %>
@@ -25,6 +27,7 @@
             <div class="card shadow-sm">
                 <div class="card-body p-4">
 
+                    <div class="text-center mb-2"><a class="text-decoration-none fw-semibold" href="<%=localPath('/')%>"><%=siteBranding.name%></a></div>
                     <h2 class="text-center mb-4">
                         <%= typeof tr === 'function' ? tr('register') : 'Регистрация' %>
                     </h2>
@@ -72,6 +75,14 @@
                                 required>
                         </div>
 
+                        <% if (typeof referralProgram !== 'undefined' && referralProgram) { %>
+                            <div class="mb-3">
+                                <label class="form-label" for="registration-ref"><%=tr('referralOptionalCode')%></label>
+                                <input class="form-control text-uppercase" name="referral_code" id="registration-ref" maxlength="12"
+                                       spellcheck="false" autocomplete="off" value="<%=referralCode%>" aria-describedby="registration-ref-hint">
+                                <div class="form-text" id="registration-ref-hint"><%=tr('referralCodeHelp')%></div>
+                            </div>
+                        <% } %>
                         <button
                             type="submit"
                             class="btn btn-primary w-100">

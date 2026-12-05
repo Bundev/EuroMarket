@@ -70,9 +70,17 @@ async function encode(input) {
 }
 
 async function prepare(req) {
+    return prepareWith(req,file=>encode(file.path));
+}
+
+async function prepareEncoded(req) {
+    return prepareWith(req,file=>fs.readFile(file.path));
+}
+
+async function prepareWith(req, read) {
     const job = req.imageUpload;
     for (const file of req.files || []) {
-        const buffer = await encode(file.path);
+        const buffer = await read(file);
         const name = crypto.randomUUID() + '.webp';
         await fs.writeFile(path.join(job.directory, name), buffer, { flag: 'wx', mode: 0o600 });
         job.outputs.push(name);
@@ -151,6 +159,20 @@ async function finishDeletion(name) {
 
 const imageNamePattern = /^[a-zA-Z0-9_-]+\.(?:jpe?g|png|webp)$/i;
 
+async function digest(imagePath) {
+    const name=path.basename(imagePath);
+    if(!imageNamePattern.test(name)||imagePath!=='/uploads/listings/'+name)return null;
+    for(const dir of safeName.test(name)?[imageRoot,legacyRoot]:[legacyRoot]){
+        const file=path.join(dir,name);
+        try {
+            const stat=await fs.lstat(file);
+            if(!stat.isFile()||stat.size>MAX_FILE_BYTES)return null;
+            return crypto.createHash('sha256').update(await fs.readFile(file)).digest('hex');
+        }catch(error){if(error.code!=='ENOENT')throw error;}
+    }
+    return null;
+}
+
 async function validateForReview(imagePath) {
     const name = imagePath.split('/').pop();
     if (!imageNamePattern.test(name) || imagePath !== '/uploads/listings/' + name) throw invalid('Недопустимый путь фотографии.');
@@ -222,4 +244,4 @@ async function reconcile() {
     }
 }
 
-module.exports = { MAX_FILE_BYTES, invalid, encode, createJob, prepare, publish, dispose, queueDeletion, finishDeletion, serve, reconcile, validateForReview };
+module.exports = { MAX_FILE_BYTES, invalid, encode, createJob, prepare, prepareEncoded, digest, publish, dispose, queueDeletion, finishDeletion, serve, reconcile, validateForReview };

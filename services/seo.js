@@ -46,28 +46,72 @@ function jsonForHtml(data) {
     return JSON.stringify(data).replace(/[<>&\u2028\u2029]/g, char => '\\u' + char.charCodeAt(0).toString(16).padStart(4, '0'));
 }
 
-function apply(res, { path, title, description, image, structured, indexable = true, languages = [] }) {
+function apply(res, { path, title, description, image, structured, indexable = true, languages = [], templateValues }) {
+    const settings = require('./seoSettings');
+    const config = res.locals.seoConfig;
     const available = res.locals.publicLanguages || i18n.keys;
     const preferred = res.locals.publicDefault || 'ru';
-    const active = res.locals.explicitLocale || (languages.includes(preferred) ? preferred : 'ru');
+    const active = config?.enabled ? (res.locals.contentLocale?.language || preferred) :
+        (res.locals.explicitLocale || (languages.includes(preferred) ? preferred : 'ru'));
+    const global = config?.globals.get(active);
+    const override = settings.page(config, active, path);
+    const brand = res.locals.siteBranding;
+    const siteName = brand?.configured ? brand.name : global?.site_name || i18n.defaultSiteName;
+    const branded = value => typeof value === 'string' ? value.replace(/\{site_name\}|\bEuroMarket\b/g, () => siteName) : value;
+    const values = { ...templateValues, title, site_name: siteName };
+    const listingTemplate = templateValues && config?.templates.get(active);
+    const expand = value => settings.expand(value.replace(/\bEuroMarket\b/g, '{site_name}'), values);
+    const homeTitle = path === '/' && global?.meta_title;
+    title = branded(override?.meta_title) || (listingTemplate?.meta_title && expand(listingTemplate.meta_title)) ||
+        branded(homeTitle) || (global?.title_template && expand(global.title_template)) || title;
+    if (!override?.meta_title && !listingTemplate?.meta_title && !global?.title_template && !homeTitle &&
+        !brand?.configured && global?.site_name && typeof title === 'string' && title.endsWith(i18n.defaultSiteName)) {
+        const suffix = title.slice(0, -i18n.defaultSiteName.length);
+        if (/\s(?:\u2014|\|)\s$/.test(suffix)) title = suffix.slice(0, -3) + (global.title_separator || ' \u2014 ') + siteName;
+    }
+    description = branded(override?.meta_description) || (listingTemplate?.meta_description && expand(listingTemplate.meta_description)) ||
+        (path === '/' && branded(global?.meta_description)) || description;
+    image = override?.og_image || image || (brand?.configured ? res.locals.brandImage?.('socialImage') : global?.og_image);
+    if (override?.index_mode === 'noindex') indexable = false;
+    res.locals.seoH1 = override?.h1 || null;
+    res.locals.seoText = override?.seo_text || null;
     if (active && active !== 'ru' && !languages.includes(active)) indexable = false;
+    if (config?.enabled && !available.includes(active)) indexable = false;
     const variant = (language, target) => language && language !== 'ru' ? i18n.prefix(language,target) : target;
     const canonical = absolute(res, variant(active,path));
     const trail = res.locals.pageBreadcrumbs;
+    if (path === '/' && indexable) {
+        const organization = { '@type':'Organization',name:siteName,url:absolute(res,'/'),
+            ...(res.locals.brandImage?.('logo') ? {logo:absolute(res,res.locals.brandImage('logo'))} : {}) };
+        const website = { '@type':'WebSite',name:siteName,url:absolute(res,'/'),
+            ...(brand?.configured ? {alternateName:brand.shortName} : {}) };
+        structured = { '@context':'https://schema.org','@graph':[organization,website] };
+    }
     if (indexable && trail?.length > 1) {
         const chain = breadcrumbs(res, trail.map((item,index) => ({ name:(res.locals.uiText || (value => value))(item.name),
             path:variant(active,index === trail.length-1 ? path : item.path) })));
         structured = structured ? { ...structured, '@graph': [...structured['@graph'], chain] }
             : { '@context': 'https://schema.org', ...chain };
     }
+    const realLanguages = [...new Set([...(available.includes('ru') ? ['ru'] : []),...languages])].filter(language=>available.includes(language));
+    const defaultAlternate = realLanguages.includes(preferred) ? preferred : realLanguages[0];
+    const oldAlternates = languages.length ? [
+        ...[...new Set(['ru',...languages])].filter(language=>available.includes(language))
+            .map(language=>({language,href:absolute(res,variant(language,path))})),
+        {language:'x-default',href:absolute(res,variant(languages.includes(preferred)?preferred:'ru',path))}
+    ] : [];
     res.locals.seo = {
         title, description, canonical: indexable ? canonical : null,
-        alternates: indexable && languages.length ? [
-            ...[...new Set(['ru',...languages])].filter(language=>available.includes(language)).map(language => ({ language, href:absolute(res,variant(language,path)) })),
-            { language:'x-default',href:absolute(res,variant(languages.includes(preferred)?preferred:'ru',path)) }
+        alternates: indexable && !config?.enabled ? oldAlternates : indexable && realLanguages.length > 1 ? [
+            ...realLanguages.map(language => ({ language, href:absolute(res,variant(language,path)) })),
+            { language:'x-default',href:absolute(res,variant(defaultAlternate,path)) }
         ] : [],
         image: image && absolute(res, image), json: structured && jsonForHtml(structured),
-        indexable, socialLocale: (res.locals.contentLocale || russian).socialLocale
+        indexable, socialLocale: (res.locals.contentLocale || russian).socialLocale,
+        ogTitle:branded(override?.og_title) || title,ogDescription:branded(override?.og_description) || description,
+        socialName: brand?.configured ? siteName : global?.social_name || siteName,
+        ogType:structured?.['@graph']?.some(item=>item['@type']==='Product')?'product':'website',
+        googleVerification:global?.google_verification || null,bingVerification:global?.bing_verification || null
     };
     res.set('X-Robots-Tag', indexable ? 'index, follow' : 'noindex, follow');
 }
@@ -76,7 +120,7 @@ function breadcrumbs(res, items) {
     return {
         '@type': 'BreadcrumbList',
         itemListElement: items.map(({ name, path }, index) => ({
-            '@type': 'ListItem', position: index + 1, name: plain(name, 150) || 'EuroMarket', item: absolute(res, path)
+            '@type': 'ListItem', position: index + 1, name: plain(name, 150) || res.locals.siteBranding?.name || i18n.defaultSiteName, item: absolute(res, path)
         }))
     };
 }

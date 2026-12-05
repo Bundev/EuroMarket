@@ -16,7 +16,7 @@
                 <h1 class="h3 mb-1" id="seller-name"><%= seller.name %></h1>
                 <%- include('../partials/verified-phone', { verified: seller.phone_verified }) %>
                 <% if (!seller.phone_verified) { %><p class="small text-muted mb-1"><%= typeof tr === 'function' ? tr('phoneNotVerified') : 'Телефон не подтверждён' %></p><% } %>
-                <p class="text-muted mb-2"><%= typeof tr === 'function' ? tr('onEuroMarketSince') : 'На EuroMarket с' %> <%= seller.created_at.toLocaleDateString('ru-RU') %></p>
+                <p class="text-muted mb-2"><%= tr('onEuroMarketSince') %> <%= seller.created_at.toLocaleDateString('ru-RU') %></p>
                 <div class="seller-rating-row">
                     <%- include('../partials/seller-rating', { rating }) %>
                     <a href="<%= reviewsPath %>"><%= typeof tr === 'function' ? tr('allReviews') : 'Все отзывы' %></a>

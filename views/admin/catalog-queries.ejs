@@ -1,0 +1,24 @@
+<section class="admin-overview-card">
+    <div class="catalog-heading">
+        <h3><%=tr('catalogStatsQueries')%></h3>
+        <%- include('catalog-export',{data,title:'catalogStatsQueries',report:'queries'}) %>
+    </div>
+    <p class="admin-overview-muted"><%=tr('catalogStatsQueryPrivacy')%></p>
+    <% if(data.phrases.length) { %>
+        <details class="catalog-detail" data-catalog-details id="catalog-queries-details">
+            <summary><%=tr('catalogStatsQueryTable')%></summary>
+            <div class="catalog-scroll mt-2" tabindex="0" role="region" aria-label="<%=tr('catalogStatsQueries')%>">
+                <table class="table table-sm mb-0 catalog-wide-table">
+                    <thead><tr><th scope="col"><%=tr('catalogStatsPhrase')%></th><th scope="col"><%=tr('category')%></th><th scope="col"><%=tr('country')%></th>
+                        <th scope="col"><%=tr('city')%></th><th scope="col"><%=tr('catalogStatsSearches')%></th><th scope="col"><%=tr('catalogStatsNoResults')%></th></tr></thead>
+                    <tbody>
+                        <% for(const item of data.phrases.slice(0,20)) { %><tr>
+                            <th scope="row"><%=data.phraseLabel(item.phrase)%></th><td><%=labelOf(item.category_id)%></td><td><%=data.country(item.country_id)%></td>
+                            <td><%=data.byCity.get(Number(item.city_id))?.name||'—'%></td><td><%=numberOf(item.searches)%></td><td><%=numberOf(item.empty_searches)%></td>
+                        </tr><% } %>
+                    </tbody>
+                </table>
+            </div>
+        </details>
+    <% } else { %><p class="admin-overview-muted mb-0"><%=tr('catalogStatsNoQueries')%></p><% } %>
+</section>

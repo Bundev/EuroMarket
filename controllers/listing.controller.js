@@ -6,6 +6,7 @@ const listingModel = require('../models/listing.model');
 const db = require('../config/db');
 const listingImageModel = require('../models/listingImage.model');
 const images = require('../services/listingImages');
+const withUserFileLock = require('../services/userFileLock');
 const transaction = require('../config/transaction');
 const { lockEditable, contentChanged, editableStatuses } = require('../models/listingModeration.model');
 const { flash } = require('../middleware/toasts');
@@ -223,6 +224,9 @@ async function show(req, res) {
                 (queryAt >= 0 ? req.originalUrl.slice(queryAt) : ''));
         }
         if (!isPublic) res.set({ 'X-Robots-Tag': 'noindex, nofollow', 'Cache-Control': 'private, no-store' });
+        if (isPublic && req.catalogMetricsEnabled && req.session.user?.role !== 'admin') {
+            req.catalogMeasurement = { categoryId: listing.category_id, countryId: listing.country_id, cityId: listing.city_id };
+        }
 
         const images = await listingImageModel.getImagesByListingId(
             listing.id
@@ -257,10 +261,12 @@ async function show(req, res) {
                 };
             }
             seo.apply(res, {
-                path, title: `${name} · ${place} · №${listing.id} — EuroMarket`, description, image: allowedImages[0],
+                path, title: `${name} · ${place} · №${listing.id} — ${res.locals.siteBranding.name}`, description, image: allowedImages[0],
                 indexable: req.query.original !== '1',
                 languages: await translations.listingLanguages(listing),
-                structured: { '@context': 'https://schema.org', '@graph': [product] }
+                structured: isService ? undefined : { '@context': 'https://schema.org', '@graph': [product] },
+                templateValues: { title:name, category:categoryName, country:place,
+                    city:listing.city_name || '', price:listing.price, currency:listing.currency }
             });
         }
 
@@ -277,6 +283,7 @@ async function show(req, res) {
 
         res.render('pages/listing-show', {
             cardCategory: await cardCategories(categories),
+            priceReductions: await marketplaceTools.priceReductions([...(isPublic ? [listing] : []), ...recentListings, ...(related?.listings || [])]),
             deliveryDisplay: isService ? null : { methods: delivery.methods, options: await delivery.load(id, db, listing) },
             listing,
             demoListing,
@@ -691,14 +698,35 @@ async function markSold(req, res) {
 }
 
 
+function fileWriter(handler) {
+    return async (req,res,next) => {
+        let started=false;
+        try {
+            await withUserFileLock(()=>{
+                started=true;
+                return handler(req,res);
+            });
+        } catch (error) {
+            if (!started && req.imageUpload) await images.dispose(req,false);
+            if (error.key==='userFileBackupBusy') {
+                res.set('Retry-After','3');
+                return res.status(503).send(res.locals.tr('userFileBackupBusy'));
+            }
+            next(error);
+        }
+    };
+}
+
 module.exports = {
+    editorCategories,
+    parseAttributes,
     createPage,
-    store,
+    store: fileWriter(store),
     show,
     editPage,
-    update,
-    removeImage,
-    addListingImages,
+    update: fileWriter(update),
+    removeImage: fileWriter(removeImage),
+    addListingImages: fileWriter(addListingImages),
     publish,
     unpublish,
     markSold

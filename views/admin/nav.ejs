@@ -5,12 +5,17 @@
      ['support','supportTitle','support','itemsNeedingAttention',true]],
     [['categories','categories','tree','totalCategories'],['delivery','delivery','truck','totalCarriers'],
      ['logs','adminActionLog','journal','totalEntries'],['translations','translations','languages'],
-     ['market-settings','marketSettingsTitle','languages'],['backups','backupTitle','database']]
+     ['market-settings','marketSettingsTitle','languages'],['seo','seoManagementTitle','sliders'],
+     ['referrals','referralProgramTitle','following'],
+     ...(process.env.LISTING_IMPORT_ENABLED==='1'||(typeof priceUpdateAvailable!=='undefined'&&priceUpdateAvailable)||
+         (typeof photoBatchAvailable!=='undefined'&&photoBatchAvailable)?[['listing-import','listingImportTitle','listings']]:[])],
+    [['system/site-settings','brandSettingsTitle','sliders'],['backups','backupTitle','database'],['system/migrations','migrationTitle','database']]
 ]; %>
 <div class="admin-sidebar" id="adminSidebar">
     <nav class="admin-side-nav" aria-label="<%=tr('administration')%>">
-        <% for(const group of groups){ %>
+        <% for(const [index,group] of groups.entries()){ %>
             <div class="admin-side-nav-group">
+                <% if(index===groups.length-1){ %><div class="admin-side-nav-heading small text-secondary fw-semibold px-2 pt-1"><%=tr('migrationSystem')%></div><% } %>
                 <% for(const [path,label,icon,measure,attention] of group){ const count=Number(adminCounts[path]||0); %>
                     <a href="<%=path==='dashboard'?'/admin':'/admin/'+path%>" class="admin-tab<%=section===path?' is-current':''%>" <% if(section===path){ %>aria-current="page"<% } %>>
                         <%- include('../partials/account-menu-icon',{name:icon}) %><span class="admin-sidebar-label"><%=tr(label)%></span>

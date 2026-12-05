@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="<%= contentLocale.language %>">
+<head>
+    <%- include('../partials/head', { pageTitle: tr('brandSettingsTitle') }) %>
+    <link rel="stylesheet" href="/css/admin-site-settings.css">
+    <script src="/js/admin-site-settings.js" defer></script>
+</head>
+<body class="bg-light">
+<%- include('../partials/toasts') %>
+<%- include('../partials/header', { adminHeader: true }) %>
+<%- include('layout-start', { section: 'system/site-settings', contentClass: 'site-settings' }) %>
+
+<h1 class="h3 mb-3"><%= tr('brandSettingsTitle') %></h1>
+<% if (!settings.available) { %>
+<p class="alert alert-warning"><%= tr('brandMigrationNeeded') %></p>
+<% } else { %>
+<% if (updated) { %><p class="alert alert-success py-2" role="status"><%= tr('saved') %></p><% } %>
+<div class="site-settings-grid">
+    <form action="<%= base %>" enctype="multipart/form-data" method="post" class="card card-body site-settings-form" data-site-brand-form
+        data-error="<%= tr('tryLater') %>" data-csrf="<%= favoritesCsrfToken %>" data-public-locale="<%= publicDefault %>">
+        <input type="hidden" name="revision" value="<%= settings.revision %>">
+        <div class="alert alert-danger" data-brand-error role="alert" hidden></div>
+        <div class="site-settings-fields">
+            <label><span><%= tr('brandName') %></span><input name="name" class="form-control" value="<%= settings.name %>" maxlength="120" required></label>
+            <label><span><%= tr('brandShortName') %></span><input name="shortName" class="form-control" value="<%= settings.shortName %>" maxlength="32" required></label>
+        </div>
+        <details class="site-slogan-fields">
+            <summary><%= tr('brandSlogans') %></summary>
+            <div class="site-settings-fields">
+                <% for (const [code, name] of languages) { %>
+                    <label><span><%=name%> · <%=code%></span><input class="form-control" name="slogan_<%=code%>" maxlength="160" value="<%=settings.slogans[code] || ''%>"></label>
+                <% } %>
+            </div>
+        </details>
+        <p class="small text-muted mb-0"><%= tr('brandImageFormats') %></p>
+        <div class="site-settings-fields">
+        <% for (const [slot, asset] of Object.entries(assets)) { %>
+            <div class="site-asset-field">
+                <label for="brand-<%= slot %>"><%= tr(asset.label) %></label>
+                <input id="brand-<%= slot %>" name="<%= slot %>" type="file" class="form-control form-control-sm" accept="image/png,image/jpeg,image/webp">
+                <% if (brandImage(slot)) { %>
+                    <label class="site-asset-remove small"><input type="checkbox" class="form-check-input" name="remove_<%= slot %>" value="1"> <%= tr('brandRemoveImage') %></label>
+                <% } %>
+            </div>
+        <% } %>
+        </div>
+        <button class="btn btn-primary align-self-start" type="submit"><%= tr('save') %></button>
+    </form>
+
+    <aside class="card card-body site-brand-preview" aria-labelledby="brand-preview-title">
+        <div class="d-flex flex-wrap gap-2 align-items-center justify-content-between">
+            <h2 class="h5 mb-0" id="brand-preview-title"><%= tr('preview') %></h2>
+            <label class="d-flex gap-2 align-items-center"><span class="small"><%=tr('language')%></span>
+                <select class="form-select form-select-sm" data-preview-language>
+                    <% for (const [code, name, sample] of languages) { %><option value="<%=code%>" data-slogan="<%=sample%>" <%=code===contentLocale.language?'selected':''%>><%=name%></option><% } %>
+                </select>
+            </label>
+        </div>
+        <div class="site-brand-preview-tile">
+            <% const logo = brandImage('logo'), mobile = brandImage('mobileLogo') || logo, favicon = brandImage('favicon'), social = brandImage('socialImage'); %>
+            <span class="small text-secondary"><%= tr('brandLogo') %></span>
+            <img data-preview-asset="logo" data-original="<%=logo||''%>" <% if (logo) { %>src="<%=logo%>"<% } else { %>hidden<% } %> alt="" class="site-brand-preview-logo">
+            <strong data-brand-name <%=logo?'hidden':''%>><%= settings.name %></strong>
+            <span class="small text-secondary"><%= tr('brandMobileLogo') %></span>
+            <img data-preview-asset="mobileLogo" data-original="<%=brandImage('mobileLogo')||''%>" <% if (mobile) { %>src="<%=mobile%>"<% } else { %>hidden<% } %> alt="" class="site-brand-preview-logo">
+            <strong data-brand-short <%=mobile?'hidden':''%>><%= settings.shortName %></strong>
+        </div>
+        <div class="site-brand-preview-tab">
+            <img data-preview-asset="favicon" data-original="<%=favicon||''%>" <% if (favicon) { %>src="<%=favicon%>"<% } else { %>hidden<% } %> alt="">
+            <strong data-brand-tab><%= settings.name %></strong>
+        </div>
+        <div class="site-brand-preview-tile">
+            <span class="small text-secondary"><%= tr('brandSocialPreview') %></span>
+            <img data-preview-asset="socialImage" data-original="<%=social||''%>" <% if (social) { %>src="<%=social%>"<% } else { %>hidden<% } %> alt="" class="site-brand-preview-social">
+            <strong data-brand-social><%= settings.name %></strong>
+            <p class="mb-0 small text-secondary" data-brand-slogan><%= brandSlogan %></p>
+        </div>
+        <a class="small align-self-start" href="/admin/seo?tab=general"><%=tr('seoManagementTitle')%></a>
+    </aside>
+</div>
+
+<section class="card card-body mt-3" aria-labelledby="brand-history-title">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+        <h2 class="h5 mb-0" id="brand-history-title"><%= tr('brandHistory') %></h2>
+        <form action="<%=base%>/reset" method="post" data-confirm="<%=tr('brandRestoreConfirm')%>">
+            <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+            <input type="hidden" name="revision" value="<%=settings.revision%>">
+            <button class="btn btn-sm btn-outline-secondary"><%= tr('brandReset') %></button>
+        </form>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0 site-brand-history">
+            <thead><tr><th scope="col"><%=tr('brandName')%></th><th scope="col"><%=tr('brandChangedAt')%></th><th scope="col"><%=tr('actions')%></th></tr></thead>
+            <tbody>
+                <% for (const row of history.rows) { %>
+                <tr>
+                    <td><strong class="d-block"><%= row.name || defaultSiteName %></strong><small class="text-muted">#<%= row.id %><%= row.actor ? ' · ' + row.actor : '' %></small></td>
+                    <td><%= new Intl.DateTimeFormat(contentLocale.language,{dateStyle:'short',timeStyle:'short'}).format(row.created_at) %></td>
+                    <td>
+                        <% if (row.id === settings.revision) { %><span class="badge text-bg-primary"><%=tr('brandCurrent')%></span><% } else { %>
+                        <form action="<%=base%>/history/<%=row.id%>" method="post" data-confirm="<%=tr('brandRestoreConfirm')%>">
+                            <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+                            <input type="hidden" name="revision" value="<%=settings.revision%>">
+                            <button class="btn btn-sm btn-outline-primary"><%=tr('brandRestore')%></button>
+                        </form>
+                        <% } %>
+                    </td>
+                </tr>
+                <% } %>
+            </tbody>
+        </table>
+    </div>
+    <%- include('../partials/account-pagination', { page: history.page, totalPages: history.totalPages, linkTo: page => base + '?page=' + page }) %>
+</section>
+<% } %>
+    </main>
+</div>
+</body>
+</html>

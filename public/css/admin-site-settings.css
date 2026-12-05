@@ -1,0 +1,99 @@
+.site-settings-grid,
+.site-settings-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+.site-settings-grid {
+    grid-template-columns: minmax(0, 1.55fr) minmax(15rem, 1fr);
+    align-items: start;
+}
+.site-settings-form,
+.site-brand-preview {
+    min-width: 0;
+    gap: 1rem;
+    border-radius: .75rem;
+}
+.site-settings-fields > label,
+.site-asset-field {
+    display: grid;
+    gap: .4rem;
+    align-content: start;
+    min-width: 0;
+}
+.site-asset-remove {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+}
+.site-settings .site-asset-remove > input[type="checkbox"] {
+    flex: 0 0 18px;
+    inline-size: 18px;
+    block-size: 18px;
+    min-height: 18px;
+    padding: 0;
+    margin: 0;
+    border-radius: 3px;
+    cursor: pointer;
+}
+.site-slogan-fields {
+    border-block: 1px solid var(--bs-border-color, #dee2e6);
+    padding-block: .7rem;
+}
+.site-slogan-fields summary {
+    font-weight: 600;
+    cursor: pointer;
+}
+.site-slogan-fields .site-settings-fields {
+    margin-top: .8rem;
+}
+.site-brand-preview-tile,
+.site-brand-preview-tab {
+    background: var(--bs-tertiary-bg, #f3f6fa);
+    border: 1px solid var(--bs-border-color, #dee2e6);
+    border-radius: .65rem;
+    padding: .75rem;
+    overflow-wrap: anywhere;
+}
+.site-brand-preview-tile {
+    display: grid;
+    justify-items: start;
+    gap: .4rem;
+}
+.site-brand-preview-logo {
+    max-inline-size: 100%;
+    block-size: auto;
+    max-block-size: 2.5rem;
+    object-fit: contain;
+}
+.site-brand-preview-tab {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+}
+.site-brand-preview-tab img {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    object-fit: contain;
+}
+.site-brand-preview-social {
+    inline-size: 100%;
+    max-block-size: 12rem;
+    object-fit: contain;
+    border-radius: .4rem;
+}
+.site-brand-history {
+    min-inline-size: 27rem;
+}
+.site-brand-history td {
+    overflow-wrap: anywhere;
+}
+@media (max-width: 1100px) {
+    .site-settings-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 575px) {
+    .site-settings-fields { grid-template-columns: minmax(0, 1fr); }
+    .site-brand-history { min-inline-size: 0; }
+    .site-brand-history th, .site-brand-history td { font-size: .84rem; }
+    .site-brand-history :is(.btn, .badge) { white-space: normal; }
+}

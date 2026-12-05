@@ -12,7 +12,7 @@
         <%- include('./card-category', { listing }) %>
         <a href="<%= listingPath(listing) %>" class="text-decoration-none text-dark d-block">
             <h6 class="marketplace-card-title"><%= listing.title %></h6>
-            <div class="marketplace-price"><%= typeof money === 'function' && contentLocale.language !== 'ru' ? money(listing.price,listing.currency) : Number(listing.price).toLocaleString('ru-RU') + ' ' + listing.currency %></div>
+            <div class="marketplace-price"><%- include('./published-listing-price',{listing,regularPrice:typeof money === 'function' && contentLocale.language !== 'ru' ? money(listing.price,listing.currency) : Number(listing.price).toLocaleString('ru-RU') + ' ' + listing.currency}) %></div>
         </a>
     </div>
     <%- include('./favorite-button', { listing, extraClass: 'favorite-home' }) %>

@@ -1,0 +1,21 @@
+<section class="admin-overview-card">
+    <div class="catalog-heading">
+        <h3><%=tr(title)%></h3>
+        <%- include('catalog-export',{data,title,report}) %>
+    </div>
+    <% if(ranking.length) { %>
+    <div class="catalog-scroll" role="region" tabindex="0" aria-label="<%=tr(title)%>">
+        <table class="table table-sm mb-0 catalog-ranking">
+            <thead><tr><th scope="col"><%=tr(report==='cities'?'city':'category')%></th>
+                <th scope="col"><%=tr(data.metricLabels[data.scope.metric])%></th><th scope="col"><%=tr('catalogStatsChange')%></th></tr></thead>
+            <tbody>
+                <% for (const row of ranking) { %>
+                    <tr><th scope="row"><%=data.name(row)%><% if(row.type==='city') { %><small><%=data.country(row.item.country_id)%></small><% } %>
+                        <% if(!row.item.is_active || row.type==='city' && !data.byCountry.get(row.item.country_id)?.is_active) { %><small><%=tr('catalogStatsInactive')%></small><% } %></th>
+                        <td><strong><%=numberOf(row.metric)%></strong></td><td class="catalog-delta" data-trend="<%=Math.sign(row.change?.value||0)%>"><%=changeOf(row)%></td></tr>
+                <% } %>
+            </tbody>
+        </table>
+    </div>
+    <% } else { %><p class="admin-overview-muted mb-0"><%=tr('analyticsEmpty')%></p><% } %>
+</section>

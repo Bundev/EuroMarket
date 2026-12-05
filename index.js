@@ -7,8 +7,12 @@ const logError = require('./services/logError');
 
 async function start() {
     const settings = readEnvironment();
+    const backupsAvailable = require('./config/windowsBackups')();
     const trustedProxies = require('./config/trustedProxy');
     const db = require('./config/db');
+    const imports = require('./services/listingImport');
+    const priceUpdates = require('./services/listingPriceUpdate');
+    const photoBatches = require('./services/listingPhotoBatch');
     let sessionMiddleware, server;
 
     try {
@@ -44,6 +48,9 @@ async function start() {
                 throw Object.assign(new Error('Notification migrations required'), { code: 'ERR_MIGRATION_REQUIRED' });
             }
         }
+        await imports.enableIfInstalled();
+        await priceUpdates.detect();
+        await photoBatches.detect();
         sessionMiddleware = require('./config/session');
         await sessionMiddleware.store.onReady();
         const app = require('./config/app')({ settings, trustedProxies, sessionMiddleware });
@@ -56,13 +63,31 @@ async function start() {
 
     console.log('EuroMarket принимает соединения на порту ' + settings.port);
     const stopPublications = require('./services/publicationWorker').start();
-    const stopBackups = require('./services/databaseBackupScheduler')();
+    const stopSiteVisits = require('./services/siteVisits').start();
+    const stopReferrals = require('./models/referral.model').start();
+    const stopBackups = backupsAvailable ? require('./services/databaseBackupScheduler')() : () => {};
+    let activeImport;
+    const importTimer = imports.usable()?setInterval(()=>{
+        if(!activeImport) activeImport=imports.processOne().catch(error=>logError('LISTING_IMPORT',error)).finally(()=>{activeImport=null;});
+    },2000).unref():null;
+    let activePriceUpdate;
+    const priceTimer=priceUpdates.available()?setInterval(()=>{
+        if(!activePriceUpdate)activePriceUpdate=priceUpdates.processOne().catch(error=>logError('PRICE_UPDATE',error)).finally(()=>{activePriceUpdate=null;});
+    },2000).unref():null;
+    let activePhotoBatch;
+    const photoTimer=photoBatches.available()?setInterval(()=>{
+        if(!activePhotoBatch)activePhotoBatch=photoBatches.processOne().catch(error=>logError('PHOTO_BATCH',error)).finally(()=>{activePhotoBatch=null;});
+    },2000).unref():null;
 
     let stopping = false;
     async function shutdown(signal, exitCode = 0) {
         if (stopping) return;
         stopping = true;
         stopBackups();
+        stopSiteVisits();
+        clearInterval(importTimer);
+        clearInterval(priceTimer);
+        clearInterval(photoTimer);
         console.log('Остановка EuroMarket (' + signal + ')');
         const deadline = setTimeout(() => {
             logError('Истекло время остановки EuroMarket');
@@ -70,8 +95,8 @@ async function start() {
             process.exit(1);
         }, 15000);
         deadline.unref();
-        await Promise.all([new Promise(resolve => server.close(resolve)), stopPublications()]);
-        const closed = await Promise.allSettled([sessionMiddleware.store.close(), db.end()]);
+        await Promise.all([new Promise(resolve => server.close(resolve)), stopPublications(), stopReferrals(), require('./services/databaseBackup').shutdown(), activeImport, activePriceUpdate, activePhotoBatch]);
+        const closed = await Promise.allSettled([sessionMiddleware.store.close(), db.end(), require('./services/databaseMigrations').close()]);
         clearTimeout(deadline);
         if (closed.some(result => result.status === 'rejected')) {
             logError('Ошибка закрытия соединений EuroMarket');

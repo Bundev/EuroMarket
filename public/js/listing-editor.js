@@ -4,6 +4,19 @@
     if (!form) return;
     const sections = [...form.querySelectorAll('[data-editor-step]')];
     const byName = name => form.elements.namedItem(name);
+    const sellerStep=step=>{if(form.hasAttribute('data-seller-funnel'))window.EuroMarketSellerStep?.(step);};
+    sellerStep('start');
+    form.addEventListener('change',event=>{
+        const field=event.target, name=field.name;
+        if(!name||(!field.value&&!field.files?.length))return;
+        if(name==='category_id')sellerStep('category');
+        else if(name==='country_id'||name==='city_id')sellerStep('location');
+        else if(name==='title'||name==='description')sellerStep('content');
+        else if(name==='price')sellerStep('price');
+        else if(name==='images')sellerStep('photos');
+        else if(field.closest('#editor-attributes, [aria-labelledby="editor-attributes"]'))sellerStep('attributes');
+    });
+    form.addEventListener('invalid',()=>sellerStep('error'),true);
     const category = byName('category_id');
     const country = byName('country_id');
     const shipping = window.EuroMarketDeliveryEditor?.(form, category, country);
@@ -90,7 +103,7 @@
         });
         bar.querySelector('[data-editor-progress]').textContent = ("" + (window.EuroMarketText?.("Этап") ?? "Этап") + " ") + (index + 1) + (" " + (window.EuroMarketText?.("из") ?? "из") + " ") + sections.length + ' · ' + tabs[index].querySelector('.editor-step-label').textContent;
         updateActions();
-        if (index === sections.length - 1) preview();
+        if (index === sections.length - 1) { preview(); sellerStep('preview'); }
         if (focus) sections[index].querySelector('h2').focus();
     }
 
@@ -373,6 +386,7 @@
     zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
     zone.addEventListener('drop', event => { event.preventDefault(); zone.classList.remove('dragover'); addPhotos(event.dataTransfer.files); });
     tabs.forEach((tab, index) => tab.addEventListener('click', () => show(index)));
+    publish?.addEventListener('click',()=>sellerStep('submit'));
     back.addEventListener('click', () => show(step - 1));
     next.addEventListener('click', () => { if (validate(sections[step])) show(step + 1); });
     local.addEventListener('click', saveLocal);
@@ -443,6 +457,7 @@
             const result = response.headers.get('Content-Type')?.includes('application/json')
                 ? await response.json() : { error: ui('Не удалось сохранить объявление. Проверьте подключение и войдите в аккаунт.') };
             if (!response.ok) {
+                if ([400,422].includes(response.status))sellerStep('error');
                 let field = result.field && byName(result.field);
                 if (!field && /фотограф|загруз/i.test(result.error || '')) show(3);
                 if (!field && /категор|город|стран/i.test(result.error || '')) { show(0); }
@@ -461,6 +476,24 @@
                     else field.focus();
                 }
                 throw new Error(result.error || 'Не удалось сохранить объявление.');
+            }
+            if (form.hasAttribute('data-bulk-edit') && Array.isArray(result.results)) {
+                if (!changedElsewhere) try { localStorage.removeItem(storageKey); } catch { /* Storage may be unavailable. */ }
+                dirty = false;
+                status.textContent = `${form.dataset.bulkSaved}: ${result.saved}/${result.total}`;
+                const summary = document.createElement('ul');
+                summary.className = 'mb-0';
+                for (const row of result.results) {
+                    const item = document.createElement('li');
+                    item.textContent = `ID ${row.id}: ${row.ok ? form.dataset.bulkSaved : row.error || form.dataset.bulkFailed}`;
+                    summary.append(item);
+                }
+                error.replaceChildren(summary);
+                error.className = result.saved === result.total ? 'alert alert-success mt-3 mb-0' : 'alert alert-warning mt-3 mb-0';
+                error.hidden = false;
+                save.disabled = true;
+                saving = true;
+                return;
             }
             const created = /^\/my-listings\?created=(\d+)$/.exec(result.redirect || '');
             const edit = /^\/listings\/\d+\/edit$/.test(result.redirect || '') ? result.redirect : null;

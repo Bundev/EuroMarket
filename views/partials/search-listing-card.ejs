@@ -24,7 +24,7 @@
             <div class="search-listing-top">
                 <a href="<%= listingPath(listing) %>" class="search-listing-title"><%= listing.title %></a>
                 <div class="search-listing-price">
-                    <%= typeof money === 'function' && contentLocale.language !== 'ru' ? money(listing.price,listing.currency) : Number(listing.price).toLocaleString('ru-RU') + ' ' + listing.currency %>
+                    <%- include('./published-listing-price',{listing,regularPrice:typeof money === 'function' && contentLocale.language !== 'ru' ? money(listing.price,listing.currency) : Number(listing.price).toLocaleString('ru-RU') + ' ' + listing.currency}) %>
                 </div>
             </div>
         </div>

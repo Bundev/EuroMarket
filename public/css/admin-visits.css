@@ -1,0 +1,32 @@
+.admin-visit-section{min-width:0}
+.admin-visit-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.admin-visit-heading h2{margin:0 0 4px}
+.admin-visit-export{display:flex;gap:8px}
+.admin-visit-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:12px;margin:12px 0 18px}
+.admin-visit-kpis .admin-overview-metric{min-width:0}
+.admin-visit-kpis .admin-overview-metric small{display:block}
+.admin-visit-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.admin-visit-layout>*{min-width:0}
+.admin-visit-wide{grid-column:1/-1}
+.admin-visit-layout h3{font-size:1rem;font-weight:700;margin:0 0 12px;color:#243650}
+.admin-visit-chart{display:block;width:100%;height:auto;min-height:180px;max-height:280px}
+.admin-visit-legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:.83rem;color:#51647e}
+.admin-visit-legend span{display:inline-flex;align-items:center;gap:6px}
+.admin-visit-legend i{display:inline-block;width:10px;height:10px;border-radius:50%}
+.admin-visit-axis{display:flex;justify-content:space-between;color:#667b95;font-size:.77rem}
+.admin-visit-rows{display:grid;gap:6px}
+.admin-visit-rows>div{display:flex;justify-content:space-between;gap:12px;align-items:baseline;border-bottom:1px solid #edf1f6;padding:5px 0;min-width:0}
+.admin-visit-rows>div span:first-child{min-width:0;overflow-wrap:anywhere}
+.admin-visit-rows strong{font-variant-numeric:tabular-nums}
+.admin-visit-distribution{display:flex;align-items:center;gap:22px}
+.admin-visit-distribution svg{width:120px;flex:0 0 120px}
+.admin-visit-distribution svg text{font-size:17px;fill:#273d5b;font-weight:700}
+.admin-visit-distribution .admin-visit-rows{flex:1;min-width:0}
+.admin-visit-funnel{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}
+.admin-visit-funnel>div{display:grid;gap:4px;padding:10px 12px;border:1px solid #e3eaf4;border-radius:10px;background:#f8fbff}
+.admin-visit-funnel span{font-size:.82rem;color:#52647d}
+.admin-visit-funnel strong{font-size:1.25rem;color:#1d4f9c}
+.admin-visit-layout .table-responsive{max-width:100%;overflow-x:auto}
+.admin-visit-layout .table{min-width:540px}
+@media(max-width:850px){.admin-visit-layout{grid-template-columns:minmax(0,1fr)}.admin-visit-wide{grid-column:auto}}
+@media(max-width:480px){.admin-visit-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.admin-visit-distribution{align-items:flex-start;gap:10px}.admin-visit-distribution svg{width:90px;flex-basis:90px}.admin-visit-heading{align-items:flex-start}}

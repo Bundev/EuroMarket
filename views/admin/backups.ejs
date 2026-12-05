@@ -4,13 +4,23 @@
 <body class="bg-light">
 <%- include('../partials/toasts') %><%- include('../partials/header',{adminHeader:true}) %>
 <%- include('layout-start',{section:'backups',contentClass:'report-workspace'}) %>
-<% const number = new Intl.NumberFormat(contentLocale.language,{maximumFractionDigits:1});
+<% const kinds = [['database','backupKindDatabase'],['files','backupKindFiles'],['full','backupKindFull']];
+   const number = new Intl.NumberFormat(contentLocale.language,{maximumFractionDigits:1});
    const date = value => value ? new Date(value).toLocaleString(contentLocale.language,{timeZone:config.zone}) : '—';
-   const size = value => value<1048576 ? number.format(value/1024)+' KiB' : number.format(value/1048576)+' MiB'; %>
+   const size = value => value<1048576 ? number.format(value/1024)+' KiB' : number.format(value/1048576)+' MiB';
+   const duration = new Intl.NumberFormat(contentLocale.language,{style:'unit',unit:'second',maximumFractionDigits:1});
+   const reasonLabels = {orphaned:'backupFailureOrphaned',shutdown:'backupFailureShutdown',timeout:'backupFailureTimeout',launch:'backupFailureLaunch',dump:'backupFailureDump',write:'backupFailureWrite',integrity:'backupFailureIntegrity',files:'backupFailureFiles',archive:'backupFailureArchive',prepare:'backupFailurePrepare'};
+   const statusText = (key,fallback) => {
+       const label = key && tr(key);
+       return label && label!==key ? label : tr(fallback);
+   }; %>
 <div class="d-flex flex-wrap gap-2 align-items-center justify-content-between mb-3">
     <h1 class="h3 mb-0"><%=tr('backupTitle')%></h1>
-    <form method="post" action="/admin/backups/start" data-backup-start>
+    <form method="post" action="/admin/backups/start" data-backup-start data-backup-launch class="d-flex flex-wrap gap-2">
         <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+        <select name="kind" class="form-select w-auto mw-100" aria-label="<%=tr('backupKindLabel')%>">
+            <% for(const [kind,key] of kinds){ %><option value="<%=kind%>"><%=tr(key)%></option><% } %>
+        </select>
         <button type="submit" class="btn btn-primary"><%=tr('backupStart')%></button>
     </form>
 </div>
@@ -43,6 +53,12 @@
         <label class="col-12 col-sm-6 col-lg-3"><%=tr('backupZone')%><input name="zone" class="form-control" value="<%=config.zone%>" maxlength="80" required></label>
         <label class="col-12 col-sm-6 col-lg-3"><%=tr('backupDays')%><input name="days" type="number" class="form-control" min="1" max="365" value="<%=config.days%>" required></label>
         <label class="col-12 col-sm-6 col-lg-3"><%=tr('backupMaximum')%><input name="maximum" type="number" class="form-control" min="1" max="365" value="<%=config.maximum%>" required></label>
+        <label class="col-12 col-sm-6 col-lg-3"><%=tr('backupMaximumMiB')%><input name="maximumMiB" type="number" class="form-control" min="32" max="1048576" value="<%=config.maximumMiB%>" required></label>
+        <label class="col-12 col-sm-6 col-lg-3"><%=tr('backupKindLabel')%>
+            <select name="kind" class="form-select">
+                <% for(const [kind,key] of kinds){ %><option value="<%=kind%>" <%=kind===config.kind?'selected':''%>><%=tr(key)%></option><% } %>
+            </select>
+        </label>
         <div class="col-auto"><button class="btn btn-primary" type="submit"><%=tr('save')%></button></div>
     </form>
 </details>
@@ -54,7 +70,7 @@
             <% } %>
         </select>
     </label>
-    <label>UTC<input type="date" name="day" class="form-control" value="<%=day%>"></label>
+    <label><%=tr('backupDateUtc')%><input type="date" name="day" class="form-control" value="<%=day%>"></label>
     <label><%=tr('sort')%><select name="sort" class="form-select">
         <% for(const key of ['newest','oldest']){ %><option value="<%=key%>" <%=sort===key?'selected':''%>><%=tr(key)%></option><% } %>
     </select></label>
@@ -63,32 +79,64 @@
 <div data-backup-history>
 <% if(!rows.length){ %><p class="bg-white rounded-3 border p-3"><%=tr('backupEmpty')%></p><% } else { %>
 <div class="report-table-wrap" role="region" tabindex="0" aria-label="<%=tr('backupTitle')%>">
-    <table class="table align-middle mb-0">
-        <thead><tr><th scope="col"><%=tr('backupTitle')%> · <%=ready.length%></th><th scope="col"><%=tr('backupByteSize')%></th><th scope="col"><%=tr('status')%></th><th scope="col"><%=tr('actions')%></th></tr></thead>
+    <table class="table align-middle mb-0 backup-history-table">
+        <colgroup><col><col class="backup-size-column"><col class="backup-status-column"><col class="backup-actions-column"></colgroup>
+        <thead><tr><th scope="col"><%=tr('backupTitle')%> · <%=ready.length%></th><th scope="col"><%=tr('backupByteSize')%></th><th scope="col"><%=tr('status')%></th><th scope="col" class="backup-actions-cell"><%=tr('actions')%></th></tr></thead>
         <tbody>
-        <% for(const item of rows){ %>
+        <% for(const item of rows){ const detail=failureDetails(item.detail) || (item.error==='backupInterrupted' ? {stage:'orphaned'} : null); %>
             <tr>
-                <td><strong><%=date(item.started)%></strong><div class="small text-secondary"><%=tr(item.type==='manual'?'backupManual':'backupAutomatic')%><% if(item.actor){ %> · <%=item.actor%><% } %></div>
-                    <details class="small"><summary><%=item.file%></summary>
-                        <% if(item.elapsed!=null){ %><div><%=tr('backupElapsed')%> · <%=number.format(item.elapsed/1000)%> s</div><% } %>
+                <% const kindLabel=tr(kinds.find(([kind])=>kind===(item.kind||'database'))?.[1]||'backupKindDatabase');
+                   const metadata=[tr(item.type==='manual'?'backupManual':'backupAutomatic'),kindLabel,item.actor].filter(Boolean).join(' · '); %>
+                <td><strong class="text-nowrap"><%=date(item.started)%></strong>
+                    <div class="small text-secondary backup-archive-meta" title="<%=metadata%>"><%=metadata%></div>
+                    <details class="small backup-file-details">
+                        <summary title="<%=item.file%>"><span><%=item.file%></span></summary>
+                        <div class="backup-full-filename"><%=item.file%></div>
+                        <% if(item.elapsed!=null){ %><div><%=tr('backupElapsed')%> · <%=duration.format(item.elapsed/1000)%></div><% } %>
+                        <% if(item.fileCount!=null){ %><div><%=tr('backupFileCount')%> · <%=number.format(item.fileCount)%></div><% } %>
                         <% if(item.sha256){ %><div class="text-break">SHA-256 <%=item.sha256%></div><% } %>
                     </details>
                 </td>
                 <td class="text-nowrap"><%=item.size?size(item.size):'—'%></td>
-                <td><span class="badge text-bg-<%=item.status==='ready'?'success':item.status==='running'?'warning':'danger'%>"><%=tr(item.error||({ready:'backupReady',running:'backupRunning'})[item.status]||'backupFailed')%></span></td>
                 <td>
-                    <div class="d-flex flex-wrap gap-2">
-                    <% if(item.status==='ready'){ %>
-                        <form method="post" action="/admin/backups/<%=item.id%>/check">
-                            <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
-                            <button type="submit" class="btn btn-sm btn-outline-secondary"><%=tr('backupCheck')%></button>
-                        </form>
-                        <button type="button" class="btn btn-sm btn-outline-primary" data-backup-operation="/admin/backups/<%=item.id%>/download"><%=tr('backupDownload')%></button>
+                    <% const tone=item.status==='ready'?'success':item.status==='running'?'warning':'danger';
+                       const label=item.status==='ready'?'backupReady':item.status==='running'?'backupRunning':item.error; %>
+                    <span class="badge rounded-pill bg-<%=tone%>-subtle text-<%=tone%>-emphasis backup-status-badge"><%=statusText(label,'backupFailed')%></span>
+                    <% if(item.status==='failed'){ %>
+                        <details class="small mt-1">
+                            <summary><%=tr('backupFailureDetails')%></summary>
+                            <div><%=detail ? tr(reasonLabels[detail.stage]) : tr('backupFailureUnavailable')%></div>
+                            <% if(detail?.code!=null){ %><div><%=tr('backupFailureCode')%> <code><%=detail.code%></code></div><% } %>
+                            <% if(detail?.exitCode!=null){ %><div><%=tr('backupFailureExit')%> <code><%=detail.exitCode%></code></div><% } %>
+                        </details>
                     <% } %>
-                    <% if(item.status!=='running'){ %>
-                        <button type="button" class="btn btn-sm btn-outline-danger" data-backup-operation="/admin/backups/<%=item.id%>/delete" data-confirm="<%=tr('backupConfirmDelete')%>"><%=tr('delete')%></button>
+                </td>
+                <td class="backup-actions-cell">
+                    <% if(item.status!=='running'){ const trigger='backup-actions-trigger-'+item.id, menu='backup-actions-'+item.id; %>
+                        <button id="<%=trigger%>" type="button" class="btn btn-sm btn-outline-secondary backup-action-toggle"
+                            popovertarget="<%=menu%>" title="<%=tr('actions')%>" aria-label="<%=tr('actions')%>">
+                            <%- include('moderation-icon',{type:'more',path:'M5 12h.01m6.99 0h.01m6.99 0h.01'}) %>
+                        </button>
+                        <div id="<%=menu%>" class="backup-actions-menu" popover="auto" role="group" aria-labelledby="<%=trigger%>">
+                            <% if(item.status==='ready'){ %>
+                                <form method="post" action="/admin/backups/<%=item.id%>/check">
+                                    <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+                                    <button type="submit" class="btn btn-sm"><%- include('../partials/account-menu-icon',{name:'administration'}) %><%=tr('backupCheck')%></button>
+                                </form>
+                                <button type="button" class="btn btn-sm" data-backup-operation="/admin/backups/<%=item.id%>/download"><%- include('../partials/account-menu-icon',{name:'fileDownload'}) %><%=tr('backupDownload')%></button>
+                                <% if(!item.kind||item.kind==='database'){ %>
+                                    <button type="button" class="btn btn-sm" data-recovery-id="<%=item.id%>" data-recovery-kind="backup" data-recovery-name="<%=item.file%>"><%- include('../partials/account-menu-icon',{name:'history'}) %><%=tr('recoveryStart')%></button>
+                                <% } %>
+                            <% } %>
+                            <% if(item.status==='failed'){ %>
+                                <form method="post" action="/admin/backups/<%=item.id%>/retry" data-backup-launch>
+                                    <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+                                    <button type="submit" class="btn btn-sm" <%=active?'disabled':''%>><%- include('moderation-icon',{type:'retry',path:'M20 5v6h-6m6 0a8 8 0 1 0-.6 6'}) %><%=tr('backupRetry')%></button>
+                                </form>
+                            <% } %>
+                            <button type="button" class="btn btn-sm backup-delete-action" data-backup-operation="/admin/backups/<%=item.id%>/delete" data-confirm="<%=tr('backupConfirmDelete')%>"><%- include('moderation-icon',{type:'delete',path:'M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5'}) %><%=tr('delete')%></button>
+                        </div>
                     <% } %>
-                    </div>
                 </td>
             </tr>
         <% } %>
@@ -104,6 +152,51 @@
 <% } %>
 <% } %>
 </div>
+<section class="bg-white border rounded-3 p-3 mt-3" aria-labelledby="recovery-title">
+    <div class="d-flex flex-wrap justify-content-between gap-2 align-items-center">
+        <h2 id="recovery-title" class="h5 mb-0"><%=tr('recoveryHistory')%></h2>
+        <button type="button" class="btn btn-outline-primary" data-recovery-upload-open><%=tr('recoveryUpload')%></button>
+    </div>
+    <% if(!recoveryEnabled){ %><p class="small text-secondary mt-2 mb-0"><%=tr('recoveryUnavailable')%></p><% } %>
+    <% if(recoveryItems.length){ %><ul class="list-group list-group-flush mt-2">
+        <% for(const item of recoveryItems){ %>
+            <li class="list-group-item px-0">
+                <strong class="text-break"><%=item.name%></strong>
+                <div class="small"><%=date(item.started)%> · <span
+                    <% if(['recoveryChecking','recoveryImporting'].includes(item.status)){ %>data-recovery-progress="<%=item.id%>" role="status"<% } %>><%=statusText(item.status,'recoveryFailed')%></span></div>
+                <% if(item.status==='recoveryStaged'){ %>
+                    <button type="button" class="btn btn-sm btn-outline-secondary mt-2" data-recovery-id="<%=item.id%>" data-recovery-kind="upload" data-recovery-name="<%=item.name%>"><%=tr('recoveryStart')%></button>
+                <% } %>
+            </li>
+        <% } %>
+    </ul><% } %>
+</section>
+<dialog class="border rounded-3 shadow p-3" data-recovery-upload aria-labelledby="recovery-upload-title">
+    <form action="/admin/backups/recovery/upload">
+        <h2 class="h5" id="recovery-upload-title"><%=tr('recoveryUpload')%></h2>
+        <input name="_csrf" type="hidden" value="<%=favoritesCsrfToken%>">
+        <label class="form-label"><%=tr('recoveryFormat')%>
+            <input type="file" name="archive" accept=".sql,.gz" class="form-control" required>
+        </label>
+        <p role="status" data-recovery-upload-status data-running="<%=tr('recoveryUploading')%>" data-error="<%=tr('backupFailed')%>"></p>
+        <button type="button" class="btn btn-outline-secondary" data-recovery-close><%=tr('cancel')%></button>
+        <button class="btn btn-primary"><%=tr('recoveryUpload')%></button>
+    </form>
+</dialog>
+<dialog class="border rounded-3 shadow p-3" data-recovery-confirm aria-labelledby="recovery-confirm-title">
+    <form method="post">
+        <h2 class="h5" id="recovery-confirm-title"><%=tr('recoveryStart')%></h2>
+        <p class="text-break mb-1" data-recovery-name></p>
+        <p class="small"><%=tr('recoveryTestTarget')%> <code>euromarket_test</code></p>
+        <% if(!recoveryEnabled){ %><p class="alert alert-warning py-2"><%=tr('recoveryUnavailable')%></p><% } %>
+        <input name="_csrf" type="hidden" value="<%=favoritesCsrfToken%>">
+        <input name="kind" type="hidden">
+        <label class="form-label d-block"><%=tr('backupPassword')%><input name="password" type="password" autocomplete="current-password" class="form-control" required></label>
+        <label class="form-label d-block"><%=tr('recoveryConfirmWord')%> <strong><%=tr('recoveryWord')%></strong><input name="confirmation" class="form-control" required></label>
+        <button type="button" class="btn btn-outline-secondary" data-recovery-close><%=tr('cancel')%></button>
+        <button class="btn btn-primary" <%=recoveryEnabled?'':'disabled'%>><%=tr('recoveryStart')%></button>
+    </form>
+</dialog>
 <dialog class="border rounded-3 shadow p-3" data-backup-dialog aria-labelledby="backup-dialog-title">
     <form method="post">
         <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">

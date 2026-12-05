@@ -1,0 +1,27 @@
+.footer-privacy-settings {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    max-inline-size: 100%;
+    font-size: .875rem;
+}
+
+.footer-privacy-settings .account-menu-icon {
+    flex: 0 0 14px;
+    inline-size: 14px;
+    block-size: 14px;
+}
+
+.site-privacy-dialog {
+    width: min(28rem, calc(100% - 2rem));
+    max-height: calc(100dvh - 2rem);
+    padding: 1.25rem;
+    border: 1px solid var(--bs-border-color, #dee2e6);
+    border-radius: .75rem;
+    color: var(--bs-body-color, #212529);
+    background: var(--bs-body-bg, #fff);
+}
+
+.site-privacy-dialog::backdrop {
+    background: rgb(15 23 42 / 45%);
+}

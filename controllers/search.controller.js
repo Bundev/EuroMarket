@@ -6,6 +6,7 @@ const searchFilters = require('../services/searchFilters');
 const seo = require('../services/seo');
 const breadcrumbs = require('../services/breadcrumbs');
 const cardCategories = require('../services/cardCategories');
+const { priceReductions } = require('../models/marketplaceTools.model');
 const attributes = require('../services/listingAttributes');
 const savedSearches = require('../models/savedSearch.model');
 const smart = require('../services/smartSearch');
@@ -151,7 +152,7 @@ async function searchPage(req, res) {
             })));
             seo.apply(res, {
                 path: seo.pagedPath(canonicalAction, result.page),
-                title: category.seoTitle || (category.translated ? titleLabel + pageLabel + ' | EuroMarket' : res.locals.tr('categorySeoTitle', { title: titleLabel, page: pageLabel })),
+                title: category.seoTitle || (category.translated ? titleLabel + pageLabel + ' | ' + res.locals.siteBranding.name : res.locals.tr('categorySeoTitle', { title: titleLabel, page: pageLabel })),
                 description: category.seoDescription || (category.translated ? category.description || label : res.locals.tr('categorySeoDescription', { category: label, slug: category.slug, page: pageLabel })),
                 languages: isCleanCategory ? await translations.categoryLanguages(category.id) : [],
                 indexable: isCleanCategory
@@ -180,6 +181,10 @@ async function searchPage(req, res) {
                 correction = { label:smart.popularLabel(label,res.locals.contentLocale?.language), href:searchAction + '?' + corrected };
             }
         }
+        if (req.catalogMetricsEnabled && !filterError && !isFavoritesPage) {
+            req.catalogMeasurement = require('../services/catalogSearchMeasurement').search(req, filters, category, result.total, requestedPage, correction);
+        }
+
         const chips = buildChips({ query, searchAction, category, selectedCategory, filters, countries:res.locals.countries, locale:res.locals });
         const pageUrl = page => {
             if (isCleanCategory) return seo.pagedPath(searchAction, page);
@@ -199,8 +204,13 @@ async function searchPage(req, res) {
             previousPage = page;
         }
 
+        if (!category && !isFavoritesPage && res.locals.seoConfig?.enabled) {
+            seo.apply(res,{path:'/search',title:res.locals.tr('listingSearchTitle') + ' — ' + res.locals.siteBranding.name,
+                description:res.locals.tr('listingSearchTitle'),indexable:false,languages:[]});
+        }
         res.status(filterError ? 400 : 200).render('pages/search', {
             cardCategory: await cardCategories(categoryTree),
+            priceReductions: await priceReductions(result.listings),
             ...filters,
             category,
             correction,

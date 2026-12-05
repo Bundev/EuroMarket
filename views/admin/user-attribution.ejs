@@ -1,0 +1,30 @@
+<section class="card p-3 mt-3">
+    <h2 class="h5"><%=tr('registrationSource')%></h2>
+    <dl class="row small mb-0">
+        <dt class="col-sm-5"><%=tr('registrationDate')%></dt>
+        <dd class="col-sm-7"><%=new Intl.DateTimeFormat(contentLocale.language,{dateStyle:'medium',timeStyle:'short',timeZone:'UTC'}).format(new Date(profile.created_at))%> UTC</dd>
+        <dt class="col-sm-5"><%=tr('registrationFirstSource')%></dt>
+        <dd class="col-sm-7"><%=tr(sourceLabels[attribution?.first_source] || sourceLabels.unknown)%></dd>
+        <dt class="col-sm-5"><%=tr('registrationLastSource')%></dt>
+        <dd class="col-sm-7"><%=attribution?.last ? tr(sourceLabels[attribution.last.source]) : '—'%></dd>
+        <% if (attribution?.code) { %>
+            <dt class="col-sm-5"><%=tr('referralCode')%></dt><dd class="col-sm-7"><code><%=attribution.code%></code></dd>
+            <dt class="col-sm-5"><%=tr('referralInviter')%></dt>
+            <dd class="col-sm-7">
+                <% if (attribution.inviter_id) { %><a href="/admin/users/<%=attribution.inviter_id%>"><%=attribution.inviter || number(attribution.inviter_id)%></a>
+                <% } else { %><%=tr('unavailableUser')%><% } %>
+            </dd>
+        <% } %>
+    </dl>
+    <% for (const [label,touch] of [['registrationFirstSource',attribution?.first],['registrationLastSource',attribution?.last]]) {
+        if (!touch || !Object.keys(touch.tags).length) continue; %>
+        <details class="mt-2">
+            <summary><%=tr(label)%> · UTM</summary>
+            <dl class="row small mb-0 mt-2">
+                <% for (const [key,name] of Object.entries(tagLabels)) { if (!touch.tags[key]) continue; %>
+                    <dt class="col-sm-5"><%=tr(name)%></dt><dd class="col-sm-7 text-break"><%=touch.tags[key]%></dd>
+                <% } %>
+            </dl>
+        </details>
+    <% } %>
+</section>

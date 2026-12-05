@@ -1,0 +1,38 @@
+<%
+const percent = new Intl.NumberFormat(contentLocale.language,{style:'percent',maximumFractionDigits:1});
+const day = value => new Intl.DateTimeFormat(contentLocale.language,{dateStyle:'medium',timeZone:'UTC'}).format(new Date(value));
+%>
+<div class="referral-metrics">
+    <%- include('referral-metrics',{entries:[
+        ['referralParticipants',number(data.participants),'following'],
+        ['referralClicks',number(data.clicks),'analytics'],
+        ['referralRegistrations',number(data.registrations),'profile'],
+        ['referralConfirmed',number(data.confirmed),'administration'],
+        ['referralConversion',data.clicks ? percent.format(data.converted/data.clicks) : '—','dashboard',
+            data.clicks ? tr('referralConversionCounts',{converted:number(data.converted),total:number(data.clicks)}) : tr('registrationNoLink')]
+    ]}) %>
+</div>
+<div class="admin-overview-pair">
+    <%- include('overview-timeline',{
+        title:'referralTrend',keys:['registrations','confirmed'],labels:{registrations:'referralRegistrations',confirmed:'referralConfirmed'},
+        series:data.series,day,numberOrDash:value=>number(value)
+    }) %>
+    <section class="admin-overview-card">
+        <h2><%=tr('referralMostActive')%></h2>
+        <% if (!data.leaders.length) { %><p class="admin-overview-muted mb-0"><%=tr('noRecords')%></p><% } else { %>
+            <ol class="referral-ranking mb-0">
+                <% for (const item of data.leaders) { %>
+                    <li>
+                        <div>
+                            <% if (item.owner_id) { %><a href="/admin/users/<%=item.owner_id%>"><%=item.name%></a>
+                            <% } else { %><%=tr('unavailableUser')%><% } %>
+                            <code class="d-block"><%=item.code%></code>
+                        </div>
+                        <small><%=number(item.registrations)%> / <%=number(item.confirmed)%>
+                            <span class="d-block text-secondary"><%=tr('referralLeaderboardCounts')%></span></small>
+                    </li>
+                <% } %>
+            </ol>
+        <% } %>
+    </section>
+</div>

@@ -1,0 +1,18 @@
+<% const candidate=typeof priceReductions!=='undefined' && priceReductions.get(Number(listing.id));
+   const reduction=candidate && candidate.currency===listing.currency && Number(candidate.currentPrice)===Number(listing.price) ? candidate : null; %>
+<% if(reduction?.reference){
+    const locale=contentLocale.language;
+    const percent=new Intl.NumberFormat(locale,{style:'percent',maximumFractionDigits:2});
+    const formatted=amount=>money(amount,listing.currency); %>
+    <div class="published-price-reduction">
+        <div class="published-price-before">
+            <del><%=formatted(reduction.priorPrice)%></del>
+            <span class="published-price-change"><%=reduction.hundredths ? percent.format(-reduction.hundredths/10000) : '< '+percent.format(0.0001)%></span>
+        </div>
+        <strong class="published-price-current"><%=formatted(listing.price)%></strong>
+        <small class="published-price-reference"><%=tr(reduction.reference)%></small>
+    </div>
+<% } else { %>
+    <%= regularPrice %>
+    <% if (reduction) { %><small class="published-price-reference"><%=tr('pricePreviousPublished',{price:money(reduction.priorPrice,listing.currency)})%></small><% } %>
+<% } %>

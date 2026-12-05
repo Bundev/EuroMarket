@@ -4,18 +4,19 @@
 <meta name="viewport"
       content="width=device-width, initial-scale=1">
 
+<%- include('site-brand-meta') %>
 <% const pageSeo = typeof seo !== 'undefined' ? seo : null; %>
-<title><%= pageSeo?.title || (typeof pageTitle !== 'undefined' ? pageTitle + ' — EuroMarket' : 'EuroMarket') %></title>
+<title><%= pageSeo?.title || (typeof pageTitle !== 'undefined' ? pageTitle + ' — ' + siteBranding.name : siteBranding.name) %></title>
 <% if (pageSeo) { %>
     <meta name="description" content="<%= pageSeo.description %>">
     <% if (pageSeo.indexable) { %>
         <link rel="canonical" href="<%= pageSeo.canonical %>">
         <% for (const item of pageSeo.alternates || []) { %><link rel="alternate" hreflang="<%= item.language %>" href="<%= item.href %>"><% } %>
-        <meta property="og:type" content="website">
-        <meta property="og:site_name" content="EuroMarket">
+        <meta property="og:type" content="<%=pageSeo.ogType || 'website'%>">
+        <meta property="og:site_name" content="<%= pageSeo.socialName || siteBranding.name %>">
         <meta property="og:locale" content="<%= pageSeo.socialLocale %>">
-        <meta property="og:title" content="<%= pageSeo.title %>">
-        <meta property="og:description" content="<%= pageSeo.description %>">
+        <meta property="og:title" content="<%= pageSeo.ogTitle || pageSeo.title %>">
+        <meta property="og:description" content="<%= pageSeo.ogDescription || pageSeo.description %>">
         <meta property="og:url" content="<%= pageSeo.canonical %>">
         <meta name="twitter:card" content="<%= pageSeo.image ? 'summary_large_image' : 'summary' %>">
         <meta name="twitter:title" content="<%= pageSeo.title %>">
@@ -25,6 +26,8 @@
             <meta name="twitter:image" content="<%= pageSeo.image %>">
         <% } %>
         <% if (pageSeo.json) { %><script type="application/ld+json"><%- pageSeo.json %></script><% } %>
+        <% if (pageSeo.googleVerification) { %><meta name="google-site-verification" content="<%=pageSeo.googleVerification%>"><% } %>
+        <% if (pageSeo.bingVerification) { %><meta name="msvalidate.01" content="<%=pageSeo.bingVerification%>"><% } %>
     <% } %>
 <% } %>
 
@@ -40,3 +43,4 @@
 <script src="/js/favorites.js" defer></script>
 <script src="/js/compare.js" defer></script>
 <script src="/js/form-confirm.js" defer></script>
+<%- include('site-visit-consent') %>

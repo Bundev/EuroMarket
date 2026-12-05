@@ -70,7 +70,8 @@ module.exports = function toasts(req, res, next) {
             res.locals.toastErrorPage = true;
             res.removeHeader('Content-Type');
             const notice = message(res.statusCode === 429 ? 'warning' : 'error', text);
-            return res.render('pages/action-result', { toasts: [notice], backUrl: backUrl(req) });
+            return res.render('pages/action-result', { siteBranding: res.locals.siteBranding || require('../services/siteBranding').cached(),
+                toasts: [notice], backUrl: backUrl(req) });
         }
         return send(body);
     };

@@ -16,21 +16,28 @@ async function findByEmail(email) {
 }
 
 // Создать нового пользователя
-async function createUser({ name, email, password }) {
+async function createUser({ name, email, password, onCreate }) {
     const normalizedEmail = email.trim().toLowerCase();
 
     // Same bcrypt work for a new or already registered address. The UNIQUE key
     // arbitrates concurrent registration without a revealing pre-check.
     const passwordHash = await getAuthSecurity().bcryptWork(() => bcrypt.hash(password, 12));
 
-    // Сохраняем пользователя в MariaDB
-    const [result] = await db.execute(
-        `INSERT INTO users (name, email, password_hash)
-         VALUES (?, ?, ?)`,
-        [name.trim(), normalizedEmail, passwordHash]
-    );
-
-    return result.insertId;
+    async function insert(connection) {
+        const [result] = await connection.execute(
+            'INSERT INTO users (name,email,password_hash) VALUES (?,?,?)',
+            [name.trim(), normalizedEmail, passwordHash]
+        );
+        if (onCreate) await onCreate(connection, result.insertId);
+        return result.insertId;
+    }
+    if (!onCreate) return insert(db);
+    const transaction = require('../config/transaction');
+    try { return await transaction(insert); }
+    catch (error) {
+        if (error.code !== 'ER_LOCK_DEADLOCK') throw error;
+        return transaction(insert);
+    }
 }
 
 // Проверить пароль

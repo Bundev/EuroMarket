@@ -1,0 +1,7 @@
+<% for (const [key,value,icon,detail] of entries) { %>
+    <div class="admin-overview-metric referral-metric">
+        <span class="admin-overview-metric-label"><%- include('../partials/account-menu-icon',{name:icon}) %><span><%=tr(key)%></span></span>
+        <strong><%=value%></strong>
+        <% if (detail) { %><small><%=detail%></small><% } %>
+    </div>
+<% } %>

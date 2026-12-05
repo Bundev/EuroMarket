@@ -1,0 +1,24 @@
+{
+  "watch": [
+    "index.js",
+    "config",
+    "controllers",
+    "middleware",
+    "models",
+    "routes",
+    "services",
+    "scripts",
+    "package.json"
+  ],
+  "ignore": [
+    "backups/**",
+    "**/.storage/**",
+    "**/migration-job-*.json",
+    "**/????????-????-????-????-????????????.json",
+    "**/recovery-*.json",
+    "**/schedule.json",
+    "**/*.part",
+    "**/*.tmp"
+  ],
+  "ext": "js,mjs,cjs,json"
+}

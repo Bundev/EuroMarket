@@ -1,0 +1,51 @@
+<%
+const stats = registrationStats;
+const query = new URLSearchParams({ period:period.choice });
+if (period.choice === 'custom') { query.set('from',period.start); query.set('to',period.last); }
+const rate = stats.conversion ? stats.conversion.converted / stats.conversion.total : null;
+const delta = stats.previous ? (stats.total - stats.previous) / stats.previous : null;
+const uiPercent = new Intl.NumberFormat(contentLocale.language,{style:'percent',maximumFractionDigits:1});
+%>
+<section class="referral-module admin-visit-section" aria-labelledby="registration-report-heading">
+    <header class="referral-heading">
+        <div><h2 id="registration-report-heading"><%=tr('registrationSources')%></h2><p class="admin-overview-muted mb-0"><%=tr('analyticsOptInCoverage')%></p></div>
+        <%- include('referral-export-links',{exportBase:'/admin/registrations/export',exportQuery:query.toString()}) %>
+    </header>
+    <% if (!stats.installed) { %><p class="admin-overview-muted"><%=tr('referralMigrationRequired')%></p><% } %>
+    <div class="referral-metrics">
+        <%- include('referral-metrics',{entries:[
+            ['registrationTotal',number(stats.total),'profile',tr('analyticsPrevious')+' · '+number(stats.previous)+(delta === null ? '' : ' ('+percent.format(delta)+')')],
+            ['referralRegistrations',number(stats.invites),'following'],
+            ['registrationCampaigns',number(stats.campaigns),'flag'],
+            ['registrationConversion',rate === null ? '—' : uiPercent.format(rate),'analytics',rate === null ? tr('registrationNoLink') :
+                tr('registrationLinkedVisits',{converted:number(stats.conversion.converted),total:number(stats.conversion.total)})]
+        ]}) %>
+    </div>
+    <div class="admin-overview-pair">
+        <%- include('overview-timeline',{title:'registrationTrend', keys:['registrations'], labels:{registrations:'registrationTotal'},
+            series:stats.series,day,numberOrDash:value=>number(value)}) %>
+        <section class="admin-overview-card">
+            <h2><%=tr('registrationSource')%></h2>
+            <% if (!stats.sources.length) { %><p class="admin-overview-muted mb-0"><%=tr('analyticsEmpty')%></p><% } else { %>
+                <table class="table table-sm referral-sources-table mb-0">
+                    <thead><tr><th scope="col"><%=tr('registrationSource')%></th><th scope="col"><%=tr('registrationTotal')%></th></tr></thead>
+                    <tbody>
+                    <% for (const row of stats.sources) {
+                        const label = tr(sourceLabels[row.source] || sourceLabels.unknown); %>
+                        <tr><th scope="row"><%=label%></th><td><strong><%=number(row.total)%></strong>
+                            <meter min="0" max="<%=stats.total%>" value="<%=row.total%>" aria-label="<%=label%>"></meter></td></tr>
+                    <% } %>
+                    </tbody>
+                </table>
+            <% } %>
+        </section>
+    </div>
+    <% if (stats.campaignRows.length) { %>
+        <section class="admin-overview-card mt-3">
+            <h2><%=tr('registrationCampaigns')%></h2>
+            <dl class="referral-ranking mb-0">
+                <% for (const row of stats.campaignRows.slice(0,10)) { %><div><dt><%=row.campaign%></dt><dd><%=number(row.total)%></dd></div><% } %>
+            </dl>
+        </section>
+    <% } %>
+</section>

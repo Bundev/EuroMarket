@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="<%=contentLocale.language%>">
+<head><%- include('../partials/head',{pageTitle:tr('photoBatchTitle')}) %></head>
+<body class="bg-light">
+<%- include('../partials/toasts') %><%- include('../partials/header') %>
+<%- include('../partials/account-layout-start',{activeAccountPage:'/my-listings'}) %>
+<main class="account-content listing-import">
+    <h1 class="h3"><%=tr('photoBatchTitle')%></h1>
+    <% const step=!current?1:current.status==='mapping'?2:current.status==='preview'?3:4; %>
+    <ol class="listing-import-steps">
+        <% for(const [index,key] of ['listingImportStepUpload','photoBatchMapping','listingImportPreview','photoBatchApply'].entries()){ %>
+            <li class="<%=step===index+1?'is-current':step>index+1?'is-complete':''%>" <% if(step===index+1){ %>aria-current="step"<% } %>>
+                <span class="listing-import-step-number" aria-hidden="true"><%=step>index+1?'✓':index+1%></span><span><%=tr(key)%></span>
+            </li>
+        <% } %>
+    </ol>
+    <% if(!current){ %>
+        <section class="bg-white border rounded-3 p-3 mb-3">
+            <h2 class="h5"><%=tr('photoBatchTemplate')%></h2>
+            <p class="small text-secondary"><%=tr('photoBatchNaming')%></p>
+            <form method="get" action="<%=base%>/export" class="d-flex flex-wrap align-items-end gap-2">
+                <label><%=tr('photoBatchIds')%><input name="ids" class="form-control" value="<%=selected.join(',')%>" maxlength="1200" placeholder="1001, 1002"></label>
+                <label><%=tr('listingImportFormat')%><select name="format" class="form-select"><option value="xlsx">XLSX</option><option value="csv">CSV</option><option value="zip">ZIP</option></select></label>
+                <button class="btn btn-outline-primary d-inline-flex gap-2 align-items-center"><%- include('../partials/account-menu-icon',{name:'fileDownload'}) %><%=tr('listingImportTemplate')%></button>
+            </form>
+        </section>
+        <section class="bg-white border rounded-3 p-3 mb-3">
+            <h2 class="h5"><%=tr('photoBatchTitle')%></h2>
+            <form action="<%=base%>" data-photo-batch-upload data-max-bytes="<%=config.max_zip_mib*1024**2%>" data-max-files="<%=config.max_photos%>">
+                <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+                <div class="listing-import-drop" data-photo-drop>
+                    <span class="listing-import-upload-icon"><%- include('../partials/account-menu-icon',{name:'fileUpload'}) %></span>
+                    <strong><%=tr('photoBatchDrop')%></strong>
+                    <span class="small text-secondary"><%=tr('photoBatchLimits',{mib:config.max_zip_mib,photos:config.max_photos})%></span>
+                    <input type="file" name="uploads" multiple accept=".jpg,.jpeg,.png,.webp,.zip" hidden>
+                    <button type="button" class="btn btn-outline-primary" data-photo-choose><%=tr('photoBatchChoose')%></button>
+                    <div class="listing-import-file" data-photo-selection hidden>
+                        <span class="text-break" data-photo-filename></span><button type="button" class="btn btn-outline-secondary btn-sm" data-photo-clear><%=tr('delete')%></button>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center gap-3 mt-3">
+                    <button type="submit" class="btn btn-primary" disabled><%=tr('photoBatchTitle')%></button>
+                    <span role="status" data-photo-uploading hidden><span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span><%=tr('listingImportUploading')%></span>
+                </div>
+                <p class="small text-danger mt-2 mb-0" role="alert" data-photo-error="<%=tr('photoBatchInvalid')%>" data-photo-limit="<%=tr('photoBatchUploadLimit')%>"></p>
+            </form>
+        </section>
+    <% }else{ const photos=current.payload.photos; const byPhoto=new Map(photos.map(photo=>[photo.id,photo])); const groups=current.payload.groups||[]; %>
+        <p class="text-break fw-semibold"><%=current.filename%></p>
+        <% if(step===2||step===3){ %>
+            <details class="bg-white border rounded-3 p-3 mb-3" <%=step===2?'open':''%>>
+                <summary class="fw-semibold"><%=tr('photoBatchMapping')%></summary>
+                <p class="small text-secondary mt-2"><%=tr('photoBatchMappingHelp')%></p>
+                <datalist id="photo-listings"><% for(const listing of own){ %><option value="<%=listing.id%>" label="<%=listing.title%>"></option><% } %></datalist>
+                <form action="<%=base%>/<%=current.id%>/preview" data-photo-map>
+                    <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+                    <label class="form-label"><%=tr('photoBatchMode')%><select name="mode" class="form-select">
+                        <% for(const [mode,label] of Object.entries(modeLabels)){ %><option value="<%=mode%>" <%=current.payload.mode===mode?'selected':''%>><%=tr(label)%></option><% } %>
+                    </select></label>
+                    <div class="table-responsive"><table class="table align-middle">
+                        <thead><tr><th scope="col"><%=tr('photos')%></th><th scope="col"><%=tr('listingIdentifier')%></th><th scope="col"><%=tr('photoBatchOrder')%></th><th scope="col"><%=tr('photoBatchCover')%></th><th scope="col"><%=tr('listingImportExclude')%></th></tr></thead>
+                        <tbody><% for(const [index,photo] of photos.entries()){ %><tr <% if(!photo.error){ %>data-photo-row="<%=photo.id%>"<% } %>>
+                            <td class="text-break"><% if(!photo.error){ %><img class="listing-import-preview-image" src="<%=base%>/<%=current.id%>/photo/<%=photo.id%>" alt="" loading="lazy"><% } %><%=photo.name%>
+                                <% if(photo.error){ %><div class="text-danger small"><%=tr(photo.error)%></div><% } %></td>
+                            <% if(!photo.error){ %>
+                                <td><input type="text" inputmode="numeric" list="photo-listings" class="form-control form-control-sm" size="8" data-photo-target value="<%=photo.target||''%>" aria-label="<%=tr('listingIdentifier')%>"></td>
+                                <td><input type="number" min="1" max="500" class="form-control form-control-sm" data-photo-order value="<%=photo.order||index+1%>" aria-label="<%=tr('photoBatchOrder')%>"></td>
+                                <td><input type="checkbox" data-photo-cover <%=photo.cover?'checked':''%> aria-label="<%=tr('photoBatchCover')%>"></td>
+                                <td><input type="checkbox" data-photo-exclude <%=photo.excluded?'checked':''%> aria-label="<%=tr('listingImportExclude')%>"></td>
+                            <% }else{ %><td colspan="4">—</td><% } %>
+                        </tr><% } %></tbody>
+                    </table></div>
+                    <button class="btn btn-primary"><%=tr('listingImportPreview')%></button>
+                    <p class="small text-danger my-2" role="alert" data-photo-error="<%=tr('photoBatchInvalid')%>"></p>
+                </form>
+            </details>
+        <% } %>
+        <% if(step>=3){ %>
+            <section class="bg-white border rounded-3 p-3 mb-3">
+                <h2 class="h5"><%=tr(step===3?'listingImportPreview':stateLabels[current.status])%></h2>
+                <dl class="d-flex flex-wrap column-gap-3 row-gap-2 small">
+                    <% for(const [key,value] of [['photoBatchListings',groups.length],['photoBatchUploaded',photos.length],
+                        ['photoBatchMatched',groups.reduce((n,g)=>n+g.selected.length+g.duplicates.length,0)],['photoBatchUnmatched',current.payload.unmatched.length],
+                        ['listingImportStateDuplicate',groups.reduce((n,g)=>n+g.duplicates.length,0)],
+                        ['listingImportStateFailed',photos.filter(photo=>photo.error).length+groups.filter(g=>['failed','invalid'].includes(g.state)).length]]){ %>
+                        <div><dt><%=tr(key)%></dt><dd class="mb-0"><%=number(value)%></dd></div>
+                    <% } %>
+                </dl>
+                <% if(['queued','running'].includes(current.status)){ %><progress class="w-100" max="<%=groups.length%>" value="<%=groups.filter(group=>group.state!=='ready').length%>" data-import-progress="<%=base%>/<%=current.id%>/status"></progress><% } %>
+                <form method="post" action="<%=base%>/<%=current.id%>/confirm">
+                    <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+                    <div class="table-responsive"><table class="table align-middle">
+                        <thead><tr><th scope="col"><%=tr('listingTitle')%></th><th scope="col"><%=tr('photoBatchOld')%></th><th scope="col"><%=tr('photoBatchNew')%></th><th scope="col"><%=tr('status')%></th></tr></thead>
+                        <tbody><% for(const group of groups){ %><tr>
+                            <td class="text-break"><%=group.title%> <span class="small text-secondary">#<%=group.listingId%></span>
+                                <% if(step===3&&group.state==='ready'){ %><label class="d-block small"><input type="checkbox" name="exclude" value="<%=group.listingId%>"> <%=tr('photoBatchExcludeListing')%></label><% } %>
+                            </td>
+                            <td><% if(step===3){ %><% for(const src of group.old.filter(Boolean)){ %><img class="listing-import-preview-image" src="<%=src%>" alt="" loading="lazy"><% } %><% }else{ %><%=number(group.replaced||0)%><% } %></td>
+                            <td><% if(step===3){ const previewOrder=group.cover?[group.cover,...group.selected.filter(id=>id!==group.cover)]:group.selected; %>
+                                <% for(const id of previewOrder){ %><span class="d-inline-flex flex-column align-items-start mb-1"><img class="listing-import-preview-image" src="<%=base%>/<%=current.id%>/photo/<%=id%>" alt="<%=byPhoto.get(id)?.name||''%>" loading="lazy">
+                                    <% if(id===group.cover){ %><small class="text-primary"><%=tr('photoBatchCover')%></small><% } %>
+                                </span><% } %>
+                            <% }else{ %><%=number(group.added||0)%><% } %></td>
+                            <td><strong><%=tr(stateLabels[group.state])%></strong><% if(group.reason){ %><span class="d-block small text-danger"><%=tr(group.reason)%></span><% } %></td>
+                        </tr><% } %></tbody>
+                    </table></div>
+                    <% if(step===3&&groups.some(group=>group.state==='ready')){ %>
+                        <% if(current.payload.mode==='replace'){ %><label class="d-block mb-2"><input type="checkbox" name="replace_confirmed" value="1" required> <%=tr('photoBatchConfirmReplace')%></label><% } %>
+                        <button class="btn btn-primary"><%=tr('photoBatchConfirm')%></button>
+                    <% } %>
+                    <a class="btn btn-outline-secondary" href="<%=base%>/<%=current.id%>/report.csv"><%=tr('listingImportReport')%></a>
+                </form>
+            </section>
+        <% } %>
+        <a class="btn btn-outline-primary mb-3" href="<%=base%>"><%=tr('photoBatchTitle')%></a>
+    <% } %>
+    <section class="bg-white border rounded-3 p-3">
+        <h2 class="h5"><%=tr('photoBatchHistory')%></h2>
+        <% if(!history.length){ %><p class="listing-import-empty mb-0"><%=tr('listingImportEmpty')%></p><% }else{ %>
+            <div class="table-responsive"><table class="table table-sm align-middle mb-0">
+                <thead><tr><th scope="col"><%=tr('listingImportFilename')%></th><th scope="col"><%=tr('listingImportDate')%></th><th scope="col"><%=tr('photoBatchListings')%></th><th scope="col"><%=tr('photoBatchNew')%></th><th scope="col"><%=tr('photoBatchReplaced')%></th><th scope="col"><%=tr('listingImportStateFailed')%></th><th scope="col"><%=tr('status')%></th><th scope="col"><%=tr('backupElapsed')%></th></tr></thead>
+                <tbody><% for(const item of history){ %><tr>
+                    <td class="text-break"><a href="<%=base%>/<%=item.id%>"><%=item.filename%></a></td><td class="text-nowrap"><%=date(item.created_at)%></td><td><%=number(item.listings)%></td><td><%=number(item.added)%></td><td><%=number(item.replaced)%></td><td><%=number(item.errors)%></td><td><%=tr(stateLabels[item.status])%></td>
+                    <td><%=item.finished_at&&item.started_at?new Intl.NumberFormat(contentLocale.language,{style:'unit',unit:'second',maximumFractionDigits:1}).format((item.finished_at-item.started_at)/1000):'—'%></td>
+                </tr><% } %></tbody>
+            </table></div>
+        <% } %>
+    </section>
+</main></div>
+<script src="/js/listing-import.js" defer></script>
+<script src="/js/listing-photo-batch.js" defer></script>
+</body></html>

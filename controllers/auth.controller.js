@@ -16,9 +16,12 @@ function registered(req, res) {
 }
 
 // Страница регистрации
-function registerPage(req, res) {
+async function registerPage(req, res) {
     res.set('Cache-Control', 'no-store');
-    res.render('pages/register');
+    const referralProgram = !req.session?.user && !req.session?.restrictedUserId &&
+        (await require('../models/referral.model').settings())?.enabled;
+    const referralCode = referralProgram ? require('../services/registrationSources').code(req.query.ref) : '';
+    res.render('pages/register', { referralProgram, referralCode });
 }
 
 // Регистрация пользователя
@@ -40,7 +43,9 @@ async function register(req, res) {
             return res.status(400).send(res.locals.tr?.('authRegisterInvalid') || 'Некорректные данные регистрации');
         }
 
-        await createUser({ name, email, password });
+        const onCreate = await require('../services/registrationAttribution').registrationHook(req);
+        const userId=await createUser({ name, email, password, onCreate });
+        require('../services/sellerConversion').observe(req,userId);
 
         registered(req, res);
     } catch (error) {
@@ -123,6 +128,7 @@ async function login(req, res) {
                     return res.status(500).send((res.locals?.tr?.('serverErrorShort') ?? translate('ru', 'serverErrorShort')));
                 }
 
+                require('../services/sellerConversion').observe(req,user.id);
                 res.redirect(pendingSavedSearch ? '/saved-searches/new' : '/');
             });
         });
