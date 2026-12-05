@@ -4,6 +4,7 @@ window.EuroMarketDeliveryEditor = (form, category, country) => {
     if (!root) return null;
     const input = form.elements.namedItem('delivery');
     const notice = root.querySelector('[data-delivery-notice]');
+    const unavailable = form.querySelector('[data-delivery-unavailable]');
     const preview = form.querySelector('[data-preview-delivery]');
     const catalog = JSON.parse(root.dataset.catalog);
     const entriesById = new Map([...JSON.parse(root.dataset.savedCarriers), ...catalog].map(item => [item.id, item]));
@@ -68,6 +69,7 @@ window.EuroMarketDeliveryEditor = (form, category, country) => {
 
     function apply(options) {
         root.hidden = !category.value || service();
+        if (unavailable) unavailable.hidden = !service();
         for (const group of groups) {
             const option = options.find(item => item?.method === group.method);
             group.enabled.checked = Boolean(option);
@@ -146,5 +148,5 @@ window.EuroMarketDeliveryEditor = (form, category, country) => {
     root.addEventListener('input', sync);
     root.addEventListener('change', sync);
     restore(input.value);
-    return { context, restore, showPreview, focus: () => root.querySelector('h3').focus() };
+    return { context, restore, showPreview, focus: () => (root.querySelector('h3') || root.closest('[data-editor-step]').querySelector('h2')).focus() };
 };

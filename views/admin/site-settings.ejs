@@ -32,6 +32,21 @@
                 <% } %>
             </div>
         </details>
+        <details class="site-slogan-fields">
+            <summary><%= tr('footerLinks') %></summary>
+            <div class="site-settings-fields">
+                <% for (const [key, name, value] of [
+                    ...Object.entries(networks).map(([key, name]) => [key, name, settings.social[key]]),
+                    ['terms', tr('footerTerms'), settings.termsUrl]
+                ]) { %>
+                    <label><span><%=name%></span>
+                        <input class="form-control" type="text" inputmode="url" name="footer_<%=key%>" maxlength="500"
+                            value="<%=value || ''%>" aria-describedby="footer-<%=key%>-error" data-footer-link>
+                        <small class="invalid-feedback" id="footer-<%=key%>-error" hidden></small>
+                    </label>
+                <% } %>
+            </div>
+        </details>
         <p class="small text-muted mb-0"><%= tr('brandImageFormats') %></p>
         <div class="site-settings-fields">
         <% for (const [slot, asset] of Object.entries(assets)) { %>

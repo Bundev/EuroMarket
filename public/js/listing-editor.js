@@ -3,6 +3,9 @@
     const form = document.querySelector('[data-listing-editor]');
     if (!form) return;
     const sections = [...form.querySelectorAll('[data-editor-step]')];
+    const stepIndex = key => sections.findIndex(section => section.dataset.editorStep === key);
+    const hasDeliveryStep = stepIndex('delivery') >= 0;
+    const legacySteps = ['location', 'content', 'attributes', 'photos', 'preview'];
     const byName = name => form.elements.namedItem(name);
     const sellerStep=step=>{if(form.hasAttribute('data-seller-funnel'))window.EuroMarketSellerStep?.(step);};
     sellerStep('start');
@@ -46,7 +49,7 @@
     }) : null;
     let step = 0, furthest = 0, dirty = false, saving = false, timer, cityRequest = 0, cityLoading = false;
     let changedElsewhere = false, restoring = false, lastCategory = category.value, lastCountry = country.value;
-    let snapshot = readDraft();
+    let snapshot = readDraft(), savedLocally = false;
 
     function readDraft() {
         try { return JSON.parse(localStorage.getItem(storageKey)); }
@@ -62,9 +65,11 @@
         clearTimeout(timer);
         if (changedElsewhere) return;
         try {
-            localStorage.setItem(storageKey, JSON.stringify({ version, fields: data(), step,
+            const draft = { version, fields: data(), step: sections[step].dataset.editorStep,
                 photoIds: photos.filter(photo => photo.id).map(photo => photo.id),
-                removedIds: removedPhotos.map(item => item.photo.id) }));
+                removedIds: removedPhotos.map(item => item.photo.id) };
+            localStorage.setItem(storageKey, JSON.stringify(draft));
+            savedLocally = true;
             status.textContent = ui('Сохранено на этом устройстве') + (photos.some(photo => photo.file) ? (" " + (window.EuroMarketText?.("· фото будут сохранены при отправке") ?? "· фото будут сохранены при отправке") + "") : '');
         } catch { status.textContent = ui('Ошибка сохранения на устройстве'); }
     }
@@ -104,7 +109,10 @@
         bar.querySelector('[data-editor-progress]').textContent = ("" + (window.EuroMarketText?.("Этап") ?? "Этап") + " ") + (index + 1) + (" " + (window.EuroMarketText?.("из") ?? "из") + " ") + sections.length + ' · ' + tabs[index].querySelector('.editor-step-label').textContent;
         updateActions();
         if (index === sections.length - 1) { preview(); sellerStep('preview'); }
-        if (focus) sections[index].querySelector('h2').focus();
+        if (focus) {
+            sections[index].querySelector('h2').focus();
+            if (!saving && !restoring && (dirty || savedLocally)) saveLocal();
+        }
     }
 
     function invalid(field) {
@@ -127,6 +135,10 @@
         if (!field) return true;
         invalid(field);
         return false;
+    }
+
+    function navigate(index) {
+        if (index <= step || sections.slice(0, index).every(validate)) show(index);
     }
 
     const labelOf = select => select.selectedOptions[0]?.value ? select.selectedOptions[0].textContent.trim() : '';
@@ -385,10 +397,17 @@
     zone.addEventListener('dragover', event => { event.preventDefault(); zone.classList.add('dragover'); });
     zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
     zone.addEventListener('drop', event => { event.preventDefault(); zone.classList.remove('dragover'); addPhotos(event.dataTransfer.files); });
-    tabs.forEach((tab, index) => tab.addEventListener('click', () => show(index)));
+    tabs.forEach(tab => tab.addEventListener('click', () => {
+        const index = stepIndex(tab.dataset.editorGo);
+        if (hasDeliveryStep) navigate(index);
+        else show(index);
+    }));
     publish?.addEventListener('click',()=>sellerStep('submit'));
     back.addEventListener('click', () => show(step - 1));
-    next.addEventListener('click', () => { if (validate(sections[step])) show(step + 1); });
+    next.addEventListener('click', () => {
+        if (hasDeliveryStep) navigate(step + 1);
+        else if (validate(sections[step])) show(step + 1);
+    });
     local.addEventListener('click', saveLocal);
 
     restore.addEventListener('click', async () => {
@@ -413,17 +432,19 @@
         shipping?.restore(snapshot.fields.delivery ?? byName('delivery')?.value);
         await loadCities(String(snapshot.fields.city_id || ''));
         const removedIds = Array.isArray(snapshot.removedIds) ? snapshot.removedIds : [];
-        const knownIds = Array.isArray(snapshot.photoIds) ? [...snapshot.photoIds, ...removedIds] : [];
-        if (!photos.some(photo => photo.file) && knownIds.length === savedPhotos.size &&
+        const photoIds = Array.isArray(snapshot.photoIds) ? snapshot.photoIds : null;
+        const knownIds = photoIds ? [...photoIds, ...removedIds] : [];
+        if (photoIds && !photos.some(photo => photo.file) && knownIds.length === savedPhotos.size &&
             new Set(knownIds).size === savedPhotos.size && knownIds.every(id => savedPhotos.has(id))) {
-            photos.splice(0, photos.length, ...snapshot.photoIds.map(id => savedPhotos.get(id)));
+            photos.splice(0, photos.length, ...photoIds.map(id => savedPhotos.get(id)));
             removedPhotos.splice(0, removedPhotos.length, ...removedIds.map(id => ({ photo: savedPhotos.get(id), index: photos.length })));
             renderPhotos();
         }
         restoring = false;
         restore.hidden = true;
         counts(); changed();
-        show(Math.max(0, Math.min(sections.length - 1, Number(snapshot.step) || 0)));
+        const savedStep = typeof snapshot.step === 'number' ? legacySteps[snapshot.step] : snapshot.step;
+        show(Math.max(0, stepIndex(savedStep)));
     });
     window.addEventListener('storage', event => {
         if (event.key !== storageKey) return;
@@ -459,11 +480,12 @@
             if (!response.ok) {
                 if ([400,422].includes(response.status))sellerStep('error');
                 let field = result.field && byName(result.field);
-                if (!field && /фотограф|загруз/i.test(result.error || '')) show(3);
-                if (!field && /категор|город|стран/i.test(result.error || '')) { show(0); }
-                if (!field && /пол[ея] «/i.test(result.error || '')) show(2);
+                if (!field && /фотограф|загруз/i.test(result.error || '')) show(stepIndex('photos'));
+                if (!field && /категор|город|стран/i.test(result.error || '')) { show(stepIndex('location')); }
+                if (!field && /пол[ея] «/i.test(result.error || '')) show(stepIndex('attributes'));
                 if (field) {
-                    show(sections.indexOf(field.closest('[data-editor-step]')), false);
+                    const sectionIndex = sections.indexOf(field.closest('[data-editor-step]'));
+                    if (sectionIndex >= 0) show(sectionIndex, false);
                     field.classList.add('is-invalid'); field.setAttribute('aria-invalid', 'true');
                     if (field.nextElementSibling?.matches('[data-editor-field-error]')) field.nextElementSibling.remove();
                     const feedback = document.createElement('p');
@@ -472,6 +494,7 @@
                     feedback.textContent = result.error;
                     field.after(feedback);
                     if (result.field === 'delivery') shipping?.focus();
+                    else if (field === files) pick.focus();
                     else if (field === category && category.hidden) form.querySelector('[data-category-open]').focus();
                     else field.focus();
                 }
@@ -517,5 +540,5 @@
     renderPhotos();
     counts();
     if (country.value) void loadCities(city.value);
-    show(new URLSearchParams(location.search).get('step') === 'preview' ? 4 : 0, false);
+    show(new URLSearchParams(location.search).get('step') === 'preview' ? stepIndex('preview') : 0, false);
 })();

@@ -17,8 +17,7 @@
         });
         dialog.addEventListener('close',()=>trigger.focus());
     }
-    const controls=document.querySelector('[data-analytics-controls]');
-    if(controls){
+    for(const controls of document.querySelectorAll('[data-analytics-controls]')){
         const enable=controls.querySelector('[data-analytics-enable]');
         const disable=controls.querySelector('[data-analytics-disable]');
         enable.hidden=optedIn();

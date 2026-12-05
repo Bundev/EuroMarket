@@ -78,9 +78,22 @@ async function main() {
         assert.equal((await save(form(startingRevision), adminCookie, '')).status, 403);
         assert.equal((await save(form(startingRevision), userCookie, userToken)).status, 403);
         assert.equal((await save(form(startingRevision, { name: '<script>alert(1)</script>' }))).status, 400);
+        const badLinks = await save(form(startingRevision, {
+            footer_facebook: 'https://facebook.com.example.invalid/profile', footer_instagram: 'http://instagram.com/profile',
+            footer_telegram: 'javascript:alert(1)', footer_tiktok: 'data:text/html,test', footer_terms: '//example.invalid/privacy'
+        }));
+        assert.equal(badLinks.status, 400);
+        assert.deepEqual(Object.keys((await badLinks.json()).fieldErrors).sort(),
+            ['footer_facebook', 'footer_instagram', 'footer_telegram', 'footer_terms', 'footer_tiktok']);
+        for (const path of ['/terms', '/not-a-route', '/privacy/../support', '/%2fexample.invalid']) {
+            const response = await save(form(startingRevision, { footer_terms: path }));
+            assert.equal(response.status, 400, path);
+            assert.ok((await response.json()).fieldErrors.footer_terms);
+        }
+        assert.equal(branding.footerUrl('/support'), '/support');
         assert.equal((await branding.read()).revision, startingRevision);
 
-        const draft = form(startingRevision);
+        const draft = form(startingRevision, { footer_facebook: 'https://www.facebook.com/fixture', footer_terms: 'https://example.invalid/terms' });
         const sizes = { logo: [300, 80], mobileLogo: [120, 64], favicon: [64, 64], socialImage: [800, 420] };
         for (const [slot, [width, height]] of Object.entries(sizes)) {
             const hue = slot === 'socialImage' ? '#194d67' : '#115394';
@@ -98,6 +111,8 @@ async function main() {
         assert.equal(result.status, 200, await result.text());
         const applied = await branding.read();
         assert.equal(applied.name, title);
+        assert.equal(applied.social.facebook, 'https://www.facebook.com/fixture');
+        assert.equal(applied.termsUrl, 'https://example.invalid/terms');
         fixtureFiles = Object.values(applied.images);
         assert.equal(fixtureFiles.length, 4);
         for (const [slot, asset] of Object.entries(branding.assets)) {
@@ -117,6 +132,7 @@ async function main() {
             assert.match(html, /<title>Atlas &amp; Co/);
             assert.match(html, /property="og:site_name" content="Atlas &amp; Co"/);
             assert.ok(html.includes(slogan));
+            assert.match(html, /<footer class="site-footer">[\s\S]*facebook\.com\/fixture[\s\S]*example\.invalid\/terms/);
             assert.ok(html.includes(branding.imageUrl(applied, 'logo')));
             assert.ok(html.includes(branding.imageUrl(applied, 'mobileLogo')));
             assert.ok(html.includes(branding.imageUrl(applied, 'favicon')));
@@ -154,9 +170,17 @@ async function main() {
         const restored = await branding.read();
         assert.equal(restored.name, title);
         assert.deepEqual(restored.images, applied.images);
-        const remove = await save(form(restored.revision, { remove_favicon: '1' }));
+        assert.deepEqual(restored.social, applied.social);
+        const remove = await save(form(restored.revision, { remove_favicon: '1', footer_terms: '/privacy#optional-traffic',
+            footer_facebook: '', footer_instagram: ' ', footer_telegram: '', footer_tiktok: '', footer_youtube: '' }));
         assert.equal(remove.status, 200);
-        assert.equal(branding.imageUrl(await branding.read(), 'favicon'), null);
+        const cleared = await branding.read();
+        assert.equal(branding.imageUrl(cleared, 'favicon'), null);
+        assert.ok(Object.values(cleared.social).every(url => url === null));
+        assert.equal(cleared.termsUrl, '/privacy#optional-traffic');
+        const footer = (await getHtml('/', '')).match(/<footer class="site-footer">[\s\S]*?<\/footer>/)[0];
+        assert.doesNotMatch(footer, /site-footer-social/);
+        assert.match(footer, /href="\/privacy#optional-traffic" rel="noopener noreferrer"/);
         const retiredFavicon = await request(branding.imageUrl(applied, 'favicon'));
         assert.equal(retiredFavicon.status, 200); // The revision can still be restored.
         const [[{ total }]] = await db.query("SELECT COUNT(*) AS total FROM admin_logs WHERE action LIKE 'site_branding_%'");

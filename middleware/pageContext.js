@@ -33,8 +33,16 @@ async function pageContext(req, res, next) {
         locale.bind(req,res,preferred);
         res.locals.brandSlogan = branding.slogan(res.locals.siteBranding, res.locals.contentLocale.language, res.locals.publicDefault);
         const siteVisits = require('../services/siteVisits');
+        res.locals.siteFooterEnabled = req.path==='/' || req.path==='/privacy' || req.path==='/search' ||
+            /^\/(?:category\/[^/]+|listings\/\d+|listing\/\d+\/[^/]+|users\/\d+(?:\/reviews)?)\/?$/.test(req.path);
+        const brandingLinks = res.locals.siteBranding;
+        res.locals.footerSocial = Object.entries(branding.networks).flatMap(([key, label]) => {
+            const href = branding.footerUrl(brandingLinks.social[key], key);
+            return href ? [{ key, label, href }] : [];
+        });
+        res.locals.footerTermsUrl = branding.footerUrl(brandingLinks.termsUrl);
         res.locals.siteAnalyticsEnabled = !req.path.startsWith('/admin') &&
-            (req.path === '/' || req.path === '/privacy' || siteVisits.optedIn(req)) && await siteVisits.enabled();
+            (res.locals.siteFooterEnabled || siteVisits.optedIn(req)) && await siteVisits.enabled();
         if (!isSearchSuggestion && req.session.restrictedUserId && !req.session.user) {
             const details = await accountRestriction.findBlocked(req.session.restrictedUserId);
             if (!details) delete req.session.restrictedUserId;
@@ -52,7 +60,7 @@ async function pageContext(req, res, next) {
             res.locals.attributeText = attributeTextFor(language,attributeTerms);
         }
         const [countries] = await db.execute(
-            `SELECT id, code, name, currency
+            `SELECT id, code, name, currency, language
              FROM countries
              WHERE is_active = 1
              ORDER BY name`

@@ -9,8 +9,31 @@ const assets = {
     favicon: { label: 'brandFavicon', width: 64, height: 64, extension: 'png', mime: 'image/png' },
     socialImage: { label: 'brandSocialImage', width: 1200, height: 630, extension: 'jpg', mime: 'image/jpeg' }
 };
+const networks = { facebook: 'Facebook', instagram: 'Instagram', telegram: 'Telegram', tiktok: 'TikTok', youtube: 'YouTube' };
+const hosts = { facebook: ['facebook.com'], instagram: ['instagram.com'], telegram: ['t.me', 'telegram.me'],
+    tiktok: ['tiktok.com'], youtube: ['youtube.com', 'youtu.be'] };
+
+// Existing public policy and help routes. Keep this list in sync with their route definitions.
+const footerPages = new Set(['/', '/privacy', '/support', '/support/new']);
+
+function footerUrl(value, network) {
+    if (typeof value !== 'string' || value.length > 500 || /[\\\p{Cc}]/u.test(value)) return null;
+    const candidate = value.trim();
+    if (!network && candidate.startsWith('/')) {
+        const match = /^(\/(?:[a-z]+(?:\/[a-z]+)*\/?)?)(#[a-z0-9_-]+)?$/i.exec(candidate);
+        return match && footerPages.has(match[1].replace(/\/$/, '') || '/') ? candidate : null;
+    }
+    if (!/^https:\/\//i.test(candidate)) return null;
+    try {
+        const url = new URL(candidate);
+        if (url.protocol !== 'https:' || url.username || url.password || url.port) return null;
+        if (network && (!hosts[network].some(host => url.hostname === host || url.hostname.endsWith('.' + host)) || url.pathname === '/')) return null;
+        return url.href;
+    } catch { return null; }
+}
+
 const maxFileSize = 2 * 1024 ** 2;
-const defaults = { name: defaultSiteName, shortName: defaultSiteName, slogans: {}, images: {} };
+const defaults = { name: defaultSiteName, shortName: defaultSiteName, slogans: {}, images: {}, social: {}, termsUrl: null };
 let lastKnown = defaults;
 const filePattern = /^[a-f0-9]{64}\.(webp|png|jpg)$/;
 const fail = (key, status = 400) => Object.assign(new Error(key), { status });
@@ -19,7 +42,7 @@ const decode = settings => typeof settings === 'string' ? JSON.parse(settings) :
 
 function unpack(row) {
     return { revision: row?.id || 0, configured: Boolean(row?.settings), available: Boolean(row),
-        ...(row?.settings ? decode(row.settings) : defaults) };
+        ...defaults, ...(row?.settings ? decode(row.settings) : {}) };
 }
 
 async function read() {
@@ -83,6 +106,16 @@ async function change(actor, operation, revision, { fields, files, restoreId } =
     if (operation === 'save') {
         next = { name: text(fields.name, 120, true), shortName: text(fields.shortName, 32, true),
             slogans: Object.fromEntries(keys.map(locale => [locale, text(fields['slogan_' + locale], 160)])), images: {} };
+        const fieldErrors = {};
+        for (const key of [...Object.keys(networks), 'terms']) {
+            const field = 'footer_' + key;
+            const value = fields[field];
+            const terms = key === 'terms';
+            if (value !== undefined && (typeof value !== 'string' || (value.trim() && !footerUrl(value, terms ? null : key)))) {
+                fieldErrors[field] = terms ? 'footerInvalidPageLink' : 'footerInvalidLink';
+            }
+        }
+        if (Object.keys(fieldErrors).length) throw Object.assign(fail(Object.values(fieldErrors)[0]), { fieldErrors });
         for (const slot of Object.keys(assets)) {
             if (files[slot]) replacements[slot] = await encode(files[slot][0], slot);
             if (fields['remove_' + slot] !== undefined && fields['remove_' + slot] !== '1') throw fail('brandInvalidImage');
@@ -97,6 +130,9 @@ async function change(actor, operation, revision, { fields, files, restoreId } =
         if (row.id !== expected) throw fail('brandStale', 409);
         const before = unpack(row);
         if (operation === 'save') {
+            next.social = Object.fromEntries(Object.keys(networks).map(key =>
+                [key, footerUrl(fields['footer_' + key] ?? before.social[key], key)]));
+            next.termsUrl = footerUrl(fields.footer_terms ?? before.termsUrl);
             for (const slot of Object.keys(assets)) {
                 const replacement = replacements[slot];
                 if (replacement) {
@@ -143,4 +179,4 @@ async function serve(req, res, next) {
     }
 }
 
-module.exports = { assets, maxFileSize, defaults, read, cached: () => lastKnown, imageUrl, slogan, change, history, serve, fail };
+module.exports = { assets, networks, footerUrl, maxFileSize, defaults, read, cached: () => lastKnown, imageUrl, slogan, change, history, serve, fail };

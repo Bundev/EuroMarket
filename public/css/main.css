@@ -26,6 +26,7 @@
 
 .listing-editor [hidden] { display: none !important; }
 .editor-progress ol { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .4rem; }
+.editor-progress-six ol { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .editor-progress li { display: flex; min-width: 0; }
 .editor-progress button { display: flex; justify-content: center; align-items: center; gap: .35rem; min-height: 44px; min-width: 0; }
 .editor-step-label { min-width: 0; overflow-wrap: anywhere; }

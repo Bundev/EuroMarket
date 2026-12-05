@@ -16,13 +16,15 @@
     <% if (listing && ['active','pending_review'].includes(listing.status)) { %>
         <p class="alert alert-info"><%= typeof tr === 'function' ? tr('editorModerationNotice') : "Изменения отправляются на проверку. До одобрения объявление скрыто из каталога." %></p>
     <% } %>
-    <% const steps = [tr('editorCategoryPlace'), tr('editorDescriptionPrice'), tr('characteristics'), tr('photos'), tr('preview')]; %>
+    <% const isBulk = typeof bulkMode !== 'undefined' && bulkMode;
+       const steps = [['location', 'editorCategoryPlace'], ['content', 'editorDescriptionPrice'],
+           ...(isBulk ? [] : [['delivery', 'delivery']]), ['attributes', 'characteristics'], ['photos', 'photos'], ['preview', 'preview']]; %>
     <% if (typeof bulkMode !== 'undefined' && bulkMode) { %><div class="alert alert-info"><strong><%=tr('bulkEditCount',{count:bulkRows.length})%></strong><ul class="mb-0 mt-2"><% for(const row of bulkRows){ %><li><%=row.title%> · ID <%=row.id%></li><% } %></ul></div><% } %>
-    <nav class="editor-progress mb-3" aria-label="<%= typeof tr === 'function' ? tr('editorSteps') : "Этапы объявления" %>" hidden>
+    <nav class="editor-progress mb-3<%= isBulk ? '' : ' editor-progress-six' %>" aria-label="<%= typeof tr === 'function' ? tr('editorSteps') : "Этапы объявления" %>" hidden>
         <p class="small fw-semibold mb-2" data-editor-progress aria-live="polite"></p>
         <ol class="list-unstyled mb-0">
-            <% steps.forEach((label, index) => { %>
-                <li><button class="btn btn-outline-primary btn-sm w-100" type="button" data-editor-go="<%= index %>" aria-label="<%= tr('editorStepLabel', { step: index + 1, label }) %>"><span><%= index + 1 %></span><span class="editor-step-label"><%= label %></span></button></li>
+            <% steps.forEach(([key, labelKey], index) => { const label = tr(labelKey); %>
+                <li><button class="btn btn-outline-primary btn-sm w-100" type="button" data-editor-go="<%= key %>" aria-label="<%= tr('editorStepLabel', { step: index + 1, label }) %>"><span><%= index + 1 %></span><span class="editor-step-label"><%= label %></span></button></li>
             <% }) %>
         </ol>
     </nav>
@@ -43,7 +45,7 @@
             <input type="hidden" name="editor_version" value="<%= listing.review_version %>">
             <input type="hidden" name="photo_order" value="<%= photos.map(photo => 'id:' + photo.id).join(',') %>">
         <% } %>
-        <section class="card card-body shadow-sm editor-section" data-editor-step aria-labelledby="editor-location">
+        <section class="card card-body shadow-sm editor-section" data-editor-step="location" aria-labelledby="editor-location">
             <h2 class="h5" id="editor-location" tabindex="-1"><%= typeof tr === 'function' ? tr('categoryLocation') : 'Категория и местоположение' %></h2>
             <div class="row g-3">
                 <div class="col-md-6">
@@ -90,7 +92,7 @@
                 </div>
             </div>
         </section>
-        <section class="card card-body shadow-sm editor-section" data-editor-step aria-labelledby="editor-content">
+        <section class="card card-body shadow-sm editor-section" data-editor-step="content" aria-labelledby="editor-content">
             <h2 class="h5" id="editor-content" tabindex="-1"><%= typeof tr === 'function' ? tr('titleDescriptionPrice') : 'Название, описание и цена' %></h2>
             <label class="form-label" for="editor-title"><%= typeof tr === 'function' ? tr('listingTitle') : 'Название' %> <span aria-hidden="true">*</span></label>
             <input class="form-control" id="editor-title" name="title" value="<%= listing?.title || '' %>" maxlength="200" required aria-describedby="editor-title-help">
@@ -107,14 +109,20 @@
                 <option value="0" <%= listing?.bargaining_enabled ? '' : 'selected' %>><%= typeof tr === 'function' ? tr('no') : 'Нет' %></option>
                 <option value="1" <%= listing?.bargaining_enabled ? 'selected' : '' %>><%= typeof tr === 'function' ? tr('yes') : 'Да' %></option>
             </select>
-            <%- include('./delivery-editor') %>
+            <% if (!isBulk) { %>
         </section>
-        <section class="card card-body shadow-sm editor-section" data-editor-step aria-labelledby="editor-attributes">
+        <section class="card card-body shadow-sm editor-section" data-editor-step="delivery" aria-labelledby="editor-delivery">
+            <h2 class="h5" id="editor-delivery" tabindex="-1"><%= tr('delivery') %></h2>
+            <p data-delivery-unavailable class="text-muted mb-0" hidden><%= tr('editorNoServiceDelivery') %></p>
+            <% } %>
+            <%- include('./delivery-editor', { standalone: !isBulk }) %>
+        </section>
+        <section class="card card-body shadow-sm editor-section" data-editor-step="attributes" aria-labelledby="editor-attributes">
             <h2 class="h5" id="editor-attributes" tabindex="-1"><%= typeof tr === 'function' ? tr('characteristics') : 'Характеристики' %></h2>
             <%- include('./attribute-fields', { groups: attributeGroups, categorySelect: 'listing-category',
                 selectedCategoryId: listing?.category_id, filterMode: false, values: attributeValues, legacyCondition: listing?.item_condition }) %>
         </section>
-        <section class="card card-body shadow-sm editor-section" data-editor-step aria-labelledby="editor-photos">
+        <section class="card card-body shadow-sm editor-section" data-editor-step="photos" aria-labelledby="editor-photos">
             <h2 class="h5" id="editor-photos" tabindex="-1"><%= typeof tr === 'function' ? tr('photos') : 'Фотографии' %></h2>
             <% if (typeof bulkMode !== 'undefined' && bulkMode) { %><p class="small text-muted"><%=tr('bulkEditPhotoHint')%></p><label class="form-check mb-3"><input class="form-check-input" type="checkbox" name="bulk_replace_photos" value="1"><span class="form-check-label"><%=tr('bulkEditReplacePhotos')%></span></label><% } %>
             <p class="text-muted small" id="editor-photo-rules"><%= typeof tr === 'function' ? tr('editorPhotoLimits') : "До 10 фотографий JPEG, PNG или WebP, до 5 МБ каждая." %></p>
@@ -140,7 +148,7 @@
                 <% for (const photo of photos) { %><li data-editor-photo="<%= photo.id %>"><img src="<%= photo.image_path %>" alt="<%= typeof tr === 'function' ? tr('listingPhoto') : "Фотография объявления" %>"></li><% } %>
             </ul>
         </section>
-        <section class="card card-body shadow-sm editor-section" data-editor-step aria-labelledby="editor-review">
+        <section class="card card-body shadow-sm editor-section" data-editor-step="preview" aria-labelledby="editor-review">
             <h2 class="h5" id="editor-review" tabindex="-1"><%= typeof tr === 'function' ? tr('previewPublish') : 'Предпросмотр и публикация' %></h2>
             <div class="row g-3">
                 <div class="col-md-5" data-preview-images></div>

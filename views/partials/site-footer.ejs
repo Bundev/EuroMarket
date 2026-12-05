@@ -1,0 +1,136 @@
+<% if (typeof siteFooterEnabled !== 'undefined' && siteFooterEnabled) {
+    const home = localPath('/');
+    const privacy = localPath('/privacy');
+    const privacySettings = privacy + (siteAnalyticsEnabled ? '#optional-traffic' : '');
+    const marketLink = code => home + '?' + new URLSearchParams({ country: code });
+    const markets = countries.map(country => {
+        const code = country.code.toUpperCase();
+        const flag = /^[A-Z]{2}$/.test(code)
+            ? String.fromCodePoint(...Array.from(code, letter => 0x1F1E6 + letter.charCodeAt(0) - 65))
+            : '';
+        try {
+            const names = new Intl.DisplayNames([country.language], { type: 'region', fallback: 'none' });
+            return { ...country, flag, nativeName: names.of(code) || country.name };
+        } catch {
+            return { ...country, flag, nativeName: country.name };
+        }
+    });
+    const groups = [
+        ['footerAbout', [
+            ['catalog', home + '#catalog-categories', 'tree'],
+            ['search', localPath('/search'), 'search']
+        ]],
+        ['footerHelp', [
+            ['supportTitle', '/support', 'support'],
+            ['analyticsPrivacyTitle', privacy, 'lock'],
+            ...(footerTermsUrl ? [['footerTerms', footerTermsUrl, 'journal']] : [])
+        ]],
+        ['footerUsers', [
+            ['newListingTitle', '/listings/create', 'listings'],
+            ['favorites', '/favorites', 'favorites'],
+            user ? ['profile', '/profile', 'profile'] : ['register', '/register', 'profile']
+        ]]
+    ];
+    const usedLinks = new Set([home, privacySettings]);
+    const copyrightYear = new Intl.DateTimeFormat('en', { year: 'numeric', timeZone: 'Europe/Kyiv' }).format(new Date());
+%>
+<footer class="site-footer">
+    <div class="container">
+        <div class="site-footer-brand-row">
+            <div class="site-footer-brand">
+                <a class="site-footer-name" href="<%=home%>">
+                    <% const logo = brandImage('logo'); if (logo) { %><img src="<%=logo%>" alt=""><% } %>
+                    <span><%=siteBranding.name%></span>
+                </a>
+                <% if (brandSlogan) { %><p><%=brandSlogan%></p><% } %>
+            </div>
+            <% if (footerSocial.length) { %>
+                <ul class="site-footer-social" aria-label="<%=tr('footerSocial')%>">
+                    <% for (const network of footerSocial) { %>
+                        <li><a href="<%=network.href%>" aria-label="<%=network.label%>" title="<%=network.label%>" rel="noopener noreferrer">
+                            <%- include('site-footer-icon', { network: network.key }) %>
+                        </a></li>
+                    <% } %>
+                </ul>
+            <% } %>
+        </div>
+        <nav class="site-footer-nav" aria-label="<%=tr('footerNavigation')%>">
+            <% for (const [title, links] of groups) { %>
+                <section>
+                    <h2 class="site-footer-heading"><%=tr(title)%></h2>
+                    <details open data-footer-column>
+                        <summary><%=tr(title)%></summary>
+                        <ul>
+                            <% for (const [label, href, icon] of links) {
+                                if (usedLinks.has(href)) continue;
+                                usedLinks.add(href);
+                            %><li><a href="<%=href%>"<% if (label === 'footerTerms') { %> rel="noopener noreferrer"<% } %>>
+                                <%- icon === 'search' ? include('site-footer-icon', { network: icon }) : include('account-menu-icon', { name: icon }) %>
+                                <span><%=tr(label)%></span>
+                            </a></li><% } %>
+                        </ul>
+                    </details>
+                </section>
+            <% } %>
+            <section>
+                <h2 class="site-footer-heading"><%=tr('countries')%></h2>
+                <details open data-footer-column>
+                    <summary><%=tr('countries')%></summary>
+                    <ul>
+                        <% for (const country of markets) { %>
+                            <li><a href="<%=marketLink(country.code)%>">
+                                <span class="site-footer-flag" data-country="<%=country.code%>" aria-hidden="true"><%=country.flag%></span>
+                                <span lang="<%=country.language%>"><%=country.nativeName%></span>
+                            </a></li>
+                        <% } %>
+                        <li><a href="<%=marketLink('all')%>">
+                            <%- include('site-footer-icon', { network: 'globe' }) %><span><%=tr('allCountries')%></span>
+                        </a></li>
+                    </ul>
+                </details>
+            </section>
+        </nav>
+        <div class="site-footer-preferences">
+            <form action="<%=home%>" method="get">
+                <div class="site-footer-select">
+                    <%- include('site-footer-icon', { network: 'globe' }) %>
+                    <select class="form-select form-select-sm" name="country" aria-label="<%=tr('listingCountry')%>" data-footer-preference>
+                        <option value="all" <%=selectedCountry==='all' ? 'selected' : ''%>><%=tr('allCountries')%></option>
+                        <% for (const country of markets) { %>
+                            <option value="<%=country.code%>" lang="<%=country.language%>" <%=selectedCountry===country.code?'selected':''%>><%=country.nativeName%></option>
+                        <% } %>
+                    </select>
+                </div>
+                <noscript><button type="submit" class="btn btn-sm btn-outline-secondary"><%=tr('apply')%></button></noscript>
+            </form>
+            <form action="/locale" method="post">
+                <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+                <input type="hidden" name="return_to" value="<%=localeReturn%>">
+                <div class="site-footer-select">
+                    <%- include('account-menu-icon', { name: 'languages' }) %>
+                    <select class="form-select form-select-sm" name="language" aria-label="<%=tr('language')%>" data-footer-preference>
+                        <% for (const [code,label] of Object.entries(languageChoices)) { %><option value="<%=code%>" lang="<%=code%>" <%=contentLocale.language===code?'selected':''%>><%=label%></option><% } %>
+                    </select>
+                </div>
+                <noscript><button type="submit" class="btn btn-sm btn-outline-secondary"><%=tr('apply')%></button></noscript>
+            </form>
+        </div>
+        <div class="site-footer-lower">
+            <span class="site-footer-copy">&copy; <%=copyrightYear%> <%=siteBranding.name%></span>
+            <a href="<%=privacySettings%>" class="footer-privacy-settings"
+                <% if(siteAnalyticsEnabled){ %>data-open-privacy-settings aria-haspopup="dialog"<% } %>>
+                <%- include('account-menu-icon',{name:'settings'}) %><span><%=tr('visitConsentSettings')%></span>
+            </a>
+        </div>
+    </div>
+</footer>
+<% if(siteAnalyticsEnabled){ %>
+<dialog class="site-privacy-dialog" aria-labelledby="privacy-dialog-title" data-privacy-dialog>
+    <div class="d-flex justify-content-between align-items-start gap-3 mb-2">
+        <h2 class="h5 mb-0" id="privacy-dialog-title"><%=tr('visitConsentSettings')%></h2>
+        <form method="dialog"><button class="btn-close" aria-label="<%=tr('close')%>" autofocus></button></form>
+    </div>
+    <p class="small text-secondary"><%=tr('analyticsPrivacyOptional')%></p>
+    <%- include('site-analytics-controls') %>
+</dialog>
+<% } } %>

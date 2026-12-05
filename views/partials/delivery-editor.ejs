@@ -1,8 +1,8 @@
 <% if (typeof deliveryEditor !== 'undefined') { %>
-<section class="delivery-editor mt-3" data-delivery-editor data-catalog="<%= JSON.stringify(deliveryEditor.catalog) %>"
+<section class="delivery-editor<%= standalone ? '' : ' mt-3' %>" data-delivery-editor data-catalog="<%= JSON.stringify(deliveryEditor.catalog) %>"
     data-saved-carriers="<%= JSON.stringify(deliveryEditor.values.flatMap(option => option.carrierEntries)) %>"
-    aria-labelledby="editor-delivery-title" hidden>
-    <h3 class="h6" id="editor-delivery-title" tabindex="-1"><%= typeof tr === 'function' ? tr('delivery') : 'Доставка' %></h3>
+    aria-labelledby="<%= standalone ? 'editor-delivery' : 'editor-delivery-title' %>" hidden>
+    <% if (!standalone) { %><h3 class="h6" id="editor-delivery-title" tabindex="-1"><%= typeof tr === 'function' ? tr('delivery') : 'Доставка' %></h3><% } %>
     <p class="form-text mt-0"><%= typeof tr === 'function' ? tr('deliveryEditorPrivacyHelp') : "Укажите доступные способы. Перевозчики в списке приведены для выбора. Уточните у службы, подходит ли она для вашей отправки. Не указывайте частный адрес самовывоза в публичных условиях." %></p>
     <input type="hidden" name="delivery" value="<%= JSON.stringify(deliveryEditor.values.map(({ carrierEntries, ...option }) => option)) %>">
     <p class="small text-warning-emphasis mb-2" data-delivery-notice aria-live="polite" hidden></p>

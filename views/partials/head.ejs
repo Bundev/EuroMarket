@@ -43,4 +43,8 @@
 <script src="/js/favorites.js" defer></script>
 <script src="/js/compare.js" defer></script>
 <script src="/js/form-confirm.js" defer></script>
+<% if (typeof siteFooterEnabled !== 'undefined' && siteFooterEnabled) { %>
+    <link rel="stylesheet" href="/css/site-footer.css">
+    <script src="/js/site-footer.js" defer></script>
+<% } %>
 <%- include('site-visit-consent') %>

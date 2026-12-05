@@ -4,7 +4,7 @@ const { keys, languages, translate, defaultSiteName } = require('../services/i18
 
 const base = '/admin/system/site-settings';
 const upload = multer({ storage: multer.memoryStorage(), limits: {
-    files: 4, fileSize: branding.maxFileSize, fields: 16, fieldSize: 2048, parts: 22
+    files: 4, fileSize: branding.maxFileSize, fields: 22, fieldSize: 2048, parts: 27
 } }).fields(Object.keys(branding.assets).map(name => ({ name, maxCount: 1 })));
 
 async function page(req, res) {
@@ -18,7 +18,7 @@ async function page(req, res) {
     ];
     const requestedPage = typeof req.query.page === 'string' && /^\d{1,9}$/.test(req.query.page) ? req.query.page : 1;
     res.status(settings.available ? 200 : 503).render('admin/site-settings', {
-        base, settings, defaultSiteName, assets: branding.assets,
+        base, settings, defaultSiteName, assets: branding.assets, networks: branding.networks,
         history: settings.available ? await branding.history(requestedPage) : null,
         languages: keys.map(code => [code, languages[code], translate(code, 'brandDefaultSlogan')]),
         updated: req.query.saved === '1'
@@ -38,7 +38,9 @@ async function save(req, res) {
         res.json({ location: base + '?saved=1' });
     } catch (error) {
         if (![400, 403, 404, 409].includes(error.status)) throw error;
-        res.status(error.status).json({ error: res.locals.tr(error.message) });
+        const fieldErrors = error.fieldErrors && Object.fromEntries(Object.entries(error.fieldErrors)
+            .map(([field, key]) => [field, res.locals.tr(key)]));
+        res.status(error.status).json({ error: res.locals.tr(error.message), fieldErrors });
     }
 }
 

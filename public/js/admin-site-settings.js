@@ -40,6 +40,17 @@
         document.querySelector('[data-brand-short]').hidden = !previewAssets.find(image => image.dataset.previewAsset === 'mobileLogo').hidden;
     }
 
+    const footerLinks = [...form.querySelectorAll('[data-footer-link]')];
+    function showLinkError(input, message = '') {
+        const feedback = document.getElementById(input.getAttribute('aria-describedby'));
+        feedback.textContent = message;
+        feedback.hidden = !message;
+        input.classList.toggle('is-invalid', Boolean(message));
+        if (message) input.setAttribute('aria-invalid', 'true');
+        else input.removeAttribute('aria-invalid');
+    }
+    for (const input of footerLinks) input.addEventListener('input', () => showLinkError(input));
+
     form.addEventListener('input', updatePreview);
     locale.addEventListener('change', updatePreview);
     form.addEventListener('submit', async event => {
@@ -48,6 +59,7 @@
         if (button.disabled) return;
         button.disabled = true;
         errorBox.hidden = true;
+        for (const input of footerLinks) showLinkError(input);
         try {
             const response = await fetch(form.action, {
                 method: 'POST',
@@ -55,7 +67,15 @@
                 body: new FormData(form)
             });
             const data = await response.json();
-            if (!response.ok) throw new Error(data.error);
+            if (!response.ok) {
+                const invalid = footerLinks.filter(input => typeof data.fieldErrors?.[input.name] === 'string');
+                if (!invalid.length) throw new Error(data.error);
+                for (const input of invalid) showLinkError(input, data.fieldErrors[input.name]);
+                invalid[0].closest('details').open = true;
+                invalid[0].focus();
+                button.disabled = false;
+                return;
+            }
             window.location.assign(data.location);
         } catch (error) {
             errorBox.textContent = error instanceof SyntaxError ? form.dataset.error : error.message || form.dataset.error;
