@@ -10,7 +10,7 @@ const { encode } = require('../services/listingImages');
 const labelKey = require('../services/supportLabels');
 const { reasons: blockReasons } = require('../models/accountRestriction.model');
 const formats = {'.jpg':'image/jpeg','.jpeg':'image/jpeg','.png':'image/png','.webp':'image/webp'};
-const upload = multer({storage:multer.memoryStorage(),limits:{files:5,fileSize:2*1024*1024,fields:8,parts:14,fieldSize:24000}}).array('files',5);
+const upload = multer({storage:multer.memoryStorage(),limits:{files:5,fileSize:2*1024*1024,fields:10,parts:16,fieldSize:24000}}).array('files',5);
 const numeric = value => typeof value==='string' && /^[1-9]\d{0,9}$/.test(value) && Number(value)<=4294967295 ? Number(value) : 0;
 const issueKey = () => crypto.randomUUID();
 
@@ -20,8 +20,18 @@ function member(req,res,next) {
     req.supportActor={id:Number(id),admin:false,restricted:Boolean(res.locals.accountRestriction)};
     next();
 }
+function guestKey(req) {
+    return req.session.supportGuest && crypto.createHash('sha256').update(req.session.supportGuest).digest('hex');
+}
+function contactThread(req,res,next) {
+    if (!req.session.user && !res.locals.accountRestriction && guestKey(req)) {
+        req.supportActor = { id:null, admin:false, guestKey:guestKey(req) };
+        return next();
+    }
+    return member(req,res,next);
+}
 function staff(req,res,next) { req.supportActor={id:Number(res.locals.admin.id),admin:true};next(); }
-const limit=createPhoneLimiter({limit:30,windowMs:60000,keyFor:req=>String(req.supportActor.id)});
+const limit=createPhoneLimiter({limit:30,windowMs:60000,keyFor:req=>String(req.supportActor.id ?? req.ip)});
 let uploading=0;
 async function files(req) {
     if (!req.is('multipart/form-data')) return [];
@@ -74,6 +84,7 @@ function supportBreadcrumbs(req,res,last) {
     const crumbs = [{name:res.locals.tr('home'),path:'/'},
         {name:res.locals.tr(staff?'administration':'account'),path:staff?'/admin':req.supportActor.restricted?'/account-restriction':'/profile'},
         {name:res.locals.tr('supportTitle'),path:prefix(req)}];
+    if (req.supportActor.guestKey) crumbs.splice(1, 2, {name:res.locals.tr('siteInfoContacts'),path:'/contacts'});
     if(last) crumbs.push(last);
     return crumbs;
 }
@@ -81,6 +92,7 @@ const activeStaff = () => db.execute("SELECT id,name FROM users WHERE role='admi
 async function index(req,res) {
     const q=typeof req.query.q==='string'?req.query.q.trim().slice(0,100):'';
     const filters={q};
+    if(req.supportActor.admin && req.query.contact==='1') filters.contact='1';
     if(!req.supportActor.admin && req.query.bucket==='active') filters.bucket='active';
     for (const [name,options] of [['status',model.statuses],['category',model.categories],['priority',model.priorities],['sort',['active','created','priority']]]) {
         if(!req.supportActor.admin && name==='status' && req.query.status==='active'){ filters.bucket='active'; continue; }
@@ -163,7 +175,22 @@ router.get('/support/new',member,handle(async (req,res)=>{
         pageBreadcrumbs:supportBreadcrumbs(req,res,{name:res.locals.tr('supportCreate'),path:'/support/new'})});
 }));
 router.post('/support',member,csrf,limit,handle(create));
-for(const [base,auth] of [['/support',[member]],['/admin/support',[admin,staff]]]){
+router.post('/contacts',csrf,createPhoneLimiter({limit:5,keyFor:req=>req.ip}),handle(async (req,res)=>{
+    const attachments = await files(req);
+    const {category,subject,honeypot} = req.body || {};
+    const contact = require('../services/siteCommercialInput').contact(req.body || {});
+    if (honeypot || !model.contactCategories.includes(category) || typeof subject !== 'string' ||
+        subject.trim().length < 5 || subject.trim().length > 150) model.fail(400,'supportLength');
+    if (res.locals.accountRestriction) model.fail(403,'forbidden');
+    req.session.supportGuest ||= crypto.randomBytes(32).toString('hex');
+    const actor = {id:req.session.user?.id || null,admin:false};
+    if (!actor.id) actor.guestKey = guestKey(req);
+    const id = await model.create(actor,{contact,category,subject:subject.trim(),body:body(req),key:key(req),files:attachments,listing:null,deal:null});
+    res.set('Cache-Control','private, no-store');
+    if (req.accepts(['html','json'])==='json') return res.json({redirect:'/support/'+id});
+    res.redirect(303,'/support/'+id);
+}));
+for(const [base,auth] of [['/support',[contactThread]],['/admin/support',[admin,staff]]]){
     router.get(base+'/:id',...auth,handle(show));
     router.get(base+'/:id/updates',...auth,handle(show));
     router.get(base+'/:id/files/:file',...auth,handle(download));

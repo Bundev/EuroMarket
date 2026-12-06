@@ -1,0 +1,13 @@
+<% if(typeof siteAd !== 'undefined' && siteAd){ %>
+    <aside class="site-ad card my-3">
+        <div class="d-flex flex-wrap gap-2 px-3 pt-2 small text-secondary">
+            <strong><%=tr('siteAdLabel')%></strong><span><%=siteAd.company%></span>
+        </div>
+        <a class="d-block p-3" href="<%=siteAd.token ? '/advertising/click/'+siteAd.token : siteAd.destination%>" rel="sponsored nofollow noopener noreferrer"
+            <% if(siteAd.token){ %>data-ad-impression="<%=siteAd.token%>"<% } %>>
+            <img class="img-fluid rounded" src="/site-info/image/<%=siteAd.image_id%>" alt="<%=siteAd.alt_text%>" loading="lazy" width="960" height="240">
+        </a>
+    </aside>
+    <link rel="stylesheet" href="/css/site-information.css">
+    <script src="/js/site-ad.js" defer></script>
+<% } %>

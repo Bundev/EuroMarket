@@ -282,6 +282,9 @@ async function show(req, res) {
         res.set('Cache-Control', 'private, no-store');
 
         res.render('pages/listing-show', {
+            siteAd: isPublic ? await require('../services/siteAds').slot(req,res,'listing',{
+                country:listing.country_code,city:listing.city_id,category:listing.category_id
+            }) : null,
             cardCategory: await cardCategories(categories),
             priceReductions: await marketplaceTools.priceReductions([...(isPublic ? [listing] : []), ...recentListings, ...(related?.listings || [])]),
             deliveryDisplay: isService ? null : { methods: delivery.methods, options: await delivery.load(id, db, listing) },

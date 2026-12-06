@@ -149,19 +149,43 @@ async function catalog(connection) {
 }
 
 async function demoAccounts(connection) {
-    const [rows] = await connection.query('SELECT id,email FROM users WHERE email IN (?) FOR UPDATE',[sellerEmails]);
+    const [rows] = await connection.query('SELECT id,email,status,role FROM users WHERE email IN (?) FOR UPDATE',[sellerEmails]);
     return rows;
+}
+
+async function reusableSellers(connection) {
+    const accounts = await demoAccounts(connection);
+    if (!args.includes('--reuse-sellers')) {
+        if (accounts.length) throw new Error('Demo dataset already exists. Use --reuse-sellers with a cleaned receipt to restore it.');
+        return [];
+    }
+    if (!process.env.DEMO_REUSE_RECEIPT) throw new Error('Set DEMO_REUSE_RECEIPT to the archived cleanup receipt');
+    const archived = await fs.realpath(process.env.DEMO_REUSE_RECEIPT);
+    const root = await fs.realpath(directory);
+    const filename = path.basename(archived);
+    const prefix = path.basename(receiptFile) + '.cleaned.';
+    if (path.dirname(archived) !== root || !filename.startsWith(prefix) || !/^[0-9]+$/.test(filename.slice(prefix.length))) {
+        throw new Error('Invalid archived cleanup receipt path');
+    }
+    const receipt = JSON.parse(await fs.readFile(archived,'utf8'));
+    const ids = sellerEmails.map(email=>accounts.find(row=>row.email===email && row.status==='active' && row.role==='user')?.id);
+    if (receipt.database!==database || ids.some(id=>!id) || JSON.stringify(ids)!==JSON.stringify(receipt.accounts)) {
+        throw new Error('Archived receipt does not match the eight demo sellers');
+    }
+    const [rows] = await connection.query('SELECT id FROM listings WHERE user_id IN (?) LIMIT 1 FOR UPDATE',[ids]);
+    if (rows.length) throw new Error('Demo sellers still have listings. No duplicate data were inserted.');
+    return ids;
 }
 
 async function seed(jobs, adminId) {
     await fs.mkdir(directory,{recursive:true,mode:0o700});
     return transaction(async connection => {
-        if ((await demoAccounts(connection)).length) throw new Error('Demo account already exists. No duplicate data were inserted.');
+        const accountIds = await reusableSellers(connection);
+        const [previousNotices] = accountIds.length ? await connection.query('SELECT id FROM notifications WHERE user_id IN (?)',[accountIds]) : [[]];
         const data = await catalog(connection);
         const [[admin]] = await connection.execute("SELECT id FROM users WHERE id=? AND status='active' AND role='admin' FOR UPDATE",[adminId]);
         if (!admin) throw new Error('An active moderation account is required');
-        const accountIds = [];
-        for (const [index,email] of sellerEmails.entries()) {
+        if (!accountIds.length) for (const [index,email] of sellerEmails.entries()) {
             const hash = await bcrypt.hash(randomBytes(32).toString('hex'),12);
             const [account] = await connection.execute(
                 'INSERT INTO users(name,email,password_hash,notify_followed_sellers) VALUES (?,?,?,FALSE)',
@@ -187,10 +211,12 @@ async function seed(jobs, adminId) {
             await moderation.decideListing(adminId,id,1,'approve','EuroMarket demonstration dataset',key,true,{connection});
             records.push({ id,userId,title:item.title,key,photos:job.paths,credits:job.credits });
         }
-        const [notices] = await connection.query('SELECT id,event_key FROM notifications WHERE user_id IN (?)',[accountIds]);
+        const [allNotices] = await connection.query('SELECT id,event_key FROM notifications WHERE user_id IN (?)',[accountIds]);
         const [priceHistory] = await connection.query(
             'SELECT id,listing_id FROM listing_price_history WHERE listing_id IN (?) ORDER BY id',
             [records.map(item=>item.id)]);
+        const previousIds = new Set(previousNotices.map(row=>row.id));
+        const notices = allNotices.filter(row=>!previousIds.has(row.id));
         const receipt = { database,accounts:accountIds,records,notices,priceHistory };
         // Write the exact ownership record before COMMIT, including the ambiguous-COMMIT case.
         await fs.writeFile(receiptFile,JSON.stringify(receipt,null,2),{flag:'wx',mode:0o600});
@@ -265,13 +291,16 @@ async function run() {
         const [[gate]] = await lock.query('SELECT GET_LOCK(?,10) AS acquired',['euromarket-demo:'+database]);
         if (gate.acquired!==1) throw new Error('Another demo operation is in progress');
         if (args.includes('--clean')) {
+            if (database==='euromarket' && !args.includes('--confirm-delete-demo-sellers')) {
+                throw new Error('This cleanup mode deletes demo seller accounts. Explicit --confirm-delete-demo-sellers is required.');
+            }
             if (database==='euromarket') console.log('Backup:',await backup());
             await clean();
             return;
         }
         const adminId = Number(process.env.DEMO_MODERATOR_ID);
         if (!Number.isSafeInteger(adminId) || adminId<1) throw new Error('Set DEMO_MODERATOR_ID');
-        if ((await demoAccounts(lock)).length) throw new Error('Demo dataset already exists');
+        await reusableSellers(lock);
         await catalog(lock);
         try {
             await fs.access(receiptFile);

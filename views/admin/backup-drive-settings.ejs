@@ -1,0 +1,47 @@
+<details id="drive-settings" class="bg-white border rounded-3 p-3 mb-3" <%=driveNotice?'open':''%>>
+    <summary class="fw-semibold"><%- include('backup-drive-icon') %> <%=tr('driveBackupTitle')%></summary>
+    <% if(driveNotice){ %><p class="alert <%=driveNotice==='driveBackupSaved'?'alert-success':'alert-danger'%> py-1 my-2" role="status"><%=tr(driveNotice)%></p><% } %>
+    <% if(!drive.enabled){ %><p class="small text-secondary mb-0 mt-2"><%=tr('driveBackupConfig')%></p>
+    <% } else { %>
+        <p class="mt-2 mb-2"><%=tr(drive.connected?'driveBackupConnected':'driveBackupDisconnected')%>
+            <% if(drive.account){ %><strong><%=drive.account%></strong><% } %>
+            <% if(drive.folder){ %><span class="text-secondary"> · <%=drive.folder.name%></span><% } %>
+        </p>
+        <div class="d-flex flex-wrap gap-2 align-items-start mb-3">
+            <button type="button" class="btn btn-sm btn-outline-primary" data-backup-operation="/admin/backups/drive/oauth"><%=tr(drive.connected?'driveBackupReconnect':'driveBackupConnect')%></button>
+            <% if(drive.connected){ %>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-backup-operation="/admin/backups/drive/settings/check"><%=tr('driveBackupCheckAccount')%></button>
+                <button type="button" class="btn btn-sm btn-outline-danger" data-backup-operation="/admin/backups/drive/settings/disconnect" data-confirm="<%=tr('driveBackupDisconnectConfirm')%>"><%=tr('driveBackupDisconnect')%></button>
+            <% } %>
+        </div>
+        <% if(drive.connected){ %>
+            <form method="post" action="/admin/backups/drive/settings/folder" class="row g-2 align-items-end mb-3">
+                <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+                <label class="col-12 col-md"><%=tr('driveBackupFolder')%>
+                    <input class="form-control" name="folderId" maxlength="180" value="<%=drive.folder?.id || ''%>" list="backup-drive-folders">
+                    <datalist id="backup-drive-folders"></datalist>
+                </label>
+                <div class="col-12 col-md-auto"><button type="button" class="btn btn-outline-secondary" data-drive-folders data-error="<%=tr('driveBackupUnavailable')%>"><%=tr('driveBackupListFolders')%></button></div>
+                <label class="col-12 col-md"><%=tr('driveBackupNewFolder')%><input class="form-control" name="folderName" maxlength="100"></label>
+                <label class="col-12 col-md"><%=tr('backupPassword')%><input type="password" class="form-control" name="password" autocomplete="current-password" required></label>
+                <div class="col-12 col-md-auto"><button type="submit" class="btn btn-primary"><%=tr('save')%></button></div>
+                <p class="col-12 small text-secondary mb-0"><%=tr('driveBackupFolderHelp')%></p>
+                <span class="col-12 small text-danger" data-drive-folder-error hidden></span>
+            </form>
+            <form method="post" action="/admin/backups/drive/settings/preferences" class="row g-2 align-items-end">
+                <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+                <label class="col-12 backup-drive-check"><input type="checkbox" class="form-check-input" name="automatic" value="1" <%=drive.automatic?'checked':''%>> <%=tr('driveBackupAutomatic')%></label>
+                <fieldset class="col-12">
+                    <legend class="fs-6"><%=tr('backupKindLabel')%></legend>
+                    <div class="d-flex flex-wrap gap-3"><% for(const [kind,label] of kinds){ %><label class="backup-drive-check">
+                        <input class="form-check-input" type="checkbox" name="types" value="<%=kind%>" <%=drive.types.includes(kind)?'checked':''%>> <%=tr(label)%>
+                    </label><% } %></div>
+                </fieldset>
+                <label class="col-12 col-md"><%=tr('driveBackupReviewDays')%><input class="form-control" type="number" min="1" max="365" name="reviewDays" value="<%=drive.reviewDays%>" required></label>
+                <label class="col-12 col-md"><%=tr('backupPassword')%><input type="password" class="form-control" name="password" autocomplete="current-password" required></label>
+                <div class="col-auto"><button class="btn btn-primary" type="submit"><%=tr('save')%></button></div>
+                <p class="col-12 small text-secondary mb-0"><%=tr('driveBackupRetentionHelp')%></p>
+            </form>
+        <% } %>
+    <% } %>
+</details>

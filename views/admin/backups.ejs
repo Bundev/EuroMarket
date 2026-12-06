@@ -62,6 +62,7 @@
         <div class="col-auto"><button class="btn btn-primary" type="submit"><%=tr('save')%></button></div>
     </form>
 </details>
+<%- include('backup-drive-settings',{kinds}) %>
 <form method="get" action="/admin/backups" class="d-flex flex-wrap gap-2 align-items-end mb-3">
     <label><%=tr('backupTitle')%>
         <select name="type" class="form-select">
@@ -100,8 +101,9 @@
                 <td class="text-nowrap"><%=item.size?size(item.size):'—'%></td>
                 <td>
                     <% const tone=item.status==='ready'?'success':item.status==='running'?'warning':'danger';
-                       const label=item.status==='ready'?'backupReady':item.status==='running'?'backupRunning':item.error; %>
+                       const label=item.status==='ready'?'backupReady':item.status==='running'?'backupRunning':item.status==='deleted'?'driveBackupLocalRemoved':item.error; %>
                     <span class="badge rounded-pill bg-<%=tone%>-subtle text-<%=tone%>-emphasis backup-status-badge"><%=statusText(label,'backupFailed')%></span>
+                    <%- include('backup-drive-row',{item,date,size}) %>
                     <% if(item.status==='failed'){ %>
                         <details class="small mt-1">
                             <summary><%=tr('backupFailureDetails')%></summary>
@@ -134,7 +136,8 @@
                                     <button type="submit" class="btn btn-sm" <%=active?'disabled':''%>><%- include('moderation-icon',{type:'retry',path:'M20 5v6h-6m6 0a8 8 0 1 0-.6 6'}) %><%=tr('backupRetry')%></button>
                                 </form>
                             <% } %>
-                            <button type="button" class="btn btn-sm backup-delete-action" data-backup-operation="/admin/backups/<%=item.id%>/delete" data-confirm="<%=tr('backupConfirmDelete')%>"><%- include('moderation-icon',{type:'delete',path:'M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5'}) %><%=tr('delete')%></button>
+                            <%- include('backup-drive-actions',{item}) %>
+                            <% if(item.status!=='deleted'){ %><button type="button" class="btn btn-sm backup-delete-action" data-backup-operation="/admin/backups/<%=item.id%>/delete" data-confirm="<%=tr('backupConfirmDelete')%>"><%- include('moderation-icon',{type:'delete',path:'M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5'}) %><%=tr('delete')%></button><% } %>
                         </div>
                     <% } %>
                 </td>

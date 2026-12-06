@@ -66,6 +66,8 @@ async function start() {
     const stopSiteVisits = require('./services/siteVisits').start();
     const stopReferrals = require('./models/referral.model').start();
     const stopBackups = backupsAvailable ? require('./services/databaseBackupScheduler')() : () => {};
+    const driveBackups=require('./services/databaseBackupDrive');
+    if(backupsAvailable)driveBackups.start(error=>logError('DRIVE_BACKUP_WORKER',error));
     let activeImport;
     const importTimer = imports.usable()?setInterval(()=>{
         if(!activeImport) activeImport=imports.processOne().catch(error=>logError('LISTING_IMPORT',error)).finally(()=>{activeImport=null;});
@@ -95,7 +97,7 @@ async function start() {
             process.exit(1);
         }, 15000);
         deadline.unref();
-        await Promise.all([new Promise(resolve => server.close(resolve)), stopPublications(), stopReferrals(), require('./services/databaseBackup').shutdown(), activeImport, activePriceUpdate, activePhotoBatch]);
+        await Promise.all([new Promise(resolve => server.close(resolve)), stopPublications(), stopReferrals(), driveBackups.stop(), require('./services/databaseBackup').shutdown(), activeImport, activePriceUpdate, activePhotoBatch]);
         const closed = await Promise.allSettled([sessionMiddleware.store.close(), db.end(), require('./services/databaseMigrations').close()]);
         clearTimeout(deadline);
         if (closed.some(result => result.status === 'rejected')) {

@@ -13,6 +13,13 @@ const quick = [
     ['categories','tree','/admin/categories'],['adminActionLog','journal','/admin/logs']
 ];
 const tasks = [
+    ...(typeof commercialTotals!=='undefined' && commercialTotals ? [
+        ['siteNewContacts',commercialTotals.contacts,'support','/admin/support?contact=1&status=open'],
+        ['siteAdRequestNew',commercialTotals.advertising,'flag','/admin/advertising?tab=requests&status=new'],
+        ['siteActiveAds',commercialTotals.activeAds,'flag','/admin/advertising?tab=campaigns'],
+        ['sitePartnerRequestNew',commercialTotals.partners,'following','/admin/partners?tab=requests&status=new'],
+        ['siteActivePartners',commercialTotals.activePartners,'following','/admin/partners?tab=active']
+    ] : []),
     ['awaitingModeration',adminCounts.moderation,'administration','/admin/moderation?tab=pending'],
     ['modRepeat',attention.repeatReviews,'history','/admin/moderation?tab=repeat'],
     ['openReports',adminCounts.reports,'flag','/admin/reports?status=open'],

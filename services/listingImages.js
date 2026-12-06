@@ -49,7 +49,7 @@ async function createJob() {
     return { directory: await fs.mkdtemp(path.join(temporaryRoot, 'upload-')), outputs: [], writes: [], abort: new AbortController() };
 }
 
-async function encode(input) {
+async function encode(input,{width=2560,height=2560}={}) {
     await acquireDecoder();
     try {
         const { fileTypeFromFile, fileTypeFromBuffer } = await import('file-type');
@@ -61,7 +61,7 @@ async function encode(input) {
             !metadata.width || !metadata.height || metadata.width > MAX_SIDE || metadata.height > MAX_SIDE ||
             metadata.width * metadata.height > MAX_PIXELS || (metadata.pages || 1) !== 1) throw invalid('Слишком большое или анимированное изображение.');
         // Full decoding, re-encoding and metadata removal. Original bytes are never published.
-        return await decoder.rotate().resize({ width: 2560, height: 2560, fit: 'inside', withoutEnlargement: true })
+        return await decoder.rotate().resize({ width, height, fit: 'inside', withoutEnlargement: true })
             .webp({ quality: 85, effort: 4 }).timeout({ seconds: 10 }).toBuffer();
     } catch (error) {
         if (error.status) throw error;

@@ -2847,6 +2847,16 @@ body:has(.site-header-admin) { padding-bottom: 0; }
 .backup-actions-menu .btn:not(:disabled):hover,
 .backup-actions-menu .btn:not(:disabled):focus-visible { background: var(--bs-tertiary-bg, #f4f7fa); }
 .backup-actions-menu .backup-delete-action { color: var(--bs-danger-text-emphasis, #a42635); }
+.backup-drive-check { display: inline-flex; align-items: center; gap: .5rem; }
+#drive-settings .backup-drive-check input.form-check-input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    min-height: 0;
+    flex: 0 0 18px;
+    margin: 0;
+    padding: 0;
+    border-radius: .2rem;
+}
 
 .report-table { width: 100%; min-width: 65rem; }
 .report-table :is(th,td) { padding: .55rem .7rem; vertical-align: middle; }

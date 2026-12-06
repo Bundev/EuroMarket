@@ -12,16 +12,6 @@
         const button=form()?.querySelector('button');
         if(button)button.disabled=value;
     };
-    document.addEventListener('change',event=>{
-        if(!event.target.matches('[data-migration-database]'))return;
-        const database=event.target.value;
-        clearTimeout(timer);
-        const apply=event.target.form;
-        apply.reset();
-        if(apply.elements.plan)apply.elements.plan.value='';
-        lock(true);
-        window.location.assign(apply.action+'?'+new URLSearchParams({database}));
-    });
     window.addEventListener('pageshow',event=>{if(event.persisted)window.location.reload();});
     if(!progress)return;
 
@@ -54,8 +44,7 @@
     }
 
     async function refreshTable() {
-        const query=new URLSearchParams({database:progress.dataset.database});
-        const response=await fetch('/admin/system/migrations?'+query,{cache:'no-store',signal:AbortSignal.timeout?.(12000)});
+        const response=await fetch('/admin/system/migrations',{cache:'no-store',signal:AbortSignal.timeout?.(12000)});
         if(!response.ok)throw new Error('STATUS');
         const page=new DOMParser().parseFromString(await response.text(),'text/html');
         const summary=page.querySelector('[data-migration-summary]');
@@ -66,7 +55,7 @@
     async function poll() {
         clearTimeout(timer);
         try{
-            const params=new URLSearchParams({database:progress.dataset.database});
+            const params=new URLSearchParams();
             if(jobId)params.set('id',jobId);
             const response=await request(statusEndpoint+'?'+params);
             if(response.redirected||response.status===403){
@@ -117,7 +106,7 @@
             if(!result?.id)throw new Error('STATUS');
             apply.reset();
             jobId=result.id;
-            history.replaceState(null,'','/admin/system/migrations?'+new URLSearchParams({database:result.database,job:jobId}));
+            history.replaceState(null,'','/admin/system/migrations?'+new URLSearchParams({job:jobId}));
             void poll();
         }catch{
             // A disconnected POST may already have scheduled a durable job.

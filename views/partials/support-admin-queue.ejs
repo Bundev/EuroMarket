@@ -9,6 +9,9 @@
     <% } %></div>
     <form class="support-filters support-admin-filters" method="get" action="<%=base%>" data-support-filters>
         <% for(const key of ['date','unread','unassigned']){ if(filters[key]){ %><input type="hidden" name="<%=key%>" value="<%=filters[key]%>"><% } } %>
+        <label><%=tr('siteInfoContacts')%><select class="form-select" name="contact">
+            <option value=""><%=tr('all')%></option><option value="1" <%=filters.contact?'selected':''%>><%=tr('siteInfoContacts')%></option>
+        </select></label>
         <label><%=tr('search')%><input type="search" name="q" maxlength="100" class="form-control" value="<%=filters.q%>"></label>
         <% for(const [field,label,options] of [
             ['status','status',statuses.map(v=>[v,supportLabel('status',v)])],
@@ -29,7 +32,7 @@
             <tbody><% for(const item of items){ %><tr>
                 <th scope="row"><small>SUP-<%=item.created_at.getUTCFullYear()%>-<%=String(item.id).padStart(6,'0')%></small><a class="support-admin-subject" href="<%=base+'/'+item.id%>"><%=item.subject%></a>
                     <% if(item.unread){ %><span class="support-chip" data-status="open"><%=tr('supportUnread',{count:item.unread})%></span><% } %></th>
-                <td><a href="/admin/users/<%=item.user_id%>"><%=item.owner_name%></a></td>
+                <td><% if(item.user_id){ %><a href="/admin/users/<%=item.user_id%>"><%=item.owner_name%></a><% } else { %><%=item.contact_name || '—'%><% } %></td>
                 <td><%=supportLabel('category',item.category)%></td>
                 <td><span class="support-chip" data-status="<%=item.status%>"><%=supportLabel('status',item.status)%></span></td>
                 <td><span class="support-chip" data-priority="<%=item.priority%>"><%=supportLabel('priority',item.priority)%></span></td>

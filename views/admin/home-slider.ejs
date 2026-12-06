@@ -1,0 +1,99 @@
+<!doctype html><html lang="<%=contentLocale.language%>">
+<head>
+    <%- include('../partials/head',{pageTitle:tr('homeSliderTitle')}) %>
+    <link rel="stylesheet" href="/css/home-slider.css">
+    <script src="/js/admin-home-slider.js" defer></script>
+</head>
+<body class="bg-light">
+<%- include('../partials/toasts') %><%- include('../partials/header',{adminHeader:true}) %>
+<%- include('layout-start',{section:'system/home-slider',contentClass:'report-workspace'}) %>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0"><%=tr('homeSliderTitle')%></h1>
+    <% if(config){ %><a class="btn btn-primary" href="?new=1#slide-editor"><%=tr('homeSlideAdd')%></a><% } %>
+</div>
+<% if(!config){ %><p class="alert alert-warning"><%=tr('homeSliderMigration')%></p><% } else { %>
+    <% if(saved){ %><p class="alert alert-success py-2" role="status"><%=tr('saved')%></p><% } %>
+    <details class="bg-white rounded-3 border p-3 mb-3">
+        <summary class="fw-semibold"><%=tr('homeSliderSettings')%></summary>
+        <form method="post" action="/admin/system/home-slider/settings" class="mt-3">
+            <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+            <div class="d-flex flex-wrap gap-3 mb-2">
+                <% for(const [key,label] of [['enabled','homeSliderEnabled'],['autoplay','homeSliderAutoplay'],['arrows','homeSliderArrows'],['indicators','homeSliderDots']]){ %>
+                    <label class="home-slider-admin-check">
+                        <input class="form-check-input" name="<%=key%>" type="checkbox" value="1" <%=config[key]?'checked':''%>> <%=tr(label)%>
+                    </label>
+                <% } %>
+            </div>
+            <div class="d-flex align-items-end flex-wrap gap-2">
+                <label><%=tr('homeSliderInterval')%><input class="form-control" name="interval" type="number" min="3" max="30" value="<%=config.interval_ms/1000%>" required></label>
+                <button type="submit" class="btn btn-primary"><%=tr('save')%></button>
+            </div>
+        </form>
+    </details>
+    <% if(example){ %><section class="mb-3">
+        <h2 class="h5"><%=tr('preview')%></h2>
+        <%- include('../partials/home-slider',{slides:[example],settings:{...config,autoplay:false},sliderPreview:true}) %>
+    </section><% } %>
+    <% if(showEditor){ %><%- include('home-slider-editor') %><% } %>
+    <section class="bg-white border rounded-3 p-3 mb-3">
+        <h2 class="h5 mb-2"><%=tr('homeSliderSlides')%></h2>
+        <% if(!slides.length){ %><p class="text-secondary mb-0"><%=tr('homeSliderEmpty')%></p><% } else { %>
+            <form method="post" action="/admin/system/home-slider/order" data-slider-order-form class="mb-2">
+                <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+                <input type="hidden" name="previous" value="<%=slides.map(slide=>slide.id).join(',')%>">
+                <input type="hidden" name="order" value="<%=slides.map(slide=>slide.id).join(',')%>">
+                <% if(slides.length>1){ %><button type="submit" class="btn btn-sm btn-outline-primary" data-slider-save-order disabled><%=tr('homeSliderSaveOrder')%></button><% } %>
+            </form>
+            <ul class="home-slider-order list-group list-group-flush" data-slider-order>
+                <% for(const slide of slides){ const stats=totals.get(slide.id);
+                   const count=Number(stats?.impressions||0), clicks=Number(stats?.clicks||0);
+                   const ctr=count?new Intl.NumberFormat(contentLocale.language,{style:'percent',maximumFractionDigits:1}).format(clicks/count):'—'; %>
+                    <li class="list-group-item px-0" data-order-id="<%=slide.id%>">
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <% if(slides.length>1){ %>
+                                <span class="btn btn-outline-secondary btn-sm" draggable="true" data-slider-grip title="<%=tr('homeSlideDrag')%>" aria-hidden="true">⋮⋮</span>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" data-slider-move="-1" aria-label="<%=tr('homeSlideUp')%>">↑</button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" data-slider-move="1" aria-label="<%=tr('homeSlideDown')%>">↓</button>
+                            <% } %>
+                            <strong class="text-break"><%=slide.name%></strong>
+                            <span class="badge rounded-pill text-bg-<%=slide.active?'success':'secondary'%>"><%=tr(slide.active?'enabled':'disabled')%></span>
+                            <% if(slide.campaign_id){ %><span class="badge text-bg-light"><%=tr('siteAdLabel')%></span><% } %>
+                        </div>
+                        <div class="small text-secondary mt-1">
+                            <%=tr('siteImpressions')%> <%=number(count)%> · <%=tr('siteClicks')%> <%=number(clicks)%> · CTR <%=ctr%>
+                        </div>
+                        <div class="home-slider-actions d-flex flex-wrap align-items-center gap-2 mt-2">
+                            <a class="btn btn-sm btn-outline-primary" href="?edit=<%=slide.id%>#slide-editor"><%=tr('edit')%></a>
+                            <a class="btn btn-sm btn-outline-primary" href="?preview=<%=slide.id%>"><%=tr('preview')%></a>
+                            <form method="post" action="/admin/system/home-slider/action" data-home-slider-actions data-confirm="<%=tr('homeSlideRemoveConfirm')%>">
+                                <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+                                <input type="hidden" name="id" value="<%=slide.id%>">
+                                <input type="hidden" name="revision" value="<%=slide.revision%>">
+                                <input type="hidden" name="confirmation">
+                                <input type="hidden" name="name" value="<%=tr('homeSlideCopyPrefix')+' '+slide.name.slice(0,75)%>">
+                                <button class="btn btn-sm btn-outline-secondary" name="mode" value="copy"><%=tr('homeSlideCopy')%></button>
+                                <button class="btn btn-sm btn-outline-secondary" name="mode" value="toggle"><%=tr(slide.active?'homeSlideDisable':'homeSlideEnable')%></button>
+                                <button class="btn btn-sm btn-outline-danger" name="mode" value="remove"><%=tr('delete')%></button>
+                            </form>
+                        </div>
+                        <details class="mt-2">
+                            <summary class="small"><%=tr('homeSliderDaily')%> · <%=dayFrom%> – <%=dayTo%> UTC</summary>
+                            <% const days=daily.filter(row=>row.slide_id===slide.id); %>
+                            <% if(!days.length){ %><p class="small text-secondary my-2"><%=tr('noRecords')%></p><% } else { %>
+                                <div class="table-responsive"><table class="table table-sm mt-2">
+                                    <thead><tr><th><%=tr('backupDateUtc')%></th><th><%=tr('siteImpressions')%></th><th><%=tr('siteClicks')%></th><th>CTR</th></tr></thead>
+                                    <tbody><% for(const row of days){ %><tr>
+                                        <td><%=row.day%></td><td><%=number(row.impressions)%></td><td><%=number(row.clicks)%></td>
+                                        <td><%=row.impressions?new Intl.NumberFormat(contentLocale.language,{style:'percent',maximumFractionDigits:1}).format(row.clicks/row.impressions):'—'%></td>
+                                    </tr><% } %></tbody>
+                                </table></div>
+                            <% } %>
+                        </details>
+                    </li>
+                <% } %>
+            </ul>
+        <% } %>
+    </section>
+<% } %>
+</main></div>
+</body></html>

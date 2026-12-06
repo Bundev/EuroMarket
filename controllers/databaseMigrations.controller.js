@@ -17,46 +17,47 @@ const eventLabels = {
     migration_completed:'migrationCompletedEvent',migration_failed:'migrationExecutionFailed'
 };
 
-async function render(req,res,notice=null,requested=req.query.database) {
+async function connectedDatabase() {
+    const [[{name}]]=await db.query('SELECT DATABASE() AS name');
+    return name;
+}
+
+async function render(req,res,notice=null) {
     res.set('Cache-Control','private, no-store');
     res.locals.adminCounts ??= await require('../models/admin.model').counters();
-    const mayApply=canApply(res);
-    const [[{name:currentDatabase}]]=await db.query('SELECT DATABASE() AS name');
-    const databases=mayApply ? await migrations.availableTargets() : [];
-    if(requested!==undefined && requested!=='' && !databases.includes(requested) && (mayApply || requested!==currentDatabase)){
-        return res.status(400).send(res.locals.tr('migrationTarget'));
-    }
-    const selected=mayApply ? (requested ?? databases.find(database=>database!=='euromarket') ?? '') : '';
+    const allowed=canApply(res);
+    const currentDatabase=await connectedDatabase();
+    let mayApply=allowed;
 
-    async function status(connection,database) {
-        try {return migrations.publicStatus(await migrations.inspect(connection,undefined,database));}
-        catch(error){
-            if(error.key!=='migrationFilesInvalid')throw error;
-            res.status(409);
-            notice={key:error.key,file:error.file};
-            return null;
-        }
+    async function load(readOnly) {
+        return migrations.withTarget(currentDatabase,async connection=>{
+            let state=null;
+            try {state=migrations.publicStatus(await migrations.inspect(connection,undefined,currentDatabase));}
+            catch(error){
+                if(error.key!=='migrationFilesInvalid')throw error;
+                res.status(409);
+                notice={key:error.key,file:error.file};
+            }
+            return {state,operations:await migrations.history(connection)};
+        },{readOnly});
     }
 
-    const {state,operations}=await migrations.withTarget(currentDatabase,async connection=>({
-        state:await status(connection,currentDatabase),
-        operations:await migrations.history(connection)
-    }),{readOnly:!databases.includes(currentDatabase)});
-    const applyState=selected===currentDatabase ? state : selected ?
-        await migrations.withTarget(selected,connection=>status(connection,selected)) : null;
+    let data;
+    try {data=await load(!mayApply);}
+    catch(error){
+        if(!mayApply || !['ER_BAD_DB_ERROR','ER_DBACCESS_DENIED_ERROR','ER_ACCESS_DENIED_ERROR'].includes(error.code))throw error;
+        mayApply=false;
+        data=await load(true);
+    }
+    const {state,operations}=data;
     const appliedCount=state?.items.filter(item=>['baseline','applied'].includes(item.saved?.status)).length ?? 0;
-
-    let job=null,resume=[];
+    let job=null;
     if(mayApply){
-        const tracked=await Promise.all(databases.map(async database=>{
-            try {return await jobs.latest(database);}
-            catch(error){if(error.key==='backupStorage')return null;throw error;}
-        }));
-        job=jobs.publicJob(tracked.find(item=>item?.database===selected),res.locals.tr);
-        resume=tracked.filter(item=>jobs.active(item)&&item.database!==selected);
+        try {job=jobs.publicJob(await jobs.latest(currentDatabase),res.locals.tr);}
+        catch(error){if(error.key!=='backupStorage')throw error;}
     }
-    return res.render('admin/database-migrations',{state,operations,currentDatabase,appliedCount,applyState,notice,eventLabels,statusLabels,databases,selected,mayApply,job,resume,
-        showApplyForm:requested!==undefined&&!req.query.job,completed:!!state&&req.query.applied==='1'});
+    return res.render('admin/database-migrations',{state,operations,currentDatabase,appliedCount,notice,eventLabels,statusLabels,mayApply,allowed,job,
+        showApplyForm:Boolean(notice),completed:!!state&&req.query.applied==='1'});
 }
 
 async function apply(req,res) {
@@ -64,10 +65,11 @@ async function apply(req,res) {
     const json=req.get('Accept')==='application/json';
     const reject=(status,key)=>json ? res.status(status).json({error:res.locals.tr(key)}) : res.status(status).send(res.locals.tr(key));
     if(!canApply(res))return reject(403,'migrationAccess');
-    const {database,password,confirmation,plan,acknowledge}=req.body||{};
-    if(typeof database!=='string'||!migrations.targetAllowed(database))return reject(400,'migrationTarget');
+    const {database:submittedDatabase,password,confirmation,plan,acknowledge}=req.body||{};
+    const database=await connectedDatabase();
+    if(!migrations.targetAllowed(database)||(submittedDatabase!==undefined&&submittedDatabase!==database))return reject(400,'migrationTarget');
     if(typeof password!=='string' || !password || Buffer.byteLength(password)>72 ||
-        (database==='euromarket'&&confirmation!==database) || typeof plan!=='string' || !/^[a-f0-9]{64}$/.test(plan) || acknowledge!=='1') {
+        confirmation!==database || typeof plan!=='string' || !/^[a-f0-9]{64}$/.test(plan) || acknowledge!=='1') {
         return reject(400,'migrationConfirmation');
     }
     const [[account]]=await db.execute("SELECT password_hash FROM users WHERE id=? AND role='admin' AND status='active'",[res.locals.admin.id]);
@@ -75,20 +77,21 @@ async function apply(req,res) {
     try {
         const job=await jobs.start({database,plan,actor:res.locals.admin});
         if(json)return res.status(202).json({id:job.id,database});
-        return res.redirect(303,'/admin/system/migrations?'+new URLSearchParams({database,job:job.id}));
+        return res.redirect(303,'/admin/system/migrations?'+new URLSearchParams({job:job.id}));
     }catch(error){
         if(!error.key)throw error;
         if(error.status===503 || error.key==='migrationExecutionFailed')logError('DATABASE_MIGRATION',error);
         if(json)return reject(error.status||409,error.key);
-        return render(req,res.status(error.status||409),{key:error.key,file:error.file,statement:error.statement,code:error.code},database);
+        return render(req,res.status(error.status||409),{key:error.key,file:error.file,statement:error.statement,code:error.code});
     }
 }
 
 async function progress(req,res) {
     res.set('Cache-Control','private, no-store');
     if(!canApply(res))return res.sendStatus(403);
-    const {database,id}=req.query;
-    if(typeof database!=='string'||!migrations.targetAllowed(database)||
+    const {database:requested,id}=req.query;
+    const database=await connectedDatabase();
+    if(!migrations.targetAllowed(database)||(requested!==undefined&&requested!==database)||
         (id!==undefined&&(typeof id!=='string'||!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(id))))return res.sendStatus(400);
     return res.json({job:jobs.publicJob(await jobs.latest(database,id),res.locals.tr)});
 }

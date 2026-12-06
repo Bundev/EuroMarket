@@ -2,6 +2,10 @@
 <html lang="<%= typeof contentLocale === 'undefined' ? 'ru' : contentLocale.language %>">
 <head>
     <%- include('../partials/head', { pageTitle: (typeof tr === 'function' ? tr('home') : 'Главная') }) %>
+    <% if(typeof homeSlider!=='undefined' && homeSlider){ %>
+        <link rel="stylesheet" href="/css/home-slider.css">
+        <script src="/js/home-slider.js" defer></script>
+    <% } %>
 </head>
 <body>
 <%- include('../partials/toasts') %>
@@ -15,6 +19,11 @@
     </div>
 <% } %>
 
+<% if(typeof homeSlider!=='undefined' && homeSlider){ %>
+<div class="home-slider-band"><div class="container">
+    <%- include('../partials/home-slider',{slides:homeSlider.slides,settings:homeSlider.config}) %>
+</div></div>
+<% } else { %>
 <section class="hero">
     <div class="container">
         <h1 class="fw-bold"><%= typeof seoH1 !== 'undefined' && seoH1 || (typeof tr === 'function' ? tr('marketplace') : 'Покупай и продавай в Европе') %></h1>
@@ -24,6 +33,9 @@
         </p>
     </div>
 </section>
+<% } %>
+
+<% if(typeof siteAd !== 'undefined' && siteAd){ %><div class="container"><%- include('../partials/commercial-ad') %></div><% } %>
 
 <section class="container py-5" id="catalog-categories">
     <h2 class="fw-bold mb-4"><%= typeof tr === 'function' ? tr('catalog') : 'Категории объявлений' %></h2>

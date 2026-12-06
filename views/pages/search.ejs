@@ -15,6 +15,7 @@
 <% const isSearchPage = !category && !isFavoritesPage;
    const panelId = isSearchPage ? "search-advanced" : category ? "category-advanced" : "favorites-advanced"; %>
 <main class="container <%=category?'category-page py-3':isSearchPage?'search-results-page py-3':'py-4'%>" <%- isFavoritesPage ? 'data-favorites-page' : '' %>>
+    <%- include('../partials/commercial-ad') %>
 
     <% if (category) { %>
         <%- include('../partials/category-heading') %>

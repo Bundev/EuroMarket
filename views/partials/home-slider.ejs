@@ -1,0 +1,42 @@
+<% const multiple=slides.length>1;
+   const preview=typeof sliderPreview!=='undefined'&&sliderPreview;
+   const seoTitle=typeof seoH1!=='undefined'&&seoH1; %>
+<section class="home-slider" data-home-slider aria-label="<%=tr('homeSliderTitle')%>"
+    data-auto="<%=multiple&&Boolean(settings.autoplay)&&!preview?'1':'0'%>" data-interval="<%=settings.interval_ms%>"<% if(multiple){ %> tabindex="0"<% } %>>
+    <% if(seoTitle&&!preview){ %><h1 class="visually-hidden"><%=seoTitle%></h1><% } %>
+    <div class="home-slider-track" data-slider-track>
+        <% for(const [index,slide] of slides.entries()){ const media=slide.desktopUrl||slide.mobileUrl; %>
+            <article class="home-slide<%=media?' home-slide-media':''%><%=index?'':' is-current'%>" data-slide
+                style="--slide-bg:<%=slide.background%>;--slide-fg:<%=slide.foreground%>"
+                <% if(slide.token){ %>data-token="<%=slide.token%>"<% } %> <% if(index){ %>aria-hidden="true" inert<% } %>>
+                <div class="home-slide-copy">
+                    <% if(slide.advertiser){ %><p class="home-slide-disclosure"><%=tr('siteAdLabel')%> · <%=slide.advertiser%></p><% } %>
+                    <% if(index===0&&!seoTitle&&!preview){ %><h1><%=slide.title%></h1><% } else { %><h2><%=slide.title%></h2><% } %>
+                    <% if(slide.subtitle){ %><p class="home-slide-description"><%=slide.subtitle%></p><% } %>
+                    <% if(slide.href && preview){ %><span class="home-slide-cta"><%=slide.button_label || tr('homeSlideDetails')%></span>
+                    <% } else if(slide.href){ %><a class="home-slide-cta" href="<%=slide.href%>" data-slider-click
+                        <% if(slide.advertiser){ %>rel="sponsored nofollow noopener noreferrer"<% } %>><%=slide.button_label || tr('homeSlideDetails')%></a><% } %>
+                </div>
+                <% if(media){ %><div class="home-slide-picture">
+                    <% if(index===0){ %><%- include('home-slider-picture',{slide,eager:!preview}) %>
+                    <% } else { %><template data-slide-picture><%- include('home-slider-picture',{slide,eager:false}) %></template><% } %>
+                </div><% } %>
+            </article>
+        <% } %>
+    </div>
+    <% if(multiple){ %>
+        <% if(settings.arrows || settings.indicators || settings.autoplay){ %>
+        <div class="home-slider-controls" data-slider-controls hidden>
+            <% if(settings.arrows){ %><button type="button" data-slider-step="-1" aria-label="<%=tr('homeSlidePrevious')%>">‹</button><% } %>
+            <% if(settings.indicators){ %><div class="home-slider-dots">
+                <% for(let i=0;i<slides.length;i++){ %><button type="button" data-slider-index="<%=i%>" aria-label="<%=tr('homeSlideGo',{number:i+1})%>" aria-current="<%=i===0?'true':'false'%>"><span></span></button><% } %>
+            </div><% } %>
+            <% if(settings.arrows){ %><button type="button" data-slider-step="1" aria-label="<%=tr('homeSlideNext')%>">›</button><% } %>
+            <% if(settings.autoplay){ %>
+                <button type="button" data-slider-pause data-pause="<%=tr('homeSlidePause')%>" data-play="<%=tr('homeSlidePlay')%>" aria-label="<%=tr('homeSlidePause')%>"><span aria-hidden="true">Ⅱ</span></button>
+            <% } %>
+        </div>
+        <% } %>
+        <span class="visually-hidden" role="status" data-slider-announcement></span>
+    <% } %>
+</section>

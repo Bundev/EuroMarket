@@ -1,0 +1,13 @@
+<% const cloud=drive.jobs[item.id]; %>
+<% if(drive.enabled){ %>
+    <div class="small mt-1 text-secondary" <% if(['queued','uploading'].includes(cloud?.status)){ %>data-drive-progress="<%=item.id%>"<% } %>>
+        <% if(cloud?.status==='sent'){ %><%- include('backup-drive-icon') %><% } %>
+        <span data-drive-message><%=tr(cloud?.label || 'driveBackupUnsent')%></span>
+        <% if(cloud?.error){ %><p class="mb-0 text-danger"><%=tr(cloud.error)%></p><% } %>
+        <% if(['queued','uploading'].includes(cloud?.status)){ %>
+            <progress class="d-block w-100" max="100" value="<%=cloud.percent%>" aria-label="<%=tr('driveBackupUploading')%>"></progress>
+        <% } %>
+        <% if(cloud?.sentAt){ %><div><%=date(cloud.sentAt)%> · <%=size(cloud.bytes)%></div><% } %>
+        <% if(cloud?.overdue){ %><div class="text-warning-emphasis"><%=tr('driveBackupReview')%></div><% } %>
+    </div>
+<% } %>

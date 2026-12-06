@@ -1,0 +1,47 @@
+<section class="bg-white border rounded-3 p-3 mb-3" id="slide-editor">
+    <h2 class="h5"><%=tr(edit.id?'edit':'homeSlideAdd')%></h2>
+    <form method="post" action="/admin/system/home-slider/slide" enctype="multipart/form-data"
+        data-home-slider-editor data-error="<%=tr('tryLater')%>" class="row g-2">
+        <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+        <input type="hidden" name="id" value="<%=edit.id||''%>">
+        <input type="hidden" name="revision" value="<%=edit.revision||''%>">
+        <label class="col-12 col-md-6"><%=tr('homeSlideName')%><input class="form-control" name="name" required maxlength="100" value="<%=edit.name%>"></label>
+        <label class="col-12 col-md-6"><%=tr('homeSlideHeading')%><input class="form-control" name="title" required maxlength="100" value="<%=edit.title%>"></label>
+        <label class="col-12"><%=tr('homeSlideSubtitle')%><textarea class="form-control" name="subtitle" rows="2" maxlength="200"><%=edit.subtitle%></textarea></label>
+        <% for(const [field,label] of [['desktop_image','homeSlideDesktop'],['mobile_image','homeSlideMobile']]){ %>
+            <div class="col-12 col-md-6">
+                <label class="d-block"><%=tr(label)%><input type="file" class="form-control" name="<%=field%>" accept="image/jpeg,image/png,image/webp"></label>
+                <% if(edit[field]){ %><div class="mt-1 d-flex gap-2 flex-wrap">
+                    <a href="/admin/site-info/image/<%=edit[field]%>" target="_blank" rel="noopener"><%=tr('preview')%></a>
+                    <label class="home-slider-admin-check"><input class="form-check-input" type="checkbox" name="clear_<%=field%>" value="1"><%=tr('homeSlideRemoveImage')%></label>
+                </div><% } %>
+            </div>
+        <% } %>
+        <label class="col-12 col-md-6"><%=tr('siteAltText')%><input class="form-control" name="alt_text" maxlength="160" value="<%=edit.alt_text%>"></label>
+        <label class="col-6 col-md-3"><%=tr('homeSlideBackground')%><input class="form-control form-control-color" type="color" name="background" value="<%=edit.background%>"></label>
+        <label class="col-6 col-md-3"><%=tr('homeSlideForeground')%><input class="form-control form-control-color" type="color" name="foreground" value="<%=edit.foreground%>"></label>
+        <label class="col-12 col-md-4"><%=tr('siteButtonText')%><input class="form-control" name="button_label" maxlength="55" value="<%=edit.button_label%>"></label>
+        <label class="col-12 col-md-4"><%=tr('siteDestination')%><input class="form-control" name="button_url" maxlength="500" value="<%=edit.button_url%>"></label>
+        <label class="col-12 col-md-4"><%=tr('siteCampaigns')%><select class="form-select" name="campaign_id" data-slider-campaign>
+            <option value="">—</option>
+            <% for(const campaign of campaigns){ %><option value="<%=campaign.id%>" <%=edit.campaign_id===campaign.id?'selected':''%>><%=campaign.title%> · <%=campaign.company%></option><% } %>
+        </select></label>
+        <p class="col-12 small text-secondary mt-1 mb-0"><%=tr('homeSlideCampaignHint')%></p>
+        <label class="col-12 col-md-6"><%=tr('homeSlideCountries')%><select class="form-select" name="countries" size="4" multiple>
+            <% for(const country of countries){ %><option value="<%=country.code%>" <%=edit.countries.includes(country.code)?'selected':''%>><%=countryName(country.code,country.name)%></option><% } %>
+        </select></label>
+        <label class="col-12 col-md-6"><%=tr('homeSlideLanguages')%><select class="form-select" name="languages" size="4" multiple>
+            <% for(const [code,name] of Object.entries(languageOptions)){ %><option value="<%=code%>" <%=edit.languages.includes(code)?'selected':''%>><%=name%></option><% } %>
+        </select></label>
+        <p class="col-12 small text-secondary mt-1 mb-0"><%=tr('homeSlideAudienceHint')%></p>
+        <label class="col-12 col-md-4"><%=tr('siteStartDate')%> (UTC)<input type="datetime-local" name="starts_at" class="form-control" value="<%=edit.starts_local||''%>"></label>
+        <label class="col-12 col-md-4"><%=tr('siteEndDate')%> (UTC)<input type="datetime-local" name="ends_at" class="form-control" value="<%=edit.ends_local||''%>"></label>
+        <label class="col-12 col-md-4"><%=tr('homeSlideOrder')%><input class="form-control" name="position" type="number" min="0" max="9999" required value="<%=edit.position%>"></label>
+        <label class="col-12 home-slider-admin-check"><input type="checkbox" class="form-check-input" name="active" value="1" <%=edit.active?'checked':''%>> <%=tr('homeSlideActive')%></label>
+        <p class="col-12 text-danger mb-0" data-slider-form-error role="alert" hidden></p>
+        <div class="col-12 d-flex flex-wrap gap-2">
+            <button type="submit" class="btn btn-primary"><%=tr('save')%></button>
+            <% if(edit.id){ %><a class="btn btn-outline-primary" href="?preview=<%=edit.id%>"><%=tr('preview')%></a><% } %>
+        </div>
+    </form>
+</section>

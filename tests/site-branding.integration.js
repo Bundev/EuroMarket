@@ -23,12 +23,12 @@ async function main() {
         startingRevision = (await branding.read()).revision;
         assert.equal(startingRevision, 1);
         assert.equal((await branding.read()).name, 'EuroMarket');
-        for (const role of ['admin', 'user']) {
+        for (const role of ['admin', 'user', 'admin']) {
             const [result] = await db.execute("INSERT INTO users(name,email,password_hash,role) VALUES ('Branding fixture',?,'fixture',?)",
                 [randomUUID() + '@example.net', role]);
             actors.push(result.insertId);
         }
-        const [admin, user] = actors;
+        const [admin, user, logoAdmin] = actors;
         const sessions = session({ secret: process.env.SESSION_SECRET, resave: false, saveUninitialized: false });
         const app = express();
         app.get('/branding-fixture/:id', sessions, (req, res) => {
@@ -56,6 +56,13 @@ async function main() {
             assert.equal(response.status, 200, path);
             return response.text();
         }
+        async function footerBrand() {
+            const html = await getHtml('/', '');
+            const match = html.match(/<a class="site-footer-name"[^>]*>([\s\S]*?)<\/a>/);
+            assert.ok(match);
+            return match[1];
+        }
+
         const token = html => html.match(/name="favorites-csrf-token" content="([a-f0-9]{64})"/)?.[1];
         const adminToken = token(await getHtml(section, adminCookie));
         const userToken = token(await getHtml('/profile', userCookie));
@@ -115,6 +122,10 @@ async function main() {
         assert.equal(applied.termsUrl, 'https://example.invalid/terms');
         fixtureFiles = Object.values(applied.images);
         assert.equal(fixtureFiles.length, 4);
+        const uploadedBrand = await footerBrand();
+        assert.ok(uploadedBrand.includes('src="' + branding.imageUrl(applied, 'logo') + '"'));
+        assert.match(uploadedBrand, /alt="Atlas &amp; Co" data-footer-logo/);
+        assert.match(uploadedBrand, /data-footer-brand-name hidden>Atlas &amp; Co<\/span>/);
         for (const [slot, asset] of Object.entries(branding.assets)) {
             const response = await request(branding.imageUrl(applied, slot));
             assert.equal(response.status, 200);
@@ -163,6 +174,9 @@ async function main() {
         const resetConfig = await branding.read();
         assert.equal(resetConfig.name, 'EuroMarket');
         assert.deepEqual(resetConfig.images, {});
+        const defaultBrand = await footerBrand();
+        assert.doesNotMatch(defaultBrand, /data-footer-logo/);
+        assert.match(defaultBrand, /data-footer-brand-name>EuroMarket<\/span>/);
         assert.equal((await save(form(applied.revision))).status, 409);
         const restore = await request(section + '/history/' + applied.revision, adminCookie, { method: 'POST',
             body: new URLSearchParams({ revision: resetConfig.revision, _csrf: adminToken }) });
@@ -183,9 +197,31 @@ async function main() {
         assert.match(footer, /href="\/privacy#optional-traffic" rel="noopener noreferrer"/);
         const retiredFavicon = await request(branding.imageUrl(applied, 'favicon'));
         assert.equal(retiredFavicon.status, 200); // The revision can still be restored.
+        const logoAdminCookie = await cookieFor(logoAdmin);
+        const logoAdminToken = token(await getHtml(section, logoAdminCookie));
+        assert.ok(logoAdminToken);
+        const replacement = form(cleared.revision);
+        const replacementPixels = await sharp({
+            create: { width: 160, height: 64, channels: 3, background: '#194d67' }
+        }).png().toBuffer();
+        replacement.append('logo', new Blob([replacementPixels], { type: 'image/png' }), 'replacement.png');
+        assert.equal((await save(replacement, logoAdminCookie, logoAdminToken)).status, 200);
+        const replaced = await branding.read();
+        fixtureFiles.push(replaced.images.logo);
+        const replacementUrl = branding.imageUrl(replaced, 'logo');
+        assert.notEqual(replacementUrl, branding.imageUrl(applied, 'logo'));
+        const replacementBrand = await footerBrand();
+        assert.ok(replacementBrand.includes('src="' + replacementUrl + '"'));
+        assert.match(replacementBrand, /data-footer-brand-name hidden>Atlas &amp; Co<\/span>/);
+
+        assert.equal((await save(form(replaced.revision, { remove_logo: '1' }), logoAdminCookie, logoAdminToken)).status, 200);
+        const textBrand = await footerBrand();
+        assert.doesNotMatch(textBrand, /data-footer-logo/);
+        assert.match(textBrand, /data-footer-brand-name>Atlas &amp; Co<\/span>/);
+
         const [[{ total }]] = await db.query("SELECT COUNT(*) AS total FROM admin_logs WHERE action LIKE 'site_branding_%'");
-        assert.equal(Number(total), 4);
-        console.log('Brand settings: idempotent migration, roles, CSRF, raster decoding, locale, SEO, notifications, stale edits, audit and restore passed.');
+        assert.equal(Number(total), 6);
+        console.log('Brand settings: idempotent migration, roles, CSRF, raster decoding, locale, SEO, notifications, stale edits, audit, restore and footer logo lifecycle passed.');
     } finally {
         if (server) await new Promise(resolve => server.close(resolve));
         if (actors.length) {

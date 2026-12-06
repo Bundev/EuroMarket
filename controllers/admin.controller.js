@@ -41,8 +41,9 @@ async function page(req, res) {
             catalogController.presentSearches(period,searchScope,res.locals),
             includeSeller ? require('./sellerConversion.controller').present(period,sellerScope,res.locals) : null
         ]);
+        const commercialTotals=await require('../models/siteCommercial.model').totals();
         const localized = await require('../models/translations.model').localizeCategories(data.categories,res.locals.contentLocale.language);
-        return res.render('admin/overview',{period,...data,categories:localized,visitStats,registrationStats,sourceLabels:registration.sourceLabels,
+        return res.render('admin/overview',{period,...data,categories:localized,commercialTotals,visitStats,registrationStats,sourceLabels:registration.sourceLabels,
             zeroStats, zeroOpen:req.query.zero_open==='1', zeroParams:zeroModel.parameters(zeroStats?.scope || zeroScope),
             sellerStats, sellerOpen:includeSeller,sellerParams:includeSeller?sellerModel.parameters(sellerScope):new URLSearchParams(),
             searchStats, searchParams:searchModel.parameters(searchStats?.scope || searchScope),

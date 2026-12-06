@@ -230,6 +230,7 @@ async function rollup(day) {
         [day,Number(visits.visits)+Number(entries),visits.visitors,views.total,visits.duration_seconds,visits.page_count]);
 }
 async function maintenance() {
+    await require('./siteAds').prune();
     if(!await enabled()) return;
     await require('../models/catalogAnalytics.model').maintain().catch(error=>logError('CATALOG_ANALYTICS_MAINTENANCE',error));
     const [[bounds]]=await db.query(`SELECT

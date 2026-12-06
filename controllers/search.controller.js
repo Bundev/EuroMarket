@@ -209,6 +209,9 @@ async function searchPage(req, res) {
                 description:res.locals.tr('listingSearchTitle'),indexable:false,languages:[]});
         }
         res.status(filterError ? 400 : 200).render('pages/search', {
+            siteAd: isFavoritesPage || filterError ? null : await require('../services/siteAds').slot(req,res,category?'category':'search',{
+                country:res.locals.countries.find(row=>Number(row.id)===countryId)?.code,city:cityId,category:category?.id || categoryId
+            }),
             cardCategory: await cardCategories(categoryTree),
             priceReductions: await priceReductions(result.listings),
             ...filters,

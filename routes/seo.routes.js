@@ -53,7 +53,7 @@ async function catalogEntries(res) {
         if (!byId.has(row.category_id)) byId.set(row.category_id,[]);
         byId.get(row.category_id).push(row.locale);
     }
-    return [entry(res, '/', null, i18n.keys), ...categories.map(category =>
+    return [entry(res, '/', null, i18n.keys), ...require('../services/siteInfoPages').pages.map(page=>entry(res,page.path,null,i18n.keys)), ...categories.map(category =>
         entry(res, seo.categoryPath(category.slug), null, byId.get(category.id)||[]))].filter(Boolean);
 }
 
@@ -106,7 +106,7 @@ router.get('/sitemap-:name.xml', async (req, res, next) => {
 
 router.get('/robots.txt', async (req, res) => {
     res.removeHeader('X-Robots-Tag');
-    const privatePaths = ['/profile', '/referrals', '/my-listings', '/my-purchases', '/deals', '/disputes', '/admin', '/messages', '/notifications',
+    const privatePaths = ['/profile', '/referrals', '/advertising/click', '/advertising/impression', '/my-listings', '/my-purchases', '/deals', '/disputes', '/admin', '/messages', '/notifications',
         '/following', '/saved-searches', '/recently-viewed', '/recommendations', '/compare', '/seller-stats', '/offers', '/favorites', '/api/', '/login', '/register', '/logout',
         '/listings/create', '/listings/*/edit'];
     const extra = (await seoSettings.snapshot()).robots;

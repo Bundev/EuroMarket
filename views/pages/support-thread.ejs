@@ -12,7 +12,7 @@
     <main class="account-content support-customer-thread">
 <% } %>
         <% if(!staff){ %><header class="support-thread-head">
-            <a class="support-thread-back" href="/support"><span aria-hidden="true">←</span> <%=tr('supportAllTickets')%></a>
+            <a class="support-thread-back" href="<%=ticket.user_id ? '/support' : localPath('/contacts')%>"><span aria-hidden="true">←</span> <%=tr('supportAllTickets')%></a>
             <div class="support-thread-title-row">
                 <h1 class="h4 mb-0"><%=ticket.subject%></h1>
                 <div class="support-ticket-meta"><span class="support-chip" data-status="<%=ticket.status%>" data-support-status><%=supportLabel('status',ticket.status)%></span>
@@ -74,7 +74,8 @@
             </section>
             <aside class="support-admin-control">
             <div class="support-thread-head">
-                <strong><a href="/admin/users/<%=ticket.user_id%>"><%=owner?.name||tr('adminRoleUser')%></a></strong>
+                <strong><% if(ticket.user_id){ %><a href="/admin/users/<%=ticket.user_id%>"><%=owner?.name||tr('adminRoleUser')%></a><% } else { %><%=ticket.contact_name || tr('adminRoleUser')%><% } %></strong>
+                <% if(ticket.contact_email){ %><div class="small"><%=ticket.contact_name%> · <%=ticket.contact_email%><% if(ticket.contact_phone){ %> · <%=ticket.contact_phone%><% } %></div><% } %>
                 <dl class="small mb-1">
                     <dt><%=tr('listingCreatedAt')%></dt><dd><%=date(ticket.created_at)%></dd>
                     <dt><%=tr('modUpdated')%></dt><dd><%=date(ticket.updated_at)%></dd>

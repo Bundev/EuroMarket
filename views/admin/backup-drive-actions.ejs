@@ -1,0 +1,17 @@
+<% const cloud=drive.jobs[item.id];
+   const cloudPath='/admin/backups/drive/'+item.id+'/'; %>
+<% if(drive.enabled && cloud?.status==='sent' && cloud.connected){ %>
+    <a class="btn btn-sm" href="<%=cloud.webUrl%>" target="_blank" rel="noopener noreferrer"><%- include('backup-drive-icon') %> <%=tr('driveBackupOpen')%></a>
+    <% for(const [action,label] of [['verify','driveBackupVerify'],['download','driveBackupDownload'],['remove','driveBackupRemove']]){ %>
+        <button type="button" class="btn btn-sm<%=action==='remove'?' backup-delete-action':''%>" data-backup-operation="<%=cloudPath+action%>"
+            <% if(action==='remove'){ %>data-confirm="<%=tr('driveBackupRemoveConfirm')%>"<% } %>>
+            <% if(action==='remove'){ %><%- include('moderation-icon',{type:'delete',path:'M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5'}) %><% } else { %><%- include('../partials/account-menu-icon',{name:action==='download'?'fileDownload':'administration'}) %><% } %><%=tr(label)%>
+        </button>
+    <% } %>
+<% } %>
+<% if(item.status==='ready' && drive.enabled && drive.connected && drive.folder && !['queued','uploading'].includes(cloud?.status)
+    && (!cloud || cloud.connected || cloud.status==='removed')){ %>
+    <button type="button" class="btn btn-sm" data-backup-operation="<%=cloudPath+(cloud?.status==='sent'?'repeat':'send')%>">
+        <%- include('backup-drive-icon') %> <%=tr(cloud?.status==='sent'||cloud?.status==='failed'?'driveBackupRepeat':'driveBackupSend')%>
+    </button>
+<% } %>

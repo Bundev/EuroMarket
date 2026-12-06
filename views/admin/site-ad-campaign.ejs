@@ -1,0 +1,46 @@
+<div class="site-info-panel mb-3">
+    <h2><%=tr('siteCampaigns')%></h2>
+    <% if(!approved.length || !images.length){ %><p><%=tr('siteCampaignPrerequisite')%></p><% } else { const item=campaign || {}; %>
+    <form method="post" action="/admin/advertising/campaign" data-site-info-form>
+        <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+        <input type="hidden" name="id" value="<%=item.id||''%>">
+        <div class="site-info-fields">
+            <label><%=tr('listingTitle')%><input class="form-control" name="title" maxlength="160" required value="<%=item.title||''%>"></label>
+            <label><%=tr('siteAdvertisers')%><select class="form-select" name="advertiser" required>
+                <% for(const row of approved){ %><option value="<%=row.id%>" <%=row.id===item.request_id?'selected':''%>><%=row.company%></option><% } %>
+            </select></label>
+            <label><%=tr('siteAdPlacements')%><select class="form-select" name="placement" required>
+                <% for(const row of places){ %><option value="<%=row.code%>" <%=row.code===item.placement?'selected':''%>><%=tr(placementKeys[row.code])%></option><% } %>
+            </select></label>
+            <label><%=tr('siteBanners')%><select class="form-select" name="image" required>
+                <% for(const row of images){ %><option value="<%=row.id%>" <%=row.id===item.image_id?'selected':''%>>#<%=row.id%> · <%=row.alt_text%></option><% } %>
+            </select></label>
+            <label><%=tr('siteDestination')%><input class="form-control" name="destination" type="url" maxlength="500" required value="<%=item.destination||''%>"></label>
+            <label><%=tr('status')%><select class="form-select" name="status">
+                <% for(const status of campaignStatuses){ %><option value="<%=status%>" <%=status===item.status?'selected':''%>><%=siteStatus(status)%></option><% } %>
+            </select></label>
+            <label><%=tr('country')%><select class="form-select" name="country"><option value=""></option>
+                <% for(const row of catalog.countries){ %><option value="<%=row.code%>" <%=row.code===item.country?'selected':''%>><%=countryName(row.code,row.name)%></option><% } %>
+            </select></label>
+            <label><%=tr('city')%><select class="form-select" name="city"><option value=""></option>
+                <% for(const row of catalog.cities){ %><option value="<%=row.id%>" data-country="<%=row.code%>" <%=row.id===item.city_id?'selected':''%>><%=row.name%> · <%=row.code%></option><% } %>
+            </select></label>
+            <label><%=tr('category')%><select class="form-select" name="category"><option value=""></option>
+                <% for(const row of catalog.categories){ %><option value="<%=row.id%>" <%=row.id===item.category_id?'selected':''%>><%=row.name%></option><% } %>
+            </select></label>
+            <label><%=tr('language')%><select class="form-select" name="locale"><option value=""></option>
+                <% for(const value of languages){ %><option <%=value===item.locale?'selected':''%>><%=value%></option><% } %>
+            </select></label>
+            <label><%=tr('siteStartDate')%> (UTC)<input class="form-control" name="starts" required type="datetime-local" value="<%=item.starts||''%>"></label>
+            <label><%=tr('siteEndDate')%> (UTC)<input class="form-control" name="ends" required type="datetime-local" value="<%=item.ends||''%>"></label>
+            <label><%=tr('supportPriority')%><input class="form-control" name="priority" required type="number" min="0" max="999" value="<%=item.priority??0%>"></label>
+        </div>
+        <button class="btn btn-primary mt-3"><%=tr('save')%></button>
+    </form>
+    <% } %>
+</div>
+<div class="table-responsive"><table class="table table-sm align-middle">
+    <thead><tr><th><%=tr('listingTitle')%></th><th><%=tr('siteAdPlacements')%></th><th><%=tr('status')%></th><th><%=tr('siteStartDate')%></th><th><%=tr('siteEndDate')%></th></tr></thead>
+    <tbody><% for(const row of campaigns){ %><tr><td><a href="?tab=campaigns&amp;campaign=<%=row.id%>"><%=row.title%></a></td>
+        <td><%=tr(placementKeys[row.placement])%></td><td><%=siteStatus(row.status)%></td><td><%=row.starts%></td><td><%=row.ends%></td></tr><% } %></tbody>
+</table></div>

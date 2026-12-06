@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="<%=contentLocale.language%>">
+<head>
+    <%- include('../partials/head',{pageTitle:title}) %>
+    <link rel="stylesheet" href="/css/site-information.css">
+    <script src="/js/site-info-form.js" defer></script>
+    <% if(kind==='contacts' && available){ %><script src="/js/support.js" defer></script><% } %>
+</head>
+<body>
+<%- include('../partials/toasts') %>
+<%- include('../partials/header') %>
+<main class="container site-info py-3 py-md-4">
+    <header class="site-info-hero">
+        <div>
+            <% if(kind==='about'){ %>
+                <div class="site-info-brand">
+                    <% if(brandImage('logo')){ %><img src="<%=brandImage('logo')%>" alt=""><% } %><strong><%=siteBranding.name%></strong>
+                </div>
+            <% } %>
+            <h1><%= (typeof seoH1 !== 'undefined' && seoH1) || title %></h1>
+            <% if(kind==='about' && brandSlogan){ %><p class="site-info-slogan"><%=brandSlogan%></p><% } %>
+            <p><%=description%></p>
+            <% if(kind==='about'){ %>
+                <div class="d-flex flex-wrap gap-2">
+                    <a class="btn btn-primary" href="<%=localPath('/search')%>"><%=content.action || tr('catalog')%></a>
+                    <a class="btn btn-outline-primary" href="/listings/create"><%=tr('newListingTitle')%></a>
+                </div>
+            <% } else if(available && !preview){ %>
+                <a class="btn btn-primary" href="#site-info-form"><%=content.action || tr(kind==='contacts'?'supportCreate':'siteSendRequest')%></a>
+            <% } %>
+        </div>
+        <% if(content.image){ %>
+            <img class="site-info-art" src="<%=preview ? '/admin/site-info/image/' : '/site-info/image/'%><%=content.image%>" alt="">
+        <% } else { %>
+            <div class="site-info-symbol"><%- include('../partials/site-footer-icon',{network:infoPage.icon}) %></div>
+        <% } %>
+    </header>
+    <% if(kind==='about' && stats){ %>
+        <div class="site-info-metrics">
+            <% for(const [label,value] of [['siteActiveUsers',stats.users],['siteActiveListings',stats.listings],['countries',countries.length]]){ %>
+                <div class="site-info-panel"><strong><%=number(value)%></strong><span><%=tr(label)%></span></div>
+            <% } %>
+        </div>
+    <% } %>
+    <% if(blocks.length){ %>
+        <div class="site-info-grid">
+            <% for(const block of blocks){ %><section class="site-info-panel">
+                <%- include('../partials/account-menu-icon',{name:block.icon}) %>
+                <h2><%=block.heading%></h2><p><%=block.body%></p>
+            </section><% } %>
+        </div>
+    <% } %>
+    <% if(kind==='about'||kind==='advertising'){ %>
+        <section class="site-info-panel">
+            <h2><%=tr('countries')%></h2>
+            <ul class="site-info-tags">
+                <% for(const row of countries){ %><li><%=countryName(row.code,row.name)%></li><% } %>
+            </ul>
+            <% if(kind==='advertising' && stats?.visits!=null){ %>
+                <p class="mt-3"><strong><%=number(stats.visits)%></strong> · <%=tr('sitePublicTraffic')%></p>
+                <% if(stats.audience.length){ %><h3 class="h6"><%=tr('siteAudience')%></h3>
+                    <ul class="site-info-tags"><% for(const item of stats.audience){ %>
+                        <li><%=countryName(item.code,item.code)%> · <%=number(item.visits)%></li>
+                    <% } %></ul>
+                <% } %>
+            <% } %>
+        </section>
+    <% } %>
+    <% if(kind==='advertising'){ %>
+        <section class="site-info-panel">
+            <h2><%=tr('siteAdFormats')%></h2>
+            <% if(!placements.length){ %><p><%=tr('siteAdNoFormats')%></p><% } %>
+            <div class="site-info-grid">
+                <% for(const item of placements){ %>
+                    <article class="site-info-panel">
+                        <h3 class="h6"><%=tr(placementKeys[item.code])%></h3>
+                        <p><%=tr('siteAdPlacementExample')%></p>
+                        <strong><%=item.public_price==null ? tr('sitePriceOnRequest') : money(item.public_price,item.currency)%></strong>
+                    </article>
+                <% } %>
+            </div>
+        </section>
+    <% } %>
+    <% if(kind==='partners'){ %>
+        <section class="site-info-panel">
+            <h2><%=tr('sitePartnerTypes')%></h2>
+            <ul class="site-info-tags"><% for(const label of Object.values(typeKeys)){ %><li><%=tr(label)%></li><% } %></ul>
+            <p class="my-3"><%=tr('sitePartnerConditions')%></p>
+            <a href="/referrals"><%=tr('referralInviteFriends')%></a>
+        </section>
+    <% } %>
+    <% if(kind==='contacts' && (content.email || content.phone || content.address)){ %>
+        <section class="site-info-panel">
+            <h2><%=tr('siteInfoContacts')%></h2>
+            <address class="mb-0">
+                <% if(content.email){ %><div><a href="mailto:<%=content.email%>"><%=content.email%></a></div><% } %>
+                <% if(content.phone){ %><div><a href="tel:<%=content.phone.replace(/[^\d+]/g,'')%>"><%=content.phone%></a></div><% } %>
+                <% if(content.address){ %><div><%=content.address%></div><% } %>
+            </address>
+        </section>
+    <% } %>
+    <% if(faqs.length){ %>
+        <section class="site-info-panel">
+            <h2><%=tr('siteFaq')%></h2>
+            <% for(const item of faqs){ %><details><summary><%=item.q%></summary><p><%=item.a%></p></details><% } %>
+        </section>
+    <% } %>
+    <% if(kind!=='about' && !preview){ %>
+        <% if(available){ %><%- include('../partials/site-info-form') %>
+        <% } else { %><p class="alert alert-info"><%=tr('tryLater')%></p><% } %>
+    <% } %>
+    <% if(submissions.length){ %><section class="site-info-panel">
+        <h2><%=tr('siteYourRequests')%></h2>
+        <ul class="list-group list-group-flush"><% for(const item of submissions){ %>
+            <li class="list-group-item d-flex justify-content-between gap-2 px-0"><span>#<%=item.id%></span><%=siteStatus(item.status)%></li>
+        <% } %></ul>
+    </section><% } %>
+    <% if(typeof seoText!=='undefined' && seoText){ %><section class="site-info-panel"><p><%=seoText%></p></section><% } %>
+</main>
+<%- include('../partials/site-footer') %>
+</body>
+</html>

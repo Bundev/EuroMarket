@@ -9,6 +9,7 @@ const locale = require('./locale');
 const accountRestriction = require('../models/accountRestriction.model');
 const supportLabel = require('../services/supportLabels');
 const marketSettings = require('../services/marketSettings');
+const { pages: siteInfoPages, isSiteInfoPage } = require('../services/siteInfoPages');
 const { attributeTextFor } = require('../services/attributePresentation');
 
 async function pageContext(req, res, next) {
@@ -33,7 +34,9 @@ async function pageContext(req, res, next) {
         locale.bind(req,res,preferred);
         res.locals.brandSlogan = branding.slogan(res.locals.siteBranding, res.locals.contentLocale.language, res.locals.publicDefault);
         const siteVisits = require('../services/siteVisits');
-        res.locals.siteFooterEnabled = req.path==='/' || req.path==='/privacy' || req.path==='/search' ||
+        res.locals.siteInfoPages = siteInfoPages;
+        res.locals.siteStatus = status => res.locals.tr(['siteStatus',status[0].toUpperCase(),status.slice(1)].join(''));
+        res.locals.siteFooterEnabled = isSiteInfoPage(req.path) || req.path==='/' || req.path==='/privacy' || req.path==='/search' ||
             /^\/(?:category\/[^/]+|listings\/\d+|listing\/\d+\/[^/]+|users\/\d+(?:\/reviews)?)\/?$/.test(req.path);
         const brandingLinks = res.locals.siteBranding;
         res.locals.footerSocial = Object.entries(branding.networks).flatMap(([key, label]) => {

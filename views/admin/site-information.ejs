@@ -1,0 +1,66 @@
+<!doctype html><html lang="<%=contentLocale.language%>">
+<head><%- include('../partials/head',{pageTitle:tr('siteCMS')}) %>
+    <link rel="stylesheet" href="/css/site-information.css">
+    <script src="/js/site-info-admin.js" defer></script>
+</head>
+<body>
+<%- include('../partials/header',{adminHeader:true}) %>
+<%- include('layout-start',{section:'information-pages'}) %>
+<h1 class="h3 mb-3"><%=tr('siteCMS')%></h1>
+<% if(!history){ %><p class="alert alert-warning"><%=tr('brandMigrationNeeded')%></p><% } else { %>
+<form method="get" class="d-flex flex-wrap gap-2 mb-3">
+    <label><%=tr('siteCMS')%><select class="form-select" name="page">
+        <% for(const item of pages){ %><option value="<%=item.path.slice(1)%>" <%=item.path==='/'+page?'selected':''%>><%=tr(item.title)%></option><% } %>
+    </select></label>
+    <label><%=tr('language')%><select class="form-select" name="locale">
+        <% for(const value of keys){ %><option <%=value===locale?'selected':''%>><%=value%></option><% } %>
+    </select></label>
+    <button class="btn btn-outline-primary align-self-end"><%=tr('apply')%></button>
+</form>
+<form method="post" action="/admin/information-pages" class="site-info-panel mb-3">
+    <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+    <input type="hidden" name="page" value="<%=page%>"><input type="hidden" name="locale" value="<%=locale%>">
+    <div class="site-info-fields">
+        <label><%=tr('listingTitle')%><input class="form-control" name="title" maxlength="160" value="<%=content.title||''%>"></label>
+        <label><%=tr('siteButtonText')%><input class="form-control" name="action" maxlength="100" value="<%=content.action||''%>"></label>
+        <label class="site-info-span"><%=tr('description')%><textarea class="form-control" name="body" rows="4" maxlength="6000"><%=content.body||''%></textarea></label>
+        <label><%=tr('seoMetaTitle')%><input class="form-control" name="seoTitle" maxlength="160" value="<%=content.seoTitle||''%>"></label>
+        <label><%=tr('seoMetaDescription')%><input class="form-control" name="description" maxlength="180" value="<%=content.description||''%>"></label>
+        <label><%=tr('photos')%><select class="form-select" name="image"><option value=""></option>
+            <% for(const item of media){ %><option value="<%=item.id%>" <%=item.id===content.image?'selected':''%>>#<%=item.id%> · <%=item.alt_text%></option><% } %>
+        </select></label>
+        <% if(page==='contacts'){ %>
+            <label><%=tr('siteEmail')%><input class="form-control" type="email" name="email" maxlength="254" value="<%=content.email||''%>"></label>
+            <label><%=tr('phone')%><input class="form-control" type="tel" name="phone" maxlength="40" value="<%=content.phone||''%>"></label>
+            <label><%=tr('siteAddress')%><input class="form-control" name="address" maxlength="280" value="<%=content.address||''%>"></label>
+        <% } else if(page==='advertising'){ %><label><input type="checkbox" name="showTraffic" value="1" <%=content.showTraffic?'checked':''%>> <%=tr('sitePublicTraffic')%></label><% } %>
+    </div>
+    <% if(page!=='contacts'){ %><details class="mt-3"><summary><%=tr('siteSections')%></summary>
+        <div class="site-info-fields pt-2"><% for(let i=0;i<(page==='about'?4:2);i++){ %>
+            <label><%=tr('listingTitle')%> <%=i+1%><input class="form-control" name="heading<%=i%>" maxlength="140" value="<%=content.blocks?.[i]?.heading||''%>"></label>
+            <label><%=tr('description')%> <%=i+1%><textarea class="form-control" name="block<%=i%>" maxlength="1400"><%=content.blocks?.[i]?.body||''%></textarea></label>
+        <% } %></div></details><% } %>
+    <details class="mt-3"><summary><%=tr('siteFaq')%></summary><div class="site-info-fields pt-2">
+        <% for(let i=0;i<4;i++){ %>
+            <label><%=tr('siteQuestion')%> <%=i+1%><input class="form-control" name="question<%=i%>" maxlength="200" value="<%=content.faqs?.[i]?.q||''%>"></label>
+            <label><%=tr('siteAnswer')%> <%=i+1%><textarea class="form-control" name="answer<%=i%>" maxlength="1000"><%=content.faqs?.[i]?.a||''%></textarea></label>
+        <% } %>
+    </div></details>
+    <div class="d-flex flex-wrap gap-2 mt-3">
+        <button class="btn btn-outline-primary" name="mode" value="draft"><%=tr('siteSaveDraft')%></button>
+        <button class="btn btn-primary" name="mode" value="published"><%=tr('sitePublish')%></button>
+        <% if(draft){ %><a class="btn btn-outline-secondary" href="/admin/information-pages/preview?<%=new URLSearchParams({page,locale})%>"><%=tr('preview')%></a><% } %>
+    </div>
+</form>
+<section class="site-info-panel mb-3"><h2><%=tr('adminActionLog')%></h2>
+    <% for(const row of history){ %><form method="post" action="/admin/information-pages" class="border-top py-2 d-flex flex-wrap gap-2 align-items-center">
+        <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>"><input type="hidden" name="page" value="<%=page%>">
+        <input type="hidden" name="locale" value="<%=locale%>"><input type="hidden" name="revision" value="<%=row.id%>">
+        <span>#<%=row.id%> · <%=siteStatus(row.state)%> · <%=new Date(row.created_at).toLocaleString(contentLocale.language)%> · <%=row.name||''%></span>
+        <button class="btn btn-sm btn-outline-primary" name="mode" value="draft"><%=tr('siteSaveDraft')%></button>
+        <button class="btn btn-sm btn-outline-secondary" name="mode" value="published"><%=tr('sitePublish')%></button>
+    </form><% } %>
+</section>
+<%- include('site-media') %>
+<% } %>
+</main></div></body></html>

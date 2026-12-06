@@ -1,0 +1,36 @@
+<div class="site-info-grid">
+    <section class="site-info-panel">
+        <h2>#<%=detail.id%> · <%=detail.company || detail.contact_name%></h2>
+        <address><%=detail.contact_name%><br><%=detail.email%><% if(detail.details.phone){ %><br><%=detail.details.phone%><% } %></address>
+        <dl>
+            <% const detailFields={country:'country',website:'siteWebsite',social:'footerSocial',type:'sitePartnerType',format:'siteAdFormats',
+                cities:'city',categories:'categories',start:'siteStartDate',duration:'siteDuration',budget:'siteBudget',currency:'currency',message:'siteMessage'}; %>
+            <% for(const [key,label] of Object.entries(detailFields)){ const value=detail.details[key]; if(value==null||value===''||Array.isArray(value)&&!value.length)continue; %>
+                <dt><%=tr(label)%></dt><dd class="text-break"><%=Array.isArray(value)?value.map(item=>item.name).join(', '):key==='type'?tr(typeKeys[value]):key==='format'?tr(placementKeys[value]):value%></dd>
+            <% } %>
+        </dl>
+    </section>
+    <form class="site-info-panel" method="post">
+        <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>"><input type="hidden" name="request_key" value="<%=issueKey()%>">
+        <input type="hidden" name="expected" value="<%=detail.status%>">
+        <label class="d-block"><%=tr('status')%><select name="status" class="form-select">
+            <option value="<%=detail.status%>"><%=siteStatus(detail.status)%></option>
+            <% for(const next of transitions[detail.status].filter(value=>allowed.includes(value))){ %>
+                <option value="<%=next%>"><%=siteStatus(next)%></option>
+            <% } %>
+        </select></label>
+        <label class="d-block mt-2"><%=tr('supportAssignee')%><select class="form-select" name="assigned">
+            <option value=""></option><% for(const item of assignees){ %><option value="<%=item.id%>" <%=detail.assigned_id===item.id?'selected':''%>><%=item.name%></option><% } %>
+        </select></label>
+        <label class="d-block mt-2"><%=tr('siteTerms')%><textarea class="form-control" name="terms" maxlength="5000" rows="3"><%=detail.terms || ''%></textarea></label>
+        <label class="d-block mt-2"><%=tr('accountBlockInternal')%><textarea class="form-control" name="note" maxlength="5000" rows="3"></textarea></label>
+        <button class="btn btn-primary mt-2"><%=tr('save')%></button>
+    </form>
+</div>
+<section class="site-info-panel mt-3"><h2><%=tr('adminActionLog')%></h2>
+    <% for(const event of events){ %><article class="border-top py-2">
+        <strong><%=event.name%> · <%=siteStatus(event.old_status)%> → <%=siteStatus(event.new_status)%></strong>
+        <time><%=new Date(event.created_at).toLocaleString(contentLocale.language)%></time>
+        <% if(event.note){ %><p><%=event.note%></p><% } %>
+    </article><% } %>
+</section>

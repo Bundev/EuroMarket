@@ -1,0 +1,15 @@
+<div class="site-info-panel mb-3">
+    <h2><%=tr('siteBanners')%></h2>
+    <form method="post" action="/admin/site-info/image" enctype="multipart/form-data" data-site-media data-error="<%=tr('tryLater')%>">
+        <input type="hidden" name="return_to" value="<%=kind%>">
+        <div class="site-info-fields">
+            <label><%=tr('photos')%><input class="form-control" name="image" type="file" accept="image/png,image/jpeg,image/webp" required></label>
+            <label><%=tr('siteAltText')%><input class="form-control" name="alt" maxlength="160" required></label>
+        </div>
+        <p class="text-danger" data-site-media-error role="alert" hidden></p>
+        <button class="btn btn-primary mt-2"><%=tr('save')%></button>
+    </form>
+</div>
+<ul class="list-group mb-3"><% for(const image of media){ %><li class="list-group-item">
+    <a href="/admin/site-info/image/<%=image.id%>">#<%=image.id%> · <%=image.alt_text%></a>
+</li><% } %></ul>

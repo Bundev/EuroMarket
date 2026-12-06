@@ -96,12 +96,12 @@ async function run() {
 
         const bcrypt=require('bcrypt');
         const hash=await bcrypt.hash(password,10);
-        for(const role of ['admin','admin','user']){
+        for(const role of ['admin','admin','user','admin']){
             const [row]=await db.execute('INSERT INTO users(name,email,password_hash,role) VALUES (?,?,?,?)',
                 ['Migration test',randomUUID()+'@example.invalid',hash,role]);
             users.push(row.insertId);
         }
-        process.env.DB_BACKUP_ADMIN_IDS=String(users[0]);
+        process.env.DB_BACKUP_ADMIN_IDS=[users[0],users[3]].join(',');
         migrations.inspect=(connection=db)=>actualInspect(connection,dir);
         migrations.apply=options=>actualApply({...options,dir});
         const jobs=require('../services/databaseMigrationJobs');
@@ -134,52 +134,37 @@ async function run() {
         assert.match(html,/Миграции базы данных/);
         assert.match(html,/042_migration_fixture.sql/);
         assert.match(html,/aria-current="page"/);
-        assert.equal((html.match(/<select[^>]*name="database"/g)||[]).length,1);
-        assert.match(html,/<form[^>]*data-migration-apply[^>]*>[\s\S]*?<select[^>]*name="database"/);
+        const formMarkup=html.match(/<form[^>]*data-migration-apply[^>]*>([\s\S]*?)<\/form>/)?.[1];
+        assert.ok(formMarkup);
+        assert.doesNotMatch(html,/data-migration-target|data-migration-database/);
+        assert.doesNotMatch(formMarkup,/<select|name="database"/);
+        assert.match(formMarkup,/<code>euromarket_test<\/code>/);
+        const confirmationInput=formMarkup.match(/<input[^>]*name="confirmation"[^>]*>/)?.[0];
+        assert.ok(confirmationInput);
+        assert.doesNotMatch(confirmationInput,/\bvalue=/);
+        assert.match(confirmationInput,/\brequired\b/);
+        assert.match(formMarkup,/type="password"[^>]*name="password"/);
+        assert.match(formMarkup,/type="checkbox"[^>]*name="acknowledge"/);
         assert.match(html,/<p class="small text-secondary mb-3">[^<]+<code>euromarket_test<\/code><\/p>/);
         assert.ok(html.includes('<strong>'+legacy.length+'</strong>'));
-        assert.doesNotMatch(html,/data-migration-target/);
         assert.equal(await has('migration_fixture'),false);
-        assert.match(html,/<option value="euromarket_test" selected>/);
-        assert.doesNotMatch(html,/<option value="(?:euromarket|mysql|sys|information_schema|performance_schema)"/);
-        assert.doesNotMatch(html,/name="confirmation"/);
-        assert.equal((await fetch(origin+page+'?database=mysql',{headers:{cookie:cookies[0]}})).status,400);
-        assert.equal((await fetch(origin+page+'?database=euromarket',{headers:{cookie:cookies[0]}})).status,400);
-        const noSelection=await fetch(origin+page+'?database=',{headers:{cookie:cookies[0]}});
-        assert.equal(noSelection.status,200);
-        const unselectedHtml=await noSelection.text();
-        assert.doesNotMatch(unselectedHtml,/name="plan"/);
-        assert.match(unselectedHtml,/042_migration_fixture.sql/);
-        assert.match(unselectedHtml,/id="migration-history"/);
-        assert.ok(unselectedHtml.includes('<strong>'+legacy.length+'</strong>'));
 
-        const alternate='alternate_fixture';
-        const alternatePlan='e'.repeat(64);
-        const priorTargets=migrations.availableTargets, priorWithTarget=migrations.withTarget;
-        const priorInspect=migrations.inspect, priorLatest=jobs.latest;
-        const alternateConnection={};
-        try {
-            migrations.availableTargets=async()=>[target.name,alternate];
-            migrations.withTarget=(name,work,options)=>name===alternate ? work(alternateConnection) : priorWithTarget(name,work,options);
-            migrations.inspect=async(connection,...options)=>connection===alternateConnection ?
-                {...await inspect(),database:alternate,plan:alternatePlan,items:[]} : priorInspect(connection,...options);
-            jobs.latest=(name,jobId)=>name===alternate ? null : priorLatest(name,jobId);
-            const alternateView=await fetch(origin+page+'?database='+alternate,{headers:{cookie:cookies[0]}});
-            assert.equal(alternateView.status,200);
-            const alternateHtml=await alternateView.text();
-            assert.match(alternateHtml,/<option value="alternate_fixture" selected>/);
-            assert.ok(alternateHtml.includes('name="plan" value="'+alternatePlan+'"'));
-            assert.match(alternateHtml,/042_migration_fixture.sql/);
-            assert.match(alternateHtml,/<p class="small text-secondary mb-3">[^<]+<code>euromarket_test<\/code><\/p>/);
-        } finally {
-            migrations.availableTargets=priorTargets;
-            migrations.withTarget=priorWithTarget;
-            migrations.inspect=priorInspect;
-            jobs.latest=priorLatest;
-        }
-        const form={_csrf:token(html),password,database:target.name,plan:state.plan,acknowledge:'1'};
+        const overridden=await fetch(origin+page+'?database=euromarket',{headers:{cookie:cookies[0]}});
+        assert.equal(overridden.status,200);
+        const overriddenHtml=await overridden.text();
+        assert.match(overriddenHtml,/<code>euromarket_test<\/code>/);
+        assert.ok(overriddenHtml.includes('name="plan" value="'+state.plan+'"'));
+        assert.match(overriddenHtml,/id="migration-history"/);
+        assert.equal((await fetch(origin+page+'/progress?database=euromarket',{headers:{cookie:cookies[0]}})).status,400);
+
+        const form={_csrf:token(html),password,confirmation:target.name,plan:state.plan,acknowledge:'1'};
         assert.ok(form._csrf);
-        assert.equal((await post(cookies[0],{...form,database:'euromarket'})).status,400);
+        const probe={...form,_csrf:token(await (await get(cookies[3])).text())};
+        assert.ok(probe._csrf);
+        for(const fields of [{confirmation:''},{confirmation:'euromarket'},{database:'euromarket'},{acknowledge:''}]){
+            assert.equal((await post(cookies[3],{...probe,...fields})).status,400);
+        }
+        assert.equal(await has('migration_fixture'),false);
         const denied=await get(cookies[1]);
         assert.equal(denied.status,200);
         const deniedHtml=await denied.text();

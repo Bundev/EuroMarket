@@ -41,7 +41,11 @@ async function index(req, res) {
             languages: keys,
             indexable: req.query.country === undefined
         });
+        const homeSlider=await require('../services/homeSlider').home(req,res);
+        const exclude=homeSlider?.slides.map(row=>row.campaign_id).filter(Boolean) || [];
         res.render('pages/home', {
+            homeSlider,
+            siteAd: await require('../services/siteAds').slot(req,res,'home',{country:selectedCountryInfo?.code,exclude}),
             categories,
             categoryCounts: await listingCounts(categoryTree, { countryId: selectedCountryInfo?.id ?? null }),
             cardCategory: await cardCategories(categoryTree),

@@ -75,6 +75,41 @@
         }
     }
 
+    async function pollCloud() {
+        const rows=[...document.querySelectorAll('[data-drive-progress]')];
+        let completed=false;
+        await Promise.all(rows.map(async row=>{
+            try{
+                const response=await request('/admin/backups/drive/'+encodeURIComponent(row.dataset.driveProgress)+'/status');
+                if(!response.ok)return;
+                const state=await response.json();
+                row.querySelector('[data-drive-message]').textContent=state.message;
+                row.querySelector('progress').value=state.percent;
+                if(!['queued','uploading'].includes(state.status))completed=true;
+            }catch{}
+        }));
+        if(completed && !document.querySelector('.backup-actions-menu:popover-open') && !dialog.open)await refreshHistory().catch(()=>{});
+        setTimeout(pollCloud,4000);
+    }
+    if(document.querySelector('#drive-settings'))setTimeout(pollCloud,2500);
+
+    const folders=document.querySelector('[data-drive-folders]');
+    folders?.addEventListener('click',async()=>{
+        const error=folders.form.querySelector('[data-drive-folder-error]');
+        folders.disabled=true;
+        error.hidden=true;
+        try{
+            const response=await request('/admin/backups/drive/folders');
+            if(!response.ok)throw new Error((await response.json().catch(()=>null))?.error || folders.dataset.error);
+            const items=await response.json();
+            document.querySelector('#backup-drive-folders').replaceChildren(...items.map(item=>new Option(item.name,item.id)));
+            folders.form.elements.folderId.focus();
+        }catch(cause){
+            error.textContent=cause.message || folders.dataset.error;
+            error.hidden=false;
+        }finally{folders.disabled=false;}
+    });
+
     async function poll(id) {
         try {
             const response = await request('/admin/backups/' + encodeURIComponent(id) + '/status');

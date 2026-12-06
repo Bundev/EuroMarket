@@ -34,6 +34,7 @@ module.exports = function createApp({ settings, trustedProxies, sessionMiddlewar
     app.use(require('../routes/locale.routes'));
 
     app.use(require('../routes/home.routes'));
+    app.use(require('../routes/siteInformation.routes'));
     app.use(require('../routes/auth.routes'));
     app.use(require('../routes/profile.routes'));
     app.use(require('../routes/referral.routes'));

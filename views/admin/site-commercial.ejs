@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="<%=contentLocale.language%>">
+<head><%- include('../partials/head',{pageTitle:tr(titleKey)}) %>
+    <link rel="stylesheet" href="/css/site-information.css">
+    <script src="/js/site-info-admin.js" defer></script>
+    <script src="/js/site-info-form.js" defer></script>
+</head>
+<body>
+<%- include('../partials/header',{adminHeader:true}) %>
+<%- include('layout-start',{section:kind}) %>
+<h1 class="h3 mb-3"><%=tr(titleKey)%></h1>
+<% if(!available){ %><p class="alert alert-warning"><%=tr('brandMigrationNeeded')%></p><% } else { %>
+    <% if(updated){ %><p class="alert alert-success" role="status"><%=tr('saved')%></p><% } %>
+    <nav class="nav nav-pills flex-wrap gap-1 mb-3" aria-label="<%=tr(titleKey)%>">
+        <% for(const [code,label] of Object.entries(tabs)){ %><a class="nav-link<%=tab===code?' active':''%>" href="/admin/<%=kind%>?tab=<%=code%>"<%=tab===code?' aria-current=page':''%>><%=tr(label)%></a><% } %>
+    </nav>
+    <% if(detail){ %><%- include('site-commercial-request') %>
+    <% } else if(['requests','advertisers','active','terms'].includes(tab)){ %>
+        <form class="d-flex flex-wrap gap-2 mb-3" method="get" action="/admin/<%=kind%>">
+            <input type="hidden" name="tab" value="<%=tab%>">
+            <label><span class="visually-hidden"><%=tr('search')%></span><input class="form-control" name="q" value="<%=q%>" maxlength="100" placeholder="<%=tr('search')%>"></label>
+            <% if(tab==='requests'){ %><label><span class="visually-hidden"><%=tr('status')%></span><select name="status" class="form-select">
+                <option value=""><%=tr('all')%></option><% for(const value of allowed){ %><option value="<%=value%>" <%=value===status?'selected':''%>><%=siteStatus(value)%></option><% } %>
+            </select></label><% } %>
+            <button class="btn btn-primary"><%=tr('apply')%></button>
+        </form>
+        <div class="table-responsive"><table class="table table-sm align-middle">
+            <thead><tr><th>ID</th><th><%=tr('siteCompany')%></th><th><%=tr('siteContactName')%></th><th><%=tr('status')%></th><th><%=tr('listingCreatedAt')%></th><th></th></tr></thead>
+            <tbody><% for(const row of rows){ %><tr><td>#<%=row.id%></td><td><%=row.company || '—'%></td><td><%=row.contact_name%></td>
+                <td><span class="badge text-bg-light"><%=siteStatus(row.status)%></span></td><td><%=date(row.created_at)%></td>
+                <td><a class="btn btn-sm btn-outline-primary" href="/admin/<%=kind%>/requests/<%=row.id%>?tab=requests"><%=tr('open')%></a></td></tr><% } %></tbody>
+        </table></div>
+        <% if(!rows.length){ %><div class="site-info-panel"><%=tr('siteNoRequests')%></div><% } %>
+        <nav class="d-flex flex-wrap gap-2 mt-3" aria-label="<%=tr('pages')%>">
+            <% for(const target of [page-1,page+1].filter(n=>n>0&&n<=Math.ceil(total/30))){ %>
+                <a class="btn btn-sm btn-outline-primary" href="/admin/<%=kind%>?<%=new URLSearchParams({tab,q,status,page:target})%>"><%=target%></a>
+            <% } %>
+        </nav>
+    <% } else if(tab==='overview'||tab==='statistics'){ %>
+        <div class="site-info-grid mb-3">
+            <% for(const value of allowed){ %><div class="site-info-panel"><h2><%=siteStatus(value)%></h2><strong><%=number(groups.find(row=>row.status===value)?.total || 0)%></strong></div><% } %>
+        </div>
+        <% if(kind==='advertising'&&tab==='statistics'){ %>
+            <div class="d-flex gap-2 mb-3"><a class="btn btn-outline-primary" href="/admin/advertising/export/csv">CSV</a>
+                <a class="btn btn-outline-primary" href="/admin/advertising/export/xlsx">Excel</a></div>
+            <div class="table-responsive"><table class="table table-sm">
+                <thead><tr><th><%=tr('listingCreatedAt')%></th><th><%=tr('siteCampaigns')%></th><th><%=tr('siteAdPlacements')%></th><th><%=tr('country')%></th><th><%=tr('category')%></th><th><%=tr('siteImpressions')%></th><th><%=tr('siteClicks')%></th><th>CTR</th></tr></thead>
+                <tbody><% for(const row of entries){ %><tr><td><%=date(row.day)%></td><td><%=row.title%></td><td><%=tr(placementKeys[row.placement])%></td><td><%=row.country || '—'%></td><td><%=row.category || '—'%></td><td><%=number(row.impressions)%></td><td><%=number(row.clicks)%></td><td><%=row.ctr==null?'—':new Intl.NumberFormat(contentLocale.language,{style:'percent',maximumFractionDigits:1}).format(row.ctr)%></td></tr><% } %></tbody>
+            </table></div>
+        <% } %>
+    <% } else if(tab==='placements'||tab==='rates'){ %>
+        <div class="site-info-grid">
+            <% for(const place of places){ %><form class="site-info-panel" method="post" action="/admin/advertising/placement">
+                <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>"><input type="hidden" name="placement" value="<%=place.code%>">
+                <input type="hidden" name="mode" value="<%=tab%>">
+                <h2><%=tr(placementKeys[place.code])%></h2>
+                <% if(tab==='rates'){ %><label class="d-block"><%=tr('siteRates')%><input class="form-control" name="price" type="number" step=".01" min="0" value="<%=place.public_price??''%>" placeholder="<%=tr('sitePriceOnRequest')%>"></label>
+                    <label class="d-block mt-2"><%=tr('currency')%><select class="form-select" name="currency"><option value=""></option>
+                        <% for(const currency of new Set(countries.map(row=>row.currency))){ %><option <%=currency===place.currency?'selected':''%>><%=currency%></option><% } %>
+                    </select></label>
+                <% } else { %><label><input type="checkbox" name="enabled" value="1" <%=place.enabled?'checked':''%>> <%=tr('siteEnabled')%></label><% } %>
+                <div><button class="btn btn-primary btn-sm mt-2"><%=tr('save')%></button></div>
+            </form><% } %>
+        </div>
+    <% } else if(tab==='campaigns'){ %><%- include('site-ad-campaign') %>
+    <% } else if(tab==='banners'){ %><%- include('site-media',{media:images}) %>
+    <% } else if(tab==='settings'){ %>
+        <div class="site-info-panel"><a href="/admin/information-pages?page=<%=kind%>"><%=tr('siteCMS')%></a></div>
+    <% } %>
+<% } %>
+</main></div>
+</body></html>

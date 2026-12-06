@@ -1,0 +1,4 @@
+<% if(slide.desktopUrl||slide.mobileUrl){ %><picture>
+    <% if(slide.mobileUrl&&slide.desktopUrl){ %><source media="(max-width: 767px)" srcset="<%=slide.mobileUrl%>"><% } %>
+    <img src="<%=slide.desktopUrl || slide.mobileUrl%>" alt="<%=slide.alt_text%>" decoding="async"<% if(eager){ %> fetchpriority="high"<% } %>>
+</picture><% } %>

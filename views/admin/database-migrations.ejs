@@ -10,11 +10,8 @@
    const colors = {applied:'success',baseline:'secondary',pending:'primary',running:'info',untracked:'warning',partial:'warning'}; %>
 <h1 class="h3 mb-3"><%=tr('migrationTitle')%></h1>
 <p class="small text-secondary mb-3"><%=tr('migrationCurrentDatabase')%> <code><%=currentDatabase%></code></p>
-<% for(const pendingJob of resume){ %>
-    <p><a href="/admin/system/migrations?<%=new URLSearchParams({database:pendingJob.database})%>"><%=tr('migrationOperation')%> · <%=pendingJob.database%></a></p>
-<% } %>
-<% if(mayApply && selected){ %>
-    <section class="bg-white border rounded-3 p-3 mb-3" data-migration-progress data-database="<%=selected%>"
+<% if(mayApply){ %>
+    <section class="bg-white border rounded-3 p-3 mb-3" data-migration-progress
         data-job="<%=job?.id||''%>" data-active="<%=job?.active?'1':'0'%>" data-offline="<%=tr('migrationProgressOffline')%>"
         data-exit="<%=tr('backupFailureExit')%>" data-starting="<%=tr('migrationPhaseConnect')%>" data-failed="<%=tr('migrationExecutionFailed')%>" <%=job?'':'hidden'%>>
         <h2 class="h5"><%=tr('migrationOperation')%></h2>
@@ -52,36 +49,19 @@
         <div class="alert alert-warning"><%=tr('migrationBlocked')%></div>
     <% } %>
     <% if(state.busy){ %><div class="alert alert-info" role="status"><%=tr('migrationBusy')%></div><% } %>
-    <% if(mayApply && databases.length){ %>
+    <% if(mayApply){ %>
         <details class="bg-white border rounded-3 p-3 mb-3" <%=showApplyForm?'open':''%>>
             <summary class="fw-semibold text-primary"><%=tr('migrationApply')%></summary>
-            <p class="small text-secondary mt-2"><%=tr('migrationWarning')%></p>
-            <noscript><p class="small"><% for(const database of databases){ %>
-                <a href="/admin/system/migrations?<%=new URLSearchParams({database})%>" class="me-2"><%=database%></a>
-            <% } %></p></noscript>
-            <form method="post" action="/admin/system/migrations" class="row g-3 align-items-end" data-migration-apply>
-                <label class="col-12 col-md-5">
-                    <span class="form-label"><%=tr('migrationDatabase')%></span>
-                    <select class="form-select" name="database" data-migration-database required>
-                        <option value="" <%=selected?'':'selected'%>><%=tr('migrationSelectDatabase')%></option>
-                        <% for(const database of databases){ %>
-                            <option value="<%=database%>" <%=selected===database?'selected':''%>><%=database%> — <%=tr(database==='euromarket'?'migrationProductionDatabase':'migrationTestDatabase')%></option>
-                        <% } %>
-                    </select>
-                </label>
-                <% if(selected==='euromarket'){ %><div class="col-12"><p class="alert alert-warning mb-0" role="alert"><%=tr('migrationProductionWarning')%></p></div><% } %>
-                <% if(applyState && selected!==currentDatabase){ %><div class="col-12 small text-secondary">
-                    <%=tr('migrationPending')%> <strong><%=applyState.pending%></strong>
-                    <% if(!applyState.initialized){ %><p class="mb-0"><%=tr('migrationBaselineRequired')%></p><% } else if(applyState.blocked){ %><p class="mb-0"><%=tr('migrationBlocked')%></p><% } %>
-                    <% if(applyState.busy){ %><p class="mb-0"><%=tr('migrationBusy')%></p><% } %>
-                </div><% } %>
-                <% if(!job?.active && applyState?.initialized && !applyState.blocked && !applyState.busy && applyState.pending){ %>
+            <p class="small text-secondary mt-2 mb-2"><%=tr('migrationWarning')%></p>
+            <% if(currentDatabase==='euromarket'){ %><p class="alert alert-warning mb-2" role="alert"><%=tr('migrationProductionWarning')%></p><% } %>
+            <% if(!job?.active && state.initialized && !state.blocked && !state.busy && state.pending){ %>
+                <form method="post" action="/admin/system/migrations" class="row gx-3 gy-2 align-items-end" data-migration-apply>
                     <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
-                    <input type="hidden" name="plan" value="<%=applyState.plan%>">
-                    <% if(selected==='euromarket'){ %><label class="col-12 col-md-5">
-                        <span class="form-label"><%=tr('migrationConfirmDatabase')%> <code><%=selected%></code></span>
+                    <input type="hidden" name="plan" value="<%=state.plan%>">
+                    <label class="col-12 col-md-5">
+                        <span class="form-label"><%=tr('migrationConfirmDatabase')%> <code><%=currentDatabase%></code></span>
                         <input class="form-control" name="confirmation" autocomplete="off" maxlength="32" required>
-                    </label><% } %>
+                    </label>
                     <label class="col-12 col-md-5">
                         <span class="form-label"><%=tr('backupPassword')%></span>
                         <input type="password" class="form-control" name="password" autocomplete="current-password" required>
@@ -93,10 +73,10 @@
                         </label>
                     </div>
                     <div class="col-12"><button class="btn btn-primary"><%=tr('migrationApply')%></button></div>
-                <% } %>
-            </form>
+                </form>
+            <% } %>
         </details>
-    <% } else { %><p class="small text-secondary"><%=tr(mayApply?'migrationNoDatabases':'migrationAccess')%></p><% } %>
+    <% } else { %><p class="small text-secondary"><%=tr(allowed?'migrationNoDatabases':'migrationAccess')%></p><% } %>
     <div class="bg-white border rounded-3 p-2 mb-3">
         <div class="table-responsive" tabindex="0" role="region" aria-label="<%=tr('migrationTitle')%>">
             <table class="table table-sm align-middle mb-0">

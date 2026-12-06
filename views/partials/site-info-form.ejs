@@ -1,0 +1,60 @@
+<section class="site-info-panel site-info-form" id="site-info-form">
+    <h2><%=tr(kind==='contacts'?'supportCreate':'siteSendRequest')%></h2>
+    <% if(receipt){ %><div class="alert alert-success" role="status"><%=tr('siteRequestReceived')%> #<%=receipt%></div><% } %>
+    <% if(error){ %><div class="alert alert-danger" role="alert"><%=tr(error)%></div><% } %>
+    <form method="post" action="/<%=kind%>" data-site-info-form <% if(kind==='contacts'){ %>enctype="multipart/form-data" data-support-upload data-error="<%=tr('tryLater')%>"<% } %>>
+        <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+        <input type="hidden" name="request_key" value="<%=formKey%>">
+        <div hidden><input name="honeypot" tabindex="-1" autocomplete="off"></div>
+        <div class="site-info-fields">
+            <label><%=tr('siteContactName')%><input class="form-control" name="name" autocomplete="name" maxlength="120" required value="<%=contact.name||''%>"></label>
+            <label><%=tr('siteEmail')%><input class="form-control" name="email" type="email" autocomplete="email" maxlength="254" required value="<%=contact.email||''%>"></label>
+            <label><%=tr('phone')%><input class="form-control" name="phone" type="tel" autocomplete="tel" maxlength="40" value="<%=contact.phone||''%>"></label>
+            <% if(kind==='contacts'){ %>
+                <label><%=tr('category')%><select class="form-select" name="category" required>
+                    <% for(const category of contactCategories){ %><option value="<%=category%>"><%=tr(requireSupportLabel(category))%></option><% } %>
+                </select></label>
+                <label class="site-info-span"><%=tr('supportSubject')%><input class="form-control" name="subject" minlength="5" maxlength="150" required></label>
+            <% } else { %>
+                <label><%=tr('siteCompany')%><input class="form-control" name="company" maxlength="150" autocomplete="organization" <% if(kind==='advertising'){ %>required<% } %>></label>
+                <label><%=tr('siteWebsite')%><input class="form-control" name="website" type="url" maxlength="500" placeholder="https://"></label>
+                <label><%=tr('country')%><select class="form-select" name="country" required>
+                    <option value=""></option>
+                    <% for(const country of catalog.countries){ %><option value="<%=country.code%>"><%=countryName(country.code,country.name)%></option><% } %>
+                </select></label>
+                <% if(kind==='partners'){ %>
+                    <label><%=tr('sitePartnerType')%><select class="form-select" name="type" required>
+                        <% for(const [code,label] of Object.entries(typeKeys)){ %><option value="<%=code%>"><%=tr(label)%></option><% } %>
+                    </select></label>
+                    <label><%=tr('footerSocial')%><input class="form-control" name="social" type="url" maxlength="500" placeholder="https://"></label>
+                <% } else { %>
+                    <label><%=tr('siteAdFormats')%><select class="form-select" name="format">
+                        <option value=""><%=tr('sitePriceOnRequest')%></option>
+                        <% for(const place of placements){ %><option value="<%=place.code%>"><%=tr(placementKeys[place.code])%></option><% } %>
+                    </select></label>
+                    <label><%=tr('siteStartDate')%><input class="form-control" type="date" name="start"></label>
+                    <label><%=tr('siteDuration')%><input class="form-control" type="number" name="duration" min="1" max="365"></label>
+                    <label><%=tr('siteBudget')%><input class="form-control" type="number" name="budget" min="0" step=".01"></label>
+                    <label><%=tr('currency')%><select class="form-select" name="currency">
+                        <option value=""></option><% for(const currency of new Set(catalog.countries.map(c=>c.currency))){ %><option><%=currency%></option><% } %>
+                    </select></label>
+                    <label><%=tr('city')%><select class="form-select" name="cities" multiple size="4">
+                        <% for(const city of catalog.cities){ %><option value="<%=city.id%>" data-country="<%=city.code%>"><%=city.name%> · <%=city.code%></option><% } %>
+                    </select></label>
+                    <label><%=tr('categories')%><select class="form-select" name="categories" multiple size="4">
+                        <% for(const row of catalog.categories){ %><option value="<%=row.id%>"><%=row.name%></option><% } %>
+                    </select></label>
+                <% } %>
+            <% } %>
+            <label class="site-info-span"><%=tr(kind==='partners'?'sitePartnerOffer':'siteMessage')%>
+                <textarea class="form-control" name="<%=kind==='contacts'?'body':'message'%>" minlength="10" maxlength="5000" rows="4" required></textarea></label>
+            <% if(kind==='contacts'){ %><label class="site-info-span"><%=tr('supportFiles')%>
+                <span class="site-info-file"><span class="btn btn-outline-primary"><%=tr('listingImportChooseFile')%></span><span data-file-name></span>
+                    <input class="visually-hidden" type="file" name="files" accept="image/jpeg,image/png,image/webp">
+                </span>
+            </label><% } %>
+        </div>
+        <p class="text-danger mt-2" data-support-error role="alert" hidden></p>
+        <button type="submit" class="btn btn-primary mt-3"><%=tr('send')%></button>
+    </form>
+</section>

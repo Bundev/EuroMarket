@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const { randomUUID, createHash } = require('node:crypto');
+const { randomUUID, randomBytes, createHash } = require('node:crypto');
 const { createReadStream } = require('node:fs');
 const fs = require('node:fs/promises');
 const { spawn } = require('node:child_process');
@@ -86,7 +86,7 @@ async function main() {
             [actor.id,category.insertId,country.insertId,'Backup fixture','Archive restoration fixture']);
         await db.execute('INSERT INTO listing_images (listing_id,image_path) VALUES (?,?)',[listing.insertId,'/uploads/listings/backup-fixture.webp']);
         await fs.mkdir(imageDir,{recursive:true});
-        await fs.writeFile(path.join(imageDir,'backup-fixture.webp'),Buffer.from('524946460000000057454250','hex'),{flag:'wx'});
+        await fs.writeFile(path.join(imageDir,'backup-fixture.webp'),Buffer.concat([Buffer.from('524946460000000057454250','hex'),randomBytes(4*1024*1024+4096)]),{flag:'wx'});
 
         const old=await backup.start(actor);
         const initial=await ready(old.id);
@@ -94,14 +94,28 @@ async function main() {
         await backup.checksum(initial.id);
         await restoreAndCheck(path.join(dir,initial.file));
 
+        const driveItems=[initial];
         for(const kind of ['files','full']){
             const item=await ready((await backup.start(actor,false,kind)).id);
             assert.equal(item.status,'ready');
             await backup.checksum(item.id);
+            driveItems.push(item);
             const unpack=path.join(dir,'test-unpacked-'+kind);
             await assertZip(path.join(dir,item.file),unpack,kind);
             if(kind==='full')await restoreAndCheck(path.join(unpack,'database','database.sql.gz'));
         }
+
+        const cloud=await require('./backup-drive-fixture').exercise({directory:dir,backup,items:driveItems,actor,restoreAndCheck});
+        Object.assign(require('../services/databaseBackupDrive'),cloud);
+        await cloud.preferences(actor,{automatic:true,types:['database'],reviewDays:30});
+        await backup.atomicJson(path.join(dir,'schedule.json'),{...backup.defaults,enabled:true,time:'00:00'});
+        const automatic=await ready((await backup.start(null,true)).id);
+        assert.equal(automatic.type,'automatic');
+        assert.equal((await cloud.view(dir,[automatic.id])).jobs[automatic.id].status,'queued');
+        await cloud.processOne();
+        assert.equal((await cloud.view(dir,[automatic.id])).jobs[automatic.id].status,'sent');
+        await cloud.preferences(actor,{automatic:false,types:['database'],reviewDays:30});
+        console.log('Drive OAuth, automatic scheduling, retries, restart, encrypted downloads for three archive types, checksum, deletion and restored SQL.GZ passed.');
 
         const savedUser=process.env.DB_USER;
         process.env.DB_USER='backup-fixture-no-grants';
@@ -133,12 +147,20 @@ async function main() {
         const html=await page.text();
         assert.ok(html.includes(require('../services/i18n').translate('ru','backupFailureDetails')),'Localized diagnostic summary');
         assert.match(html,/<code>1045<\/code>/);
-        assert.doesNotMatch(html,/backup-fixture-no-grants/);
+        assert.doesNotMatch(html,/backup-fixture-no-grants|mock-only-refresh-token/);
+        assert.match(html,/admin@example\.invalid/);
+        assert.match(html,/drive\.google\.com\/open/);
         const csrf=html.match(/name="_csrf" value="([^"]+)"/)?.[1];
         const otherPage=await fetch(origin+'/admin/backups',{headers:{cookie:otherCookie}});
         assert.equal(otherPage.status,403);
         const otherCsrf=(await otherPage.text()).match(/name="favorites-csrf-token" content="([^"]+)"/)?.[1];
         assert.ok(csrf&&otherCsrf);
+        const cloudAction='/admin/backups/drive/'+initial.id+'/remove';
+        for(const [sessionCookie,token,status] of [[cookie,'',403],[otherCookie,otherCsrf,403],[cookie,csrf,403]]){
+            const rejected=await fetch(origin+cloudAction,{method:'POST',redirect:'manual',headers:{cookie:sessionCookie,origin},body:new URLSearchParams({_csrf:token,password:'wrong-password'})});
+            assert.equal(rejected.status,status);
+        }
+        if(process.env.DRIVE_BACKUP_SCREENSHOTS)await require('./backup-drive-browser')({origin,cookie});
         const retryPath='/admin/backups/'+denied.id+'/retry';
         const post=(sessionCookie,token)=>fetch(origin+retryPath,{method:'POST',redirect:'manual',
             headers:{cookie:sessionCookie,origin,Accept:'application/json'},body:new URLSearchParams({_csrf:token,kind:'full'})});

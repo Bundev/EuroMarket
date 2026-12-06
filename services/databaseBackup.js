@@ -172,15 +172,17 @@ async function inspect(directory,item,signal) {
     return { sha256,size:stat.size };
 }
 
-async function checksum(id) {
+async function checksum(id,{markCorrupt=true}={}) {
     const directory=await storage(),connection=await lock();
     try {
         const item=await load(directory,id);
         if(item.status!=='ready')throw error('backupMissing');
         try {await inspect(directory,item);}
         catch{
-            await atomicJson(recordPath(directory,id),{...item,status:'corrupt',error:'backupCorrupt'});
-            await notify(item.actorId,id,'backupCorrupt').catch(()=>{});
+            if(markCorrupt){
+                await atomicJson(recordPath(directory,id),{...item,status:'corrupt',error:'backupCorrupt'});
+                await notify(item.actorId,id,'backupCorrupt').catch(()=>{});
+            }
             throw error('backupCorrupt');
         }
         return item;
@@ -334,6 +336,8 @@ async function runBackup(connection,directory,item,config,signal) {
         const ready=item.status==='ready';
         await audit(connection,item,ready?'backup_create':'backup_create_failed',item.actorId,item.actor).catch(()=>{});
         if(!signal.aborted)await notify(item.actorId,item.id,ready?'backupReady':item.error).catch(()=>{});
+        if(ready&&!signal.aborted)await require('./databaseBackupDrive').queue(directory,item.id,item.actorId?{id:item.actorId,name:item.actor}:null,{automatic:true})
+            .catch(()=>notify(item.actorId,item.id,'driveBackupFailed').catch(()=>{}));
         if(ready&&item.type==='automatic'&&!signal.aborted)await prune(directory,config).catch(()=>{});
     } finally { await unlock(connection); }
 }

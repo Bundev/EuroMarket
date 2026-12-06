@@ -16,10 +16,7 @@
         }
     });
     const groups = [
-        ['footerAbout', [
-            ['catalog', home + '#catalog-categories', 'tree'],
-            ['search', localPath('/search'), 'search']
-        ]],
+        ['footerAbout', siteInfoPages.map(page => [page.title, localPath(page.path), page.icon, true])],
         ['footerHelp', [
             ['supportTitle', '/support', 'support'],
             ['analyticsPrivacyTitle', privacy, 'lock'],
@@ -39,8 +36,10 @@
         <div class="site-footer-brand-row">
             <div class="site-footer-brand">
                 <a class="site-footer-name" href="<%=home%>">
-                    <% const logo = brandImage('logo'); if (logo) { %><img src="<%=logo%>" alt=""><% } %>
-                    <span><%=siteBranding.name%></span>
+                    <% const logo = brandImage('logo'); if (logo) { %>
+                        <img src="<%=logo%>" alt="<%=siteBranding.name%>" data-footer-logo>
+                    <% } %>
+                    <span data-footer-brand-name<% if (logo) { %> hidden<% } %>><%=siteBranding.name%></span>
                 </a>
                 <% if (brandSlogan) { %><p><%=brandSlogan%></p><% } %>
             </div>
@@ -61,11 +60,12 @@
                     <details open data-footer-column>
                         <summary><%=tr(title)%></summary>
                         <ul>
-                            <% for (const [label, href, icon] of links) {
-                                if (usedLinks.has(href)) continue;
+                            <% for (const [label, href, icon, isSiteInfo] of links) {
+                                const policyAndDialog = label === 'footerTerms' && siteAnalyticsEnabled && href === privacySettings;
+                                if (usedLinks.has(href) && !policyAndDialog) continue;
                                 usedLinks.add(href);
                             %><li><a href="<%=href%>"<% if (label === 'footerTerms') { %> rel="noopener noreferrer"<% } %>>
-                                <%- icon === 'search' ? include('site-footer-icon', { network: icon }) : include('account-menu-icon', { name: icon }) %>
+                                <%- isSiteInfo ? include('site-footer-icon', { network: icon }) : include('account-menu-icon', { name: icon }) %>
                                 <span><%=tr(label)%></span>
                             </a></li><% } %>
                         </ul>

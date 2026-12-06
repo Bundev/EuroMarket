@@ -4,7 +4,8 @@ const { insertEvent } = require('./notification.model');
 const { translate } = require('../services/i18n');
 const crypto = require('node:crypto');
 
-const categories = ['account','appeal','listing','moderation','deal','payment','delivery','report','fraud','technical','suggestion','other'];
+const contactCategories = ['contact_general','technical','contact_advertising','contact_partnership','contact_safety','other'];
+const categories = [...contactCategories.filter(value => !['technical','other'].includes(value)), 'account','appeal','listing','moderation','deal','payment','delivery','report','fraud','technical','suggestion','other'];
 const statuses = ['open','in_progress','waiting_user','waiting_support','resolved','closed'];
 const priorities = ['low','normal','high','urgent'];
 const transitions = {
@@ -22,8 +23,8 @@ function fail(status, key = 'checkRequestParameters') {
 
 async function access(connection, actor, id, lock = false) {
     const [[ticket]] = await connection.execute(
-        `SELECT t.* FROM support_tickets t WHERE t.id=? AND (?=1 OR t.user_id=?)${lock ? ' FOR UPDATE' : ''}`,
-        [id, Number(actor.admin), actor.id]);
+        `SELECT t.* FROM support_tickets t WHERE t.id=? AND ${actor.guestKey ? 't.user_id IS NULL AND t.guest_key=?' : '(?=1 OR t.user_id=?)'}${lock ? ' FOR UPDATE' : ''}`,
+        actor.guestKey ? [id, actor.guestKey] : [id, Number(actor.admin), actor.id]);
     if (!ticket) fail(404, 'supportNotFound');
     return ticket;
 }
@@ -35,14 +36,17 @@ async function list(actor, filters, page) {
     for (const [key,column] of [['status','status'],['category','category'],['priority','priority'],['assigned','assigned_id']]) {
         if (filters[key]) { where.push('t.'+column+'=?'); values.push(filters[key]); }
     }
+    if (filters.contact) where.push('t.contact_email IS NOT NULL');
     if (filters.unassigned) where.push('t.assigned_id IS NULL');
     if (filters.date) { where.push('t.created_at>=? AND t.created_at<DATE_ADD(?, INTERVAL 1 DAY)'); values.push(filters.date,filters.date); }
     if (filters.q) {
         const fragment = '%'+filters.q+'%';
         const code = "CONCAT('SUP-',YEAR(t.created_at),'-',LPAD(CAST(t.id AS CHAR),GREATEST(6,LENGTH(t.id)),'0'))";
         if (actor.admin) {
-            where.push("(t.subject LIKE ? OR u.name LIKE ? OR u.email LIKE ? OR CAST(u.id AS CHAR)=? OR CAST(t.id AS CHAR)=? OR "+code+"=?)");
+            where.push("(t.subject LIKE ? OR u.name LIKE ? OR u.email LIKE ? OR CAST(u.id AS CHAR)=? OR CAST(t.id AS CHAR)=? OR "+code+"=?"+
+                (filters.contact?' OR t.contact_name LIKE ? OR t.contact_email LIKE ?':'')+")");
             values.push(fragment,fragment,fragment,filters.q,filters.q,filters.q.toUpperCase());
+            if(filters.contact) values.push(fragment,fragment);
         } else {
             where.push('(LOCATE(?,t.subject)>0 OR CAST(t.id AS CHAR)=? OR '+code+'=?)');
             values.push(filters.q,filters.q,filters.q.toUpperCase());
@@ -51,7 +55,7 @@ async function list(actor, filters, page) {
     const unread = `(SELECT COUNT(*) FROM support_messages m WHERE m.ticket_id=t.id AND m.internal=0 AND m.from_staff=${actor.admin ? 0 : 1}
         AND m.id>COALESCE((SELECT rs.last_message_id FROM support_read_states rs WHERE rs.ticket_id=t.id AND rs.user_id=?),0))`;
     if (filters.unread) { where.push(unread+' > 0'); values.push(actor.id); }
-    const from = ' FROM support_tickets t JOIN users u ON u.id=t.user_id LEFT JOIN users staff ON staff.id=t.assigned_id'+(where.length?' WHERE '+where.join(' AND '):'');
+    const from = ' FROM support_tickets t LEFT JOIN users u ON u.id=t.user_id LEFT JOIN users staff ON staff.id=t.assigned_id'+(where.length?' WHERE '+where.join(' AND '):'');
     const [[{total}]] = await db.execute('SELECT COUNT(*) AS total'+from,values);
     const pages = Math.max(1,Math.ceil(total/20));
     page = Math.min(page,pages);
@@ -65,7 +69,7 @@ async function thread(actor,id,after = 0) {
     const ticket = await access(db,actor,id);
     const [messages] = await db.execute(`SELECT m.id,m.from_staff,m.internal,m.body,m.created_at
         ${actor.admin?',u.name AS author_name':''} FROM support_messages m
-        ${actor.admin?'JOIN users u ON u.id=m.actor_id':''}
+        ${actor.admin?'LEFT JOIN users u ON u.id=m.actor_id':''}
         WHERE m.ticket_id=? AND m.id>? AND (m.internal=0 OR ?=1) ORDER BY m.id LIMIT 100`, [id,after,Number(actor.admin)]);
     const ids = messages.map(m=>m.id);
     if (ids.length) {
@@ -82,6 +86,7 @@ async function thread(actor,id,after = 0) {
 
 async function read(actor,id,through) {
     await access(db,actor,id);
+    if (actor.guestKey) return;
     await db.execute(`INSERT INTO support_read_states(ticket_id,user_id,last_message_id)
         SELECT ?,?,MAX(id) FROM support_messages WHERE ticket_id=? AND internal=0 AND id<=? HAVING MAX(id) IS NOT NULL
         ON DUPLICATE KEY UPDATE last_message_id=GREATEST(last_message_id,VALUES(last_message_id))`,[id,actor.id,id,through]);
@@ -113,6 +118,20 @@ async function message(connection,id,actor,input,internal = false) {
 
 async function create(actor,input) {
     return transaction(async connection=>{
+        if (actor.guestKey) {
+            const [row] = await connection.execute(`INSERT INTO support_tickets
+                (user_id,category,subject,request_key,guest_key,contact_name,contact_email,contact_phone)
+                VALUES (NULL,?,?,?,?,?,?,?) ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id)`,
+            [input.category,input.subject,input.key,actor.guestKey,input.contact.name,input.contact.email,input.contact.phone]);
+            if (row.affectedRows !== 1 || !row.insertId) return row.insertId;
+            const [[existing]] = await connection.execute('SELECT id FROM support_messages WHERE ticket_id=? LIMIT 1',[row.insertId]);
+            if (!existing) {
+                await message(connection,row.insertId,actor,input);
+                await event(connection,row.insertId,actor,'create',null,'open');
+                await notifyStaff(connection,row.insertId,0,'creation',null);
+            }
+            return row.insertId;
+        }
         const [[user]] = await connection.execute('SELECT * FROM users WHERE id=? FOR UPDATE',[actor.id]);
         const appeal = input.category==='appeal';
         const block = user?.status==='blocked' && user.account_block_id;
@@ -133,6 +152,8 @@ async function create(actor,input) {
         const snapshot = appeal ? JSON.stringify({reason:user.block_reason,code:user.account_block_code,started:user.account_blocked_at,until:user.account_block_until}) : null;
         const [result] = await connection.execute(`INSERT INTO support_tickets(user_id,category,subject,priority,block_id,block_snapshot,request_key,listing_id,deal_id,listing_review_version)
             VALUES (?,?,?,?,?,?,?,?,?,?)`,[actor.id,input.category,input.subject,['appeal','fraud'].includes(input.category)?'high':'normal',appeal?block:null,snapshot,input.key,input.listing,input.deal,input.reviewVersion || null]);
+        if (input.contact) await connection.execute('UPDATE support_tickets SET contact_name=?,contact_email=?,contact_phone=? WHERE id=?',
+            [input.contact.name,input.contact.email,input.contact.phone,result.insertId]);
         await message(connection,result.insertId,actor,input);
         await event(connection,result.insertId,actor,'create',null,'open');
         await insertEvent(connection,actor.id,'support:create:'+result.insertId,translate('ru','supportStatusNotice'),'/support/'+result.insertId,'listing_status');
@@ -155,7 +176,7 @@ async function change(actor,id,input) {
             if (!staff) fail(403,'forbidden');
         }
         const ticket = await access(connection,actor,id,true);
-        const [[duplicate]] = await connection.execute('SELECT id FROM support_ticket_events WHERE ticket_id=? AND actor_id=? AND request_key=?',[id,actor.id,input.key]);
+        const [[duplicate]] = await connection.execute('SELECT id FROM support_ticket_events WHERE ticket_id=? AND actor_id <=> ? AND request_key=?',[id,actor.id,input.key]);
         if (duplicate) return;
         const action = input.action;
         let before = null, after = null;
@@ -208,11 +229,11 @@ async function change(actor,id,input) {
             } else fail(400);
         }
         if (action!=='appeal') await event(connection,id,actor,action,before,after,input.key);
-        if (actor.admin && ['reply','status','appeal','listingAppeal'].includes(action)) await insertEvent(connection,ticket.user_id,'support:'+id+':'+input.key,
+        if (actor.admin && ticket.user_id && ['reply','status','appeal','listingAppeal'].includes(action)) await insertEvent(connection,ticket.user_id,'support:'+id+':'+input.key,
             translate('ru',action==='reply'?'supportReplyNotice':'supportStatusNotice'),'/support/'+id,'listing_status');
         if (!actor.admin && (action==='reply'||after==='waiting_support') || action==='assign'&&after) {
-            await notifyStaff(connection,id,actor.id,input.key,action==='assign'?after:ticket.assigned_id);
+            await notifyStaff(connection,id,actor.id || 0,input.key,action==='assign'?after:ticket.assigned_id);
         }
     });
 }
-module.exports={categories,statuses,priorities,transitions,list,thread,read,file,create,change,fail};
+module.exports={contactCategories,categories,statuses,priorities,transitions,list,thread,read,file,create,change,fail};

@@ -101,7 +101,7 @@ function validatePage(body) {
     const locale=String(body.locale || '');
     if (!i18n.valid(locale)) fail('seoLocaleInvalid');
     const target_path=safePath(body.target_path);
-    if (!['/','/search'].includes(target_path) && !/^\/(?:category\/[a-zA-Z0-9_-]+|listing\/\d+\/[a-zA-Z0-9_%.-]+|users\/\d+)$/.test(target_path)) fail('seoPathInvalid');
+    if (!['/','/search'].includes(target_path) && !require('./siteInfoPages').isSiteInfoPage(target_path) && !/^\/(?:category\/[a-zA-Z0-9_-]+|listing\/\d+\/[a-zA-Z0-9_%.-]+|users\/\d+)$/.test(target_path)) fail('seoPathInvalid');
     const index_mode=body.index_mode || 'inherit';
     if (!['inherit','index','noindex'].includes(index_mode)) fail('seoPathInvalid');
     return { target_path,locale,meta_title:text(body.meta_title,300),meta_description:text(body.meta_description,1000),

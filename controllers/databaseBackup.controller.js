@@ -33,7 +33,10 @@ async function page(req,res) {
     const type=['manual','automatic'].includes(req.query.type)?req.query.type:'';
     const day=typeof req.query.day==='string'&&/^\d{4}-\d\d-\d\d$/.test(req.query.day)?req.query.day:'';
     const sort=req.query.sort==='oldest'?'oldest':'newest';
-    const filtered=items.filter(item=>item.status!=='deleted'&&(!type||type===item.type)&&(!day||item.started.startsWith(day)));
+    const drive=await require('../services/databaseBackupDrive').view(directory,items.map(item=>item.id)).catch(()=>({enabled:false,error:'driveBackupConfig',jobs:{}}));
+    const driveNotice=req.session.backupDriveNotice;
+    delete req.session.backupDriveNotice;
+    const filtered=items.filter(item=>(item.status!=='deleted'||drive.jobs[item.id]?.status==='sent')&&(!type||type===item.type)&&(!day||item.started.startsWith(day)));
     if(sort==='oldest')filtered.reverse();
     const totalPages=Math.max(1,Math.ceil(filtered.length/20));
     const page=Math.max(1,Math.min(totalPages,Number.parseInt(req.query.page,10)||1));
@@ -42,7 +45,7 @@ async function page(req,res) {
         schedulerEnabled:process.env.DB_BACKUP_SCHEDULER==='1',
         nextRun:process.env.DB_BACKUP_SCHEDULER==='1'?backup.nextSchedule(config):null,
         active:items.find(item=>item.status==='running'),ready,free,type,day,sort,
-        failureDetails:backup.safeDetail,
+        failureDetails:backup.safeDetail,drive,driveNotice,
         recoveryItems,recoveryEnabled:recovery.enabled()});
 }
 
@@ -141,4 +144,4 @@ function handle(fn) {
         }
     };
 }
-module.exports={permitted,handle,page,status,start,download,remove,schedule,check,uploadRecovery,startRecovery,recoveryStatus};
+module.exports={permitted,reauth,handle,page,status,start,download,remove,schedule,check,uploadRecovery,startRecovery,recoveryStatus};
