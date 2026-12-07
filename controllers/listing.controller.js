@@ -49,7 +49,7 @@ function uploadResult(req, res, redirect) {
 }
 
 function editorError(req, res, status, message, field) {
-    const errorText = res.locals?.uiText?.(message) ?? message;
+    const errorText = message === 'emailVerificationRequired' ? res.locals.tr(message) : res.locals?.uiText?.(message) ?? message;
     return req.get('Accept') === 'application/json'
         ? res.status(status).json({ error: errorText, field })
         : res.status(status).send(errorText);
@@ -556,6 +556,7 @@ async function removeImage(req, res) {
         res.redirect(`/listings/${listingId}/edit`);
 
     } catch (error) {
+        if (error.code === 'EMAIL_VERIFICATION_REQUIRED') return res.status(403).send(res.locals.tr('emailVerificationRequired'));
         if ([403, 404, 409].includes(error.status)) return res.status(error.status).send(res.locals.uiText?.(error.message) ?? error.message);
         logError('Ошибка удаления фотографии:', error);
         serverFailure(res);
@@ -588,6 +589,7 @@ async function addListingImages(req, res) {
         return uploadResult(req, res, '/listings/' + listingId + '/edit');
     } catch (error) {
         logError('Ошибка загрузки фотографий:', error);
+        if (error.code === 'EMAIL_VERIFICATION_REQUIRED') return res.status(403).send(res.locals.tr('emailVerificationRequired'));
         if ([400, 403, 404, 409].includes(error.status)) return res.status(error.status).send(res.locals.uiText?.(error.message) ?? error.message);
         res.status(error.status === 503 ? 503 : 500).send((res.locals.tr?.('photosNotSaved') ?? 'Не удалось сохранить фотографии.'));
     } finally {
@@ -624,6 +626,7 @@ async function publish(req, res) {
         return res.redirect('/my-listings');
 
     } catch (error) {
+        if (error.code === 'EMAIL_VERIFICATION_REQUIRED') return res.status(403).send(res.locals.tr('emailVerificationRequired'));
         if ([403, 404, 409].includes(error.status)) return res.status(error.status).send(res.locals.uiText?.(error.message) ?? error.message);
         if (error.code === 'ER_SIGNAL_EXCEPTION') {
             return res.status(409).send((res.locals.tr?.('publicationStatusConflict') ?? 'Публикация ограничена. Обновите страницу и проверьте статус объявления.'));

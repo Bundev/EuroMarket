@@ -10,7 +10,7 @@
      ...(process.env.LISTING_IMPORT_ENABLED==='1'||(typeof priceUpdateAvailable!=='undefined'&&priceUpdateAvailable)||
          (typeof photoBatchAvailable!=='undefined'&&photoBatchAvailable)?[['listing-import','listingImportTitle','listings']]:[])],
     [['advertising','siteInfoAdvertising','flag'],['partners','siteInfoPartners','following'],['information-pages','siteCMS','journal']],
-    [['system/site-settings','brandSettingsTitle','sliders'],['system/home-slider','homeSliderTitle','dashboard'],['backups','backupTitle','database'],['system/migrations','migrationTitle','database']]
+    [['system/site-settings','brandSettingsTitle','sliders'],['system/home-slider','homeSliderTitle','dashboard'],['system/email','emailAdminTitle','messages'],['backups','backupTitle','database'],['system/migrations','migrationTitle','database']]
 ]; %>
 <div class="admin-sidebar" id="adminSidebar">
     <nav class="admin-side-nav" aria-label="<%=tr('administration')%>">

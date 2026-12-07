@@ -14,6 +14,7 @@ async function change(req, res) {
     }
     const idsToUpdate = [...new Set(selected.map(Number))].sort((a,b) => a-b);
     const result = await lifecycle.apply(req.session.user.id, action, idsToUpdate, key);
+    if (result.verificationRequired) return res.status(403).send(tr('emailVerificationRequired'));
     if (result.forbidden) return res.sendStatus(403);
     if (result.conflict) return res.status(409).send(tr('reloadAndRetry'));
     const skipped = Object.values(result.skipped).reduce((sum, count) => sum + count, 0);

@@ -76,6 +76,11 @@ async function start() {
     const priceTimer=priceUpdates.available()?setInterval(()=>{
         if(!activePriceUpdate)activePriceUpdate=priceUpdates.processOne().catch(error=>logError('PRICE_UPDATE',error)).finally(()=>{activePriceUpdate=null;});
     },2000).unref():null;
+    let activeEmailMaintenance;
+    const emailTimer = setInterval(() => {
+        if (!activeEmailMaintenance) activeEmailMaintenance = require('./services/emailVerification').prune()
+            .catch(error => logError('EMAIL_MAINTENANCE', error)).finally(() => { activeEmailMaintenance = null; });
+    }, 600000).unref();
     let activePhotoBatch;
     const photoTimer=photoBatches.available()?setInterval(()=>{
         if(!activePhotoBatch)activePhotoBatch=photoBatches.processOne().catch(error=>logError('PHOTO_BATCH',error)).finally(()=>{activePhotoBatch=null;});
@@ -90,6 +95,7 @@ async function start() {
         clearInterval(importTimer);
         clearInterval(priceTimer);
         clearInterval(photoTimer);
+        clearInterval(emailTimer);
         console.log('Остановка EuroMarket (' + signal + ')');
         const deadline = setTimeout(() => {
             logError('Истекло время остановки EuroMarket');
@@ -97,7 +103,7 @@ async function start() {
             process.exit(1);
         }, 15000);
         deadline.unref();
-        await Promise.all([new Promise(resolve => server.close(resolve)), stopPublications(), stopReferrals(), driveBackups.stop(), require('./services/databaseBackup').shutdown(), activeImport, activePriceUpdate, activePhotoBatch]);
+        await Promise.all([new Promise(resolve => server.close(resolve)), stopPublications(), stopReferrals(), driveBackups.stop(), require('./services/databaseBackup').shutdown(), activeImport, activePriceUpdate, activePhotoBatch, activeEmailMaintenance]);
         const closed = await Promise.allSettled([sessionMiddleware.store.close(), db.end(), require('./services/databaseMigrations').close()]);
         clearTimeout(deadline);
         if (closed.some(result => result.status === 'rejected')) {

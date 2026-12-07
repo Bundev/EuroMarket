@@ -14,8 +14,8 @@ async function run() {
             host: process.env.DB_HOST, port: Number(process.env.DB_PORT || 3306),
             user: process.env.DB_USER, password: process.env.DB_PASSWORD, database: 'euromarket_test'
         });
-        await require('./apply-migrations')(db);
-        await require('./apply-migrations')(db);
+        await require('./apply-migrations')(db, undefined, { through: 48 });
+        await require('./apply-migrations')(db, undefined, { through: 48 });
         await db.beginTransaction();
         let failAudit = false;
         const execute = async (sql, params) => {

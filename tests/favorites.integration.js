@@ -37,7 +37,7 @@ async function run() {
         // Контроллеры и модели получают то же тестовое соединение и транзакцию.
         const dbPath = require.resolve('../config/db');
         require.cache[dbPath] = { id: dbPath, filename: dbPath, loaded: true, exports: db };
-        await require('./apply-migrations')(db);
+        await require('./apply-migrations')(db, undefined, { through: 48 });
         await db.beginTransaction();
         transactionStarted = true;
         const stamp = Date.now();

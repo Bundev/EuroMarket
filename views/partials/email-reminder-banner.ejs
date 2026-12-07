@@ -1,0 +1,14 @@
+<div class="container email-reminder-wrap" data-email-reminder-banner>
+    <aside class="email-reminder-banner" aria-labelledby="email-reminder-title">
+        <span class="email-reminder-icon"><%- include('./account-menu-icon',{name:'messages'}) %></span>
+        <p id="email-reminder-title" class="mb-0"><strong><%=tr('emailUnverified')%></strong> · <%=tr('emailReminderNotice')%></p>
+        <div class="email-reminder-actions">
+            <a class="btn btn-sm btn-primary" href="/profile/email"><%=tr('emailConfirm')%></a>
+            <form method="post" action="/profile/email/reminder/dismiss">
+                <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+                <input type="hidden" name="return_to" value="<%=localeReturn%>">
+                <button type="submit" class="btn btn-sm btn-outline-secondary"><%=tr('emailReminderDismiss')%></button>
+            </form>
+        </div>
+    </aside>
+</div>

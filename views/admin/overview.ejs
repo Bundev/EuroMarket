@@ -81,6 +81,16 @@ const metric = (label,value,glyph,href,key) => include('overview-metric',{label,
         </div>
     </section>
 
+    <% if(typeof emailStats!=='undefined' && emailStats){ %>
+        <section class="admin-overview-card mb-3" aria-labelledby="overview-email">
+            <h2 id="overview-email" class="h5"><%=tr('emailStatus')%></h2>
+            <div class="d-flex flex-wrap gap-3">
+                <a href="/admin/users?email_status=verified"><%=tr('emailVerified')%> · <strong><%=number(emailStats.verified)%></strong></a>
+                <a href="/admin/users?email_status=unverified"><%=tr('emailUnverified')%> · <strong><%=number(emailStats.total-emailStats.verified)%></strong></a>
+                <span><%=tr('emailVerifiedShare')%> · <strong><%=emailStats.total ? new Intl.NumberFormat(contentLocale.language,{style:'percent',maximumFractionDigits:1}).format(emailStats.verified/emailStats.total) : '—'%></strong></span>
+            </div>
+        </section>
+    <% } %>
     <section aria-labelledby="overview-period">
         <h2 id="overview-period"><%=tr('overviewActivity')%></h2>
         <div class="admin-overview-kpis">

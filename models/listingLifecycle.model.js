@@ -54,6 +54,9 @@ async function apply(owner, action, ids, key) {
     return transaction(async connection => {
         const [[user]] = await connection.execute("SELECT id FROM users WHERE id=? AND status='active' FOR UPDATE", [owner]);
         if (!user) return { forbidden: true };
+        if (['renew','restore'].includes(action) && !await require('../services/emailAccess').allowed(owner, connection)) {
+            return { verificationRequired: true };
+        }
         const [[previous]] = await connection.execute('SELECT fingerprint,result FROM listing_lifecycle_requests WHERE user_id=? AND request_key=?', [owner, key]);
         if (previous) return previous.fingerprint.equals(fingerprint) ?
             (typeof previous.result === 'string' ? JSON.parse(previous.result) : previous.result) : { conflict: true };

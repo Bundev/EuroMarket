@@ -8,6 +8,10 @@ const handle = fn => async (req, res, next) => {
     try {
         await fn(req, res, next);
     } catch (error) {
+        if (error.code === 'EMAIL_VERIFICATION_REQUIRED') {
+            const message = res.locals.tr('emailVerificationRequired');
+            return req.path.startsWith('/api/') ? res.status(403).json({ error:message, code:error.code }) : res.status(403).send(message);
+        }
         logError('Ошибка переписки:', error);
         res.status(500).json({ error: (res.locals?.tr?.('serverError') ?? translate('ru', 'serverError')) });
     }

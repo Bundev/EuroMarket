@@ -41,9 +41,11 @@ async function page(req, res) {
             catalogController.presentSearches(period,searchScope,res.locals),
             includeSeller ? require('./sellerConversion.controller').present(period,sellerScope,res.locals) : null
         ]);
-        const commercialTotals=await require('../models/siteCommercial.model').totals();
+        const [commercialTotals, emailStats] = await Promise.all([
+            require('../models/siteCommercial.model').totals(), require('../services/emailAccess').stats()
+        ]);
         const localized = await require('../models/translations.model').localizeCategories(data.categories,res.locals.contentLocale.language);
-        return res.render('admin/overview',{period,...data,categories:localized,commercialTotals,visitStats,registrationStats,sourceLabels:registration.sourceLabels,
+        return res.render('admin/overview',{period,...data,categories:localized,commercialTotals,emailStats,visitStats,registrationStats,sourceLabels:registration.sourceLabels,
             zeroStats, zeroOpen:req.query.zero_open==='1', zeroParams:zeroModel.parameters(zeroStats?.scope || zeroScope),
             sellerStats, sellerOpen:includeSeller,sellerParams:includeSeller?sellerModel.parameters(sellerScope):new URLSearchParams(),
             searchStats, searchParams:searchModel.parameters(searchStats?.scope || searchScope),
@@ -51,14 +53,15 @@ async function page(req, res) {
     }
     if (section === 'users') {
         const search = text(req.query.search, 100);
-        const { role = '', status = '', registered = '', sort = 'newest', source = '', campaign = '', ref = '' } = req.query;
+        const { role = '', status = '', registered = '', sort = 'newest', source = '', campaign = '', ref = '', email_status: emailStatus = '' } = req.query;
+        if (!['', 'verified', 'unverified'].includes(emailStatus)) return invalid(res);
         if (!['', 'admin', 'user'].includes(role) || !['', 'active', 'blocked'].includes(status) || !['newest', 'name'].includes(sort) ||
             (registered !== '' && (typeof registered !== 'string' || !/^[1-9]\d{3}-\d{2}-\d{2}$/.test(registered) ||
                 new Date(registered).toJSON()?.slice(0, 10) !== registered))) return invalid(res);
         if (![source, campaign, ref].every(value => typeof value === 'string') ||
             (source && !Object.hasOwn(registration.sourceLabels, source)) || (campaign && !registration.tag(campaign)) ||
             (ref && !registration.code(ref))) return invalid(res);
-        const filters = { search, role, status, registered, sort, source, campaign: registration.tag(campaign), ref: registration.code(ref) };
+        const filters = { search, role, status, registered, sort, source, campaign: registration.tag(campaign), ref: registration.code(ref), email_status: emailStatus };
         for (const [key, value] of Object.entries(filters)) if (value) query.set(key, value);
         data = { ...await model.users({ ...filters, userId: id(search) }, page), filters, sourceLabels: registration.sourceLabels };
     } else if (section === 'listings') {
@@ -81,6 +84,7 @@ async function page(req, res) {
         if (userId) query.set('user', userId);
         data = { ...await model.logs(page, userId), auditLabels:{...require('../models/referral.model').auditLabels,
             ...require('./databaseMigrations.controller').eventLabels,
+            email_reminder_settings:'emailReminderSettings',email_admin_resend:'emailAdminResend',email_smtp_test:'emailSmtpTest',email_smtp_connection:'emailSmtpCheck',
             site_branding_save:'brandSettingsTitle',site_branding_restore:'brandRestore',site_branding_reset:'brandReset'} };
     }
     res.render('admin/panel', {

@@ -22,7 +22,7 @@ async function run() {
         const schema = fs.readFileSync(path.join(__dirname, '../database/schema.sql'), 'utf8');
         for (const sql of statements) assert.ok(schema.replaceAll('\r\n', '\n').includes(sql.replaceAll('\r\n', '\n')));
         require.cache[require.resolve('../config/db')] = { loaded: true, exports: db };
-        await require('./apply-migrations')(db);
+        await require('./apply-migrations')(db, undefined, { through: 48 });
         await db.beginTransaction();
         const stamp = Date.now();
         const [countries] = await db.query("SELECT id FROM countries WHERE code='DE'");

@@ -38,7 +38,12 @@
         page.style.setProperty('--chat-top',Math.ceil(page.getBoundingClientRect().top+window.scrollY)+'px');
     }
     const siteHeader = document.querySelector('.site-header');
-    if (siteHeader && window.ResizeObserver) new ResizeObserver(fitWorkspace).observe(siteHeader);
+    const reminder = document.querySelector('[data-email-reminder-banner]');
+    if (window.ResizeObserver) {
+        const observer = new ResizeObserver(fitWorkspace);
+        if (siteHeader) observer.observe(siteHeader);
+        if (reminder) observer.observe(reminder);
+    }
     window.addEventListener('resize',fitWorkspace);
     window.visualViewport?.addEventListener('resize',fitWorkspace);
     fitWorkspace();
@@ -48,7 +53,7 @@
             headers:{'Content-Type':'application/json','X-CSRF-Token':token},
             ...(body===undefined?{}:{body:JSON.stringify(body)})});
         const result = await response.json().catch(()=>({}));
-        if (response.status===401 || response.status===403) expired = true;
+        if (response.status===401 || (response.status===403 && result.code!=='EMAIL_VERIFICATION_REQUIRED')) expired = true;
         const account = document.querySelector('[data-notification-account]')?.dataset.notificationAccount;
         if (result.accountId && result.accountId !== account) {
             expired = true;
@@ -164,8 +169,9 @@
         let hadMore = false;
         const stick = history ? nearBottom() : false;
         try {
+            const params = new URLSearchParams(query);
+            if (reminder?.isConnected) params.set('email_reminder','1');
             if(endpoint) {
-                const params = new URLSearchParams(query);
                 params.set('inbox','1');
                 params.set('after',String(cursor));
                 const result = await api(endpoint+'?'+params,undefined,request.signal);
@@ -183,7 +189,7 @@
                 hadMore = result.hasMore;
                 updateSidebar(result,requestedAt);
                 if (!hadMore) await markRead();
-            } else updateSidebar(await api('/api/messages/inbox?'+query,undefined,request.signal),requestedAt);
+            } else updateSidebar(await api('/api/messages/inbox?'+params,undefined,request.signal),requestedAt);
             (status||inboxStatus).textContent='';
         } catch(error) {
             if(error.name!=='AbortError') (status||inboxStatus).textContent=error instanceof TypeError?labels.offline:error.message;

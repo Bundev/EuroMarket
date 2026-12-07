@@ -13,7 +13,9 @@ function presentation(item, localized, tr, restricted) {
     const rejected = /^Объявление №[0-9]+ отклонено\. Причина: ([\s\S]+)$/u.exec(text);
     const message = /^Новое сообщение по объявлению «(.*)»$/su.exec(text);
     const status = /^(?:Статус объявления «(.*)» изменён:|Объявление «(.*)»:)[ ]+([a-z_]+)(?:\. (.*))?$/su.exec(text);
-    if (category === 'account') {
+    if (key?.startsWith('email-reminder:')) {
+        heading = tr('emailStatus');
+    } else if (category === 'account') {
         icon = account === '/profile' ? 'restored' : 'blocked';
         heading = tr(icon === 'restored' ? 'accountBlockRestoredNotice' : 'accountBlockCreatedNotice');
         if (heading === body) body = '';
@@ -35,7 +37,7 @@ function presentation(item, localized, tr, restricted) {
         else if (suffix) body += ' · ' + suffix;
     }
     const direct = restricted ? account === '/account-restriction' ? account : /^\/support\/[1-9]\d*$/.test(support) ? support : null : null;
-    const open = !restricted && (link === '/profile' || link === '/my-listings' || link === '/referrals' ||
+    const open = !restricted && (link === '/profile' || link === '/profile/email' || link === '/my-listings' || link === '/referrals' ||
         /^\/(?:messages|listings|deals|my-purchases|disputes|offers|support|admin\/support)\/[1-9]\d*$/.test(link) ||
         /^\/users\/[1-9]\d*\/reviews$/.test(link));
     return { id,type:item.type,text:body,created_at:item.created_at,read_at:item.read_at,

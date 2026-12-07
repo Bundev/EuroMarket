@@ -1,0 +1,36 @@
+<section class="card p-3 mb-3">
+    <h2 class="h5"><%=tr('emailReminderSettings')%></h2>
+    <% if(!reminderSettings){ %>
+        <p class="mb-0 text-secondary"><%=tr('emailReminderMigration')%></p>
+    <% } else { %>
+        <% if(reminderError){ %><p class="alert alert-danger" role="alert"><%=tr('emailReminderInvalid')%></p><% } %>
+        <form method="post" action="/admin/system/email/reminders">
+            <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+            <fieldset class="border-0 p-0 mb-3">
+                <legend class="visually-hidden"><%=tr('emailReminderSettings')%></legend>
+                <div class="d-flex gap-2 gap-md-3 flex-wrap">
+                    <label class="d-inline-flex align-items-center gap-2">
+                        <input class="form-check-input email-reminder-checkbox" type="checkbox" name="notifications_enabled" value="1" <%=reminderSettings.notifications_enabled?'checked':''%>>
+                        <%=tr('emailReminderEnabled')%>
+                    </label>
+                    <label class="d-inline-flex align-items-center gap-2">
+                        <input class="form-check-input email-reminder-checkbox" type="checkbox" name="banner_enabled" value="1" <%=reminderSettings.banner_enabled?'checked':''%>>
+                        <%=tr('emailReminderBanner')%>
+                    </label>
+                </div>
+                <p class="small text-secondary mb-2"><%=tr('emailReminderSchedule')%></p>
+                <div class="row g-3">
+                    <% for (const [key, label] of [['first_hours','emailReminderFirst'], ['second_hours','emailReminderSecond'],
+                         ['third_hours','emailReminderThird'], ['repeat_hours','emailReminderRepeat']]) { %>
+                        <div class="col-12 col-sm-6 col-xl-3">
+                            <label class="form-label" for="reminder-<%=key%>"><%=tr(label)%></label>
+                            <input class="form-control" type="number" id="reminder-<%=key%>" name="<%=key%>"
+                                min="<%=key==='repeat_hours'?24:1%>" max="2160" value="<%=reminderSettings[key]%>" required>
+                        </div>
+                    <% } %>
+                </div>
+            </fieldset>
+            <button class="btn btn-primary" type="submit"><%=tr('save')%></button>
+        </form>
+    <% } %>
+</section>

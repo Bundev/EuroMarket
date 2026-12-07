@@ -35,7 +35,8 @@ async function index(req, res) {
             });
         }
 
-        res.render('pages/profile', { user: rows[0] });
+        const emailVerification = await require('../services/emailVerification').status(req.session.user.id);
+        res.render('pages/profile', { user: rows[0], emailVerification });
 
     } catch (error) {
         logError('Ошибка профиля:', error);

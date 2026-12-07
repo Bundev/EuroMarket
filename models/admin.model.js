@@ -60,6 +60,9 @@ async function users(filters, page) {
         clauses.push('u.created_at>=FROM_UNIXTIME(?) AND u.created_at<FROM_UNIXTIME(?)');
         params.push(start, start + 86400);
     }
+    const emailInstalled = Boolean(await require('../services/emailAccess').rollout());
+    if (emailInstalled && filters.email_status === 'verified') clauses.push('u.email_verified_at IS NOT NULL');
+    if (emailInstalled && filters.email_status === 'unverified') clauses.push('u.email_verified_at IS NULL');
     const attribution = report.registrationFilter(filters, tracking);
     clauses.push(...attribution.clauses);
     params.push(...attribution.params);
@@ -67,7 +70,7 @@ async function users(filters, page) {
         "'unknown' AS registration_source,NULL AS campaign,NULL AS referral_code";
     const order = sort === 'name' ? 'u.name ASC,u.id DESC' : 'u.created_at DESC,u.id DESC';
     const result = await paginate(
-        `SELECT u.id,u.name,u.email,u.role,u.status,u.created_at,u.block_reason,u.account_block_until,u.account_block_hidden,${dimensions}`,
+        `SELECT u.id,u.name,u.email,u.role,u.status,u.created_at,u.block_reason,u.account_block_until,u.account_block_hidden,${emailInstalled ? "DATE_FORMAT(u.email_verified_at,'%Y-%m-%dT%H:%i:%sZ') AS email_verified_at" : 'NULL AS email_verified_at'},${dimensions}`,
         'FROM users u ' + (tracking ? report.joins : '') + ' WHERE ' + clauses.join(' AND '),
         params, page, userId ? '(u.id=?) DESC, ' + order : order, userId ? [userId] : []
     );
@@ -77,7 +80,7 @@ async function users(filters, page) {
         const byUser = new Map(counts.map(row => [Number(row.user_id), Number(row.total)]));
         for (const item of result.items) item.listings_count = byUser.get(Number(item.id)) || 0;
     }
-    return result;
+    return { ...result, emailInstalled };
 }
 
 async function user(id) {
@@ -245,6 +248,7 @@ async function decideListing(actorId, listingId, version, mode, reason, key, pho
         if (mode === 'approve' && (listing.moderation_locked || listing.expired_at || listing.is_expired || seller?.status !== 'active')) {
             fail('Объявление или аккаунт продавца ограничены.');
         }
+        if (mode === 'approve') await require('../services/emailAccess').requireVerified(owner.user_id, connection);
         if (mode === 'approve' && !photosChecked) fail('Откройте актуальную версию объявления и повторите проверку.');
         const status = mode === 'approve' ? 'active' : 'rejected';
         const rejected = mode !== 'approve';

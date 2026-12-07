@@ -292,6 +292,7 @@ async function publishListing(listingId, userId, existingConnection = null) {
     const publish = async connection => {
         const listing = await lockEditable(connection, listingId, userId);
         if (!['draft', 'rejected'].includes(listing.status) || listing.moderation_locked) return false;
+        await require('../services/emailAccess').requireVerified(userId, connection);
         await connection.execute(
             "UPDATE listings SET status='pending_review', review_version=review_version+1, review_submitted_at=UTC_TIMESTAMP(3), review_reason=NULL WHERE id=?",
             [listingId]

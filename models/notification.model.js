@@ -16,7 +16,7 @@ async function unreadSummary(userId) {
 
 const group = `CASE WHEN event_key LIKE 'account:%' THEN 'account'
     WHEN event_key LIKE 'support:%' OR link LIKE '/admin/support/%' THEN 'support'
-    WHEN event_key LIKE 'user-role:%' OR event_key LIKE 'referral:%' THEN 'system'
+    WHEN event_key LIKE 'user-role:%' OR event_key LIKE 'referral:%' OR event_key LIKE 'email-reminder:%' THEN 'system'
     WHEN event_key LIKE 'price-offer:%' THEN 'deal'
     WHEN type IN ('message','deal','review','listing_status') THEN type ELSE 'system' END`;
 

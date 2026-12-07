@@ -18,6 +18,7 @@ async function lockEditable(connection, listingId, userId) {
 
 async function contentChanged(connection, listing) {
     const pending = ['active', 'pending_review'].includes(listing.status);
+    if (pending) await require('../services/emailAccess').requireVerified(listing.user_id, connection);
     await connection.execute(
         `UPDATE listings SET status=?, review_version=review_version+1,
              review_submitted_at=IF(?, CURRENT_TIMESTAMP(3), review_submitted_at),

@@ -24,6 +24,8 @@
     margin: 0 .65rem .12rem .05rem; border-top: 1px solid #75849a; border-right: 1px solid #75849a; transform: rotate(45deg); }
 .site-breadcrumbs a { color: #2458a6; }
 
+.email-verification-page .form-control { max-inline-size: 32rem; }
+
 .listing-editor [hidden] { display: none !important; }
 .editor-progress ol { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .4rem; }
 .editor-progress-six ol { grid-template-columns: repeat(6, minmax(0, 1fr)); }
@@ -2917,6 +2919,25 @@ body:has(.site-header-admin) { padding-bottom: 0; }
     .mod-queue-filter-main { grid-template-columns: minmax(10rem,1.4fr) repeat(3,minmax(7rem,1fr)) auto; }
     .mod-queue-filter-actions { grid-column: auto; }
 }
+.email-reminder-wrap { padding-block: .65rem; }
+.email-reminder-banner {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .5rem .75rem;
+    padding: .55rem .7rem;
+    background: #fffaeb;
+    border: 1px solid #ead8a3;
+    border-radius: .65rem;
+    color: #523d12;
+}
+.email-reminder-icon { display: inline-flex; flex: none; }
+.email-reminder-icon svg { width: 1.25rem; height: 1.25rem; }
+.email-reminder-banner p { flex: 1 1 12rem; min-width: 0; font-size: .875rem; }
+.email-reminder-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.email-reminder-actions .btn { min-height: 36px; display: inline-flex; align-items: center; }
+.admin-page .email-reminder-checkbox[type=checkbox] { min-height: 0; margin: 0; }
+
 .restriction-banner-wrap { padding-block: 14px; background: #fff; }
 .restriction-card { border: 1px solid #edc9ce; border-radius: 14px; background: #fff5f5; color: #70232f; }
 .restriction-banner { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: .45rem .7rem; padding: .45rem .65rem; }

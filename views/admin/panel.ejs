@@ -33,6 +33,17 @@
                 <div class="col-12 col-sm-6 col-lg-3"><label for="adminUserReferral" class="form-label"><%=tr('referralCode')%></label>
                     <input id="adminUserReferral" name="ref" class="form-control text-uppercase" maxlength="12" value="<%=filters.ref%>">
                 </div>
+                <% if(data.emailInstalled){ %>
+                    <div class="col-12 col-sm-6 col-lg-3">
+                        <label for="adminEmailStatus" class="form-label"><%=tr('emailStatus')%></label>
+                        <select id="adminEmailStatus" class="form-select" name="email_status">
+                            <option value=""><%=tr('all')%></option>
+                            <% for(const [value,key] of [['verified','emailVerified'],['unverified','emailUnverified']]){ %>
+                                <option value="<%=value%>" <%=filters.email_status===value?'selected':''%>><%=tr(key)%></option>
+                            <% } %>
+                        </select>
+                    </div>
+                <% } %>
                 <div class="col-12 d-flex flex-wrap gap-2"><button class="btn btn-primary"><%= tr('find') %></button><a class="btn btn-outline-secondary" href="/admin/users"><%= tr('filterReset') %></a></div>
             </form>
         <% } %>
@@ -71,7 +82,12 @@
                 <tbody><% for (const item of data.items) { const href='/admin/users/'+item.id; const other=Number(item.id)!==Number(admin.id); const temporary=item.status==='blocked'&&item.account_block_until; %><tr>
                     <td><%= item.id %></td>
                     <th scope="row"><a class="admin-user-identity" href="<%= href %>"><span class="admin-avatar" aria-hidden="true"><%= Array.from(item.name.trim()).slice(0, 2).join('').toUpperCase() %></span><span><%= item.name %></span></a></th>
-                    <td class="admin-user-email"><%= item.email %></td><td><span class="badge admin-user-role admin-user-role-<%= item.role %>"><%= tr(item.role === 'admin' ? 'adminRoleAdministrator' : 'adminRoleUser') %></span></td>
+                    <td class="admin-user-email"><%= item.email %>
+                        <% if(data.emailInstalled){ %>
+                            <span class="d-block small mt-1 <%=item.email_verified_at?'text-success':'text-secondary'%>"><%=tr(item.email_verified_at?'emailVerified':'emailUnverified')%></span>
+                            <% if(item.email_verified_at){ %><small><%=new Date(item.email_verified_at).toLocaleString(contentLocale.language,{timeZone:'UTC'})%> UTC</small><% } %>
+                        <% } %>
+                    </td><td><span class="badge admin-user-role admin-user-role-<%= item.role %>"><%= tr(item.role === 'admin' ? 'adminRoleAdministrator' : 'adminRoleUser') %></span></td>
                     <td><span class="badge <%= item.status === 'active' ? 'text-bg-success' : temporary ? 'admin-user-temporary' : 'text-bg-danger' %>"><%= tr(item.status === 'active' ? 'adminUserActive' : temporary ? 'adminUserTemporary' : 'adminUserBlocked') %></span>
                         <% if (item.status === 'blocked') { %><small class="d-block"><%= item.account_block_until ? new Date(item.account_block_until).toLocaleString(contentLocale.language, {timeZone:'UTC'}) + ' UTC' : tr('accountBlockPermanent') %></small>
                             <small class="d-block"><%= item.block_reason %></small><small class="d-block"><%= tr('accountHiddenListings') %> · <%= item.account_block_hidden %></small><% } %>
@@ -89,6 +105,12 @@
                                 <% if(other){ %><button class="btn btn-sm btn-light" type="button" data-admin-role-open="user-role-<%=item.id%>"><%=tr('adminRoleChange')%></button><% } %>
                                 <a class="btn btn-sm btn-light" href="/admin/listings?user=<%=item.id%>"><%=tr('publicListings')%></a>
                                 <% if(other && (item.role !== 'admin' || item.status === 'blocked')){ %><a class="btn btn-sm btn-light" href="<%=href%>?action=status"><%=tr(item.status === 'active' ? 'blockAccount' : 'unblockAccount')%></a><% } %>
+                                <% if(data.emailInstalled && !item.email_verified_at && item.status==='active'){ %>
+                                    <form method="post" action="<%=href%>/email/resend">
+                                        <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+                                        <button type="submit" class="btn btn-sm btn-light"><%=tr('emailAdminResend')%></button>
+                                    </form>
+                                <% } %>
                                 <a class="btn btn-sm btn-light" href="/admin/logs?user=<%=item.id%>"><%=tr('adminActionLog')%></a>
                             </div>
                         </div>

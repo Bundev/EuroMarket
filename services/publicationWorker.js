@@ -8,7 +8,14 @@ function start() {
     let active;
     let nextLifecycle = 0;
     let nextAnalytics = 0;
+    let nextEmailReminders = 0;
     async function run() {
+        if (Date.now() >= nextEmailReminders) {
+            nextEmailReminders = Date.now() + 15000;
+            try {
+                if (await require('./emailReminders').processBatch()) nextEmailReminders = Date.now() + 1000;
+            } catch (error) { logError('EMAIL_REMINDERS', error); }
+        }
         if (Date.now() >= nextAnalytics) {
             nextAnalytics = Date.now() + 3600000;
             try { await require('../models/listingAnalytics.model').prune(); }

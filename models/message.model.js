@@ -15,6 +15,7 @@ async function unreadCount(userId) {
 }
 
 async function start(userId, listingId) {
+    await require('../services/emailAccess').requireVerified(userId);
     const [result] = await db.execute(
         `INSERT INTO conversations (listing_id, buyer_id, seller_id, listing_title)
          SELECT l.id, ?, l.user_id, l.title FROM listings l
@@ -102,6 +103,8 @@ async function history(conversationId, userId, { after = null, before = null } =
 }
 
 async function send(conversationId, userId, body, clientKey) {
+    const [[buyer]] = await db.execute('SELECT buyer_id FROM conversations WHERE id=? AND buyer_id=?', [conversationId, userId]);
+    if (buyer) await require('../services/emailAccess').requireVerified(userId);
     await db.execute(
         `INSERT INTO messages (conversation_id, sender_id, body, client_key, created_at)
          SELECT c.id, ?, ?, ?, UTC_TIMESTAMP(3) FROM conversations c

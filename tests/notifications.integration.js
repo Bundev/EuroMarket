@@ -40,7 +40,7 @@ async function run() {
             }
         };
         require.cache[require.resolve('../config/db')] = { loaded: true, exports: adapter };
-        await require('./apply-migrations')(db);
+        await require('./apply-migrations')(db, undefined, { through: 48 });
         await db.beginTransaction();
         const stamp = Date.now();
         const [countries] = await db.query("SELECT id FROM countries WHERE code='DE'");

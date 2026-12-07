@@ -36,16 +36,22 @@ async function register(req, res) {
             !name.trim() ||
             name.trim().length > 100 ||
             email.length > 255 ||
-            !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ||
+            !require('../services/siteMail').address(email.trim()) ||
             password.length < 8 ||
             Buffer.byteLength(password, 'utf8') > 72
         ) {
             return res.status(400).send(res.locals.tr?.('authRegisterInvalid') || 'Некорректные данные регистрации');
         }
 
-        const onCreate = await require('../services/registrationAttribution').registrationHook(req);
+        const trackRegistration = await require('../services/registrationAttribution').registrationHook(req);
+        const reminders = require('../services/emailReminders');
+        const onCreate = await reminders.settings() ? async (connection, id) => {
+            if (trackRegistration) await trackRegistration(connection, id);
+            await reminders.register(connection, id);
+        } : trackRegistration;
         const userId=await createUser({ name, email, password, onCreate });
         require('../services/sellerConversion').observe(req,userId);
+        require('./emailVerification.controller').registration(req, res, userId);
 
         registered(req, res);
     } catch (error) {
@@ -98,6 +104,8 @@ async function login(req, res) {
         }
         await getAuthSecurity().finish(req, true);
 
+        const emailPrompt = user.status === 'active' && !user.email_verified_at &&
+            !await require('../services/emailAccess').allowed(user.id);
         const selectedCountry = req.session.selectedCountry;
         const pendingSavedSearch = req.session.pendingSavedSearch;
         req.session.regenerate((error) => {
@@ -129,7 +137,7 @@ async function login(req, res) {
                 }
 
                 require('../services/sellerConversion').observe(req,user.id);
-                res.redirect(pendingSavedSearch ? '/saved-searches/new' : '/');
+                res.redirect(pendingSavedSearch ? '/saved-searches/new' : emailPrompt ? '/profile/email' : '/');
             });
         });
     } catch (error) {

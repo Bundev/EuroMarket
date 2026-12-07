@@ -12,6 +12,12 @@
     if (!header) return;
     const account = header.dataset.notificationAccount;
     const chat = document.querySelector('[data-chat-workspace]');
+    const reminder = document.querySelector('[data-email-reminder-banner]');
+    if (reminder) {
+        document.addEventListener('notifications:poll', ({detail}) => {
+            if (detail.accountId === account && detail.emailReminderVisible === false) reminder.remove();
+        });
+    }
     let loading = false;
     let stopped = false;
     function stop() {
@@ -26,7 +32,8 @@
         loading = true;
         const requestedAt = performance.timeOrigin + performance.now();
         try {
-            const response = await fetch('/api/messages/unread', { cache: 'no-store' });
+            const endpoint = '/api/messages/unread' + (reminder?.isConnected ? '?email_reminder=1' : '');
+            const response = await fetch(endpoint, { cache: 'no-store' });
             if (response.status === 401 || response.status === 403) return stop();
             if (response.ok) {
                 const counts = await response.json();

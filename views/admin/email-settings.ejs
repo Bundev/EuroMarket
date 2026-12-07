@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="<%=contentLocale.language%>">
+<head><%- include('../partials/head', {pageTitle:tr('emailAdminTitle')}) %></head>
+<body class="bg-light">
+<%- include('../partials/toasts') %><%- include('../partials/header',{adminHeader:true}) %>
+<%- include('layout-start',{section:'system/email'}) %>
+<h1 class="h3 mb-3"><%=tr('emailAdminTitle')%></h1>
+<% if(!installed){ %><p class="alert alert-warning"><%=tr('emailFeatureUnavailable')%></p><% } %>
+<section class="card p-3 mb-3">
+    <h2 class="h5"><%=tr('emailSmtpStatus')%></h2>
+    <p class="mb-2"><%=tr(!config.configured ? 'emailSmtpNotConfigured' : smtpCheck === true ? 'emailSmtpConnected' : smtpCheck === false ? 'emailSmtpFailed' : 'emailSmtpUnchecked')%></p>
+    <dl class="row mb-2">
+        <dt class="col-sm-4"><%=tr('emailSmtpServer')%></dt><dd class="col-sm-8 text-break"><%=config.host || '—'%> · <%=config.port%></dd>
+        <dt class="col-sm-4"><%=tr('emailSmtpFrom')%></dt><dd class="col-sm-8 text-break"><%=config.name || siteBranding.name%> · <%=config.from || '—'%></dd>
+    </dl>
+    <div class="d-flex flex-wrap gap-2">
+        <% for(const [operation,key] of [['connection','emailSmtpCheck'],['test','emailSmtpTest']]){ %>
+            <form method="post" action="/admin/system/email/<%=operation%>">
+                <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+                <button class="btn btn-outline-primary" type="submit" <%=!installed?'disabled':''%>><%=tr(key)%></button>
+            </form>
+        <% } %>
+    </div>
+    <p class="small text-secondary mb-0 mt-2"><%=tr('emailSmtpTestHint')%></p>
+</section>
+<%- include('email-reminder-settings') %>
+<section class="card p-3">
+    <h2 class="h5"><%=tr('emailDeliveryLog')%></h2>
+    <% if(!errors.length){ %><p class="text-secondary mb-0"><%=tr('noRecords')%></p><% } else { %>
+        <ul class="list-group list-group-flush">
+            <% for(const row of errors){ %><li class="list-group-item px-0">
+                <%=date(row.created_at)%> · <%=tr({verification:'emailVerificationTitle',test:'emailSmtpTest',connection:'emailSmtpCheck'}[row.operation])%>
+                <span class="badge text-bg-light"><%=tr({not_configured:'emailSmtpNotConfigured',authentication:'emailSmtpAuthError',tls:'emailSmtpTlsError',connection:'emailSmtpFailed',timeout:'emailSmtpTimeout',dns:'emailSmtpDns',recipient:'emailSmtpRecipient',message:'emailDeliveryFailed'}[row.reason] || 'emailDeliveryFailed')%></span>
+            </li><% } %>
+        </ul>
+    <% } %>
+</section>
+</main></div>
+</body></html>

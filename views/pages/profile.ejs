@@ -57,6 +57,16 @@
 
             <section class="profile-card" aria-labelledby="profile-security">
                 <h2 id="profile-security"><%- icon('lock') %><%=tr('profileSecurity')%></h2>
+                <% if(typeof emailVerification!=='undefined' && emailVerification){ %>
+                    <div class="border-bottom pb-3 mb-3">
+                        <h3 class="h6"><%=tr('emailStatus')%></h3>
+                        <p class="mb-2"><span class="badge text-bg-<%=emailVerification.verifiedAt?'success':'warning'%>"><%=tr(emailVerification.verifiedAt?'emailVerified':'emailUnverified')%></span>
+                            <% if(emailVerification.verifiedAt){ %><small><%=new Date(emailVerification.verifiedAt).toLocaleString(contentLocale.language,{timeZone:'UTC'})%> UTC</small><% } %>
+                        </p>
+                        <% if(emailVerification.graceUntil){ %><p class="small text-secondary"><%=tr('emailGraceUntil',{date:new Date(emailVerification.graceUntil).toLocaleDateString(contentLocale.language,{timeZone:'UTC'})})%></p><% } %>
+                        <a class="btn btn-sm btn-outline-primary" href="/profile/email"><%=tr(emailVerification.verifiedAt?'emailChange':'emailConfirm')%></a>
+                    </div>
+                <% } %>
                 <div id="phone-verification" data-profile-verification>
                     <%- include('../partials/profile-phone-verification',{contact:user}) %>
                 </div>

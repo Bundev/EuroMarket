@@ -93,11 +93,17 @@ async function pageContext(req, res, next) {
         const notifications = req.session.user
             ? await notificationModel.unreadSummary(req.session.user.id)
             : {count:0,latest:'0'};
+        const publicHeader = !/^\/(?:admin|api|profile\/email)(?:\/|$)/.test(req.path) && req.accepts(['html','json']) === 'html';
+        const pollReminder = req.query.email_reminder === '1' && /^\/api\/messages(?:\/|$)/.test(req.path);
+        const showEmailReminder = Boolean(req.session.user && req.method === 'GET' && (publicHeader || pollReminder) &&
+            await require('../services/emailReminders').banner(req.session.user.id));
+        if (showEmailReminder && publicHeader) res.set('Cache-Control', 'private, no-store');
 
         Object.assign(res.locals, {
             pageBreadcrumbs: breadcrumbs.forRequest(req),
             user: req.session.user || null,
             viewingHistoryEnabled,
+            showEmailReminder,
             unreadMessages: req.session.user ? await messageModel.unreadCount(req.session.user.id) : 0,
             unreadNotifications: notifications.count,
             latestUnreadNotification: notifications.latest,

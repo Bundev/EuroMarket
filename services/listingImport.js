@@ -148,6 +148,7 @@ async function queue(userId,id,mode,excluded) {
     await transaction(async connection=>{
         const [[user]]=await connection.execute('SELECT status FROM users WHERE id=? FOR UPDATE',[userId]);
         if(user?.status!=='active')throw error('accountUnavailable',403);
+        if(mode==='review')await require('./emailAccess').requireVerified(userId, connection);
         const [[record]]=await connection.execute('SELECT * FROM listing_import_jobs WHERE id=? AND user_id=? FOR UPDATE',[id,userId]);
         const current=read(record);
         if(!current)throw error('listingImportMissing',404);

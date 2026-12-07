@@ -10,6 +10,12 @@ const trust = require('../controllers/sellerTrust.controller');
 const { createPhoneLimiter } = require('../middleware/phoneRateLimit');
 
 // Личный кабинет
+const email = require('../controllers/emailVerification.controller');
+router.get('/profile/email', requireAuth, (req, res) => email.render(req, res));
+router.post('/profile/email/reminder/dismiss', requireAuth, csrf, email.dismissReminder);
+for (const [route, action] of [['send','resend'], ['change','change'], ['confirm','confirm']]) {
+    router.post('/profile/email/' + route, requireAuth, csrf, (req, res) => email.perform(req, res, action));
+}
 router.get('/profile', requireAuth, profileController.index);
 router.get('/my-listings', requireAuth, profileController.myListings);
 router.post('/my-listings/lifecycle', requireAuth, csrf, require('../controllers/listingLifecycle.controller').change);

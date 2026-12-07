@@ -58,7 +58,8 @@ async function sidebarData(req,res,selected) {
 
 function unreadData(req,res) {
     return {unread:res.locals.unreadMessages,notifications:res.locals.unreadNotifications,
-        latestNotification:res.locals.latestUnreadNotification,accountId:String(req.session.user.id)};
+        latestNotification:res.locals.latestUnreadNotification,accountId:String(req.session.user.id),
+        ...(req.query.email_reminder === '1' ? {emailReminderVisible:res.locals.showEmailReminder} : {})};
 }
 
 async function inboxApi(req,res) {
