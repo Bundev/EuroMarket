@@ -11,6 +11,7 @@ const scale=Math.max(1,...shown.map(item=>Math.max(item.current.searches,item.cu
         <%- include('catalog-export',{data,title:'catalogStatsDemand',report:'demand'}) %>
     </div>
     <p class="admin-overview-muted"><%=tr('catalogStatsDemandNote')%></p>
+    <p><a href="<%=data.marketUrl%>"><%=tr('catalogStatsDemand')%></a></p>
     <% if(!data.coverage.supply) { %><p class="admin-overview-muted"><%=tr('catalogStatsNoStock')%></p><% } %>
     <h4><%=tr('catalogStatsGap')%></h4>
     <% if(!gaps.length) { %><p class="admin-overview-muted"><%=tr('catalogStatsNoGap')%></p><% } else { %>

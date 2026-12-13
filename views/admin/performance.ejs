@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="<%=contentLocale.language%>">
+<head>
+    <%- include('../partials/head',{pageTitle:tr('perfTitle')}) %>
+    <link rel="stylesheet" href="<%=typeof assetUrl==='function'?assetUrl('/css/admin-performance.css'):'/css/admin-performance.css'%>">
+</head>
+<body class="bg-light">
+<%- include('../partials/header',{adminHeader:true}) %>
+<%- include('layout-start',{section:'system/performance'}) %>
+<%
+    const numeric = new Intl.NumberFormat(contentLocale.language,{maximumFractionDigits:1});
+    const clock = new Intl.DateTimeFormat(contentLocale.language,{hour:'2-digit',minute:'2-digit',timeZone:'UTC'});
+    const value = number => numeric.format(number);
+    const time = date => clock.format(new Date(date));
+    const metrics = data.http, resource = data.resources;
+    const cacheKeys = {'market languages':'language',countries:'countries','branding and footer':'brandSettingsTitle',
+        categories:'categories','cities by country':'city','country code lookup':'countries','category translations':'translations','listing thumbnails':'listingPhoto',
+        'homepage slider settings':'homeSliderSettings','active homepage slides':'homeSliderSlides',
+        'site visits reports':'visitOverview','overview analytics':'overview'};
+    const taskKeys = {prices:'priceUpdateTitle',photos:'photoBatchTitle',publication:'publicListings','database backup':'backupTitle','cloud backup':'driveBackupTitle',analytics:'statistics',
+        migration:'migrationTitle',imports:'listingImportTitle',reminders:'emailReminderSettings','site analytics maintenance':'visitOverview','overview reports':'overview'};
+%>
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+    <div><h1 class="h3"><%=tr('perfTitle')%></h1><p class="text-secondary"><%=tr('perfScope')%> · PID <%=data.pid%></p></div>
+    <form class="d-flex align-items-end gap-2" method="get">
+        <div><label class="form-label" for="perf-period"><%=tr('analyticsPeriod')%></label>
+            <select class="form-select" id="perf-period" name="period">
+                <% for(const period of data.periods){ %><option value="<%=period%>" <%=period===data.selected?'selected':''%>><%=period%></option><% } %>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-outline-primary"><%=tr('apply')%></button>
+    </form>
+</div>
+<div class="perf-metrics mb-3">
+    <% for(const [label,count] of [['perfRequests',metrics.count],['perfAverage',metrics.average],['perfP95',metrics.p95],['perfErrors',metrics.errors],
+        ['perfMemory',resource.rss/1048576],['perfHeap',resource.heap/1048576],['perfCpu',resource.cpu],['perfLoop',resource.loop],
+        ['perfHttpActive',data.httpActive],['perfHttpClosed',data.closed],['perfTransactions',data.transactions],['perfUptime',data.uptime/60]]){ %>
+        <div class="card p-3"><span class="text-secondary small"><%=tr(label)%></span><strong class="fs-5"><%=value(count)%></strong></div>
+    <% } %>
+</div>
+<section class="card p-3 mb-3">
+    <h2 class="h5"><%=tr('perfTrend')%> · UTC</h2>
+    <% if(data.history.length){ %>
+        <div class="perf-metrics">
+            <% for (const [field,label,scale] of [['p95','perfP95',1],['count','perfRequests',1],['rss','perfMemory',1048576],['heap','perfHeap',1048576]]) {
+                const points=data.history.filter(entry=>Number.isFinite(entry[field]));
+                if(!points.length)continue;
+                const top=Math.max(1,...points.map(entry=>entry[field]/scale)); %>
+                <figure class="m-0 perf-chart">
+                    <figcaption class="small text-secondary mb-2"><%=tr(label)%></figcaption>
+                    <% for(const entry of points){ %>
+                        <div class="perf-chart-entry"><time datetime="<%=entry.start%>"><%=time(entry.start)%></time>
+                            <meter value="<%=entry[field]/scale%>" max="<%=top%>" aria-label="<%=tr(label)%>"></meter><span><%=value(entry[field]/scale)%></span></div>
+                    <% } %>
+                </figure>
+            <% } %>
+        </div>
+    <% } else { %><p class="text-secondary mb-0"><%=tr('noRecords')%></p><% } %>
+</section>
+<% for(const [title,items] of [['perfRoutes',data.routes],['perfSql',data.sql]]){ %>
+    <section class="card p-3 mb-3">
+        <h2 class="h5"><%=tr(title)%></h2>
+        <% if(items.length){ %>
+            <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                    <thead><tr><th scope="col"><%=tr('name')%></th><th scope="col"><%=tr('perfRequests')%></th>
+                        <th scope="col"><%=tr('perfAverage')%></th><th scope="col"><%=tr('perfP95')%></th></tr></thead>
+                    <tbody><% for(const row of items){ %><tr><th scope="row"><code><%=row.label%></code></th>
+                        <td><%=value(row.count)%></td><td><%=value(row.average)%></td><td><%=value(row.p95)%></td></tr><% } %></tbody>
+                </table>
+            </div>
+        <% } else { %><p class="text-secondary mb-0"><%=tr('noRecords')%></p><% } %>
+    </section>
+<% } %>
+<div class="perf-metrics">
+    <section class="card p-3">
+        <h2 class="h5"><%=tr('perfPool')%></h2>
+        <% for (const pool of data.pools) { %>
+            <h3 class="h6 mt-2"><%=tr(pool.name==='sessions'?'perfSessionPool':pool.name==='application'?'perfApplicationPool':'migrationTitle')%></h3>
+            <div><strong><%=pool.busy%></strong> / <%=pool.limit%> · <%=tr('perfPending')%> · <%=tr('perfPoolIdle')%> <%=pool.idle%></div>
+            <div><strong><%=pool.queued%></strong> / <%=pool.queueLimit%> · <%=tr('perfPoolQueue')%></div>
+            <div><%=tr('perfSqlWait')%> <strong><%=value(pool.wait.p95)%></strong> · p50 <%=value(pool.wait.p50)%> · p99 <%=value(pool.wait.p99)%></div>
+            <div><%=tr('perfConnectionHold')%> <strong><%=value(pool.maxHoldMs)%></strong> · <%=tr('perfPoolRejected')%> <%=pool.rejected%></div>
+        <% } %>
+        <div class="mt-2"><strong><%=value(data.sqlRun.p95)%></strong> · <%=tr('perfSqlRun')%></div>
+    </section>
+    <section class="card p-3">
+        <h2 class="h5"><%=tr('perfCache')%></h2>
+        <% for(const cache of data.cache){ const total=cache.hits+cache.misses; %>
+            <div><%=cacheKeys[cache.name]?tr(cacheKeys[cache.name]):cache.name%> · <%=cache.size%>/<%=cache.limit%> · <%=tr('perfHits')%> <%=value(total?100*cache.hits/total:0)%>%</div>
+        <% } %>
+    </section>
+    <section class="card p-3">
+        <h2 class="h5"><%=tr('perfTasks')%></h2>
+        <% if(!data.tasks.length){ %><p class="text-secondary"><%=tr('noRecords')%></p><% } %>
+        <% for(const task of data.tasks){ %>
+            <div><%=tr(taskKeys[task.name] || 'perfTasks')%> · <%=task.running%> <%=tr('perfPending')%> · <%=task.ok%> ✓ · <%=task.failed%> ×</div>
+        <% } %>
+        <% if(data.queues.length){ %>
+            <h3 class="h6 mt-3"><%=tr('perfJobQueue')%></h3>
+            <% for(const queue of data.queues){ %><div><%=tr(queue.name==='photo decoder'?'listingPhoto':taskKeys[queue.name] || 'perfTasks')%> · <%=value(queue.size)%></div><% } %>
+        <% } %>
+        <a href="/admin/system/migrations"><%=tr('migrationTitle')%></a>
+    </section>
+</div>
+</main></div>
+</body></html>

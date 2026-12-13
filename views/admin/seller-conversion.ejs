@@ -1,6 +1,6 @@
 <% const sellerSaved=[...catalogPeriod,...catalogParams,...searchParams,...zeroParams,...(zeroOpen?[['zero_open','1']]:[])];
    const sellerLink='/admin?'+new URLSearchParams([...sellerSaved,['seller_open','1']])+'#seller-conversion'; %>
-<details class="admin-overview-card catalog-detail" id="seller-conversion" <%=sellerOpen?'open':''%> data-seller-conversion <% if(!sellerOpen){ %>data-seller-url="<%=sellerLink%>"<% } %>>
+<details class="admin-overview-card catalog-detail" id="seller-conversion" <%=sellerOpen?'open':''%> data-seller-conversion <% if(!sellerOpen){ %>data-overview-url="<%=sellerLink%>"<% } %>>
     <summary><%=tr('sellerConvTitle')%></summary>
     <% if(!sellerOpen){ %><p class="mb-0 mt-2"><a href="<%=sellerLink%>"><%=tr('sellerConvLoad')%></a></p>
     <% } else if(!sellerStats){ %><p class="admin-overview-muted mb-0 mt-2"><%=tr('sellerConvMigration')%></p>

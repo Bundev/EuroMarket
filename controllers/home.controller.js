@@ -45,6 +45,8 @@ async function index(req, res) {
         const exclude=homeSlider?.slides.map(row=>row.campaign_id).filter(Boolean) || [];
         res.render('pages/home', {
             homeSlider,
+            regionalLinks:await require('../services/regionalSeo').related(res.locals.seoConfig,
+                await require('../services/marketSettings').publicLanguages(),res.locals.contentLocale.language),
             siteAd: await require('../services/siteAds').slot(req,res,'home',{country:selectedCountryInfo?.code,exclude}),
             categories,
             categoryCounts: await listingCounts(categoryTree, { countryId: selectedCountryInfo?.id ?? null }),
@@ -57,6 +59,7 @@ async function index(req, res) {
             categoryLink: slug => res.locals.localPath(seo.categoryPath(slug)) + (selectedCountryInfo ? '?country_id=' + selectedCountryInfo.id : '')
         });
     } catch (error) {
+        if (error.code==='ER_AVIZO_POOL_BUSY') return require('../middleware/httpErrors').busy(req,res);
         logError('Ошибка главной страницы:', error);
         res.status(500).send((res.locals?.tr?.('serverErrorShort') ?? translate('ru', 'serverErrorShort')));
     }

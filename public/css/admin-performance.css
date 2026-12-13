@@ -1,0 +1,15 @@
+.perf-metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(min(100%,13rem),1fr));
+    gap: .75rem;
+}
+.perf-chart { display: grid; gap: .2rem; }
+.perf-chart-entry {
+    display: grid;
+    grid-template-columns: 4rem minmax(0,1fr) 5rem;
+    gap: .5rem;
+    align-items: center;
+    font-size: .875rem;
+}
+.perf-chart-entry meter { width: 100%; height: .9rem; accent-color: var(--bs-primary); }
+.perf-chart-entry span { text-align: end; font-variant-numeric: tabular-nums; }

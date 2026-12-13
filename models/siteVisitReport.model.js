@@ -2,8 +2,8 @@ const db=require('../config/db');
 const visits=require('../services/siteVisits');
 const dayMs=86400000;
 const dateKey=value=>new Date(value).toISOString().slice(0,10);
-const reportCache=new Map();
-function invalidate(){reportCache.clear()}
+const reportCache=require('../services/publicCache').createCache('site visits reports',{limit:30,ttl:30000});
+const runReport=require('../services/overviewAdmission');
 
 function parsePeriod(query,now=Date.now()) {
     const choice=query.period||query.visit_period||'7';
@@ -155,22 +155,22 @@ async function funnel(period,visitsCount) {
         Array.from({length:6},()=>[period.start,period.end]).flat());
     return {visits:visitsCount,...Object.fromEntries(Object.entries(rows[0]).map(([key,value])=>[key,Number(value)]))};
 }
-async function report(period) {
+async function report(period,{snapshot=false}={}) {
     if(!await visits.enabled())return null;
-    const key=period.start+':'+period.end;
-    const cached=reportCache.get(key);
-    if(cached&&Date.now()-cached.at<30000)return {...cached.data,online:await online()};
-    const [current,previous,points,country,device,browser,os,source,top]=await Promise.all([
-        totals(period.start,period.end),totals(period.previousStart,period.previousEnd),timeline(period),
-        dimension(period,'country'),dimension(period,'device'),dimension(period,'browser'),dimension(period,'os'),
-        dimension(period,'source'),popular(period)
-    ]);
-    const changes=Object.fromEntries(['visits','visitors','page_views','new_visitors','returning_visitors','avg_duration','avg_pages']
-        .map(name=>[name,diff(current[name],previous[name])]));
-    const data={period,current,previous,changes,points,country,device,browser,os,source,top,
-        funnel:await funnel(period,current.visits)};
-    reportCache.set(key,{at:Date.now(),data});
-    if(reportCache.size>30)reportCache.delete(reportCache.keys().next().value);
+    const key=period.start+':'+period.end+':'+period.choice;
+    const load=()=>runReport(async()=>{
+        const [current,previous,points,country,device,browser,os,source,top]=await Promise.all([
+            totals(period.start,period.end),totals(period.previousStart,period.previousEnd),timeline(period),
+            dimension(period,'country'),dimension(period,'device'),dimension(period,'browser'),dimension(period,'os'),
+            dimension(period,'source'),popular(period)
+        ]);
+        const changes=Object.fromEntries(['visits','visitors','page_views','new_visitors','returning_visitors','avg_duration','avg_pages']
+            .map(name=>[name,diff(current[name],previous[name])]));
+        return {period,current,previous,changes,points,country,device,browser,os,source,top,
+            funnel:await funnel(period,current.visits)};
+    });
+    // The overview shares a short-lived aggregate while live presence stays current.
+    const data=await (snapshot ? reportCache.get(key,load) : load());
     return {...data,online:await online()};
 }
-module.exports={parsePeriod,report,online,totals,timeline,dimension,popular,funnel,invalidate};
+module.exports={parsePeriod,report,online,totals,timeline,dimension,popular,funnel};

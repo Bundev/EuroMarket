@@ -27,7 +27,7 @@ function decode(value) {
 async function home(req,res) {
     return slider.whenInstalled(async()=>{
         const audience=context(req,res);
-        const data=await slider.eligible(db,audience.country,audience.language);
+        const data=await slider.eligible(db,audience.country,audience.language,{cache:true});
         if(!data?.slides.length)return null;
         const tracking=measured(req) && await seo.enabled();
         const query=new URLSearchParams(audience).toString();

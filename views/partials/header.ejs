@@ -1,4 +1,5 @@
-<% const navText = typeof tr === 'function' ? tr : (() => 'Что вы ищете?'); %>
+<% const headerAsset = typeof assetUrl==='function'?assetUrl:value=>value;
+const navText = typeof tr === 'function' ? tr : (() => 'Что вы ищете?'); %>
 <header class="site-header<%= typeof adminHeader !== 'undefined' && adminHeader ? ' site-header-admin' : '' %>">
     <nav class="container header-row" aria-label="<%= typeof tr === 'function' ? tr('mainNavigation') : 'Основная навигация' %>">
         <a class="header-brand" href="<%= typeof localPath === 'function' ? localPath('/') : '/' %>" aria-label="<%= siteBranding.name %>"><%- include('site-wordmark') %><% if (typeof adminHeader !== 'undefined' && adminHeader) { %><small><%= tr('administration') %></small><% } %></a>
@@ -152,8 +153,10 @@
     <% } %>
 </nav>
 <%- include('./breadcrumbs') %>
-<script src="/js/header.js" defer></script>
-<script src="/js/search-suggestions.js" defer></script>
-<script src="/js/notification-sound.js" defer></script>
-<script src="/js/message-counter.js" defer></script>
-<script src="/js/notifications.js" defer></script>
+<script src="<%=headerAsset('/js/header.js')%>" defer></script>
+<% if(typeof adminHeader==='undefined' || !adminHeader){ %><script src="<%=headerAsset('/js/search-suggestions.js')%>" defer></script><% } %>
+<% if(user){ %>
+    <script src="<%=headerAsset('/js/notification-sound.js')%>" defer></script>
+    <script src="<%=headerAsset('/js/message-counter.js')%>" defer></script>
+<% } %>
+<script src="<%=headerAsset('/js/notifications.js')%>" defer></script>

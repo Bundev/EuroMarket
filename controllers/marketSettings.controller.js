@@ -11,7 +11,7 @@ const flag = code => /^[A-Z]{2}$/.test(code) ? String.fromCodePoint(...Array.fro
 async function page(req,res) {
     const config = await settings.read();
     if (!config.configured) return res.status(503).send(res.locals.tr('marketSettingsMigration'));
-    const [countries] = await db.query(`SELECT c.*,
+    const [countries] = await db.query(`SELECT c.id,c.code,c.name,c.currency,c.language,c.is_active,
         (SELECT COUNT(*) FROM cities WHERE country_id=c.id) AS cities,
         (SELECT COUNT(*) FROM listings WHERE country_id=c.id) AS listings
         FROM countries c ORDER BY c.name,c.code`);
@@ -41,6 +41,9 @@ async function country(req,res) {
         await connection.execute('UPDATE countries SET is_active=? WHERE id=?',[Number(active),id]);
         return {before:row,after:{...row,is_active:Number(active)}};
     });
+    settings.invalidate();
+    require('../models/city.model').invalidate();
+    require('../services/overviewSnapshots').invalidate();
     res.redirect(303,path);
 }
 
@@ -59,6 +62,7 @@ async function languages(req,res) {
             [JSON.stringify(config.public),JSON.stringify(config.admin),config.publicDefault,config.adminDefault]);
         return {before,after:config};
     });
+    settings.invalidate();
     res.redirect(303,path+'?tab=languages');
 }
 

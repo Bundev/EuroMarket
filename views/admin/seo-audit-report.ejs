@@ -1,0 +1,62 @@
+<p class="small text-muted"><%=tr('seoAuditSample')%></p>
+<form method="post" action="/admin/seo/audit" class="mb-3">
+    <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+    <% if(automated){ %>
+    <div class="seo-search mb-3">
+        <label><%=tr('seoAuditMode')%><select name="mode" class="form-select"><% for(const [mode,label] of Object.entries(auditModeLabels)){ %><option value="<%=mode%>"><%=tr(label)%></option><% } %></select></label>
+        <label><%=tr('seoTarget')%><input name="url" class="form-control" maxlength="1100" placeholder="/category/example"></label>
+        <label><%=tr('category')%><select name="category" class="form-select"><option value="">—</option><% for(const row of categories){ %><option value="<%=row.id%>"><%=row.name%></option><% } %></select></label>
+        <label><%=tr('country')%><select name="country" class="form-select"><option value="">—</option><% for(const row of countries.filter(row=>row.is_active)){ %><option value="<%=row.code%>"><%=countryName(row.code,row.name)%></option><% } %></select></label>
+        <label><%=tr('language')%><select name="language" class="form-select"><option value="">—</option><% for(const code of marketConfig.public){ %><option value="<%=code%>"><%=code%></option><% } %></select></label>
+    </div>
+    <% } %>
+    <button class="btn btn-primary"><%=tr('seoRunAudit')%></button>
+</form>
+<% if(!lastAudit?.automation_state && (report.state==='running' || report.state==='failed')){ %>
+    <p role="status"><%=tr(report.state==='running'?'seoJobRunning':'seoJobFailed')%></p>
+    <a href="/admin/seo?tab=audit"><%=tr('reloadAndRetry')%></a>
+<% } %>
+<% if(automated){ %><%- include('seo-audit-automation') %><% } %>
+<% if(runHistory.length){ %>
+<form method="get" action="/admin/seo" class="seo-search mb-3">
+    <input type="hidden" name="tab" value="audit">
+    <label><%=tr('seoAudit')%><select name="run" class="form-select">
+        <% for(const run of runHistory){ %><option value="<%=run.id%>" <%=run.id===lastAudit?.id?'selected':''%>>#<%=run.id%> · <%=date(run.created_at)%></option><% } %>
+    </select></label>
+    <label><%=tr('seoSeverity')%><select name="level" class="form-select"><option value="">—</option>
+        <% for(const level of ['critical','warning','recommendation']){ %><option value="<%=level%>" <%=filters.level===level?'selected':''%>><%=tr(levelLabels[level])%></option><% } %>
+    </select></label>
+    <label><%=tr('seoAuditFindings')%><select name="issue" class="form-select"><option value="">—</option>
+        <% for(const code of Object.keys(report.totals || {})){ %><option value="<%=code%>" <%=filters.code===code?'selected':''%>><%=tr(code)%> · <%=number(Number(report.totals[code]))%></option><% } %>
+    </select></label>
+    <% if(lastAudit?.automation_state==='done'){ %>
+    <label><%=tr('category')%><select name="category" class="form-select"><option value="">—</option><% for(const row of categories){ %><option value="<%=row.id%>" <%=Number(row.id)===filters.category?'selected':''%>><%=row.name%></option><% } %></select></label>
+    <label><%=tr('country')%><select name="country" class="form-select"><option value="">—</option><% for(const row of countries){ %><option value="<%=row.code%>" <%=row.code===filters.country?'selected':''%>><%=countryName(row.code,row.name)%></option><% } %></select></label>
+    <label><%=tr('language')%><select name="language" class="form-select"><option value="">—</option><% for(const code of locales){ %><option value="<%=code%>" <%=code===filters.language?'selected':''%>><%=code%></option><% } %></select></label>
+    <% } %>
+    <button class="btn btn-outline-primary align-self-end"><%=tr('apply')%></button>
+</form>
+<% } %>
+<% if(report.state==='done'){ 
+    const params=new URLSearchParams({run:lastAudit.id,issue:filters.code,level:filters.level,
+        category:filters.category||'',country:filters.country,language:filters.language});
+    const pageUrl=page=>'/admin/seo?tab=audit&'+params+'&page='+page;
+%>
+<p><%=tr('seoAudit')%> · <%=number(report.checked)%> · <%=date(lastAudit.created_at)%> · <a class="btn btn-sm btn-outline-secondary" href="/admin/seo/audit.csv?<%=params.toString()%>">CSV</a></p>
+<div class="card card-body table-responsive">
+    <table class="table table-sm mb-0"><thead><tr><th><%=tr('seoTarget')%></th><th><%=tr('seoSeverity')%></th><th><%=tr('seoAuditFindings')%></th><th><%=tr('actions')%></th></tr></thead>
+        <tbody><% for(const item of [...(filters.current===1 ? filters.sitemap||[] : []),...filters.rows]){
+            const language=item.path.match(/^\/([a-z]{2})(?=\/)/)?.[1] || 'ru';
+            const path=language!=='ru'?item.path.slice(3):item.path;
+            const editable=/^\/(?:$|category\/[^/]+$|market\/[a-z]{2}(?:\/city\/[1-9]\d*)?(?:\/category\/[a-zA-Z0-9_-]+)?$|listing\/[1-9]\d*\/[^/]+$|users\/[1-9]\d*$)/.test(path);
+        %><tr><td class="text-break"><%=item.path%></td><td><%=tr(levelLabels[item.severity])%></td><td><%=tr(item.code)%></td>
+        <td><% if(editable){ %><a href="/admin/seo?tab=pages&amp;locale=<%=language%>&amp;path=<%=encodeURIComponent(path)%>"><%=tr('edit')%></a>
+        <% } else { %><a href="/admin/seo?tab=<%=item.code==='seoRedirectLoop'?'redirects':'sitemap'%>"><%=tr('seoManagementTitle')%></a><% } %></td></tr><% } %></tbody>
+    </table>
+</div>
+<% if(filters.pages>1){ %><nav class="d-flex gap-3 mt-3">
+    <% if(filters.current>1){ %><a href="<%=pageUrl(filters.current-1)%>" aria-label="<%=tr('back')%>">‹</a><% } %>
+    <span><%=filters.current%> / <%=filters.pages%></span>
+    <% if(filters.current<filters.pages){ %><a href="<%=pageUrl(filters.current+1)%>" aria-label="<%=tr('next')%>">›</a><% } %>
+</nav><% } %>
+<% } %>

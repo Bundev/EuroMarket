@@ -309,6 +309,7 @@ function create({config,backup,client,withLock,audit,notify,database}) {
                 const directory=await backup.storage();
                 const files=(await fs.readdir(directory)).filter(name=>name.startsWith(prefix+database+'-')&&name.endsWith('.vault'));
                 const list=(await Promise.all(files.map(name=>readJob(directory,name.slice((prefix+database+'-').length,-6))))).filter(Boolean);
+                queueDepth=list.filter(job=>job.status==='queued').length;
                 const next=list.filter(job=>pending(job)&&(!job.retryAt||Date.parse(job.retryAt)<=Date.now())).sort((a,b)=>a.queuedAt.localeCompare(b.queuedAt))[0];
                 if(!next)return;
                 await withLock(next.id,async()=>{
@@ -370,11 +371,15 @@ function create({config,backup,client,withLock,audit,notify,database}) {
         });
     }
 
+    let queueDepth;
     function start(onError) {
         if(!enabled || timer)return;
         controller=new AbortController();
+        const metrics=require('./performanceMetrics');
+        metrics.queue('cloud backup',()=>queueDepth);
+        const measured=metrics.task('cloud backup',processOne);
         const tick=()=>{
-            if(!active)active=processOne(controller.signal).catch(onError).finally(()=>{active=null;});
+            if(!active)active=measured(controller.signal).catch(onError).finally(()=>{active=null;});
         };
         timer=setInterval(tick,2000).unref();
         tick();

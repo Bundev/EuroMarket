@@ -5,11 +5,7 @@
         class="search-listing-image"
     >
         <% if (listing.main_image) { %>
-            <img
-                src="<%= listing.main_image %>"
-                alt="<%= listing.title %>"
-                loading="lazy"
-            >
+            <%- include('./listing-card-photo', { listing }) %>
         <% } else { %>
             <div class="search-listing-no-image">
                 <%= typeof tr === 'function' ? tr('noPhoto') : "Нет фото" %>
@@ -22,7 +18,7 @@
         <div class="search-listing-heading">
             <%- include('./card-category', { listing }) %>
             <div class="search-listing-top">
-                <a href="<%= listingPath(listing) %>" class="search-listing-title"><%= listing.title %></a>
+                <a href="<%= listingPath(listing) %>" class="search-listing-title"><%= listing.translated_title || listing.title %></a>
                 <div class="search-listing-price">
                     <%- include('./published-listing-price',{listing,regularPrice:typeof money === 'function' && contentLocale.language !== 'ru' ? money(listing.price,listing.currency) : Number(listing.price).toLocaleString('ru-RU') + ' ' + listing.currency}) %>
                 </div>

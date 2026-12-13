@@ -6,7 +6,7 @@
 <%- include('layout-start',{section:'seo',contentClass:'report-workspace seo-workspace'}) %>
 <h1 class="h3 mb-3"><%=tr('seoManagementTitle')%></h1>
 <nav class="admin-tabs seo-tabs mb-3" aria-label="<%=tr('seoManagementTitle')%>">
-    <% for(const [key,label] of [['overview','seoOverview'],['general','seoGeneral'],['pages','seoPages'],['categories','seoCategories'],['regions','seoRegions'],['templates','seoTemplates'],['sitemap','seoSitemap'],['redirects','seoRedirects'],['audit','seoAudit']]){ %>
+    <% for(const [key,label] of [['overview','seoOverview'],['general','seoGeneral'],['pages','seoPages'],['categories','seoCategories'],['regions','seoRegions'],['templates','seoTemplates'],['sitemap','seoSitemap'],['redirects','seoRedirects'],['audit','seoAudit'],['console','seoGoogleConsole']]){ %>
         <a class="admin-tab<%=tab===key?' is-current':''%>" href="/admin/seo?tab=<%=key%>&locale=<%=locale%>" <% if(tab===key){ %>aria-current="page"<% } %>><%=tr(label)%></a>
     <% } %>
 </nav>
@@ -23,9 +23,10 @@
 <div class="seo-stat-grid mb-3">
     <a href="/admin/seo?tab=pages" class="card card-body text-decoration-none"><strong><%=config.pages.size%></strong><span><%=tr('seoPages')%></span></a>
     <a href="/admin/seo?tab=redirects" class="card card-body text-decoration-none"><strong><%=redirects.length%></strong><span><%=tr('seoRedirects')%></span></a>
-    <a href="/admin/seo?tab=sitemap" class="card card-body text-decoration-none"><strong><%=number(sitemapCount)%></strong><span><%=tr('seoSitemapUrls')%></span></a>
-    <a href="/admin/seo?tab=audit" class="card card-body text-decoration-none"><strong><%=lastAudit ? (typeof lastAudit.findings==='string'?JSON.parse(lastAudit.findings):lastAudit.findings).length : '—'%></strong><span><%=tr('seoAuditFindings')%></span></a>
+    <a href="/admin/seo?tab=sitemap" class="card card-body text-decoration-none"><strong><%=sitemapCount == null ? '—' : number(sitemapCount)%></strong><span><%=tr('seoSitemapUrls')%></span></a>
+    <a href="/admin/seo?tab=audit" class="card card-body text-decoration-none"><strong><%=lastAudit ? (report.findings?.length ?? '—') : '—'%></strong><span><%=tr('seoAuditFindings')%></span></a>
 </div>
+<%- include('seo-audit-summary') %>
 <section class="card card-body mb-3"><h2 class="h5"><%=tr('seoRecentChanges')%></h2>
     <% if(history.length){ %><div class="table-responsive"><table class="table table-sm align-middle mb-0"><thead><tr><th>ID</th><th><%=tr('seoType')%></th><th><%=tr('seoTarget')%></th><th><%=tr('seoDate')%></th><th><%=tr('actions')%></th></tr></thead><tbody>
         <% for(const row of history){ %><tr><td><%=row.id%></td><td><%=row.kind%></td><td class="text-break"><%=row.target_key%></td><td><%=date(row.created_at)%></td><td><form method="post" action="/admin/seo/history/<%=row.id%>/restore" data-confirm="<%=tr('seoRestoreConfirm')%>"><input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>"><button class="btn btn-outline-secondary btn-sm"><%=tr('seoRestore')%></button></form></td></tr><% } %>
@@ -42,7 +43,7 @@
     <label class="seo-wide"><span><%=tr('seoMetaDescription')%></span><textarea class="form-control" name="meta_description" rows="3" maxlength="1000"><%=global.meta_description||''%></textarea></label>
     </div><p class="small text-muted mb-2"><%=tr('seoVerificationHint')%></p><button class="btn btn-primary align-self-start"><%=tr('save')%></button>
 </form>
-<section class="card card-body mt-3"><h2 class="h5"><%=tr('seoGoogleConsole')%></h2><p class="mb-1"><%=tr('seoConsoleHint')%></p><a href="https://search.google.com/search-console" target="_blank" rel="noopener noreferrer">Google Search Console</a><span class="text-break"><%=siteOrigin%>/sitemap.xml</span></section>
+<a class="btn btn-link" href="/admin/seo?tab=console"><%=tr('seoGoogleConsole')%></a>
 <% } %>
 <% if(['pages','categories'].includes(tab)){ %>
 <% if(tab==='categories'){ %>
@@ -55,13 +56,16 @@
     <% for(const [name,label,max] of [['meta_title','seoMetaTitle',300],['h1','seoH1',240],['og_title','seoOgTitle',300],['og_image','seoOgImage',255]]){ %><label><span><%=tr(label)%></span><input class="form-control" name="<%=name%>" maxlength="<%=max%>" value="<%=target[name]||''%>" data-seo-count><small class="text-muted" data-count-for="<%=name%>"></small></label><% } %>
     <% for(const [name,label] of [['meta_description','seoMetaDescription'],['og_description','seoOgDescription']]){ %><label class="seo-wide"><span><%=tr(label)%></span><textarea class="form-control" name="<%=name%>" rows="3" maxlength="1000" data-seo-count><%=target[name]||''%></textarea><small class="text-muted" data-count-for="<%=name%>"></small></label><% } %>
     <label><span><%=tr('seoIndexMode')%></span><select class="form-select" name="index_mode"><% for(const [value,label] of [['inherit','seoInherit'],['index','seoAllowIndex'],['noindex','seoNoIndex']]){ %><option value="<%=value%>" <%=target.index_mode===value?'selected':''%>><%=tr(label)%></option><% } %></select></label>
-    <% if(tab==='categories'){ %><label class="seo-wide"><span><%=tr('seoCategoryText')%></span><textarea class="form-control" name="seo_text" rows="5" maxlength="10000"><%=target.seo_text||''%></textarea></label><% } else { %><input type="hidden" name="seo_text" value="<%=target.seo_text||''%>"><% } %>
+    <% if(tab==='categories' || regionalTarget){ %><label class="seo-wide"><span><%=tr('seoCategoryText')%></span><textarea class="form-control" name="seo_text" rows="5" maxlength="10000"><%=target.seo_text||''%></textarea></label><% } else { %><input type="hidden" name="seo_text" value="<%=target.seo_text||''%>"><% } %>
     </div><div class="seo-serp border rounded p-3 my-3"><small class="text-success"><%=siteOrigin%><%=pagePath%></small><strong data-preview-title><%=target.meta_title||pagePath%></strong><p data-preview-description><%=target.meta_description||'…'%></p></div>
+    <% if(regionalTarget){ %><p class="small text-muted">{title} · {country} · {city} · {category} · {site_name}</p><% } %>
     <p class="small text-muted"><%=tr('seoIndexSafety')%></p><button class="btn btn-primary align-self-start"><%=tr('save')%></button>
 </form>
 <% } %>
 <% if(tab==='regions'){ %>
-<div class="card card-body"><p class="text-muted"><%=tr('seoRegionsNotice')%></p><div class="table-responsive"><table class="table table-sm align-middle mb-0"><thead><tr><th><%=tr('country')%></th><th><%=tr('code')%></th><th><%=tr('city')%></th><th><%=tr('status')%></th></tr></thead><tbody>
+<% if(regionalSeo){ %><%- include('seo-regions') %><% } %>
+<% if(regionalDemand){ %><%- include('seo-market-demand') %><% } %>
+<div class="card card-body"><% if(!regionalSeo){ %><p class="text-muted"><%=tr('seoRegionsNotice')%></p><% } %><div class="table-responsive"><table class="table table-sm align-middle mb-0"><thead><tr><th><%=tr('country')%></th><th><%=tr('code')%></th><th><%=tr('city')%></th><th><%=tr('status')%></th></tr></thead><tbody>
 <% for(const row of countries){ %><tr><td><%=countryName(row.code,row.name)%></td><td><%=row.code%></td><td><%=number(row.cities)%></td><td><%=tr(row.is_active?'marketEnabled':'marketDisabled')%></td></tr><% } %>
 </tbody></table></div></div>
 <% } %>
@@ -73,7 +77,9 @@
 <div class="seo-serp border rounded p-3 mb-3"><strong data-preview-title></strong><p data-preview-description></p></div><button class="btn btn-primary"><%=tr('save')%></button></form></div>
 <% } %>
 <% if(tab==='sitemap'){ %>
-<div class="seo-stat-grid mb-3"><div class="card card-body"><strong><%=number(sitemapCount)%></strong><span><%=tr('seoSitemapUrls')%></span></div><div class="card card-body"><strong><%=sitemapState?.refreshed_at?date(sitemapState.refreshed_at):'—'%></strong><span><%=tr('seoLastRefresh')%></span></div></div>
+<% if(sitemapRunning){ %><p role="status"><%=tr('seoJobRunning')%></p><% } %>
+<% if(sitemapState?.error_text){ %><p class="alert alert-danger"><%=tr('seoJobFailed')%></p><% } %>
+<div class="seo-stat-grid mb-3"><div class="card card-body"><strong><%=sitemapCount == null ? '—' : number(sitemapCount)%></strong><span><%=tr('seoSitemapUrls')%></span></div><div class="card card-body"><strong><%=sitemapState?.refreshed_at?date(sitemapState.refreshed_at):'—'%></strong><span><%=tr('seoLastRefresh')%></span></div></div>
 <div class="card card-body mb-3"><a href="/sitemap.xml" target="_blank" rel="noopener" class="text-break"><%=siteOrigin%>/sitemap.xml</a><form method="post" action="/admin/seo/sitemap" class="mt-3"><input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>"><button class="btn btn-primary"><%=tr('seoRefreshSitemap')%></button></form></div>
 <div class="card card-body"><h2 class="h5">robots.txt</h2><p class="small text-muted"><%=tr('seoRobotsSafety')%></p><a href="/robots.txt" target="_blank" rel="noopener">/robots.txt</a><ul class="mt-2"><% for(const path of config.robots){ %><li><code><%=path%></code> <form method="post" action="/admin/seo/robots" class="d-inline"><input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>"><input type="hidden" name="path" value="<%=path%>"><input type="hidden" name="is_active" value="0"><button class="btn btn-link btn-sm"><%=tr('seoDisable')%></button></form></li><% } %></ul><form method="post" action="/admin/seo/robots" class="seo-search"><input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>"><input type="hidden" name="is_active" value="1"><label class="visually-hidden" for="robots-path">Disallow</label><input id="robots-path" name="path" class="form-control" placeholder="/temporary-page" required><button class="btn btn-outline-primary">Disallow</button></form></div>
 <% } %>
@@ -81,8 +87,6 @@
 <form method="post" action="/admin/seo/redirect" class="card card-body mb-3 seo-search"><input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>"><input type="hidden" name="is_active" value="1"><label><%=tr('seoOldUrl')%><input class="form-control" name="source_path" placeholder="/old-page" required></label><label><%=tr('seoNewUrl')%><input class="form-control" name="target_path" placeholder="/category/example" required></label><label><%=tr('seoType')%><select class="form-select" name="code"><option value="301">301</option><option value="302">302</option></select></label><button class="btn btn-primary align-self-end"><%=tr('save')%></button></form>
 <div class="card card-body table-responsive"><table class="table table-sm align-middle mb-0"><thead><tr><th>ID</th><th><%=tr('seoOldUrl')%></th><th><%=tr('seoNewUrl')%></th><th><%=tr('seoType')%></th><th><%=tr('status')%></th><th><%=tr('seoDate')%></th><th><%=tr('actions')%></th></tr></thead><tbody><% for(const row of redirects){ %><tr><td><%=row.id%></td><td class="text-break"><%=row.source_path%></td><td class="text-break"><%=row.target_path%></td><td><%=row.code%></td><td><%=tr(row.is_active?'marketEnabled':'marketDisabled')%></td><td><%=date(row.created_at)%></td><td><form method="post" action="/admin/seo/redirect"><input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>"><input type="hidden" name="source_path" value="<%=row.source_path%>"><input type="hidden" name="target_path" value="<%=row.target_path%>"><input type="hidden" name="code" value="<%=row.code%>"><input type="hidden" name="is_active" value="<%=row.is_active?0:1%>"><button class="btn btn-outline-secondary btn-sm"><%=tr(row.is_active?'seoDisable':'seoEnable')%></button></form></td></tr><% } %></tbody></table></div>
 <% } %>
-<% if(tab==='audit'){ %>
-<p class="small text-muted"><%=tr('seoAuditNotice')%></p><form method="post" action="/admin/seo/audit" class="mb-3"><input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>"><button class="btn btn-primary"><%=tr('seoRunAudit')%></button></form>
-<% if(lastAudit){const findings=typeof lastAudit.findings==='string'?JSON.parse(lastAudit.findings):lastAudit.findings; %><p><%=tr('seoSitemapUrls')%>: <%=number(lastAudit.url_count)%> · <%=date(lastAudit.created_at)%></p><div class="card card-body table-responsive"><table class="table table-sm mb-0"><thead><tr><th><%=tr('seoTarget')%></th><th><%=tr('seoAuditFindings')%></th></tr></thead><tbody><% for(const item of findings){ %><tr><td><a href="<%=item.path%>"><%=item.path%></a></td><td><%=tr(item.code)%></td></tr><% } %></tbody></table></div><% } %>
-<% } %>
+<% if(tab==='audit'){ %><%- include('seo-audit-report') %><% } %>
+<% if(tab==='console'){ %><%- include('seo-console') %><% } %>
 </main></div><script src="/js/admin-seo.js" defer></script></body></html>

@@ -3,8 +3,10 @@ const labels = {registrations:'overviewRegistrations',created:'overviewCreated',
     favorites:'analyticsFavorites',phones:'analyticsPhones',contacts:'analyticsContacts',deals:'overviewDeals'};
 const statusesList = [['active','listingActive','success'],['pending_review','awaitingModeration','warning'],
     ['rejected','listingRejected','danger'],['sold','sold','primary'],['draft','listingDraft','secondary'],['archived','listingArchived','dark']];
-const day = value => new Intl.DateTimeFormat(contentLocale.language,{dateStyle:'medium',timeZone:'UTC'}).format(new Date(value));
-const time = value => new Intl.DateTimeFormat(contentLocale.language,{dateStyle:'medium',timeStyle:'short',timeZone:'UTC'}).format(new Date(value));
+const dayFormat = new Intl.DateTimeFormat(contentLocale.language,{dateStyle:'medium',timeZone:'UTC'});
+const timeFormat = new Intl.DateTimeFormat(contentLocale.language,{dateStyle:'medium',timeStyle:'short',timeZone:'UTC'});
+const day = value => dayFormat.format(new Date(value));
+const time = value => timeFormat.format(new Date(value));
 const percent = new Intl.NumberFormat(contentLocale.language,{style:'percent',signDisplay:'exceptZero',maximumFractionDigits:1});
 const numberOrDash = value => value == null ? '—' : number(value);
 const quick = [
@@ -57,6 +59,7 @@ const metric = (label,value,glyph,href,key) => include('overview-metric',{label,
     <header class="admin-overview-heading">
         <div>
             <h1><%=tr('overview')%></h1>
+            <p class="admin-overview-muted m-0"><%=tr('modUpdated')%> · <time datetime="<%=new Date(updatedAt).toISOString()%>"><%=time(updatedAt)%> UTC</time></p>
             <p class="admin-overview-muted m-0"><%=day(period.start)%> – <%=day(period.last)%> · UTC</p>
         </div>
         <form method="get" action="/admin" class="admin-overview-period" data-overview-period>

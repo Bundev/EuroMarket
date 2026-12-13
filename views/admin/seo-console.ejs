@@ -1,0 +1,24 @@
+<section class="card card-body">
+    <h2 class="h5"><%=tr('seoGoogleConsole')%></h2>
+    <p role="status"><%=tr(consoleLabel)%></p>
+    <a href="https://search.google.com/search-console" target="_blank" rel="noopener noreferrer">Google Search Console</a>
+    <a href="/sitemap.xml" class="text-break"><%=siteOrigin%>/sitemap.xml</a>
+    <% if(consoleReport.state==='disconnected'){ %>
+        <a href="/admin/seo?tab=general"><%=tr('seoGoogleCode')%></a>
+    <% } %>
+    <% if(consoleReport.canSubmit){ %>
+        <form method="post" action="/admin/seo/console/sitemap" class="mt-3">
+            <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+            <button class="btn btn-outline-primary"><%=tr('seoSubmitSitemap')%></button>
+        </form>
+    <% } %>
+    <% if(consoleReport.state==='connected'){ %>
+        <p class="mt-3"><%=consoleReport.start%> – <%=consoleReport.end%></p>
+        <% for(const [label,list] of [['seoOverview',consoleReport.total?[consoleReport.total]:[]],['querySuggestions',consoleReport.queries],['seoPages',consoleReport.pages]]){ %>
+        <h3 class="h6 mt-3"><%=tr(label)%></h3>
+        <% if(!list.length){ %><p><%=tr('noRecords')%></p><% } else { %>
+            <div class="table-responsive"><table class="table table-sm"><thead><tr><th><%=tr('seoTarget')%></th><th><%=tr('siteImpressions')%></th><th><%=tr('siteClicks')%></th><th>CTR</th><th><%=tr('seoPosition')%></th></tr></thead>
+            <tbody><% for(const row of list){ %><tr><td class="text-break"><%= row.keys?.[0] || '—' %></td><td><%=number(row.impressions)%></td><td><%=number(row.clicks)%></td><td><%=number(row.ctr*100)%>%</td><td><%=number(Number(row.position.toFixed(2)))%></td></tr><% } %></tbody></table></div>
+        <% }} %>
+    <% } %>
+</section>

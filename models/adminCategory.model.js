@@ -58,6 +58,8 @@ async function save(actor, id, data) {
             return { before: before || null, after: { id: categoryId, parent_id: data.parentId, slug: data.slug, name: data.name,
                 description: data.description, icon: data.icon, sort_order: data.order, is_active: data.active } };
         });
+        require('./category.model').invalidate();
+        require('../services/overviewSnapshots').invalidate();
     } catch (error) {
         if (error.code === 'ER_DUP_ENTRY') fail(409, 'Код категории уже используется.');
         throw error;

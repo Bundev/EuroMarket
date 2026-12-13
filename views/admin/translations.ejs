@@ -23,7 +23,7 @@
     </form>
     <% if (source) { %>
         <section class="card card-body mb-3"><h2 class="h5"><%= source.name %></h2><p class="text-break"><%= source.description %></p>
-            <small><%= current ? current.status || tr('translationExists') : tr('translationMissing') %></small>
+            <small><%= current ? (current.source_hash && current.source_hash!==hash ? tr('translationsOutdated') : current.status ? tr(({ready:'translationsReady',pending:'translationsPending',failed:'translationsFailed',outdated:'translationsOutdated'})[current.status]) : tr('translationExists')) : tr('translationMissing') %></small>
         </section>
         <form method="post" class="card card-body" action="/admin/translations">
             <input type="hidden" name="_csrf" value="<%= favoritesCsrfToken %>">
@@ -39,7 +39,7 @@
                 <label for="translation-seo-description" class="form-label mt-2">SEO description</label><textarea class="form-control" id="translation-seo-description" name="seo_description" maxlength="255"><%= current?.seo_description || '' %></textarea>
             <% } else { %>
                 <label for="translation-status" class="form-label mt-2"><%= typeof tr === 'function' ? tr('status') : 'Статус' %></label><select class="form-select" id="translation-status" name="status">
-                    <% for (const status of ['ready','pending','failed']) { %><option <%= current?.status === status ? 'selected' : '' %>><%= status %></option><% } %></select>
+                    <% for (const status of ['ready','pending','failed']) { %><option value="<%=status%>" <%= current?.status === status ? 'selected' : '' %>><%=tr(({ready:'translationsReady',pending:'translationsPending',failed:'translationsFailed'})[status])%></option><% } %></select>
                 <label for="translation-source" class="form-label mt-2"><%= typeof tr === 'function' ? tr('sourceLanguage') : "Язык оригинала" %></label><select class="form-select" id="translation-source" name="source_locale"><option value=""><%= typeof tr === 'function' ? tr('detectLanguage') : "Определить, если возможно" %></option>
                     <% for (const [code,label] of Object.entries(languages)) { %><option value="<%= code %>" <%= current?.source_locale === code ? 'selected' : '' %>><%= label %></option><% } %></select>
             <% } %>

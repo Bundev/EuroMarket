@@ -76,11 +76,12 @@ async function recommendations({ userId, countryId, historyEnabled, similar, pre
     let prefix = '', order = SEARCH_SORTS.newest;
     const prefixParams = [], orderParams = [];
     if (similar) {
-        order = `(SELECT COUNT(*) FROM listing_attributes a JOIN listing_attributes p ON p.listing_id=? AND p.field_key=a.field_key
-            WHERE a.listing_id=l.id AND ${sameValue}) DESC,
+        order = `IF(EXISTS(SELECT 1 FROM listing_attributes seed WHERE seed.listing_id=?),
+            (SELECT COUNT(*) FROM listing_attributes a JOIN listing_attributes p ON p.listing_id=? AND p.field_key=a.field_key
+             WHERE a.listing_id=l.id AND ${sameValue}),0) DESC,
                  (l.country_id=?) DESC, (l.currency=?) DESC,
                  CASE WHEN l.currency=? THEN ABS(l.price-?) END ASC, ${newest}`;
-        orderParams.push(similar.id, similar.country_id, similar.currency, similar.currency, similar.price);
+        orderParams.push(similar.id, similar.id, similar.country_id, similar.currency, similar.currency, similar.price);
     } else if (sort !== 'newest') {
         order = popular + ', ' + newest;
         if (userId) {

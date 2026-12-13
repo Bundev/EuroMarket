@@ -75,4 +75,9 @@ router.post(
     listingController.markSold
 );
 
+const listingTranslation = require('../controllers/listingTranslation.controller');
+router.get('/listings/:id/translations',requireAuth,listingTranslation.page);
+router.post('/listings/:id/translations',contactCsrf,requireAuth,listingTranslation.save);
+router.post('/listings/:id/translations/report',contactCsrf,requireAuth,createPhoneLimiter({limit:15,windowMs:60000}),listingTranslation.flag);
+
 module.exports = router;

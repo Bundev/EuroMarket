@@ -5,6 +5,9 @@ const ads=require('../services/siteAds');
 const {fail}=require('../services/siteCommercialInput');
 
 const maxSlides=30;
+const publicSettings=require('../services/publicCache').createCache('homepage slider settings',{limit:1,ttl:15000});
+const publicSlides=require('../services/publicCache').createCache('active homepage slides',{limit:48,ttl:1000});
+function invalidateAudience(){ publicSettings.invalidate(); publicSlides.invalidate(); }
 const ids=row=>({...row,countries:json(row.countries),languages:json(row.languages)});
 const columns=['name','title','subtitle','desktop_image','mobile_image','alt_text','background','foreground','button_label','button_url',
     'countries','languages','starts_at','ends_at','position','active','campaign_id'];
@@ -15,7 +18,7 @@ async function settings(connection=db,lock=false) {
 }
 
 async function publicRows(connection,country,language) {
-    const [rows]=await connection.execute("SELECT * FROM home_slider_slides WHERE active=1 "+
+    const [rows]=await connection.execute("SELECT id,title,subtitle,desktop_image,mobile_image,alt_text,background,foreground,button_label,button_url,campaign_id FROM home_slider_slides WHERE active=1 "+
         "AND (starts_at IS NULL OR starts_at<=UTC_TIMESTAMP()) AND (ends_at IS NULL OR ends_at>UTC_TIMESTAMP()) "+
         "AND (JSON_LENGTH(countries)=0 OR JSON_CONTAINS(countries,JSON_QUOTE(?))) "+
         "AND (JSON_LENGTH(languages)=0 OR JSON_CONTAINS(languages,JSON_QUOTE(?))) ORDER BY position,id",
@@ -23,10 +26,11 @@ async function publicRows(connection,country,language) {
     return rows;
 }
 
-async function eligible(connection,country,language) {
-    const config=await settings(connection);
+async function eligible(connection,country,language,{cache=false}={}) {
+    const config=cache ? await publicSettings.get('settings',()=>settings(connection)) : await settings(connection);
     if(!config?.enabled)return null;
-    const rows=await publicRows(connection,country,language);
+    const rows=cache ? await publicSlides.get(JSON.stringify([country,language]),()=>publicRows(connection,country,language))
+        : await publicRows(connection,country,language);
     const campaigns=rows.filter(row=>row.campaign_id);
     const available=campaigns.length?await ads.homeCampaigns(connection,campaigns.map(row=>row.campaign_id),country,language):[];
     const byId=new Map(available.map(row=>[row.id,row]));
@@ -137,4 +141,4 @@ async function configure(admin,config) {
     });
 }
 
-module.exports={settings,eligible,snapshot,save,action,reorder,configure,whenInstalled,maxSlides};
+module.exports={settings,eligible,snapshot,save,action,reorder,configure,whenInstalled,maxSlides,invalidateAudience};

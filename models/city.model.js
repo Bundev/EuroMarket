@@ -1,7 +1,12 @@
 
 const db = require('../config/db');
 
+const cache = require('../services/publicCache').createCache('cities by country', { limit:64, ttl:15000 });
 async function getCitiesByCountry(countryId) {
+    return cache.get(countryId,()=>readCities(countryId));
+}
+
+async function readCities(countryId) {
     const [rows] = await db.execute(
         `SELECT ci.id, ci.name
          FROM cities ci JOIN countries co ON co.id=ci.country_id AND co.is_active=1
@@ -13,4 +18,4 @@ async function getCitiesByCountry(countryId) {
     return rows;
 }
 
-module.exports = { getCitiesByCountry };
+module.exports = { getCitiesByCountry, invalidate:cache.invalidate };

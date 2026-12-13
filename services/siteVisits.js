@@ -1,4 +1,5 @@
 const { createHmac } = require('node:crypto');
+const { setTimeout: delay } = require('node:timers/promises');
 const db = require('../config/db');
 const logError = require('./logError');
 
@@ -74,13 +75,25 @@ function limit(hash,path) {
     cache.set(key,now);return true;
 }
 async function capturePage(req) {
-    const measurement = req.catalogMeasurement && await require('../models/catalogAnalytics.model').enabled() ? req.catalogMeasurement : null;
+    const admin=req.session?.user?.role==='admin'||req.res.locals.user?.role==='admin';
+    const measurement = !admin && req.catalogMeasurement && await require('../models/catalogAnalytics.model').enabled() ? req.catalogMeasurement : null;
     const searchKey = measurement?.signature || null;
     const [searchDetails, searchTextAvailable] = searchKey ? await Promise.all([
         require('../models/catalogZeroResults.model').detailsAvailable(),
         require('../models/catalogSearchQueries.model').textAvailable()
     ]) : [];
     return {measurement,searchKey,searchDetails,searchTextAvailable};
+}
+
+async function retryDeadlock(work) {
+    for(let attempt=0;;attempt++) {
+        try { return await work(); }
+        catch(error) {
+            // InnoDB has rolled back the deadlock victim. Connection and commit failures are not replayed.
+            if(error.code!=='ER_LOCK_DEADLOCK' || attempt===2)throw error;
+            await delay(25*(attempt+1));
+        }
+    }
 }
 
 async function record(req,hash,path) {
@@ -128,7 +141,6 @@ async function record(req,hash,path) {
             [visitId,Boolean(req.session?.user),hash]);
         await insertPage(connection,req,path,visitId,{measurement,searchDetails,searchTextAvailable,searchKey});
         await connection.commit();
-        require('../models/siteVisitReport.model').invalidate();
         require('./sellerConversion').observe(req,req.session?.user?.id);
     } catch(error) {await connection.rollback();throw error;}
     finally {connection.release();}
@@ -180,7 +192,6 @@ async function recordAnonymous(req,path) {
                 row('source',sourceOf(req)),row('browser',browserOf(agent)),row('os',osOf(agent))]
         ]);
     });
-    require('../models/siteVisitReport.model').invalidate();
 }
 
 function middleware() {
@@ -200,8 +211,8 @@ function middleware() {
             if(res.statusCode!==200)return;
             const [kind,targetId]=pathKind(path);
             const storedPath=kind==='listing'?'/listings/'+targetId:path;
-            if(!hash)void recordAnonymous(req,storedPath).catch(error=>logError('SITE_VISITS',error));
-            else if(limit(hash,key))void record(req,hash,storedPath).catch(error=>logError('SITE_VISITS',error));
+            if(!hash)void retryDeadlock(()=>recordAnonymous(req,storedPath)).catch(error=>logError('SITE_VISITS',error));
+            else if(limit(hash,key))void retryDeadlock(()=>record(req,hash,storedPath)).catch(error=>logError('SITE_VISITS',error));
             else require('./sellerConversion').observe(req,req.session?.user?.id);
         });
         next();
@@ -229,10 +240,11 @@ async function rollup(day) {
         page_views=VALUES(page_views),duration_seconds=VALUES(duration_seconds),page_count=VALUES(page_count),calculated_at=VALUES(calculated_at)`,
         [day,Number(visits.visits)+Number(entries),visits.visitors,views.total,visits.duration_seconds,visits.page_count]);
 }
-async function maintenance() {
+async function maintainData() {
     await require('./siteAds').prune();
     if(!await enabled()) return;
     await require('../models/catalogAnalytics.model').maintain().catch(error=>logError('CATALOG_ANALYTICS_MAINTENANCE',error));
+    await require('../models/marketDemand.model').maintain().catch(error=>logError('MARKET_DEMAND_MAINTENANCE',error));
     const [[bounds]]=await db.query(`SELECT
         (SELECT DATE_FORMAT(MAX(day),'%Y-%m-%d') FROM site_daily_rollups) AS last_day,
         (SELECT DATE_FORMAT(MIN(viewed_at),'%Y-%m-%d') FROM site_page_views) AS first_day`);
@@ -246,11 +258,38 @@ async function maintenance() {
     await db.query('DELETE FROM site_visitors WHERE last_seen<UTC_TIMESTAMP(3)-INTERVAL 90 DAY LIMIT 1000');
     await db.query('DELETE FROM site_presence WHERE last_seen<UTC_TIMESTAMP(3)-INTERVAL 1 DAY LIMIT 1000');
 }
+async function maintenance() {
+    const connection=await db.getConnection();
+    const lock='avizo-site-analytics:'+process.env.DB_NAME;
+    let owned=false, usable=true;
+    try {
+        const [[row]]=await connection.execute('SELECT GET_LOCK(?,0) AS acquired',[lock]);
+        owned=Number(row.acquired)===1;
+        if(!owned)return false;
+        await maintainData();
+        return true;
+    } finally {
+        if(owned) {
+            try { await connection.execute('SELECT RELEASE_LOCK(?)',[lock]); }
+            catch { usable=false; }
+        }
+        if(usable)connection.release();
+        else connection.destroy();
+    }
+}
+
 function start() {
-    let busy=false;
-    const tick=async()=>{if(busy)return;busy=true;try{await maintenance();}catch(error){logError('SITE_VISITS_MAINTENANCE',error)}finally{busy=false}};
-    const timer=setInterval(tick,60*60*1000);timer.unref();void tick();
-    return ()=>clearInterval(timer);
+    let active;
+    const run=require('./performanceMetrics').task('site analytics maintenance',maintenance);
+    const tick=()=>{
+        if(!active)active=run().catch(error=>logError('SITE_VISITS_MAINTENANCE',error)).finally(()=>{active=null;});
+    };
+    const timer=setInterval(tick,60*60*1000).unref();
+    tick();
+    return async()=>{
+        clearInterval(timer);
+        await active;
+    };
 }
 module.exports={enabled,anonymousEnabled,invalidate,optedIn,identity,permittedPath,isBot,deviceOf,browserOf,osOf,sourceOf,countryOf,
     middleware,heartbeat,rollup,maintenance,start};

@@ -1,9 +1,28 @@
 (() => {
     function init(root = document) {
     const form = root.querySelector('[data-overview-period]');
-    if (!form) return;
-    const seller=root.querySelector('[data-seller-conversion][data-seller-url]');
-    if(seller)seller.addEventListener('toggle',()=>{if(seller.open)location.assign(seller.dataset.sellerUrl);});
+    for (const block of root.querySelectorAll('[data-overview-url]')) {
+        block.addEventListener('toggle',async()=>{
+            if(!block.open || block.getAttribute('aria-busy')==='true')return;
+            block.setAttribute('aria-busy','true');
+            try {
+                const url=new URL(block.dataset.overviewUrl,location.href);
+                url.searchParams.set('overview_block',block.id);
+                url.hash='';
+                const response=await fetch(url,{cache:'no-store'});
+                if(!response.ok)throw new Error();
+                const source=new DOMParser().parseFromString(await response.text(),'text/html').getElementById(block.id);
+                if(!source)throw new Error();
+                const replacement=document.importNode(source,true);
+                replacement.open=block.open;
+                block.replaceWith(replacement);
+                init(replacement);
+            } catch { /* The normal report link remains available. */ }
+            finally { block.removeAttribute('aria-busy'); }
+        });
+    }
+
+    if(form) {
     const dates = form.querySelector('[data-overview-dates]');
     const syncPeriod = () => {
         dates.hidden = form.elements.period.value !== 'custom';
@@ -11,6 +30,7 @@
     };
     form.elements.period.addEventListener('change', syncPeriod);
     syncPeriod();
+    }
 
     for (const filters of root.querySelectorAll('[data-location-filters]')) {
         const country=filters.querySelector('[data-filter-country]'), city=filters.querySelector('[data-filter-city]');

@@ -3,6 +3,7 @@ const db = require('../config/db');
 const transaction = require('../config/transaction');
 const commercial = require('../models/siteCommercial.model');
 const visits = require('./siteVisits');
+const joinSlotLookup = require('./publicCache').coalesce(128);
 
 const placements = ['home','category','search','listing'];
 const campaignStatuses = ['draft','scheduled','active','paused','completed'];
@@ -46,12 +47,13 @@ async function record(connection,campaign,country,category,event) {
 async function slot(req,res,placement,scope = {}) {
     const {country,city,category,exclude=[]} = scope;
     return commercial.whenInstalled(async () => {
-        const [[ad]] = await db.execute(`SELECT a.id,a.title,a.image_id,a.destination,i.alt_text,r.company ${from}
+        const parameters = [placement,country || null,city || null,category || null,res.locals.contentLocale.language,...exclude];
+        const [[ad]] = await joinSlotLookup(JSON.stringify(parameters),()=>db.execute(`SELECT a.id,a.title,a.image_id,a.destination,i.alt_text,r.company ${from}
             WHERE ${eligibility} AND a.placement=? AND (a.country IS NULL OR a.country=?)
               AND (a.city_id IS NULL OR a.city_id=?) AND (a.category_id IS NULL OR a.category_id=?)
               AND (a.locale IS NULL OR a.locale=?)
               ${exclude.length?'AND a.id NOT IN ('+exclude.map(()=>'?').join(',')+')':''} ORDER BY a.priority DESC,a.id DESC LIMIT 1`,
-        [placement,country || null,city || null,category || null,res.locals.contentLocale.language,...exclude]);
+        parameters));
         if (!ad) return null;
         return {...ad,token:visits.isBot(req.get('User-Agent'))?null:token(ad,country,category)};
     },null);

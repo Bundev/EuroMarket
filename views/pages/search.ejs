@@ -272,7 +272,8 @@
 
     <% } %>
 
-<% if(category && typeof seoText !== 'undefined' && seoText){ %><section class="category-seo-text border-top mt-4 pt-3"><%=seoText%></section><% } %>
+<% if((category || (typeof regionalSummary!=='undefined' && regionalSummary)) && typeof seoText !== 'undefined' && seoText){ %><section class="category-seo-text border-top mt-4 pt-3"><%=seoText%></section><% } else if(typeof regionalSummary!=='undefined' && regionalSummary){ %><p class="small text-muted mt-3"><%=regionalSummary%></p><% } %>
+<% if(typeof regionalLinks !== 'undefined' && regionalLinks.length){ %><%- include('../partials/regional-links',{regionalLinks}) %><% } %>
 </main>
 
 <script src="/js/search-location.js"></script>

@@ -64,6 +64,7 @@
 <%- include('../partials/listing-strip', { listings: recommended, heading: tr('recommendationHeading'), headingId: 'recommendations-title', more: '/recommendations' }) %>
 <%- include('../partials/recent-listings', { listings: typeof recentListings === 'undefined' ? [] : recentListings }) %>
 
+<% if(typeof regionalLinks !== 'undefined' && regionalLinks.length){ %><div class="container mb-3"><%- include('../partials/regional-links',{regionalLinks}) %></div><% } %>
 <%- include('../partials/site-footer') %>
 </body>
 </html>

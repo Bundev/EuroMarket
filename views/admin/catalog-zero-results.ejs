@@ -1,6 +1,8 @@
-<details class="admin-overview-card catalog-detail catalog-zero" id="catalog-zero-results" <%=zeroOpen?'open':''%>>
+<% const zeroLink='/admin?'+new URLSearchParams([...catalogPeriod,...catalogParams,...searchParams,...zeroParams,['zero_open','1']])+'#catalog-zero-results'; %>
+<details class="admin-overview-card catalog-detail catalog-zero" id="catalog-zero-results" <%=zeroOpen?'open':''%> <% if(!zeroOpen){ %>data-overview-url="<%=zeroLink%>"<% } %>>
     <summary><%=tr('catalogStatsNoResults')%></summary>
-    <% if(!zeroStats){ %>
+    <% if(!zeroOpen){ %><p class="mb-0 mt-2"><a href="<%=zeroLink%>"><%=tr('sellerConvLoad')%></a></p>
+    <% } else if(!zeroStats){ %>
         <p class="admin-overview-muted mt-2 mb-0"><%=tr('catalogStatsMigration')%></p>
     <% } else {
         const data=zeroStats, scope=data.scope;

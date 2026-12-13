@@ -1,0 +1,396 @@
+{
+  "stock": 100000,
+  "map": {
+    "segments": 202,
+    "urls": 91009,
+    "regional": 27,
+    "rootBytes": 17423,
+    "milliseconds": 14313
+  },
+  "matrix": [
+    {
+      "audit": false,
+      "vus": 10,
+      "elapsedMs": 18652,
+      "requests": 143,
+      "requestsPerSecond": 7.7,
+      "routes": {
+        "home": {
+          "requests": 48,
+          "errors": 0,
+          "byStatus": {},
+          "failures": {},
+          "p95Ms": 2409
+        },
+        "search": {
+          "requests": 48,
+          "errors": 0,
+          "byStatus": {},
+          "failures": {},
+          "p95Ms": 2476
+        },
+        "region": {
+          "requests": 47,
+          "errors": 0,
+          "byStatus": {},
+          "failures": {},
+          "p95Ms": 638
+        }
+      },
+      "before": null,
+      "after": null,
+      "pools": [
+        {
+          "name": "application",
+          "limit": 10,
+          "queueLimit": 192,
+          "open": 10,
+          "idle": 10,
+          "busy": 0,
+          "queued": 0,
+          "rejected": 0,
+          "longestMs": 0,
+          "maxHoldMs": 2814.3633000000004
+        },
+        {
+          "name": "sessions",
+          "limit": 4,
+          "queueLimit": 96,
+          "open": 4,
+          "idle": 4,
+          "busy": 0,
+          "queued": 0,
+          "rejected": 0,
+          "longestMs": 0,
+          "maxHoldMs": 138.09879999999976
+        }
+      ]
+    },
+    {
+      "audit": false,
+      "vus": 50,
+      "elapsedMs": 19895,
+      "requests": 293,
+      "requestsPerSecond": 14.7,
+      "routes": {
+        "home": {
+          "requests": 98,
+          "errors": 0,
+          "byStatus": {},
+          "failures": {},
+          "p95Ms": 5923
+        },
+        "search": {
+          "requests": 98,
+          "errors": 0,
+          "byStatus": {},
+          "failures": {},
+          "p95Ms": 4640
+        },
+        "region": {
+          "requests": 97,
+          "errors": 0,
+          "byStatus": {},
+          "failures": {},
+          "p95Ms": 4566
+        }
+      },
+      "before": null,
+      "after": null,
+      "pools": [
+        {
+          "name": "application",
+          "limit": 10,
+          "queueLimit": 192,
+          "open": 10,
+          "idle": 10,
+          "busy": 0,
+          "queued": 0,
+          "rejected": 0,
+          "longestMs": 0,
+          "maxHoldMs": 2814.3633000000004
+        },
+        {
+          "name": "sessions",
+          "limit": 4,
+          "queueLimit": 96,
+          "open": 4,
+          "idle": 4,
+          "busy": 0,
+          "queued": 0,
+          "rejected": 0,
+          "longestMs": 0,
+          "maxHoldMs": 368.8484000000026
+        }
+      ]
+    },
+    {
+      "audit": false,
+      "vus": 100,
+      "elapsedMs": 24537,
+      "requests": 473,
+      "requestsPerSecond": 19.3,
+      "routes": {
+        "home": {
+          "requests": 158,
+          "errors": 31,
+          "byStatus": {
+            "503": 31
+          },
+          "failures": {},
+          "p95Ms": 8444
+        },
+        "search": {
+          "requests": 158,
+          "errors": 25,
+          "byStatus": {
+            "503": 25
+          },
+          "failures": {},
+          "p95Ms": 8413
+        },
+        "region": {
+          "requests": 157,
+          "errors": 24,
+          "byStatus": {
+            "503": 24
+          },
+          "failures": {},
+          "p95Ms": 8015
+        }
+      },
+      "before": null,
+      "after": null,
+      "pools": [
+        {
+          "name": "application",
+          "limit": 10,
+          "queueLimit": 192,
+          "open": 10,
+          "idle": 10,
+          "busy": 0,
+          "queued": 0,
+          "rejected": 246,
+          "longestMs": 0,
+          "maxHoldMs": 2814.3633000000004
+        },
+        {
+          "name": "sessions",
+          "limit": 4,
+          "queueLimit": 96,
+          "open": 4,
+          "idle": 4,
+          "busy": 0,
+          "queued": 0,
+          "rejected": 0,
+          "longestMs": 0,
+          "maxHoldMs": 806.5066000000079
+        }
+      ]
+    },
+    {
+      "audit": true,
+      "vus": 10,
+      "elapsedMs": 19775,
+      "requests": 147,
+      "requestsPerSecond": 7.4,
+      "routes": {
+        "home": {
+          "requests": 49,
+          "errors": 0,
+          "byStatus": {},
+          "failures": {},
+          "p95Ms": 2224
+        },
+        "search": {
+          "requests": 49,
+          "errors": 0,
+          "byStatus": {},
+          "failures": {},
+          "p95Ms": 2620
+        },
+        "region": {
+          "requests": 49,
+          "errors": 0,
+          "byStatus": {},
+          "failures": {},
+          "p95Ms": 759
+        }
+      },
+      "before": {
+        "state": "running",
+        "checked": 24,
+        "planned": 91013
+      },
+      "after": {
+        "state": "running",
+        "checked": 168,
+        "planned": 91013
+      },
+      "pools": [
+        {
+          "name": "application",
+          "limit": 10,
+          "queueLimit": 192,
+          "open": 10,
+          "idle": 6,
+          "busy": 4,
+          "queued": 0,
+          "rejected": 246,
+          "longestMs": 44187.125300000014,
+          "maxHoldMs": 44187.125300000014
+        },
+        {
+          "name": "sessions",
+          "limit": 4,
+          "queueLimit": 96,
+          "open": 4,
+          "idle": 4,
+          "busy": 0,
+          "queued": 0,
+          "rejected": 0,
+          "longestMs": 0,
+          "maxHoldMs": 806.5066000000079
+        }
+      ]
+    },
+    {
+      "audit": true,
+      "vus": 50,
+      "elapsedMs": 21089,
+      "requests": 282,
+      "requestsPerSecond": 13.4,
+      "routes": {
+        "home": {
+          "requests": 94,
+          "errors": 0,
+          "byStatus": {},
+          "failures": {},
+          "p95Ms": 5772
+        },
+        "search": {
+          "requests": 94,
+          "errors": 0,
+          "byStatus": {},
+          "failures": {},
+          "p95Ms": 4925
+        },
+        "region": {
+          "requests": 94,
+          "errors": 0,
+          "byStatus": {},
+          "failures": {},
+          "p95Ms": 4536
+        }
+      },
+      "before": {
+        "state": "running",
+        "checked": 240,
+        "planned": 91013
+      },
+      "after": {
+        "state": "running",
+        "checked": 264,
+        "planned": 91013
+      },
+      "pools": [
+        {
+          "name": "application",
+          "limit": 10,
+          "queueLimit": 192,
+          "open": 10,
+          "idle": 9,
+          "busy": 1,
+          "queued": 0,
+          "rejected": 246,
+          "longestMs": 70386.9447,
+          "maxHoldMs": 70386.9447
+        },
+        {
+          "name": "sessions",
+          "limit": 4,
+          "queueLimit": 96,
+          "open": 4,
+          "idle": 4,
+          "busy": 0,
+          "queued": 0,
+          "rejected": 0,
+          "longestMs": 0,
+          "maxHoldMs": 806.5066000000079
+        }
+      ]
+    },
+    {
+      "audit": true,
+      "vus": 100,
+      "elapsedMs": 19805,
+      "requests": 319,
+      "requestsPerSecond": 16.1,
+      "routes": {
+        "home": {
+          "requests": 107,
+          "errors": 6,
+          "byStatus": {
+            "503": 6
+          },
+          "failures": {},
+          "p95Ms": 8534
+        },
+        "search": {
+          "requests": 106,
+          "errors": 6,
+          "byStatus": {
+            "503": 6
+          },
+          "failures": {},
+          "p95Ms": 8215
+        },
+        "region": {
+          "requests": 106,
+          "errors": 7,
+          "byStatus": {
+            "503": 7
+          },
+          "failures": {},
+          "p95Ms": 9796
+        }
+      },
+      "before": {
+        "state": "running",
+        "checked": 336,
+        "planned": 91013
+      },
+      "after": {
+        "state": "running",
+        "checked": 336,
+        "planned": 91013
+      },
+      "pools": [
+        {
+          "name": "application",
+          "limit": 10,
+          "queueLimit": 192,
+          "open": 10,
+          "idle": 9,
+          "busy": 1,
+          "queued": 0,
+          "rejected": 246,
+          "longestMs": 95307.0686,
+          "maxHoldMs": 95307.0686
+        },
+        {
+          "name": "sessions",
+          "limit": 4,
+          "queueLimit": 96,
+          "open": 4,
+          "idle": 4,
+          "busy": 0,
+          "queued": 0,
+          "rejected": 0,
+          "longestMs": 0,
+          "maxHoldMs": 1049.4169999999867
+        }
+      ]
+    }
+  ]
+}

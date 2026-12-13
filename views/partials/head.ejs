@@ -35,16 +35,17 @@
     href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
     rel="stylesheet">
 
-<link rel="stylesheet" href="/css/main.css">
+<% const sharedAsset = typeof assetUrl==='function'?assetUrl:value=>value; %>
+<link rel="stylesheet" href="<%=sharedAsset('/css/main.css')%>">
 <meta name="favorites-csrf-token" content="<%= favoritesCsrfToken %>">
-<meta name="ui-translations" content="<%= JSON.stringify(typeof clientTranslations === 'undefined' ? {} : clientTranslations) %>">
-<script src="/js/ui-text.js" defer></script>
-<script src="/js/toasts.js" defer></script>
-<script src="/js/favorites.js" defer></script>
-<script src="/js/compare.js" defer></script>
-<script src="/js/form-confirm.js" defer></script>
+<meta name="ui-translations" content="<%= typeof clientTranslationsJSON === 'string' ? clientTranslationsJSON : JSON.stringify(typeof clientTranslations === 'undefined' ? {} : clientTranslations) %>">
+<script src="<%=sharedAsset('/js/ui-text.js')%>" defer></script>
+<script src="<%=sharedAsset('/js/toasts.js')%>" defer></script>
+<script src="<%=sharedAsset('/js/favorites.js')%>" defer></script>
+<script src="<%=sharedAsset('/js/compare.js')%>" defer></script>
+<script src="<%=sharedAsset('/js/form-confirm.js')%>" defer></script>
 <% if (typeof siteFooterEnabled !== 'undefined' && siteFooterEnabled) { %>
-    <link rel="stylesheet" href="/css/site-footer.css">
-    <script src="/js/site-footer.js" defer></script>
+    <link rel="stylesheet" href="<%=sharedAsset('/css/site-footer.css')%>">
+    <script src="<%=sharedAsset('/js/site-footer.js')%>" defer></script>
 <% } %>
 <%- include('site-visit-consent') %>

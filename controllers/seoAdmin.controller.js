@@ -1,13 +1,18 @@
 const { randomUUID } = require('crypto');
+const { Readable } = require('node:stream');
+const { pipeline } = require('node:stream/promises');
 const db = require('../config/db');
 const settings = require('../services/seoSettings');
 const market = require('../services/marketSettings');
 const i18n = require('../services/i18n');
 const { mutate } = require('../models/admin.model');
 const seo = require('../services/seo');
+const auditJobs = require('../services/seoAudit');
+const automation = require('../services/seoAuditAutomation');
+const searchConsole = require('../services/seoSearchConsole');
 
 const base='/admin/seo';
-const tabs=new Set(['overview','general','pages','categories','regions','templates','sitemap','redirects','audit']);
+const tabs=new Set(['overview','general','pages','categories','regions','templates','sitemap','redirects','audit','console']);
 const fail=(key,status=400)=>{throw Object.assign(new Error(key),{status});};
 const fields={
     global:['locale','site_name','meta_title','meta_description','social_name','og_image','title_template','title_separator','google_verification','bing_verification'],
@@ -41,10 +46,14 @@ async function record(actor,kind,key,row,reason='seoManagement', preserve=[]) {
         return {before,after:row};
     });
     settings.invalidate();
+    require('../routes/seo.routes').invalidateIndex();
 }
 
 async function validateTarget(row) {
     if(row.target_path==='/' || row.target_path==='/search') return;
+    const regional=require('../services/regionalSeo');
+    if(regional.parse(row.target_path)){if(!await regional.resolve(row.target_path))fail('seoPathInvalid');return;}
+    if(require('../services/siteInfoPages').isSiteInfoPage(row.target_path))return;
     const category=/^\/category\/([^/]+)$/.exec(row.target_path);
     if(category){const [[found]]=await db.execute('SELECT id FROM categories WHERE slug=?',[category[1]]);if(!found)fail('seoPathInvalid');return;}
     const listing=/^\/listing\/(\d+)\/([^/]+)$/.exec(row.target_path);
@@ -55,6 +64,7 @@ async function validateTarget(row) {
 }
 async function validateRedirectSource(row) {
     const path=row.source_path;
+    if(require('../services/regionalSeo').parse(path))fail('seoRedirectConflict');
     if(['/', '/sitemap.xml','/robots.txt','/search'].includes(path) || /^\/(?:listings|category|listing|users)(?:\/|$)/.test(path)) {
         if(/^\/category\/[^/]+$/.test(path)) {
             const [[found]]=await db.execute('SELECT id FROM categories WHERE slug=?',[path.slice(10)]);
@@ -69,24 +79,55 @@ async function page(req,res) {
     if(!config.enabled) return res.status(503).send(res.locals.tr('seoMigrationNeeded'));
     const tab=tabs.has(req.query.tab)?req.query.tab:'overview';
     const locale=i18n.valid(req.query.locale)?req.query.locale:res.locals.contentLocale.language;
-    const marketConfig=await market.read();
-    const [categories,countries,redirects,history,audits,sitemapState]=await Promise.all([
+    const marketConfig=await market.publicLanguages();
+    const automated=['overview','audit'].includes(tab) && await automation.installed();
+    const auditColumns=automated?',automation_state,automation_options,automation_planned,automation_checked,automation_started,automation_finished':'';
+    const auditId=/^[1-9]\d{0,15}$/.test(req.query.run ?? '') ? Number(req.query.run) : null;
+    const [categories,countries,redirects,history,audits,sitemapState,runHistory]=await Promise.all([
         db.query('SELECT id,parent_id,slug,name,is_active FROM categories ORDER BY name'),
         db.query('SELECT c.id,c.code,c.name,c.is_active,COUNT(ci.id) AS cities FROM countries c LEFT JOIN cities ci ON ci.country_id=c.id GROUP BY c.id ORDER BY c.name'),
         db.query('SELECT * FROM seo_redirects ORDER BY created_at DESC LIMIT 100'),
         db.query('SELECT id,kind,target_key,created_at FROM seo_change_history ORDER BY id DESC LIMIT 30'),
-        db.query('SELECT id,url_count,findings,created_at FROM seo_audit_runs ORDER BY id DESC LIMIT 1'),
-        db.query('SELECT * FROM seo_sitemap_state WHERE id=1')
+        ['overview','audit'].includes(tab) ? db.execute('SELECT id,url_count,findings,created_at'+auditColumns+' FROM seo_audit_runs'+
+            (tab==='audit' && auditId ? ' WHERE id=?' : '')+' ORDER BY id DESC LIMIT 1',tab==='audit' && auditId ? [auditId] : []) : [[]],
+        ['overview','sitemap'].includes(tab) ? db.query('SELECT * FROM seo_sitemap_state WHERE id=1') : [[]],
+        tab==='audit' ? db.query("SELECT id,created_at,JSON_VALUE(findings,'$.critical') AS critical FROM seo_audit_runs ORDER BY id DESC LIMIT 30") : [[]]
     ]);
     const pagePath=typeof req.query.path==='string'?req.query.path.slice(0,240):'/';
     const q=typeof req.query.q==='string'?req.query.q.trim().slice(0,100):'';
-    const sitemapCount=await countSitemap(config,marketConfig);
-    res.render('admin/seo',{section:'seo',tab,locale,locales:i18n.keys,config,marketConfig,
+    const row=audits[0][0];
+    const report=auditJobs.unpack(row);
+    if(row?.automation_state)report.state=row.automation_state;
+    const schedules=tab==='audit' && automated ? (await db.query('SELECT mode,interval_minutes,next_at FROM seo_audit_schedule ORDER BY mode'))[0] : [];
+    const filters=filterAudit(req.query,report);
+    if(tab==='audit' && row?.automation_state==='done'){
+        Object.assign(filters,await automation.findingPage(row.id,filters));
+        filters.sitemap=sitemapFindings(report,filters);
+    }
+    const sitemapCount=sitemapState[0][0]?.refreshed_at ? sitemapState[0][0].url_count : report.sitemapCount;
+    const regionalSeo=tab==='regions'?await require('../services/regionalSeo').report(config,marketConfig,locale,q,req.query.region_page):null;
+    const regionalDemand=tab==='regions'?await require('../services/marketDemandReport').seoSuggestions(config,marketConfig,res.locals):null;
+    const regionalTarget=Boolean(require('../services/regionalSeo').parse(pagePath));
+    const consoleReport=tab==='console' ? await searchConsole.report(res.locals.publicOrigin) :
+        {state:searchConsole.configured(res.locals.publicOrigin)?'configured':'disconnected'};
+    const consoleLabels={configured:'seoConsoleConfigured',connected:'seoConsoleConnected',disconnected:'seoConsoleDisconnected',unavailable:'seoConsoleUnavailable'};
+    const auditModeLabels={quick:'seoAuditQuick',full:'seoAuditFull',incremental:'seoAuditIncremental'};
+    const auditStateLabels={queued:'seoAuditStateQueued',running:'seoJobRunning',paused:'seoAuditStatePaused',cancelled:'seoAuditStateCancelled',done:'seoAuditStateDone',failed:'seoJobFailed'};
+    res.render('admin/seo',{regionalSeo,regionalDemand,regionalTarget,automated,schedules,auditModeLabels,auditStateLabels,consoleReport,consoleLabel:consoleLabels[consoleReport.state],levelLabels:auditJobs.levelLabels,section:'seo',tab,locale,locales:i18n.keys,config,marketConfig,
         global:config.globals.get(locale)||{},target:config.pages.get(locale+':'+pagePath)||{},
         inheritedTarget:settings.page(config,locale,pagePath),template:config.templates.get(locale)||{},
         pagePath,q,categories:categories[0].filter(row=>!q||`${row.name} ${row.slug}`.toLowerCase().includes(q.toLowerCase())),
         countries:countries[0],redirects:redirects[0],history:history[0],lastAudit:audits[0][0],
-        sitemapState:sitemapState[0][0],sitemapCount,siteOrigin:res.locals.publicOrigin});
+        sitemapState:sitemapState[0][0],sitemapCount,sitemapRunning:auditJobs.running('sitemap'),siteOrigin:res.locals.publicOrigin,report,filters,runHistory:runHistory[0]});
+}
+async function regionPolicy(req,res) {
+    const open=Number(req.body?.min_open),keep=Number(req.body?.min_keep);
+    if(!Number.isSafeInteger(open)||!Number.isSafeInteger(keep)||keep<2||open<=keep||open>1000)
+        return res.status(400).send(res.locals.tr('seoRegionThresholdHelp'));
+    if(!await require('../services/regionalSeo').installed())return res.sendStatus(503);
+    await mutate(res.locals.admin.id,'seo_region_policy',1,'seoManagement',randomUUID(),connection=>
+        connection.execute('UPDATE seo_region_policy SET min_open=?,min_keep=?,refreshed_at=NULL WHERE id=1',[open,keep]));
+    return res.redirect(303,base+'?tab=regions');
 }
 async function saveGlobal(req,res) {
     const row=settings.validateGlobal(req.body||{});
@@ -121,62 +162,98 @@ async function robots(req,res) {
     });
     settings.invalidate();res.redirect(303,base+'?tab=sitemap');
 }
-async function countSitemap(config,marketConfig) {
-    const [[{total}]]=await db.query(`SELECT COUNT(*) AS total FROM listings l JOIN users u ON u.id=l.user_id AND u.status='active'
-        JOIN countries co ON co.id=l.country_id AND co.is_active=1
-        WHERE l.status='active' AND l.moderation_locked=0 AND (l.expires_at IS NULL OR l.expires_at>UTC_TIMESTAMP(3))`);
-    const [categories]=await db.query('SELECT slug FROM categories WHERE is_active=1');
-    const visible=categories.filter(row=>!marketConfig.public.every(locale=>settings.page(config,locale,'/category/'+row.slug)?.index_mode==='noindex'));
-    return 1+visible.length+Number(total);
+function filterAudit(query,report) {
+    const code=Object.hasOwn(auditJobs.severity,query.issue) ? query.issue : '';
+    const level=['critical','warning','recommendation'].includes(query.level) ? query.level : '';
+    const matches=(report.findings||[]).filter(row=>(!code||row.code===code) && (!level||row.severity===level));
+    const limit=50;
+    const current=Math.min(Math.max(1,Math.ceil(matches.length/limit)),Math.max(1,Math.floor(Number(query.page)||1)));
+    return {matches,rows:matches.slice((current-1)*limit,current*limit),code,level,current,pages:Math.ceil(matches.length/limit),
+        requestedPage:Math.max(1,Math.floor(Number(query.page)||1)),
+        category:/^[1-9]\d{0,9}$/.test(query.category||'')?Number(query.category):null,
+        country:/^[A-Z]{2}$/.test(query.country||'')?query.country:'',language:i18n.valid(query.language)?query.language:''};
 }
+
 async function refreshSitemap(req,res) {
-    const config=await settings.snapshot({fresh:true}),marketConfig=await market.read();
-    const count=await countSitemap(config,marketConfig);
-    await mutate(res.locals.admin.id,'seo_sitemap',0,'seoManagement',randomUUID(),async connection=>{
-        const [[before]]=await connection.query('SELECT * FROM seo_sitemap_state WHERE id=1 FOR UPDATE');
-        await connection.execute('UPDATE seo_sitemap_state SET refreshed_at=CURRENT_TIMESTAMP(3),url_count=?,error_text=NULL WHERE id=1',[count]);
-        return {before,after:{url_count:count}};
-    });
-    res.redirect(303,base+'?tab=sitemap');
+    const actor=res.locals.admin.id;
+    const queued=await auditJobs.enqueue('sitemap',{origin:res.locals.publicOrigin,actor,onSitemap:async (count,buckets)=>{
+        if(count!==null)await require('../routes/seo.routes').primeIndex(res.locals.publicOrigin,buckets);
+        await mutate(actor,'seo_sitemap',0,'seoManagement',randomUUID(),async connection=>{
+            const [[before]]=await connection.query('SELECT * FROM seo_sitemap_state WHERE id=1 FOR UPDATE');
+            if(count===null)await connection.execute('UPDATE seo_sitemap_state SET error_text=? WHERE id=1',['seoJobFailed']);
+            else await connection.execute('UPDATE seo_sitemap_state SET refreshed_at=CURRENT_TIMESTAMP(3),url_count=?,error_text=NULL WHERE id=1',[count]);
+            return {before,after:{url_count:count}};
+        });
+    }});
+    if(!queued) return res.status(409).send(res.locals.tr('seoJobRunning'));
+    return res.redirect(303,base+'?tab=sitemap&queued=1');
 }
+
 async function audit(req,res) {
-    const config=await settings.snapshot({fresh:true});
-    const marketConfig=await market.read();
-    const findings=[];
-    const add=(path,code)=>{if(findings.length<500)findings.push({path,code})};
-    const [categories]=await db.query('SELECT id,slug,name,description FROM categories WHERE is_active=1');
-    const [translatedCategories]=await db.query('SELECT category_id,locale FROM category_translations');
-    const categoryLocales=new Set(translatedCategories.map(row=>row.category_id+':'+row.locale));
-    const categorySlugs=new Set(categories.map(row=>row.slug));
-    const titles=new Map();
-    for(const [path,defaultTitle] of [['/',res.locals.siteBranding.name],...categories.map(row=>['/category/'+row.slug,row.name])]){
-        for(const locale of marketConfig.public){
-            const page=settings.page(config,locale,path);
-            const title=page?.meta_title||defaultTitle;
-            if(!title)add(path,'seoMissingTitle');
-            const category=path.startsWith('/category/')?categories.find(row=>'/category/'+row.slug===path):null;
-            if(category && locale!=='ru' && !categoryLocales.has(category.id+':'+locale))add(path,'seoMissingTranslation');
-            if(!page?.meta_description && (path==='/' ? !config.globals.get(locale)?.meta_description : !category?.description))
-                add(path,'seoMissingDescription');
-            const key=locale+':'+title;
-            if(titles.has(key))add(path,'seoDuplicateTitle');
-            else titles.set(key,path);
-            if(page?.index_mode==='noindex')add(path,'seoExcludedFromSitemap');
-        }
+    if(await automation.installed()){
+        const id=await automation.enqueue(req.body||{},res.locals.admin.id,res.locals.publicOrigin);
+        if(!id)return res.status(409).send(res.locals.tr('seoJobRunning'));
+        return res.redirect(303,base+'?tab=audit&run='+id);
     }
-    for(const row of config.redirects.values()) {
-        if(row.target_path.startsWith('/category/')){
-            if(!categorySlugs.has(row.target_path.split('?')[0].slice(10)))add(row.source_path,'seoBrokenTarget');
-        }
-    }
-    for(const row of config.pages.values()) {
-        if(row.target_path.startsWith('/category/') && !categorySlugs.has(row.target_path.slice(10)))
-            add(row.target_path,'seoBrokenTarget');
-    }
-    await db.execute('INSERT INTO seo_audit_runs(actor_id,url_count,findings) VALUES (?,?,?)',
-        [res.locals.admin.id,1+categories.length,JSON.stringify(findings)]);
-    res.redirect(303,base+'?tab=audit');
+    if (req.body?.mode && req.body.mode!=='quick')return res.status(503).send(res.locals.tr('seoMigrationNeeded'));
+    const queued=await auditJobs.enqueue('audit',{app:req.app,origin:res.locals.publicOrigin,actor:res.locals.admin.id});
+    if(!queued) return res.status(409).send(res.locals.tr('seoJobRunning'));
+    return res.redirect(303,base+'?tab=audit');
 }
+
+async function auditStatus(req,res) {
+    if(!await automation.installed())return res.sendStatus(404);
+    const id=Number(req.params.id);
+    if(!Number.isSafeInteger(id)||id<1)return res.sendStatus(400);
+    const [[row]]=await db.execute("SELECT automation_state AS state,automation_planned AS planned,automation_checked AS checked,automation_started AS started,automation_finished AS finished,JSON_VALUE(findings,'$.critical') AS critical,JSON_VALUE(findings,'$.warning') AS warning,JSON_VALUE(findings,'$.skipped') AS skipped FROM seo_audit_runs WHERE id=?",[id]);
+    if(!row?.state)return res.sendStatus(404);
+    return res.set('Cache-Control','private, no-store').json(row);
+}
+
+async function auditControl(req,res) {
+    if(!await automation.installed())return res.sendStatus(503);
+    if(!await automation.control(Number(req.params.id),req.body?.action))return res.sendStatus(409);
+    return res.redirect(303,base+'?tab=audit&run='+req.params.id);
+}
+
+async function auditSchedule(req,res) {
+    if(!await automation.installed())return res.sendStatus(503);
+    if(!await automation.schedule(req.body||{},res.locals.admin.id))return res.sendStatus(400);
+    return res.redirect(303,base+'?tab=audit');
+}
+
+function sitemapFindings(report,filters) {
+    if(filters.category || filters.country || filters.language)return [];
+    return (report.sitemapIssues||[])
+        .map(item=>({...item,severity:auditJobs.severity[item.code]}))
+        .filter(item=>(!filters.code || item.code===filters.code) && (!filters.level || item.severity===filters.level));
+}
+
+async function auditCsv(req,res) {
+    const id=/^[1-9]\d{0,15}$/.test(req.query.run ?? '') ? Number(req.query.run) : null;
+    const columns=await automation.installed()?',automation_state':'';
+    const [[row]]=await db.execute('SELECT id,url_count,findings'+columns+' FROM seo_audit_runs'+
+        (id ? ' WHERE id=?' : '')+' ORDER BY id DESC LIMIT 1',id?[id]:[]);
+    const report=auditJobs.unpack(row);
+    if(report.state!=='done')return res.sendStatus(404);
+    const filters=filterAudit(req.query,report);
+    const headings=[res.locals.tr('seoTarget'),res.locals.tr('seoAuditFindings'),res.locals.tr('seoSeverity')];
+    const cell=value=>'"'+String(value||'').replace(/^[\s]*[=+\-@\t\r]/,"'$&").replace(/"/g,'""')+'"';
+    const encode=values=>values.map(cell).join(',')+'\r\n';
+    const record=item=>encode([item.path,res.locals.tr(item.code),res.locals.tr(auditJobs.levelLabels[item.severity])]);
+    res.set('Cache-Control','private, no-store').attachment('seo-audit-'+row.id+'.csv').type('text/csv');
+    if(row.automation_state==='done'){
+        async function* output(){
+            yield '\ufeff'+encode(headings);
+            for(const item of sitemapFindings(report,filters))yield record(item);
+            for await(const item of automation.findings(row.id,filters))yield record(item);
+        }
+        await pipeline(Readable.from(output()),res);
+        return;
+    }
+    return res.send('\ufeff'+encode(headings)+filters.matches.map(record).join(''));
+}
+
 async function restore(req,res) {
     const id=Number(req.params.id);
     if(!Number.isSafeInteger(id)||id<1)fail('seoPathInvalid');
@@ -201,4 +278,11 @@ async function restore(req,res) {
     }
     res.redirect(303,base+'?tab=overview');
 }
-module.exports={page,saveGlobal,savePage,saveTemplate,saveRedirect,robots,refreshSitemap,audit,restore,countSitemap};
+async function submitSitemap(req,res) {
+    let sent;
+    try { sent=await searchConsole.submit(res.locals.publicOrigin); }
+    catch { return res.status(502).send(res.locals.tr('seoConsoleUnavailable')); }
+    if(!sent)return res.status(409).send(res.locals.tr('seoConsoleDisconnected'));
+    return res.redirect(303,base+'?tab=console&sent=1');
+}
+module.exports={regionPolicy,auditStatus,auditControl,auditSchedule,submitSitemap,page,saveGlobal,savePage,saveTemplate,saveRedirect,robots,refreshSitemap,audit,auditCsv,restore};

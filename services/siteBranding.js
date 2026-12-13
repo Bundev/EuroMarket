@@ -35,6 +35,8 @@ function footerUrl(value, network) {
 const maxFileSize = 2 * 1024 ** 2;
 const defaults = { name: defaultSiteName, shortName: defaultSiteName, slogans: {}, images: {}, social: {}, termsUrl: null };
 let lastKnown = defaults;
+const publicBrand = require('./publicCache').createCache('branding and footer', { limit:1, ttl:15000 });
+const publicRead = () => publicBrand.get('settings',read);
 const filePattern = /^[a-f0-9]{64}\.(webp|png|jpg)$/;
 const fail = (key, status = 400) => Object.assign(new Error(key), { status });
 
@@ -152,6 +154,7 @@ async function change(actor, operation, revision, { fields, files, restoreId } =
             [JSON.stringify(next), actor, operation]);
         return { before, after: { revision: result.insertId, restoredFrom: target, ...next } };
     });
+    publicBrand.invalidate();
 }
 
 async function history(requestedPage) {
@@ -179,4 +182,4 @@ async function serve(req, res, next) {
     }
 }
 
-module.exports = { assets, networks, footerUrl, maxFileSize, defaults, read, cached: () => lastKnown, imageUrl, slogan, change, history, serve, fail };
+module.exports = { assets, networks, footerUrl, maxFileSize, defaults, read, publicRead, cached: () => lastKnown, imageUrl, slogan, change, history, serve, fail };

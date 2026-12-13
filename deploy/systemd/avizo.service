@@ -1,0 +1,33 @@
+[Unit]
+Description=AVIZO web application
+Wants=network-online.target
+After=network-online.target mariadb.service
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+Type=exec
+User=avizo
+Group=avizo
+WorkingDirectory=/opt/avizo/current
+EnvironmentFile=/etc/avizo/avizo.env
+Environment=NODE_ENV=production
+ExecStart=/usr/local/bin/node /opt/avizo/current/index.js
+Restart=on-failure
+RestartSec=5s
+KillSignal=SIGTERM
+KillMode=mixed
+TimeoutStopSec=40s
+UMask=0077
+LimitCORE=0
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/avizo /var/backups/avizo
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=avizo
+
+[Install]
+WantedBy=multi-user.target

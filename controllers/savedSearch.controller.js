@@ -16,7 +16,7 @@ function privatePage(res) {
 
 async function create(req, res) {
     privatePage(res);
-    const categories = await getAllCategories();
+    const categories = await getAllCategories({ fresh:true });
     const parsed = await criteria.parse(req.body || {}, res.locals.countries, categories);
     const error = parsed.locationError || parsed.filterError;
     if (error) return res.status(400).send(error);

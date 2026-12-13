@@ -1,0 +1,13 @@
+<div class="seo-stat-grid mb-3">
+    <% for(const [label,value,link] of [
+        ['seoIndexableSample',report.indexable,'audit'],['seoNoindexSample',report.noindex,'audit&issue=seoExcludedFromSitemap'],
+        ...[['seoMissingTitle', 'seoMissingTitle'],['seoMissingDescription','seoMissingDescription'],['seoDuplicateTitle','seoDuplicateTitle'],
+            ['seoDuplicateDescription','seoDuplicateDescription'],['seoCanonicalIssue','seoCanonicalIssue'],['seoHreflangIssue','seoHreflangIssue'],
+            ['seoSchemaIssue','seoSchemaIssue'],['seoBrokenTarget','seoBrokenTarget'],['seoHttp404','seoHttp404'],['seoHttp500','seoHttp500'],
+            ['seoSitemapIssue','seoSitemapIssue']].map(([key,code])=>[key,report.totals?(report.totals[code]||0):null,'audit&issue='+code])
+    ]){ %>
+        <a href="/admin/seo?tab=<%=link%>" class="card card-body text-decoration-none"><strong><%=value==null?'—':number(value)%></strong><span><%=tr(label)%></span></a>
+    <% } %>
+    <a href="/admin/seo?tab=audit" class="card card-body text-decoration-none"><strong><%=lastAudit?date(lastAudit.created_at):'—'%></strong><span><%=tr('seoAudit')%></span></a>
+    <a href="/admin/seo?tab=console" class="card card-body text-decoration-none"><strong><%=tr(consoleLabel)%></strong><span><%=tr('seoGoogleConsole')%></span></a>
+</div>

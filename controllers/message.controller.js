@@ -11,6 +11,7 @@ async function requireUser(req, res, next) {
     if (!req.session.user) {
         return req.path.startsWith('/api/') ? res.status(401).json({ error: (res.locals.tr?.('signInRequired') ?? 'Войдите в аккаунт.') }) : res.redirect('/login');
     }
+    if (res.locals.pulseUserId === req.session.user.id) return next();
     const [users] = await db.execute("SELECT id FROM users WHERE id = ? AND status = 'active'", [req.session.user.id]);
     if (!users.length) return res.status(403).send((res.locals.tr?.('accountUnavailable') ?? 'Аккаунт недоступен.'));
     next();

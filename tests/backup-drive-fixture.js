@@ -213,4 +213,4 @@ async function exercise({directory,backup,items,actor,restoreAndCheck}) {
     await drive.setFolder(actor,{id:fake.folder.id});
     return drive;
 }
-module.exports={exercise};
+module.exports={exercise,fakeGoogle};

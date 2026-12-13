@@ -4,11 +4,13 @@ const publicListing = `l.status='active' AND l.moderation_locked=0 AND (l.expire
 const listingPreview = `CASE WHEN ${publicListing} THEN 1 ELSE 0 END AS listing_public,
     CASE WHEN ${publicListing} THEN (SELECT i.image_path FROM listing_images i WHERE i.listing_id=l.id ORDER BY i.sort_order,i.id LIMIT 1) END AS listing_image`;
 
+const unreadCountSql = `SELECT COUNT(*) AS total FROM messages m
+    JOIN conversations c ON c.id = m.conversation_id
+    WHERE (c.buyer_id = ? OR c.seller_id = ?) AND m.sender_id <> ? AND m.read_at IS NULL`;
+
 async function unreadCount(userId) {
     const [[row]] = await db.execute(
-        `SELECT COUNT(*) AS total FROM messages m
-         JOIN conversations c ON c.id = m.conversation_id
-         WHERE (c.buyer_id = ? OR c.seller_id = ?) AND m.sender_id <> ? AND m.read_at IS NULL`,
+        unreadCountSql,
         [userId, userId, userId]
     );
     return Number(row.total);
@@ -133,4 +135,4 @@ async function markRead(conversationId, userId, upTo) {
     );
 }
 
-module.exports = { unreadCount, start, getConversation, listConversations, history, send, markRead };
+module.exports = { unreadCount, unreadCountSql, start, getConversation, listConversations, history, send, markRead };

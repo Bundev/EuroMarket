@@ -3,14 +3,22 @@ const branding = require('../services/siteBranding');
 const breadcrumbs = require('../services/breadcrumbs');
 const crypto = require('crypto');
 const favoriteModel = require('../models/favorite.model');
-const messageModel = require('../models/message.model');
-const notificationModel = require('../models/notification.model');
+const { unreadCountSql } = require('../models/message.model');
+const { latestUnreadSql, unreadFromSql } = require('../models/notification.model');
 const locale = require('./locale');
 const accountRestriction = require('../models/accountRestriction.model');
 const supportLabel = require('../services/supportLabels');
 const marketSettings = require('../services/marketSettings');
 const { pages: siteInfoPages, isSiteInfoPage } = require('../services/siteInfoPages');
 const { attributeTextFor } = require('../services/attributePresentation');
+
+async function unreadCounters(userId) {
+    if (!userId) return { messages:0, notifications:0, latest:'0' };
+    const [[row]] = await db.execute(`SELECT (${unreadCountSql}) AS messages,
+        COUNT(*) AS notifications, ${latestUnreadSql} AS latest ${unreadFromSql}`,
+    [userId,userId,userId,userId]);
+    return { messages:Number(row.messages), notifications:Number(row.notifications), latest:row.latest };
+}
 
 async function pageContext(req, res, next) {
     try {
@@ -29,8 +37,20 @@ async function pageContext(req, res, next) {
                 preferred = users[0].preferred_locale;
             }
         }
-        req.marketSettings ??= await marketSettings.read();
-        [res.locals.seoConfig, res.locals.siteBranding] = await Promise.all([require('../services/seoSettings').snapshot(), branding.read()]);
+        req.marketSettings ??= await marketSettings.publicLanguages();
+        if (req.method === 'GET' && req.path === '/api/messages/unread') {
+            locale.bind(req,res,preferred);
+            const userId = req.session.user?.id;
+            if (!userId) return next();
+            const [counters,showEmailReminder] = await Promise.all([
+                unreadCounters(userId),
+                req.query.email_reminder === '1' ? require('../services/emailReminders').banner(userId) : false
+            ]);
+            Object.assign(res.locals,{ pulseUserId:userId, unreadMessages:counters.messages, unreadNotifications:counters.notifications,
+                latestUnreadNotification:counters.latest, showEmailReminder });
+            return next();
+        }
+        [res.locals.seoConfig, res.locals.siteBranding] = await Promise.all([require('../services/seoSettings').snapshot(), branding.publicRead()]);
         locale.bind(req,res,preferred);
         res.locals.brandSlogan = branding.slogan(res.locals.siteBranding, res.locals.contentLocale.language, res.locals.publicDefault);
         const siteVisits = require('../services/siteVisits');
@@ -62,12 +82,7 @@ async function pageContext(req, res, next) {
             const attributeTerms = await require('../models/translationTerms.model').attributes(language);
             res.locals.attributeText = attributeTextFor(language,attributeTerms);
         }
-        const [countries] = await db.execute(
-            `SELECT id, code, name, currency, language
-             FROM countries
-             WHERE is_active = 1
-             ORDER BY name`
-        );
+        const countries = await marketSettings.countriesFor(req.query.country);
         const isValidCountry = code => code === 'all' ||
             countries.some(country => country.code === code);
         const defaultCountry = countries.some(country => country.code === 'DE') ? 'DE' : 'all';
@@ -90,9 +105,7 @@ async function pageContext(req, res, next) {
         const favorites = req.session.user
             ? await favoriteModel.getUserFavorites(req.session.user.id)
             : [];
-        const notifications = req.session.user
-            ? await notificationModel.unreadSummary(req.session.user.id)
-            : {count:0,latest:'0'};
+        const counters = await unreadCounters(req.session.user?.id);
         const publicHeader = !/^\/(?:admin|api|profile\/email)(?:\/|$)/.test(req.path) && req.accepts(['html','json']) === 'html';
         const pollReminder = req.query.email_reminder === '1' && /^\/api\/messages(?:\/|$)/.test(req.path);
         const showEmailReminder = Boolean(req.session.user && req.method === 'GET' && (publicHeader || pollReminder) &&
@@ -104,9 +117,9 @@ async function pageContext(req, res, next) {
             user: req.session.user || null,
             viewingHistoryEnabled,
             showEmailReminder,
-            unreadMessages: req.session.user ? await messageModel.unreadCount(req.session.user.id) : 0,
-            unreadNotifications: notifications.count,
-            latestUnreadNotification: notifications.latest,
+            unreadMessages: counters.messages,
+            unreadNotifications: counters.notifications,
+            latestUnreadNotification: counters.latest,
             countries,
             selectedCountry,
             headerSearchQuery: typeof req.query.search === 'string' ? req.query.search.trim().slice(0, 100) : '',

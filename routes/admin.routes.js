@@ -27,6 +27,7 @@ const { createPhoneLimiter } = require('../middleware/phoneRateLimit');
 const handle = fn => async (req, res, next) => {
     try { await fn(req, res, next); }
     catch (error) {
+        if (error.code==='ER_AVIZO_POOL_BUSY') return next(error);
         if ([400, 403, 404, 409].includes(error.status)) {
             const label = res.locals.tr?.(error.message);
             return res.status(error.status).send(label && label !== error.message ? label : res.locals.uiText?.(error.message) ?? error.message);
@@ -55,6 +56,10 @@ router.get('/admin/information-pages/preview',handle(commercial.cmsPreview));
 router.post('/admin/information-pages',handle(commercial.cmsSave));
 router.post('/admin/site-info/image',createPhoneLimiter({limit:10,keyFor:req=>req.session.user.id}),handle(commercial.saveImage));
 router.get('/admin/system', (req,res)=>res.redirect('/admin/system/migrations'));
+router.get('/admin/system/performance', (req,res)=>{
+    res.set('Cache-Control','private, no-store');
+    res.render('admin/performance',{data:require('../services/performanceMetrics').report(req.query.period)});
+});
 const email = require('../controllers/emailVerification.controller');
 router.get('/admin/system/email', (req, res) => email.adminPage(req, res));
 router.post('/admin/system/email/reminders', email.saveReminders);
@@ -73,6 +78,7 @@ router.get('/admin/system/migrations', handle(databaseMigrations.page));
 router.post('/admin/system/migrations', createPhoneLimiter({limit:5,keyFor:req=>String(req.session.user.id)}),handle(databaseMigrations.apply));
 router.get('/admin/visits/online',handle(require('../controllers/siteVisitAdmin.controller').online));
 router.get('/admin/seller-conversion/:format',handle(require('../controllers/sellerConversion.controller').exportReport));
+router.get('/admin/catalog-analytics/market', handle(require('../controllers/marketDemand.controller').page));
 router.get('/admin/catalog-analytics/:report/:format', handle(require('../controllers/catalogAnalytics.controller').exportReport));
 router.get(['/admin/visits/export.csv','/admin/visits/export.xlsx'],handle(require('../controllers/siteVisitAdmin.controller').exportReport));
 router.get(['/admin/registrations/export.csv','/admin/registrations/export.xlsx'],handle(referralAdmin.exportRegistrations));
@@ -112,16 +118,23 @@ router.get('/admin/market-settings', handle(marketSettings.page));
 router.get('/admin/seo', handle(seoAdmin.page));
 router.post('/admin/seo/global', handle(seoAdmin.saveGlobal));
 router.post('/admin/seo/page', handle(seoAdmin.savePage));
+router.post('/admin/seo/regions', handle(seoAdmin.regionPolicy));
 router.post('/admin/seo/template', handle(seoAdmin.saveTemplate));
 router.post('/admin/seo/redirect', handle(seoAdmin.saveRedirect));
 router.post('/admin/seo/robots', handle(seoAdmin.robots));
 router.post('/admin/seo/sitemap', handle(seoAdmin.refreshSitemap));
+router.post('/admin/seo/console/sitemap', handle(seoAdmin.submitSitemap));
 router.post('/admin/seo/audit', handle(seoAdmin.audit));
+router.post('/admin/seo/audit/schedule', handle(seoAdmin.auditSchedule));
+router.post('/admin/seo/audit/:id/control', handle(seoAdmin.auditControl));
+router.get('/admin/seo/audit/:id/status', handle(seoAdmin.auditStatus));
+router.get('/admin/seo/audit.csv', handle(seoAdmin.auditCsv));
 router.post('/admin/seo/history/:id/restore', handle(seoAdmin.restore));
 router.post('/admin/market-settings/countries/:id', handle(marketSettings.country));
 router.post('/admin/market-settings/languages', handle(marketSettings.languages));
 router.get('/admin/translations', handle(translations.page));
 router.post('/admin/translations', handle(translations.save));
+router.post('/admin/translations/automatic', handle(translations.automatic));
 router.get('/admin/categories', handle(categories.list));
 router.get(['/admin/categories/new','/admin/categories/:id'], handle(categories.editor));
 router.post(['/admin/categories','/admin/categories/:id'], handle(categories.save));

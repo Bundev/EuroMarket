@@ -117,9 +117,20 @@
                     <h5><%= typeof tr === 'function' ? tr('description') : 'Описание' %></h5>
 
                     <% if (typeof translated !== 'undefined' && translated) { %>
-                        <p><a href="<%= translationPath + (originalText ? '' : '?original=1') %>"><%= tr(originalText ? 'translation' : 'original') %></a>
-                            <% if (!originalText && translated.provider !== 'manual') { %> · <%= tr('machine') %><% } %>
+                        <p><a href="<%= translationPath + (originalText ? '' : '?original=1') %>"><%= tr(originalText ? 'autoTranslationShow' : 'autoTranslationOriginal') %></a>
+                            <% if (!originalText && translated.provider !== 'manual') { %> · <%= tr('autoTranslationBadge') %><% } %>
                         </p>
+                        <% if(translationTools && user && !originalText){ %><details class="mb-2">
+                            <summary><%=tr('autoTranslationReport')%></summary>
+                            <form class="d-flex flex-wrap gap-2 mt-2" method="post" action="/listings/<%=listing.id%>/translations/report">
+                                <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+                                <input type="hidden" name="language" value="<%=contentLocale.language%>">
+                                <select class="form-select w-auto" name="reason" aria-label="<%=tr('autoTranslationReport')%>">
+                                    <% for(const [code,label] of Object.entries({meaning:'autoTranslationMeaning',details:'characteristics',language:'language'})){ %>
+                                        <option value="<%=code%>"><%=tr(label)%></option><% } %>
+                                </select><button class="btn btn-outline-secondary"><%=tr('send')%></button>
+                            </form>
+                        </details><% } %>
                     <% } %>
                     <p class="listing-description">
                         <%= typeof displayText !== 'undefined' ? displayText.description : listing.description %>
@@ -180,6 +191,7 @@
                             </div>
                             <div class="small text-muted"><%= typeof tr === 'function' ? tr('activeListings') : 'Активных объявлений:' %> <%= listing.seller_active_count %></div>
                             <div class="small text-muted"><%= typeof tr === 'function' ? tr('completedListings') : 'Завершённых сделок:' %> <%= listing.seller_completed_deals ?? 0 %></div>
+                            <% if (isPublic && Number(listing.seller_active_count)>1) { %><a class="link-secondary small" href="/users/<%=listing.user_id%>"><%=tr('seoOtherSellerListings')%></a><% } %>
                             <% if (!listing.seller_phone_verified) { %><div class="small text-muted"><%= typeof tr === 'function' ? tr('phoneNotVerified') : 'Телефон не подтверждён' %></div><% } %>
                             <div class="seller-rating-row small mt-1">
                                 <%- include('../partials/seller-rating', { rating: sellerRating }) %>
@@ -243,6 +255,7 @@
 
     </div>
 
+<% if(typeof regionalLinks !== 'undefined' && regionalLinks.length){ %><%- include('../partials/regional-links',{regionalLinks}) %><% } %>
 </main>
 <% if (listing.status === 'active' && (!user || Number(user.id) !== Number(listing.user_id))) { %>
     <section class="container pb-4">

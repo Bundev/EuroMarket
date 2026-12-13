@@ -2,6 +2,8 @@ const crypto = require('crypto');
 const model = require('../models/admin.model');
 const categoryModel = require('../models/category.model');
 const reasons = require('../config/reportReasons');
+const runOverviewReport = require('../services/overviewAdmission');
+const {read:overviewSnapshot} = require('../services/overviewSnapshots');
 const { flash } = require('../middleware/toasts');
 const cardCategories = require('../services/cardCategories');
 const registration = require('../services/registrationSources');
@@ -34,22 +36,42 @@ async function page(req, res) {
         const searchScope = searchModel.filters(req.query);
         const sellerModel=require('../models/sellerConversion.model');
         const sellerScope=sellerModel.filters(req.query);
-        const includeSeller=req.query.seller_open==='1'||Object.keys(req.query).some(key=>key.startsWith('seller_'));
+        const keys=Object.keys(req.query);
+        const includeSeller=req.query.seller_open==='1'||keys.some(key=>key.startsWith('seller_'));
+        const zeroOpen=req.query.zero_open==='1'||keys.some(key=>key!=='zero_open' && key.startsWith('zero_'));
+        const catalogPeriod=catalogController.periodParams(period);
+        if(req.query.overview_block!==undefined) {
+            const block=req.query.overview_block;
+            if(!['seller-conversion','catalog-zero-results'].includes(block))return res.sendStatus(404);
+            res.set('Cache-Control','private, no-store');
+            const zero=block==='catalog-zero-results';
+            const report=await runOverviewReport(()=>zero ? catalogController.presentZero(period,zeroScope,res.locals) :
+                require('./sellerConversion.controller').present(period,sellerScope,res.locals));
+            const date=new Intl.DateTimeFormat(res.locals.contentLocale.language,{dateStyle:'medium',timeZone:'UTC'});
+            return res.render('admin/'+block,{
+                period,catalogPeriod,catalogParams:catalogModel.parameters(catalogScope),
+                searchParams:searchModel.parameters(searchScope),zeroParams:zeroModel.parameters(report?.scope && zero ? report.scope : zeroScope),
+                sellerParams:sellerModel.parameters(sellerScope),zeroOpen:zero,zeroStats:zero?report:null,
+                sellerOpen:!zero,sellerStats:zero?null:report,
+                day:value=>date.format(new Date(value)),numberOrDash:value=>value==null?'\u2014':res.locals.number(value)
+            });
+        }
         const [data,visitStats,registrationStats,catalogStats,zeroStats,searchStats,sellerStats] = await Promise.all([
-            require('../models/adminOverview.model').overview(period), visits.report(period), referralReport.registrations(period),
-            catalogController.present(period,catalogScope,res.locals), catalogController.presentZero(period,zeroScope,res.locals),
+            require('../models/adminOverview.model').overview(period), visits.report(period,{snapshot:true}),
+            overviewSnapshot('registrations:'+period.start+':'+period.end,()=>referralReport.registrations(period)).then(snapshot=>snapshot.value),
+            catalogController.present(period,catalogScope,res.locals), zeroOpen ? runOverviewReport(()=>catalogController.presentZero(period,zeroScope,res.locals)) : null,
             catalogController.presentSearches(period,searchScope,res.locals),
-            includeSeller ? require('./sellerConversion.controller').present(period,sellerScope,res.locals) : null
+            includeSeller ? runOverviewReport(()=>require('./sellerConversion.controller').present(period,sellerScope,res.locals)) : null
         ]);
         const [commercialTotals, emailStats] = await Promise.all([
             require('../models/siteCommercial.model').totals(), require('../services/emailAccess').stats()
         ]);
         const localized = await require('../models/translations.model').localizeCategories(data.categories,res.locals.contentLocale.language);
         return res.render('admin/overview',{period,...data,categories:localized,commercialTotals,emailStats,visitStats,registrationStats,sourceLabels:registration.sourceLabels,
-            zeroStats, zeroOpen:req.query.zero_open==='1', zeroParams:zeroModel.parameters(zeroStats?.scope || zeroScope),
+            zeroStats,zeroOpen, zeroParams:zeroModel.parameters(zeroStats?.scope || zeroScope),
             sellerStats, sellerOpen:includeSeller,sellerParams:includeSeller?sellerModel.parameters(sellerScope):new URLSearchParams(),
             searchStats, searchParams:searchModel.parameters(searchStats?.scope || searchScope),
-            catalogStats, catalogParams:catalogModel.parameters(catalogStats?.scope || catalogScope), catalogPeriod:catalogController.periodParams(period)});
+            catalogStats, catalogParams:catalogModel.parameters(catalogStats?.scope || catalogScope), catalogPeriod});
     }
     if (section === 'users') {
         const search = text(req.query.search, 100);

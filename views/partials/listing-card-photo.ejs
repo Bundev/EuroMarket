@@ -1,0 +1,8 @@
+<% const protectedPhoto = /^\/uploads\/listings\/[A-Za-z0-9_-]+\.(?:jpe?g|png|webp)$/i.test(listing.main_image); %>
+<% if(protectedPhoto){ %>
+    <img src="<%=listing.main_image%>?size=320" srcset="<%=listing.main_image%>?size=320 320w, <%=listing.main_image%>?size=640 640w"
+        sizes="(max-width: 575px) 50vw, (max-width: 991px) 33vw, 300px"
+        width="320" height="240" alt="<%=listing.title%>" loading="lazy" decoding="async">
+<% } else { %>
+    <img src="<%=listing.main_image%>" width="320" height="240" alt="<%=listing.title%>" loading="lazy" decoding="async">
+<% } %>

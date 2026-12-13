@@ -5,10 +5,12 @@ async function count(userId) {
     return Number(row.total);
 }
 
+const latestUnreadSql = "CAST(COALESCE(MAX(CASE WHEN event_key NOT LIKE 'support:create:%' THEN id END), 0) AS CHAR)";
+const unreadFromSql = 'FROM notifications WHERE user_id=? AND read_at IS NULL';
+
 async function unreadSummary(userId) {
     const [[row]] = await db.execute(
-        `SELECT COUNT(*) AS total, CAST(COALESCE(MAX(CASE WHEN event_key NOT LIKE 'support:create:%' THEN id END), 0) AS CHAR) AS latest
-         FROM notifications WHERE user_id=? AND read_at IS NULL`,
+        `SELECT COUNT(*) AS total, ${latestUnreadSql} AS latest ${unreadFromSql}`,
         [userId]
     );
     return { count:Number(row.total), latest:row.latest };
@@ -70,4 +72,4 @@ function insertDisputeEvent(connection, userId, disputeId, entryId, text) {
     return insertEvent(connection, userId, `dispute:${disputeId}:${entryId}`, text, `/disputes/${disputeId}`);
 }
 
-module.exports = { count, unreadSummary, list, read, readAll, target, insertEvent, insertDealEvent, insertDisputeEvent };
+module.exports = { count, unreadSummary, latestUnreadSql, unreadFromSql, list, read, readAll, target, insertEvent, insertDealEvent, insertDisputeEvent };

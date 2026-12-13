@@ -21,6 +21,7 @@
     <main class="account-content analytics-page">
         <% if(item){ %><a href="/analytics?<%=query%>"><%=tr('back')%></a><% } %>
         <h1 class="h3"><%=tr('statistics')%></h1>
+        <% if(buyerDemand){ %><%- include('../partials/seller-market-demand') %><% } %>
         <% if(item){ %>
         <section class="analytics-panel analytics-listing">
             <% if(item.image){ %><img src="<%=item.image%>" alt=""><% } %>

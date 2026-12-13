@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="<%=contentLocale.language%>">
+<head><%- include('../partials/head',{pageTitle:tr('translations')}) %></head>
+<body class="bg-light">
+<%- include('../partials/toasts') %>
+<%- include('../partials/header') %>
+<%- include('../partials/account-layout-start',{activeAccountPage:'/my-listings'}) %>
+<main class="account-main">
+<h1 class="h3"><%=tr('translations')%></h1>
+<p class="text-break"><a href="<%=originalUrl%>?original=1"><%=listing.title%></a></p>
+<div class="table-responsive card p-3 mb-3">
+<table class="table table-sm mb-0">
+<thead><tr><th><%=tr('language')%></th><th><%=tr('status')%></th><th><%=tr('autoTranslationDate')%></th></tr></thead>
+<tbody><% const statuses={ready:'translationsReady',pending:'translationsPending',failed:'translationsFailed',outdated:'translationsOutdated'}; %>
+<% for(const [code,label] of Object.entries(languages)){const row=rows.find(item=>item.locale===code); %>
+<tr><td><a href="<%=formPath%>?language=<%=code%>" <%=code===language?'aria-current=page':''%>><%=label%></a></td>
+<td><%=tr(row?(row.source_hash!==hash?'translationsOutdated':row.next_attempt_at?'autoTranslationQueued':statuses[row.status]):'translationMissing')%></td><td><%=row?.translated_at?date(row.translated_at):'—'%></td></tr><% } %>
+</tbody></table></div>
+<section class="card card-body mb-3">
+    <h2 class="h5"><%=tr('original')%></h2>
+    <p><strong><%=listing.title%></strong></p><p class="text-break"><%=listing.description%></p>
+</section>
+<form method="post" action="<%=formPath%>" class="card card-body">
+    <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>"><input type="hidden" name="language" value="<%=language%>">
+    <input type="hidden" name="source_hash" value="<%=hash%>">
+    <h2 class="h5"><%=languages[language]%></h2>
+    <label><%=tr('listingTitle')%><input class="form-control mb-2" name="title" maxlength="200" value="<%=current?.title||''%>" required></label>
+    <label><%=tr('description')%><textarea class="form-control mb-3" name="description" maxlength="12000" rows="6" required><%=current?.description||''%></textarea></label>
+    <% if(listing.color){ %><label><%=attributeText('device_color','label','Цвет')%> · <%=listing.color%><input class="form-control mb-3" name="color" maxlength="100" value="<%=color||''%>"></label><% } %>
+    <p class="small text-muted"><%=tr('autoTranslationReview')%></p>
+    <div class="d-flex flex-wrap gap-2">
+        <button class="btn btn-primary" name="action" value="save"><%=tr('save')%></button>
+        <% if(retriable){ %><button class="btn btn-outline-secondary" name="action" value="retry" formnovalidate><%=tr('autoTranslationRetry')%></button><% } %>
+    </div>
+    <% if(current?.title){ %><details class="mt-3"><summary><%=tr('preview')%></summary><strong><%=current.title%></strong><p class="text-break"><%=current.description%></p></details><% } %>
+</form>
+</main></div>
+<%- include('../partials/site-footer') %>
+</body></html>

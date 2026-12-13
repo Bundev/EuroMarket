@@ -28,9 +28,13 @@ function poolFor(name) {
         if(dedicatedConfigured||process.env.DB_USER?.toLowerCase()==='root')throw invalid('migrationCredentials');
         return db;
     }
-    if(!pools.has(name))pools.set(name,mysql.createPool({
-        host:process.env.DB_HOST,port:Number(process.env.DB_PORT||3306),database:name,...credentials,connectionLimit:4
-    }));
+    if(!pools.has(name)){
+        const pool=mysql.createPool({
+            host:process.env.DB_HOST,port:Number(process.env.DB_PORT||3306),database:name,...credentials,connectionLimit:4,queueLimit:16
+        });
+        require('./performanceMetrics').observePool(pool,'migration:'+name);
+        pools.set(name,pool);
+    }
     return pools.get(name);
 }
 

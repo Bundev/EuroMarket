@@ -104,6 +104,7 @@ async function save(req,res){
             catch{input.fail(400,'homeSlideImageError');}
         }
         const saved=await model.save(res.locals.admin,id,revision,slide,images);
+        model.invalidateAudience();
         return res.status(201).json({redirect:base+'?saved=1&edit='+saved});
     } catch(error) {
         if(error instanceof multer.MulterError)input.fail(400,'homeSlideImageError');
@@ -117,6 +118,7 @@ async function action(req,res){
     if(mode==='remove' && req.body.confirmation!=='1')input.fail();
     const name=mode==='copy'?input.text(req.body.name,100,1):null;
     const result=await model.action(res.locals.admin,id,input.id(req.body.revision),mode,name);
+    model.invalidateAudience();
     return res.redirect(303,base+'?saved=1'+(mode==='copy'?'&edit='+result:''));
 }
 
@@ -126,6 +128,7 @@ function order(value){
 }
 async function reorder(req,res){
     await model.reorder(res.locals.admin,order(req.body.order),order(req.body.previous));
+    model.invalidateAudience();
     return res.redirect(303,base+'?saved=1');
 }
 
@@ -134,6 +137,7 @@ async function configure(req,res){
     if(interval<3||interval>30)input.fail(400,'homeSlideIntervalRange');
     await model.configure(res.locals.admin,{enabled:req.body.enabled==='1',autoplay:req.body.autoplay==='1',
         interval_ms:interval*1000,arrows:req.body.arrows==='1',indicators:req.body.indicators==='1'});
+    model.invalidateAudience();
     return res.redirect(303,base+'?saved=1');
 }
 

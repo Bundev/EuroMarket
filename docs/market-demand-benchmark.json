@@ -1,0 +1,63 @@
+{
+  "stock": 100000,
+  "inventory": {
+    "listings": 90910,
+    "sellers": 1
+  },
+  "slices": 25,
+  "prices": {
+    "bands": 108,
+    "currencies": 3
+  },
+  "syntheticSearches": 9091,
+  "idle": {
+    "requests": 6,
+    "status": {
+      "200": 6
+    },
+    "p95Ms": 1426
+  },
+  "underLoad": {
+    "requests": 10,
+    "status": {
+      "200": 10
+    },
+    "p95Ms": 1291
+  },
+  "background": {
+    "snapshotMs": 1859,
+    "closeDayMs": 14,
+    "pool": [
+      {
+        "name": "application",
+        "limit": 10,
+        "queueLimit": 192,
+        "open": 7,
+        "idle": 6,
+        "busy": 1,
+        "queued": 0,
+        "rejected": 0,
+        "longestMs": 423.4339,
+        "maxHoldMs": 6562.7851
+      },
+      {
+        "name": "sessions",
+        "limit": 4,
+        "queueLimit": 96,
+        "open": 1,
+        "idle": 1,
+        "busy": 0,
+        "queued": 0,
+        "rejected": 0,
+        "longestMs": 0,
+        "maxHoldMs": 11.433099999998376
+      }
+    ]
+  },
+  "report": {
+    "rows": 3,
+    "coldMs": 20,
+    "warmMs": 0
+  },
+  "rssMiB": 147
+}

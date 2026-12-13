@@ -1,0 +1,116 @@
+{
+  "metadata": {
+    "uk": {
+      "url": "/uk/market/ua/city/6/category/regional-fixture-child",
+      "title": "Тестова категорія A · Київ SEO",
+      "description": "Тестова категорія A · Київ SEO · Україна. Активних оголошень: 12.",
+      "h1": "Тестова категорія A · Київ SEO · Україна",
+      "canonical": "https://example.invalid/uk/market/ua/city/6/category/regional-fixture-child",
+      "alternates": [
+        {
+          "rel": "alternate",
+          "hreflang": "uk",
+          "href": "https://example.invalid/uk/market/ua/city/6/category/regional-fixture-child"
+        },
+        {
+          "rel": "alternate",
+          "hreflang": "de",
+          "href": "https://example.invalid/de/market/ua/city/6/category/regional-fixture-child"
+        },
+        {
+          "rel": "alternate",
+          "hreflang": "pl",
+          "href": "https://example.invalid/pl/market/ua/city/6/category/regional-fixture-child"
+        },
+        {
+          "rel": "alternate",
+          "hreflang": "ru",
+          "href": "https://example.invalid/market/ua/city/6/category/regional-fixture-child"
+        },
+        {
+          "rel": "alternate",
+          "hreflang": "x-default",
+          "href": "https://example.invalid/market/ua/city/6/category/regional-fixture-child"
+        }
+      ]
+    },
+    "pl": {
+      "url": "/pl/market/ua/city/6/category/regional-fixture-child",
+      "title": "Kategoria testowa A · Київ SEO · Ukraina | EuroMarket",
+      "description": "Kategoria testowa A · Київ SEO · Ukraina. Aktywne ogłoszenia: 12.",
+      "h1": "Kategoria testowa A · Київ SEO · Ukraina",
+      "canonical": "https://example.invalid/pl/market/ua/city/6/category/regional-fixture-child",
+      "alternates": [
+        {
+          "rel": "alternate",
+          "hreflang": "uk",
+          "href": "https://example.invalid/uk/market/ua/city/6/category/regional-fixture-child"
+        },
+        {
+          "rel": "alternate",
+          "hreflang": "de",
+          "href": "https://example.invalid/de/market/ua/city/6/category/regional-fixture-child"
+        },
+        {
+          "rel": "alternate",
+          "hreflang": "pl",
+          "href": "https://example.invalid/pl/market/ua/city/6/category/regional-fixture-child"
+        },
+        {
+          "rel": "alternate",
+          "hreflang": "ru",
+          "href": "https://example.invalid/market/ua/city/6/category/regional-fixture-child"
+        },
+        {
+          "rel": "alternate",
+          "hreflang": "x-default",
+          "href": "https://example.invalid/market/ua/city/6/category/regional-fixture-child"
+        }
+      ]
+    },
+    "de": {
+      "url": "/de/market/ua/city/6/category/regional-fixture-child",
+      "title": "Testkategorie A · Київ SEO · Ukraine | EuroMarket",
+      "description": "Testkategorie A · Київ SEO · Ukraine. Aktive Anzeigen: 12.",
+      "h1": "Testkategorie A · Київ SEO · Ukraine",
+      "canonical": "https://example.invalid/de/market/ua/city/6/category/regional-fixture-child",
+      "alternates": [
+        {
+          "rel": "alternate",
+          "hreflang": "uk",
+          "href": "https://example.invalid/uk/market/ua/city/6/category/regional-fixture-child"
+        },
+        {
+          "rel": "alternate",
+          "hreflang": "de",
+          "href": "https://example.invalid/de/market/ua/city/6/category/regional-fixture-child"
+        },
+        {
+          "rel": "alternate",
+          "hreflang": "pl",
+          "href": "https://example.invalid/pl/market/ua/city/6/category/regional-fixture-child"
+        },
+        {
+          "rel": "alternate",
+          "hreflang": "ru",
+          "href": "https://example.invalid/market/ua/city/6/category/regional-fixture-child"
+        },
+        {
+          "rel": "alternate",
+          "hreflang": "x-default",
+          "href": "https://example.invalid/market/ua/city/6/category/regional-fixture-child"
+        }
+      ]
+    }
+  },
+  "audit": {
+    "state": "done",
+    "planned": 47,
+    "checked": 47,
+    "started": "2026-12-13T07:23:43.843Z",
+    "finished": "2026-12-13T07:23:45.429Z",
+    "critical": "0",
+    "warning": "0",
+    "skipped": "0"
+  }
+}

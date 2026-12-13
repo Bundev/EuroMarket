@@ -1,0 +1,1786 @@
+{
+  "matrix": [
+    {
+      "stock": 100000,
+      "vus": 10,
+      "requests": 225,
+      "rps": 17.7,
+      "cpuPercent": 50.4,
+      "rssMiB": 258.3,
+      "loopP95Ms": 77.3,
+      "errors": 0,
+      "routes": {
+        "home": {
+          "ttfb": 702.7,
+          "http": 705.5,
+          "server": 693.6,
+          "sql": 6,
+          "bytes": 187283
+        },
+        "search": {
+          "ttfb": 2184.3,
+          "http": 2185.6,
+          "server": 2169.5,
+          "sql": 3.1,
+          "bytes": 171217
+        },
+        "category": {
+          "ttfb": 728.2,
+          "http": 728.8,
+          "server": 720.5,
+          "sql": 5.1,
+          "bytes": 138874
+        },
+        "listing": {
+          "ttfb": 333.3,
+          "http": 333.9,
+          "server": 326.3,
+          "sql": 11.6,
+          "bytes": 50687
+        },
+        "profile": {
+          "ttfb": 84.4,
+          "http": 84.7,
+          "server": 80.8,
+          "sql": 9.6,
+          "bytes": 50046
+        },
+        "poll": {
+          "ttfb": 48.1,
+          "http": 48.4,
+          "server": 46.8,
+          "sql": 3.9,
+          "bytes": 71
+        },
+        "admin": {
+          "ttfb": 333.2,
+          "http": 334.6,
+          "server": 332.8,
+          "sql": 45.9,
+          "bytes": 288534
+        },
+        "search-deep": {
+          "ttfb": 2122.6,
+          "http": 2123,
+          "server": 2109.7,
+          "sql": 3.5,
+          "bytes": 171503
+        }
+      },
+      "elapsedSeconds": 12.8,
+      "memory": [
+        {
+          "seconds": 0,
+          "rssMiB": 153,
+          "heapMiB": 40.9
+        },
+        {
+          "seconds": 10,
+          "rssMiB": 260.9,
+          "heapMiB": 93.7
+        },
+        {
+          "seconds": 12.8,
+          "rssMiB": 258.3,
+          "heapMiB": 47
+        }
+      ],
+      "renders": {
+        "profile.ejs": {
+          "count": 28,
+          "ms": 130.87899999999718
+        },
+        "listing-show.ejs": {
+          "count": 28,
+          "ms": 151.8694000000014
+        },
+        "overview.ejs": {
+          "count": 28,
+          "ms": 1387.1452999999983
+        },
+        "home.ejs": {
+          "count": 29,
+          "ms": 983.9084999999977
+        },
+        "search.ejs": {
+          "count": 84,
+          "ms": 8902.962
+        }
+      },
+      "database": {
+        "before": {
+          "Created_tmp_disk_tables": 4,
+          "Created_tmp_tables": 162,
+          "Innodb_buffer_pool_bytes_data": 82067456,
+          "Innodb_buffer_pool_read_requests": 6258477,
+          "Innodb_buffer_pool_reads": 173,
+          "Innodb_row_lock_time": 0,
+          "Innodb_row_lock_waits": 0,
+          "Max_memory_used": null,
+          "Memory_used": 487100184,
+          "Questions": 553,
+          "Sort_merge_passes": 1,
+          "Sort_rows": 60720,
+          "Threads_connected": 10,
+          "Threads_running": 1
+        },
+        "after": {
+          "Created_tmp_disk_tables": 58,
+          "Created_tmp_tables": 2194,
+          "Innodb_buffer_pool_bytes_data": 82067456,
+          "Innodb_buffer_pool_read_requests": 29434423,
+          "Innodb_buffer_pool_reads": 173,
+          "Innodb_row_lock_time": 3,
+          "Innodb_row_lock_waits": 1,
+          "Max_memory_used": null,
+          "Memory_used": 535620248,
+          "Questions": 3579,
+          "Sort_merge_passes": 30,
+          "Sort_rows": 1155599,
+          "Threads_connected": 10,
+          "Threads_running": 1
+        }
+      },
+      "pool": {
+        "acquires": 2595,
+        "queued": 987,
+        "p95Ms": 11.7
+      },
+      "cache": [
+        {
+          "name": "market languages",
+          "size": 1,
+          "limit": 1,
+          "hits": 232,
+          "misses": 2,
+          "evictions": 0
+        },
+        {
+          "name": "countries",
+          "size": 1,
+          "limit": 1,
+          "hits": 203,
+          "misses": 2,
+          "evictions": 0
+        },
+        {
+          "name": "country code lookup",
+          "size": 0,
+          "limit": 676,
+          "hits": 0,
+          "misses": 0,
+          "evictions": 0
+        },
+        {
+          "name": "categories",
+          "size": 1,
+          "limit": 1,
+          "hits": 175,
+          "misses": 1,
+          "evictions": 0
+        },
+        {
+          "name": "category translations",
+          "size": 1,
+          "limit": 8,
+          "hits": 145,
+          "misses": 1,
+          "evictions": 0
+        },
+        {
+          "name": "branding and footer",
+          "size": 1,
+          "limit": 1,
+          "hits": 203,
+          "misses": 2,
+          "evictions": 0
+        },
+        {
+          "name": "listing thumbnails",
+          "size": 0,
+          "limit": 64,
+          "hits": 0,
+          "misses": 0,
+          "evictions": 0
+        },
+        {
+          "name": "homepage slider settings",
+          "size": 1,
+          "limit": 1,
+          "hits": 28,
+          "misses": 2,
+          "evictions": 0
+        },
+        {
+          "name": "active homepage slides",
+          "size": 0,
+          "limit": 48,
+          "hits": 21,
+          "misses": 9,
+          "evictions": 0
+        },
+        {
+          "name": "cities by country",
+          "size": 0,
+          "limit": 64,
+          "hits": 0,
+          "misses": 0,
+          "evictions": 0
+        },
+        {
+          "name": "overview analytics",
+          "size": 2,
+          "limit": 12,
+          "hits": 56,
+          "misses": 2,
+          "evictions": 0
+        }
+      ]
+    },
+    {
+      "stock": 100000,
+      "vus": 50,
+      "requests": 382,
+      "rps": 21.9,
+      "cpuPercent": 63,
+      "rssMiB": 287.3,
+      "loopP95Ms": 156,
+      "errors": 2,
+      "routes": {
+        "home": {
+          "ttfb": 2844.8,
+          "http": 2846.9,
+          "server": 2734.8,
+          "sql": 5.2,
+          "bytes": 187283
+        },
+        "search": {
+          "ttfb": 3433.1,
+          "http": 3490.9,
+          "server": 3412.6,
+          "sql": 2.8,
+          "bytes": 171217
+        },
+        "category": {
+          "ttfb": 2831.6,
+          "http": 2837.8,
+          "server": 2835,
+          "sql": 3.6,
+          "bytes": 133835
+        },
+        "listing": {
+          "ttfb": 1926.8,
+          "http": 1927.9,
+          "server": 1914.6,
+          "sql": 11.6,
+          "bytes": 50687
+        },
+        "profile": {
+          "ttfb": 3188.5,
+          "http": 3190.1,
+          "server": 3138.9,
+          "sql": 9.4,
+          "bytes": 50047
+        },
+        "poll": {
+          "ttfb": 1198.6,
+          "http": 1202.8,
+          "server": 1076.6,
+          "sql": 3.1,
+          "bytes": 71
+        },
+        "admin": {
+          "ttfb": 4535.4,
+          "http": 4541.1,
+          "server": 4534.5,
+          "sql": 45.7,
+          "bytes": 288573
+        },
+        "search-deep": {
+          "ttfb": 3731.8,
+          "http": 3744.7,
+          "server": 3741.3,
+          "sql": 2.8,
+          "bytes": 171503
+        }
+      },
+      "elapsedSeconds": 17.5,
+      "memory": [
+        {
+          "seconds": 0,
+          "rssMiB": 258.7,
+          "heapMiB": 47.9
+        },
+        {
+          "seconds": 10.1,
+          "rssMiB": 273.9,
+          "heapMiB": 126
+        },
+        {
+          "seconds": 17.5,
+          "rssMiB": 287.3,
+          "heapMiB": 76.1
+        }
+      ],
+      "renders": {
+        "listing-show.ejs": {
+          "count": 48,
+          "ms": 532.3650000000016
+        },
+        "home.ejs": {
+          "count": 48,
+          "ms": 2162.2005000000136
+        },
+        "search.ejs": {
+          "count": 141,
+          "ms": 40938.44379999998
+        },
+        "profile.ejs": {
+          "count": 48,
+          "ms": 416.82039999999324
+        },
+        "overview.ejs": {
+          "count": 47,
+          "ms": 2675.5998999999865
+        },
+        "action-result.ejs": {
+          "count": 2,
+          "ms": 7.08350000000064
+        }
+      },
+      "database": {
+        "before": {
+          "Created_tmp_disk_tables": 58,
+          "Created_tmp_tables": 2195,
+          "Innodb_buffer_pool_bytes_data": 82067456,
+          "Innodb_buffer_pool_read_requests": 29434447,
+          "Innodb_buffer_pool_reads": 173,
+          "Innodb_row_lock_time": 3,
+          "Innodb_row_lock_waits": 1,
+          "Max_memory_used": null,
+          "Memory_used": 535622088,
+          "Questions": 3584,
+          "Sort_merge_passes": 30,
+          "Sort_rows": 1155599,
+          "Threads_connected": 10,
+          "Threads_running": 1
+        },
+        "after": {
+          "Created_tmp_disk_tables": 127,
+          "Created_tmp_tables": 5395,
+          "Innodb_buffer_pool_bytes_data": 82100224,
+          "Innodb_buffer_pool_read_requests": 57140172,
+          "Innodb_buffer_pool_reads": 173,
+          "Innodb_row_lock_time": 3,
+          "Innodb_row_lock_waits": 1,
+          "Max_memory_used": null,
+          "Memory_used": 545729976,
+          "Questions": 8847,
+          "Sort_merge_passes": 78,
+          "Sort_rows": 2855145,
+          "Threads_connected": 10,
+          "Threads_running": 1
+        }
+      },
+      "pool": {
+        "acquires": 4201,
+        "queued": 4172,
+        "p95Ms": 604.2
+      },
+      "cache": [
+        {
+          "name": "market languages",
+          "size": 1,
+          "limit": 1,
+          "hits": 613,
+          "misses": 3,
+          "evictions": 0
+        },
+        {
+          "name": "countries",
+          "size": 1,
+          "limit": 1,
+          "hits": 536,
+          "misses": 3,
+          "evictions": 0
+        },
+        {
+          "name": "country code lookup",
+          "size": 0,
+          "limit": 676,
+          "hits": 0,
+          "misses": 0,
+          "evictions": 0
+        },
+        {
+          "name": "categories",
+          "size": 1,
+          "limit": 1,
+          "hits": 461,
+          "misses": 2,
+          "evictions": 0
+        },
+        {
+          "name": "category translations",
+          "size": 1,
+          "limit": 8,
+          "hits": 383,
+          "misses": 2,
+          "evictions": 0
+        },
+        {
+          "name": "branding and footer",
+          "size": 1,
+          "limit": 1,
+          "hits": 536,
+          "misses": 3,
+          "evictions": 0
+        },
+        {
+          "name": "listing thumbnails",
+          "size": 0,
+          "limit": 64,
+          "hits": 0,
+          "misses": 0,
+          "evictions": 0
+        },
+        {
+          "name": "homepage slider settings",
+          "size": 1,
+          "limit": 1,
+          "hits": 75,
+          "misses": 3,
+          "evictions": 0
+        },
+        {
+          "name": "active homepage slides",
+          "size": 1,
+          "limit": 48,
+          "hits": 58,
+          "misses": 20,
+          "evictions": 0
+        },
+        {
+          "name": "cities by country",
+          "size": 0,
+          "limit": 64,
+          "hits": 0,
+          "misses": 0,
+          "evictions": 0
+        },
+        {
+          "name": "overview analytics",
+          "size": 2,
+          "limit": 12,
+          "hits": 150,
+          "misses": 2,
+          "evictions": 0
+        }
+      ]
+    },
+    {
+      "stock": 100000,
+      "vus": 100,
+      "requests": 550,
+      "rps": 19.1,
+      "cpuPercent": 53.5,
+      "rssMiB": 346.5,
+      "loopP95Ms": 263.8,
+      "errors": 0,
+      "routes": {
+        "home": {
+          "ttfb": 7749.9,
+          "http": 7932.4,
+          "server": 7930.3,
+          "sql": 4.9,
+          "bytes": 187283
+        },
+        "search": {
+          "ttfb": 7209.1,
+          "http": 7221.5,
+          "server": 7196.1,
+          "sql": 2.6,
+          "bytes": 171217
+        },
+        "category": {
+          "ttfb": 6747.1,
+          "http": 6756.6,
+          "server": 6692.1,
+          "sql": 3.2,
+          "bytes": 138874
+        },
+        "listing": {
+          "ttfb": 4981.4,
+          "http": 5062.7,
+          "server": 5061.2,
+          "sql": 11.4,
+          "bytes": 50687
+        },
+        "profile": {
+          "ttfb": 9574.8,
+          "http": 9694.5,
+          "server": 9690,
+          "sql": 9.2,
+          "bytes": 50044
+        },
+        "poll": {
+          "ttfb": 3221.1,
+          "http": 3227,
+          "server": 3063.3,
+          "sql": 3,
+          "bytes": 71
+        },
+        "admin": {
+          "ttfb": 11748.2,
+          "http": 11749.1,
+          "server": 11745.1,
+          "sql": 44.1,
+          "bytes": 288584
+        },
+        "search-deep": {
+          "ttfb": 7214.2,
+          "http": 7221,
+          "server": 7199.2,
+          "sql": 2.6,
+          "bytes": 171503
+        }
+      },
+      "elapsedSeconds": 28.9,
+      "memory": [
+        {
+          "seconds": 0,
+          "rssMiB": 291.2,
+          "heapMiB": 78.3
+        },
+        {
+          "seconds": 10.3,
+          "rssMiB": 349.5,
+          "heapMiB": 169.8
+        },
+        {
+          "seconds": 20.3,
+          "rssMiB": 330.9,
+          "heapMiB": 49.4
+        },
+        {
+          "seconds": 28.9,
+          "rssMiB": 346.5,
+          "heapMiB": 83.6
+        }
+      ],
+      "renders": {
+        "listing-show.ejs": {
+          "count": 69,
+          "ms": 736.4521000000168
+        },
+        "search.ejs": {
+          "count": 206,
+          "ms": 124140.34580000011
+        },
+        "home.ejs": {
+          "count": 69,
+          "ms": 3089.1199000000342
+        },
+        "profile.ejs": {
+          "count": 69,
+          "ms": 686.1779999999562
+        },
+        "overview.ejs": {
+          "count": 68,
+          "ms": 3844.316599999991
+        }
+      },
+      "database": {
+        "before": {
+          "Created_tmp_disk_tables": 127,
+          "Created_tmp_tables": 5396,
+          "Innodb_buffer_pool_bytes_data": 82100224,
+          "Innodb_buffer_pool_read_requests": 57140172,
+          "Innodb_buffer_pool_reads": 173,
+          "Innodb_row_lock_time": 3,
+          "Innodb_row_lock_waits": 1,
+          "Max_memory_used": null,
+          "Memory_used": 545731816,
+          "Questions": 8853,
+          "Sort_merge_passes": 78,
+          "Sort_rows": 2855145,
+          "Threads_connected": 10,
+          "Threads_running": 1
+        },
+        "after": {
+          "Created_tmp_disk_tables": 216,
+          "Created_tmp_tables": 9778,
+          "Innodb_buffer_pool_bytes_data": 82182144,
+          "Innodb_buffer_pool_read_requests": 92265962,
+          "Innodb_buffer_pool_reads": 173,
+          "Innodb_row_lock_time": 7,
+          "Innodb_row_lock_waits": 3,
+          "Max_memory_used": null,
+          "Memory_used": 550165288,
+          "Questions": 16466,
+          "Sort_merge_passes": 147,
+          "Sort_rows": 5252521,
+          "Threads_connected": 10,
+          "Threads_running": 1
+        }
+      },
+      "pool": {
+        "acquires": 5853,
+        "queued": 5826,
+        "p95Ms": 1442.2
+      },
+      "cache": [
+        {
+          "name": "market languages",
+          "size": 0,
+          "limit": 1,
+          "hits": 1162,
+          "misses": 4,
+          "evictions": 0
+        },
+        {
+          "name": "countries",
+          "size": 0,
+          "limit": 1,
+          "hits": 1016,
+          "misses": 4,
+          "evictions": 0
+        },
+        {
+          "name": "country code lookup",
+          "size": 0,
+          "limit": 676,
+          "hits": 0,
+          "misses": 0,
+          "evictions": 0
+        },
+        {
+          "name": "categories",
+          "size": 1,
+          "limit": 1,
+          "hits": 873,
+          "misses": 3,
+          "evictions": 0
+        },
+        {
+          "name": "category translations",
+          "size": 0,
+          "limit": 8,
+          "hits": 727,
+          "misses": 2,
+          "evictions": 0
+        },
+        {
+          "name": "branding and footer",
+          "size": 0,
+          "limit": 1,
+          "hits": 1016,
+          "misses": 4,
+          "evictions": 0
+        },
+        {
+          "name": "listing thumbnails",
+          "size": 0,
+          "limit": 64,
+          "hits": 0,
+          "misses": 0,
+          "evictions": 0
+        },
+        {
+          "name": "homepage slider settings",
+          "size": 0,
+          "limit": 1,
+          "hits": 143,
+          "misses": 4,
+          "evictions": 0
+        },
+        {
+          "name": "active homepage slides",
+          "size": 0,
+          "limit": 48,
+          "hits": 115,
+          "misses": 32,
+          "evictions": 0
+        },
+        {
+          "name": "cities by country",
+          "size": 0,
+          "limit": 64,
+          "hits": 0,
+          "misses": 0,
+          "evictions": 0
+        },
+        {
+          "name": "overview analytics",
+          "size": 2,
+          "limit": 12,
+          "hits": 284,
+          "misses": 4,
+          "evictions": 0
+        }
+      ]
+    }
+  ],
+  "plans": [
+    {
+      "fingerprint": "781131cc5b99",
+      "hits": 727,
+      "mean": 377.1,
+      "max": 2323.8,
+      "actualMs": 0,
+      "sample": "SELECT l.id,latest.price AS current_price,latest.currency,MIN(prior.price) AS prior_price, previous.price AS previous_price,anchor.id IS NOT NULL AS full_history, co.code IN ('UA','PL') AND ",
+      "plan": [
+        {
+          "table": "latest",
+          "type": "ALL",
+          "key": null,
+          "rows": "1",
+          "Extra": "Using where; Using temporary; Using filesort"
+        },
+        {
+          "table": "previous",
+          "type": "ALL",
+          "key": null,
+          "rows": "1",
+          "Extra": "Using join buffer (flat, BNL join)"
+        },
+        {
+          "table": "prior",
+          "type": "ALL",
+          "key": null,
+          "rows": "1",
+          "Extra": "Range checked for each record (index map: 0x3)"
+        },
+        {
+          "table": "l",
+          "type": "eq_ref",
+          "key": "PRIMARY",
+          "rows": "1",
+          "Extra": "Using where"
+        },
+        {
+          "table": "u",
+          "type": "eq_ref",
+          "key": "PRIMARY",
+          "rows": "1",
+          "Extra": "Using where"
+        },
+        {
+          "table": "co",
+          "type": "eq_ref",
+          "key": "PRIMARY",
+          "rows": "1",
+          "Extra": ""
+        },
+        {
+          "table": "market_country",
+          "type": "eq_ref",
+          "key": "PRIMARY",
+          "rows": "1",
+          "Extra": "Using where"
+        },
+        {
+          "table": "anchor",
+          "type": "eq_ref",
+          "key": "PRIMARY",
+          "rows": "1",
+          "Extra": "Using where"
+        },
+        {
+          "table": "h",
+          "type": "ref",
+          "key": "idx_listing_price_history",
+          "rows": "1",
+          "Extra": "Using index condition; Using where"
+        },
+        {
+          "table": "h",
+          "type": "ref",
+          "key": "idx_listing_price_history",
+          "rows": "1",
+          "Extra": "Using where; Using index"
+        },
+        {
+          "table": "h",
+          "type": "ref",
+          "key": "idx_listing_price_history",
+          "rows": "1",
+          "Extra": "Using where; Using index"
+        }
+      ]
+    },
+    {
+      "fingerprint": "46b7ee047e7c",
+      "hits": 727,
+      "mean": 341.8,
+      "max": 2147.5,
+      "actualMs": 0,
+      "sample": "SELECT a.id,a.title,a.image_id,a.destination,i.alt_text,r.company FROM site_ad_campaigns a JOIN site_ad_placements p ON p.code=a.placement JOIN site_commercial_requests r ON r.id=a.request_i",
+      "plan": [
+        {
+          "table": null,
+          "type": null,
+          "key": null,
+          "rows": null,
+          "Extra": "Impossible WHERE noticed after reading const tables"
+        }
+      ]
+    },
+    {
+      "fingerprint": "7ac826ff8823",
+      "hits": 585,
+      "mean": 360.3,
+      "max": 1768.8,
+      "actualMs": 0.1,
+      "sample": "SELECT label,SUM(entries) AS entries FROM site_traffic_hourly WHERE dimension=? AND bucket>=? AND bucket<? GROUP BY label",
+      "plan": [
+        {
+          "table": "site_traffic_hourly",
+          "type": "range",
+          "key": "PRIMARY",
+          "rows": "1",
+          "Extra": "Using where; Using temporary; Using filesort"
+        }
+      ]
+    },
+    {
+      "fingerprint": "9e0cc08a6e10",
+      "hits": 436,
+      "mean": 408.5,
+      "max": 2332.7,
+      "actualMs": 0,
+      "sample": "SELECT id, name, role, status, save_listing_history, preferred_locale FROM users WHERE id = ?",
+      "plan": [
+        {
+          "table": "users",
+          "type": "const",
+          "key": "PRIMARY",
+          "rows": "1",
+          "Extra": ""
+        }
+      ]
+    },
+    {
+      "fingerprint": "87aa5dc6a511",
+      "hits": 436,
+      "mean": 375.7,
+      "max": 2321.1,
+      "actualMs": 0,
+      "sample": "SELECT COUNT(*) AS total, CAST(COALESCE(MAX(CASE WHEN event_key NOT LIKE 'support:create:%' THEN id END), 0) AS CHAR) AS latest FROM notifications WHERE user_id=? AND read_at IS NULL",
+      "plan": [
+        {
+          "table": "notifications",
+          "type": "ref",
+          "key": "uq_notifications_event",
+          "rows": "1",
+          "Extra": "Using where"
+        }
+      ]
+    },
+    {
+      "fingerprint": "2b36769d37e0",
+      "hits": 436,
+      "mean": 362.3,
+      "max": 2295.7,
+      "actualMs": 0,
+      "sample": "SELECT COUNT(*) AS total FROM messages m JOIN conversations c ON c.id = m.conversation_id WHERE (c.buyer_id = ? OR c.seller_id = ?) AND m.sender_id <> ? AND m.read_at IS NULL",
+      "plan": [
+        {
+          "table": "m",
+          "type": "range",
+          "key": "fk_messages_sender",
+          "rows": "1",
+          "Extra": "Using index condition; Using where"
+        },
+        {
+          "table": "c",
+          "type": "eq_ref",
+          "key": "PRIMARY",
+          "rows": "1",
+          "Extra": "Using where"
+        }
+      ]
+    },
+    {
+      "fingerprint": "7c1c781c2554",
+      "hits": 290,
+      "mean": 423.3,
+      "max": 2332.8,
+      "actualMs": 0,
+      "sample": "SELECT legacy_max_id, DATE_FORMAT(grace_until,'%Y-%m-%dT%H:%i:%sZ') AS grace_until, grace_until > UTC_TIMESTAMP(3) AS in_grace FROM email_verification_rollout WHERE id=1",
+      "plan": [
+        {
+          "table": "email_verification_rollout",
+          "type": "const",
+          "key": "PRIMARY",
+          "rows": "1",
+          "Extra": ""
+        }
+      ]
+    },
+    {
+      "fingerprint": "f5729efb7c4e",
+      "hits": 48,
+      "mean": 2136.3,
+      "max": 3138.6,
+      "actualMs": 1649.7,
+      "sample": "WITH recent_candidates AS ( SELECT l.id FROM listings l JOIN users seller ON seller.id=l.user_id AND seller.status='active' JOIN countries co ON co.id = l.country_id WHERE l.status = 'active",
+      "plan": [
+        {
+          "table": "<derived13>",
+          "type": "ALL",
+          "key": null,
+          "rows": "20",
+          "Extra": "Using where; Using filesort"
+        },
+        {
+          "table": "l",
+          "type": "eq_ref",
+          "key": "PRIMARY",
+          "rows": "1",
+          "Extra": ""
+        },
+        {
+          "table": "co",
+          "type": "eq_ref",
+          "key": "PRIMARY",
+          "rows": "1",
+          "Extra": ""
+        },
+        {
+          "table": "ci",
+          "type": "eq_ref",
+          "key": "PRIMARY",
+          "rows": "1",
+          "Extra": "Using where"
+        },
+        {
+          "table": "seller",
+          "type": "eq_ref",
+          "key": "PRIMARY",
+          "rows": "1",
+          "Extra": ""
+        },
+        {
+          "table": "li",
+          "type": "ref",
+          "key": "idx_listing_cover_order",
+          "rows": "1",
+          "Extra": "Using where"
+        },
+        {
+          "table": "<derived8>",
+          "type": "ALL",
+          "key": null,
+          "rows": "297795",
+          "Extra": "Using where; Using filesort"
+        },
+        {
+          "table": "l",
+          "type": "ALL",
+          "key": null,
+          "rows": "99265",
+          "Extra": "Using where; Using temporary"
+        },
+        {
+          "table": "seller",
+          "type": "range",
+          "key": "idx_user_block_expiry",
+          "rows": "3",
+          "Extra": "Using where; Using index; Using join buffer (flat, BNL join)"
+        },
+        {
+          "table": "co",
+          "type": "eq_ref",
+          "key": "PRIMARY",
+          "rows": "1",
+          "Extra": "Using where"
+        },
+        {
+          "table": "ci",
+          "type": "eq_ref",
+          "key": "PRIMARY",
+          "rows": "1",
+          "Extra": "Using where"
+        },
+        {
+          "table": "<derived3>",
+          "type": "eq_ref",
+          "key": "distinct_key",
+          "rows": "1",
+          "Extra": ""
+        },
+        {
+          "table": "sa",
+          "type": "range",
+          "key": "idx_attribute_text",
+          "rows": "1",
+          "Extra": "Using where; Using index"
+        },
+        {
+          "table": "sa",
+          "type": "range",
+          "key": "idx_attribute_text",
+          "rows": "1",
+          "Extra": "Using where; Using index"
+        },
+        {
+          "table": "sa",
+          "type": "ref",
+          "key": "PRIMARY",
+          "rows": "1",
+          "Extra": "Using where"
+        },
+        {
+          "table": "sa",
+          "type": "ref",
+          "key": "PRIMARY",
+          "rows": "1",
+          "Extra": "Using where"
+        },
+        {
+          "table": "<derived2>",
+          "type": "ALL",
+          "key": null,
+          "rows": "2000",
+          "Extra": ""
+        },
+        {
+          "table": "l",
+          "type": "ref",
+          "key": "idx_status_created",
+          "rows": "99265",
+          "Extra": "Using index condition; Using where; Using temporary; Using filesort"
+        },
+        {
+          "table": "seller",
+          "type": "range",
+          "key": "idx_user_block_expiry",
+          "rows": "3",
+          "Extra": "Using where; Using index; Using join buffer (flat, BNL join)"
+        },
+        {
+          "table": "co",
+          "type": "eq_ref",
+          "key": "PRIMARY",
+          "rows": "1",
+          "Extra": "Using where"
+        },
+        {
+          "table": "listings",
+          "type": "fulltext",
+          "key": "ft_listing_search",
+          "rows": "1",
+          "Extra": "Using where"
+        },
+        {
+          "table": "listing_attributes",
+          "type": "range",
+          "key": "idx_attribute_number",
+          "rows": "1",
+          "Extra": "Using index condition; Using where"
+        },
+        {
+          "table": "l",
+          "type": "ref",
+          "key": "idx_category",
+          "rows": "1",
+          "Extra": "Using index"
+        },
+        {
+          "table": "natural_city",
+          "type": "range",
+          "key": "idx_city_suggest_name",
+          "rows": "1",
+          "Extra": "Using where; Using index"
+        },
+        {
+          "table": "l",
+          "type": "ref",
+          "key": "fk_listings_city",
+          "rows": "99265",
+          "Extra": "Using index"
+        },
+        {
+          "table": "<union3,4,5,6,7>",
+          "type": "ALL",
+          "key": null,
+          "rows": null,
+          "Extra": ""
+        }
+      ]
+    },
+    {
+      "fingerprint": "5f707f3fa862",
+      "hits": 234,
+      "mean": 418.5,
+      "max": 2005.3,
+      "actualMs": 0.2,
+      "sample": "SELECT COUNT(*) AS visits,COUNT(DISTINCT v.visitor_hash) AS visitors, COUNT(DISTINCT CASE WHEN s.first_seen>=? THEN v.visitor_hash END) AS new_visitors, COUNT(DISTINCT CASE WHEN s.first_seen",
+      "plan": [
+        {
+          "table": "v",
+          "type": "ALL",
+          "key": null,
+          "rows": "50",
+          "Extra": "Using where"
+        },
+        {
+          "table": "s",
+          "type": "eq_ref",
+          "key": "PRIMARY",
+          "rows": "1",
+          "Extra": ""
+        }
+      ]
+    },
+    {
+      "fingerprint": "66ca83a3cf20",
+      "hits": 234,
+      "mean": 406.4,
+      "max": 2389.3,
+      "actualMs": 0,
+      "sample": "SELECT COALESCE(SUM(entries),0) AS entries FROM site_traffic_hourly WHERE dimension='total' AND bucket>=? AND bucket<?",
+      "plan": [
+        {
+          "table": "site_traffic_hourly",
+          "type": "range",
+          "key": "PRIMARY",
+          "rows": "1",
+          "Extra": "Using where"
+        }
+      ]
+    },
+    {
+      "fingerprint": "d9d2ac5b5bb9",
+      "hits": 290,
+      "mean": 327,
+      "max": 2294.7,
+      "actualMs": 0,
+      "sample": "SELECT f.listing_id, CASE WHEN l.moderation_locked=1 OR u.status<>'active' OR l.expires_at<=UTC_TIMESTAMP(3) OR NOT EXISTS (SELECT 1 FROM countries market_country WHERE market_country.id=l.c",
+      "plan": [
+        {
+          "table": "f",
+          "type": "ref",
+          "key": "PRIMARY",
+          "rows": "1",
+          "Extra": ""
+        },
+        {
+          "table": "l",
+          "type": "eq_ref",
+          "key": "PRIMARY",
+          "rows": "1",
+          "Extra": ""
+        },
+        {
+          "table": "u",
+          "type": "eq_ref",
+          "key": "PRIMARY",
+          "rows": "1",
+          "Extra": ""
+        },
+        {
+          "table": "market_country",
+          "type": "eq_ref",
+          "key": "PRIMARY",
+          "rows": "1",
+          "Extra": "Using where"
+        }
+      ]
+    },
+    {
+      "fingerprint": "91662d0d1dc9",
+      "hits": 147,
+      "mean": 638.9,
+      "max": 2394,
+      "actualMs": 170.8,
+      "sample": "SELECT l.id, l.title, l.price, l.currency, l.created_at, l.category_id, ( SELECT li.image_path FROM listing_images li WHERE li.listing_id = l.id ORDER BY li.sort_order ASC, li.id ASC LIMIT 1",
+      "plan": [
+        {
+          "table": "market_country",
+          "type": "const",
+          "key": "PRIMARY",
+          "rows": "1",
+          "Extra": "Using temporary; Using filesort"
+        },
+        {
+          "table": "l",
+          "type": "range",
+          "key": "idx_catalog_country_counts",
+          "rows": "58664",
+          "Extra": "Using index condition"
+        },
+        {
+          "table": "u",
+          "type": "range",
+          "key": "idx_user_block_expiry",
+          "rows": "3",
+          "Extra": "Using where; Using index; Using join buffer (flat, BNL join)"
+        },
+        {
+          "table": "li",
+          "type": "ref",
+          "key": "idx_listing_cover_order",
+          "rows": "1",
+          "Extra": "Using where"
+        }
+      ]
+    },
+    {
+      "fingerprint": "7c421a5c171c",
+      "hits": 147,
+      "mean": 604,
+      "max": 2591.6,
+      "actualMs": 152.6,
+      "sample": "SELECT l.id,l.title,l.price,l.currency,l.category_id,l.created_at,co.code AS country_code,co.name AS country_name,ci.name AS city_name, (SELECT i.image_path FROM listing_images i WHERE i.lis",
+      "plan": [
+        {
+          "table": "co",
+          "type": "const",
+          "key": "PRIMARY",
+          "rows": "1",
+          "Extra": "Using temporary; Using filesort"
+        },
+        {
+          "table": "market_country",
+          "type": "const",
+          "key": "PRIMARY",
+          "rows": "1",
+          "Extra": ""
+        },
+        {
+          "table": "l",
+          "type": "range",
+          "key": "idx_catalog_country_counts",
+          "rows": "58664",
+          "Extra": "Using index condition"
+        },
+        {
+          "table": "seller",
+          "type": "range",
+          "key": "idx_user_block_expiry",
+          "rows": "3",
+          "Extra": "Using where; Using index; Using join buffer (flat, BNL join)"
+        },
+        {
+          "table": "ci",
+          "type": "eq_ref",
+          "key": "PRIMARY",
+          "rows": "1",
+          "Extra": "Using where"
+        },
+        {
+          "table": "f",
+          "type": "ref",
+          "key": "idx_favorites_listing",
+          "rows": "1",
+          "Extra": "Using index"
+        },
+        {
+          "table": "i",
+          "type": "ref",
+          "key": "idx_listing_cover_order",
+          "rows": "1",
+          "Extra": "Using where"
+        }
+      ]
+    },
+    {
+      "fingerprint": "59318058563d",
+      "hits": 234,
+      "mean": 341.7,
+      "max": 1768.3,
+      "actualMs": 0,
+      "sample": "SELECT COUNT(*) AS page_views FROM site_page_views WHERE viewed_at>=? AND viewed_at<?",
+      "plan": [
+        {
+          "table": "site_page_views",
+          "type": "range",
+          "key": "idx_site_pages_period",
+          "rows": "1",
+          "Extra": "Using where; Using index"
+        }
+      ]
+    },
+    {
+      "fingerprint": "bbe9bb35591e",
+      "hits": 144,
+      "mean": 539.4,
+      "max": 2161.1,
+      "actualMs": 0,
+      "sample": "SELECT (SELECT COUNT(*) FROM users) AS users, (SELECT COUNT(*) FROM users WHERE status='active') AS activeUsers, (SELECT COUNT(*) FROM users WHERE status='blocked') AS blockedUsers, (SELECT ",
+      "plan": [
+        {
+          "table": null,
+          "type": null,
+          "key": null,
+          "rows": null,
+          "Extra": "No tables used"
+        },
+        {
+          "table": "admin_logs",
+          "type": "index",
+          "key": "idx_admin_logs_admin",
+          "rows": "1",
+          "Extra": "Using index"
+        },
+        {
+          "table": "support_tickets",
+          "type": "range",
+          "key": "idx_support_queue",
+          "rows": "1",
+          "Extra": "Using where; Using index"
+        },
+        {
+          "table": "categories",
+          "type": "index",
+          "key": "idx_category_navigation",
+          "rows": "95",
+          "Extra": "Using index"
+        },
+        {
+          "table": "delivery_carriers",
+          "type": "index",
+          "key": "uq_delivery_carrier_code",
+          "rows": "14",
+          "Extra": "Using index"
+        },
+        {
+          "table": "reviews",
+          "type": "ref",
+          "key": "idx_review_moderation",
+          "rows": "1",
+          "Extra": "Using where; Using index"
+        },
+        {
+          "table": "deal_disputes",
+          "type": "range",
+          "key": "idx_dispute_status",
+          "rows": "1",
+          "Extra": "Using where; Using index"
+        },
+        {
+          "table": "review_reports",
+          "type": "ref",
+          "key": "idx_review_reports_open",
+          "rows": "1",
+          "Extra": "Using where; Using index"
+        },
+        {
+          "table": "seller_reports",
+          "type": "ref",
+          "key": "idx_seller_reports_queue",
+          "rows": "1",
+          "Extra": "Using where; Using index"
+        },
+        {
+          "table": "reports",
+          "type": "ref",
+          "key": "idx_reports_status",
+          "rows": "1",
+          "Extra": "Using where; Using index"
+        },
+        {
+          "table": "listings",
+          "type": "ref",
+          "key": "idx_status_created",
+          "rows": "1",
+          "Extra": "Using where; Using index"
+        },
+        {
+          "table": "listings",
+          "type": "ref",
+          "key": "idx_status_created",
+          "rows": "99265",
+          "Extra": "Using where; Using index"
+        },
+        {
+          "table": "listings",
+          "type": "ref",
+          "key": "idx_status_created",
+          "rows": "1",
+          "Extra": "Using where; Using index"
+        },
+        {
+          "table": "listings",
+          "type": "index",
+          "key": "idx_user",
+          "rows": "99265",
+          "Extra": "Using index"
+        },
+        {
+          "table": "users",
+          "type": "range",
+          "key": "idx_users_created_at",
+          "rows": "3",
+          "Extra": "Using where; Using index"
+        },
+        {
+          "table": "users",
+          "type": "ref",
+          "key": "idx_user_block_expiry",
+          "rows": "1",
+          "Extra": "Using where; Using index"
+        },
+        {
+          "table": "users",
+          "type": "ref",
+          "key": "idx_user_block_expiry",
+          "rows": "3",
+          "Extra": "Using where; Using index"
+        },
+        {
+          "table": "users",
+          "type": "index",
+          "key": "fk_users_country",
+          "rows": "3",
+          "Extra": "Using index"
+        }
+      ]
+    },
+    {
+      "fingerprint": "9fb6eece31fe",
+      "hits": 147,
+      "mean": 518,
+      "max": 2344,
+      "actualMs": 26.2,
+      "sample": "SELECT l.id, l.user_id, l.category_id, l.country_id, l.city_id, l.title, l.description, l.item_condition, l.bargaining_enabled, l.price, l.currency, l.status, COALESCE(l.expires_at<=UTC_TIME",
+      "plan": [
+        {
+          "table": "l",
+          "type": "const",
+          "key": "PRIMARY",
+          "rows": "1",
+          "Extra": ""
+        },
+        {
+          "table": "ci",
+          "type": "const",
+          "key": null,
+          "rows": "1",
+          "Extra": ""
+        },
+        {
+          "table": "c",
+          "type": "const",
+          "key": "PRIMARY",
+          "rows": "1",
+          "Extra": ""
+        },
+        {
+          "table": "co",
+          "type": "const",
+          "key": "PRIMARY",
+          "rows": "1",
+          "Extra": ""
+        },
+        {
+          "table": "u",
+          "type": "const",
+          "key": "PRIMARY",
+          "rows": "1",
+          "Extra": ""
+        },
+        {
+          "table": "market_country",
+          "type": "ALL",
+          "key": null,
+          "rows": "10",
+          "Extra": "Using where"
+        },
+        {
+          "table": "active_listing",
+          "type": "ref",
+          "key": "idx_catalog_country_counts",
+          "rows": "19853",
+          "Extra": "Using where; Using index"
+        },
+        {
+          "table": "d",
+          "type": "ref",
+          "key": "idx_deal_seller_status",
+          "rows": "1",
+          "Extra": "Using where; Using index"
+        },
+        {
+          "table": null,
+          "type": null,
+          "key": null,
+          "rows": null,
+          "Extra": "Impossible WHERE noticed after reading const tables"
+        }
+      ]
+    },
+    {
+      "fingerprint": "7b8ec33c9e71",
+      "hits": 146,
+      "mean": 417,
+      "max": 1579,
+      "actualMs": 0,
+      "sample": "SELECT h.price,h.currency,h.is_drop,h.published_at FROM listing_price_history h JOIN listings l ON l.id=h.listing_id JOIN users u ON u.id=l.user_id WHERE l.id=? AND (l.user_id=? OR (l.status",
+      "plan": [
+        {
+          "table": "l",
+          "type": "const",
+          "key": "PRIMARY",
+          "rows": "1",
+          "Extra": ""
+        },
+        {
+          "table": "u",
+          "type": "const",
+          "key": "PRIMARY",
+          "rows": "1",
+          "Extra": ""
+        },
+        {
+          "table": "h",
+          "type": "ref",
+          "key": "idx_listing_price_history",
+          "rows": "1",
+          "Extra": "Using where"
+        }
+      ]
+    },
+    {
+      "fingerprint": "1cb8a4463bb6",
+      "hits": 146,
+      "mean": 416,
+      "max": 1578.9,
+      "actualMs": 0,
+      "sample": "SELECT COUNT(*) AS total, ROUND(AVG(r.rating), 2) AS average FROM deals d JOIN reviews r ON r.deal_id=d.id WHERE d.seller_id=? AND r.moderation_status='approved'",
+      "plan": [
+        {
+          "table": "d",
+          "type": "ref",
+          "key": "idx_deal_seller",
+          "rows": "1",
+          "Extra": "Using index"
+        },
+        {
+          "table": "r",
+          "type": "eq_ref",
+          "key": "PRIMARY",
+          "rows": "1",
+          "Extra": "Using where"
+        }
+      ]
+    }
+  ],
+  "analytics": {
+    "pageViews": 606,
+    "visits": 50
+  },
+  "listingSteps": {
+    "listing.model.getListingById": {
+      "count": 146,
+      "mean": 521.4,
+      "p95": 1021
+    },
+    "listingImage.model.getImagesByListingId": {
+      "count": 146,
+      "mean": 345.2,
+      "p95": 920.5
+    },
+    "listingAttributes.model.load": {
+      "count": 146,
+      "mean": 361.4,
+      "p95": 984.8
+    },
+    "translations.model.listingText": {
+      "count": 146,
+      "mean": 355.8,
+      "p95": 984.4
+    },
+    "translations.model.listingLanguages": {
+      "count": 146,
+      "mean": 355.4,
+      "p95": 977.1
+    },
+    "siteAds.slot": {
+      "count": 146,
+      "mean": 413.1,
+      "p95": 1489.7
+    },
+    "marketplaceTools.model.prices": {
+      "count": 146,
+      "mean": 417,
+      "p95": 1490.9
+    },
+    "review.model.ratingFor": {
+      "count": 146,
+      "mean": 416,
+      "p95": 1490.4
+    },
+    "recommendation.model.similar": {
+      "count": 146,
+      "mean": 411.8,
+      "p95": 1484.9
+    },
+    "listingDelivery.model.load": {
+      "count": 146,
+      "mean": 414.1,
+      "p95": 1490.2
+    },
+    "marketplaceTools.model.priceReductions": {
+      "count": 146,
+      "mean": 345.5,
+      "p95": 1012.9
+    }
+  },
+  "mariaLimits": {
+    "innodb_buffer_pool_size": "134217728",
+    "max_connections": "151",
+    "max_heap_table_size": "16777216",
+    "performance_schema": "OFF",
+    "sort_buffer_size": "2097152",
+    "thread_handling": "pool-of-threads",
+    "tmp_table_size": "16777216"
+  },
+  "photoIndexes": [
+    "PRIMARY",
+    "idx_listing",
+    "idx_listing_image_path",
+    "idx_listing_cover_order",
+    "idx_listing_cover_order",
+    "idx_listing_cover_order"
+  ],
+  "indexes": [
+    [
+      "PRIMARY",
+      "id",
+      1
+    ],
+    [
+      "idx_user",
+      "user_id",
+      1
+    ],
+    [
+      "idx_category",
+      "category_id",
+      1
+    ],
+    [
+      "idx_country",
+      "country_id",
+      1
+    ],
+    [
+      "idx_status_created",
+      "status",
+      1
+    ],
+    [
+      "idx_status_created",
+      "created_at",
+      2
+    ],
+    [
+      "fk_listings_city",
+      "city_id",
+      1
+    ],
+    [
+      "idx_listing_review_queue",
+      "status",
+      1
+    ],
+    [
+      "idx_listing_review_queue",
+      "review_submitted_at",
+      2
+    ],
+    [
+      "idx_listing_review_queue",
+      "id",
+      3
+    ],
+    [
+      "idx_listing_expiry",
+      "status",
+      1
+    ],
+    [
+      "idx_listing_expiry",
+      "expires_at",
+      2
+    ],
+    [
+      "idx_listing_expiry",
+      "id",
+      3
+    ],
+    [
+      "idx_catalog_listing_created",
+      "created_at",
+      1
+    ],
+    [
+      "idx_seller_first_publication",
+      "user_id",
+      1
+    ],
+    [
+      "idx_seller_first_publication",
+      "published_at",
+      2
+    ],
+    [
+      "idx_seller_first_publication",
+      "id",
+      3
+    ],
+    [
+      "idx_catalog_country_counts",
+      "country_id",
+      1
+    ],
+    [
+      "idx_catalog_country_counts",
+      "status",
+      2
+    ],
+    [
+      "idx_catalog_country_counts",
+      "moderation_locked",
+      3
+    ],
+    [
+      "idx_catalog_country_counts",
+      "category_id",
+      4
+    ],
+    [
+      "idx_catalog_country_counts",
+      "expires_at",
+      5
+    ],
+    [
+      "idx_catalog_country_counts",
+      "user_id",
+      6
+    ],
+    [
+      "idx_catalog_published_order",
+      "published_at",
+      1
+    ],
+    [
+      "idx_catalog_published_order",
+      "id",
+      2
+    ],
+    [
+      "ft_listing_search",
+      "title",
+      1
+    ],
+    [
+      "ft_listing_search",
+      "description",
+      2
+    ]
+  ]
+}

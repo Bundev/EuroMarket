@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="<%=contentLocale.language%>">
+<head><%- include('../partials/head',{pageTitle:tr('autoTranslation')}) %></head>
+<body>
+<%- include('../partials/toasts') %>
+<%- include('../partials/header',{adminHeader:true}) %>
+<%- include('./layout-start',{section:'translations'}) %>
+<h1 class="h3"><%=tr('autoTranslation')%></h1>
+<%- include('./translation-nav') %>
+<% if(!dashboard){ %><p class="alert alert-info"><%=tr('autoTranslationMigration')%></p>
+<% }else{const {current,providers,numbers,queue,usage,flags,total}=dashboard; %>
+<form method="post" action="/admin/translations/automatic" class="card card-body mb-3">
+    <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>"><input type="hidden" name="request_key" value="<%=key%>">
+    <input type="hidden" name="action" value="save">
+    <div class="row g-3">
+        <label class="col-md-4"><%=tr('status')%><select class="form-select" name="enabled">
+            <option value="0"><%=tr('marketDisabled')%></option><% if(providers.length){ %><option value="1" <%=current.enabled?'selected':''%>><%=tr('marketEnabled')%></option><% } %>
+        </select></label>
+        <label class="col-md-4"><%=tr('autoTranslationProvider')%><select class="form-select" name="provider"><% for(const provider of providers.length?providers:[current.provider]){ %><option value="<%=provider%>" <%=provider===current.provider?'selected':''%>><%=provider==='mock'?tr('autoTranslationMock'):provider%></option><% } %></select></label>
+        <fieldset class="col-md-4"><legend class="h6"><%=tr('language')%></legend>
+            <% for(const [code,label] of Object.entries(languages)){ %><label class="d-inline-flex align-items-center gap-1 me-2"><input type="checkbox" name="languages" value="<%=code%>" <%=current.languages.includes(code)?'checked':''%>> <%=label%></label><% } %>
+        </fieldset>
+        <% const fieldLabels=['autoTranslationDayChars','autoTranslationDayRequests','autoTranslationMonthChars','autoTranslationMonthRequests','autoTranslationDayBudget','autoTranslationMonthBudget']; %>
+        <% for(const [index,field] of numbers.entries()){ %><label class="col-sm-6 col-lg-4"><%=tr(fieldLabels[index])%><input class="form-control" type="number" name="<%=field%>" min="0" max="999999999" value="<%=current[field]%>" required></label><% } %>
+    </div>
+    <% if(!providers.length){ %><p class="text-muted mt-3 mb-0"><%=tr('autoTranslationUnavailable')%></p><% } %>
+    <button class="btn btn-primary align-self-start mt-3"><%=tr('save')%></button>
+</form>
+<div class="card card-body mb-3">
+    <p><%=tr('autoTranslationTotal')%> <strong><%=number(Number(total))%></strong></p>
+    <ul class="mb-0"><% for(const row of usage){ %><li><%=tr(row.period==='day'?'autoTranslationDayRequests':'autoTranslationMonthRequests')%> <%=number(Number(row.requests))%> · <%=tr(row.period==='day'?'autoTranslationDayChars':'autoTranslationMonthChars')%> <%=number(Number(row.chars))%> · <%=tr(row.period==='day'?'autoTranslationDayBudget':'autoTranslationMonthBudget')%> <%=number(Number(row.reserved_micros))%></li><% } %></ul>
+</div>
+<div class="card card-body table-responsive mb-3">
+    <h2 class="h5"><%=tr('autoTranslationQueued')%></h2>
+    <table class="table table-sm"><thead><tr><th><%=tr('listingIdentifier')%></th><th><%=tr('language')%></th><th><%=tr('status')%></th><th><%=tr('autoTranslationDate')%></th><th><%=tr('actions')%></th></tr></thead>
+    <tbody><% const labels={ready:'translationsReady',pending:'translationsPending',failed:'translationsFailed',outdated:'translationsOutdated'};
+        const errors={limit:'autoTranslationLimit',provider_unavailable:'autoTranslationUnavailable',source_changed:'translationsOutdated',interrupted:'autoTranslationInterrupted',invalid_output:'autoTranslationInvalid'}; %>
+    <% for(const entry of queue){ %><tr><td><a href="/admin/translations?kind=listing&amp;id=<%=entry.listing_id%>&amp;language=<%=entry.locale%>"><%=entry.listing_id%></a></td><td><%=entry.locale%></td>
+    <td><%=tr(entry.next_attempt_at?'autoTranslationQueued':labels[entry.status])%><% if(errors[entry.error_code]){ %><div class="small text-danger"><%=tr(errors[entry.error_code])%></div><% } %></td><td><%=entry.translated_at?date(entry.translated_at):'—'%></td>
+    <td><% if(current.enabled&&providers.length&&entry.status==='failed'){ %><form method="post" action="/admin/translations/automatic">
+    <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>"><input type="hidden" name="action" value="retry">
+    <input type="hidden" name="id" value="<%=entry.listing_id%>"><input type="hidden" name="language" value="<%=entry.locale%>">
+    <button class="btn btn-sm btn-outline-primary"><%=tr('autoTranslationRetry')%></button></form><% } %></td></tr><% } %>
+    </tbody></table>
+</div>
+<div class="card card-body table-responsive">
+    <h2 class="h5"><%=tr('autoTranslationReports')%></h2>
+    <ul class="mb-0"><% for(const entry of flags){ %><li><a href="/admin/translations?kind=listing&amp;id=<%=entry.listing_id%>&amp;language=<%=entry.locale%>">#<%=entry.listing_id%> · <%=entry.locale%></a> · <%=tr(({meaning:'autoTranslationMeaning',details:'characteristics',language:'language'})[entry.reason])%> · <%=number(Number(entry.n))%> · <%=date(entry.latest)%></li><% } %></ul>
+</div>
+<% } %>
+</main></div></body></html>

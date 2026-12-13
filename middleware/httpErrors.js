@@ -14,7 +14,13 @@ function notFound(req, res) {
     return reply(req, res, 404, res.locals.tr?.('notFound') || 'Страница не найдена.');
 }
 
+function busy(req,res) {
+    res.set('Retry-After','1');
+    return reply(req,res,503,res.locals.tr?.('reloadAndRetry') ?? translate('ru','reloadAndRetry'));
+}
+
 function handleError(error, req, res, next) {
+    if(error?.code==='ER_AVIZO_POOL_BUSY' && !res.headersSent)return busy(req,res);
     const reference = randomUUID();
     logError('Ошибка запроса ' + reference, error);
     if (res.headersSent) {
@@ -28,4 +34,4 @@ function handleError(error, req, res, next) {
     return reply(req, res, status, res.locals?.tr?.(key) ?? translate('ru', key));
 }
 
-module.exports = { notFound, handleError };
+module.exports = {notFound,handleError,busy};

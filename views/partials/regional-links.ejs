@@ -1,0 +1,6 @@
+<nav class="border-top pt-3 mt-3" aria-label="<%=tr('seoRegionRelated')%>">
+    <h2 class="h6"><%=tr('seoRegionRelated')%></h2>
+    <ul class="list-inline mb-0">
+        <% for(const row of regionalLinks){ %><li class="list-inline-item mb-2"><a class="link-secondary" href="<%=localPath(row.path)%>"><%=[row.category,row.city,countryName(row.code,row.country)].filter(Boolean).join(' · ')%></a></li><% } %>
+    </ul>
+</nav>

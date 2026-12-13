@@ -30,7 +30,8 @@ router.get('/compare', async (req, res) => {
 router.get('/seller-stats', auth, async (req, res) => {
     privatePage(res);
     const page = typeof req.query.page === 'string' && /^[1-9]\d{0,8}$/.test(req.query.page) ? Number(req.query.page) : 1;
-    res.render('pages/seller-stats', await tools.sellerStats(req.session.user.id, page));
+    const [data,buyerDemand]=await Promise.all([tools.sellerStats(req.session.user.id, page),require('../services/marketDemandReport').seller(res.locals.selectedCountryInfo?.id,res.locals)]);
+    res.render('pages/seller-stats',{...data,buyerDemand});
 });
 
 router.post('/api/listing-views/:id', csrf, createPhoneLimiter({limit:180,keyFor:req=>String(req.session.user?.id || req.ip)}), async (req, res) => {

@@ -1,0 +1,62 @@
+{
+  "baseline": {
+    "wallMs": 34137.389,
+    "stackMs": {
+      "ejs": 16084.718999999997
+    },
+    "selfMs": {
+      "(idle) ": 12850.223999999991,
+      "existsSync ": 4456.376999999993,
+      "compile ejs.js": 1543.2170000000003,
+      "open ": 1381.8320000000015,
+      "utils.shallowCopy utils.js": 1062.9750000000001,
+      "_addOutput ejs.js": 823.3780000000004,
+      "generateSource ejs.js": 562.2349999999998,
+      "read ": 477.3100000000001,
+      "(program) ": 473.19500000000005,
+      "close ": 468.80499999999995,
+      "fstat ": 466.8109999999999,
+      "captureStackHolder capture_local_err.js": 456.44499999999994,
+      "translate i18n.js": 365.5610000000001,
+      "writeBuffer ": 339.30700000000013,
+      "createRegex ejs.js": 286.5430000000001,
+      "execute pool.js": 280.073,
+      "scanLine ejs.js": 279.8000000000001,
+      "normalize smartSearch.js": 272.3339999999999,
+      "parseTemplateText ejs.js": 254.96,
+      " ejs.js": 240.24800000000002
+    },
+    "ejsSyncFsMs": 7308.162000000014,
+    "monitorMs": 1281.4660000000006
+  },
+  "optimized": {
+    "wallMs": 29108.941,
+    "stackMs": {
+      "ejs": 14375.929999999955
+    },
+    "selfMs": {
+      "(idle) ": 5320.220000000004,
+      "render compiledViews.js": 4454.489000000011,
+      "include compiledViews.js": 4444.607000000001,
+      "utils.shallowCopy utils.js": 1423.401000000001,
+      "writeBuffer ": 1287.0469999999996,
+      "captureStackHolder capture_local_err.js": 799.947,
+      " ": 581.7099999999996,
+      "(garbage collector) ": 407.9109999999999,
+      "matches parser_cache.js": 401.02099999999996,
+      "fieldsFor listingAttributes.js": 395.0929999999998,
+      "writev ": 364.969,
+      "utils.escapeXML utils.js": 351.55100000000016,
+      "(program) ": 346.932,
+      "runMicrotasks ": 338.18499999999983,
+      " site-footer.ejs\"": 319.26600000000013,
+      "utf8Write buffer": 289.50900000000007,
+      "connection.<computed> performanceMetrics.js": 278.10400000000004,
+      "post node:inspector": 226.896,
+      " category-catalog.ejs\"": 224.14599999999996,
+      " header.ejs\"": 193.023
+    },
+    "ejsSyncFsMs": 0,
+    "monitorMs": 1628.6120000000003
+  }
+}

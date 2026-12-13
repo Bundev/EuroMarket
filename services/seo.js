@@ -1,7 +1,7 @@
 const { URL } = require('node:url');
 const i18n = require('./i18n');
 
-// Language and market are independent. Only Russian currently has UI content.
+// Language and market are independent.
 const russian = Object.freeze({ language: 'ru', socialLocale: 'ru_RU' });
 
 function publicOrigin(value, production, port = 3000) {
@@ -46,7 +46,15 @@ function jsonForHtml(data) {
     return JSON.stringify(data).replace(/[<>&\u2028\u2029]/g, char => '\\u' + char.charCodeAt(0).toString(16).padStart(4, '0'));
 }
 
-function apply(res, { path, title, description, image, structured, indexable = true, languages = [], templateValues }) {
+const localePath = (language,path) => language && language !== 'ru' ? i18n.prefix(language,path) : path;
+
+function indexLanguages(config,enabled,path,languages,exact=false) {
+    const {page}=require('./seoSettings');
+    return [...new Set(exact?languages:['ru',...languages])].filter(language=>enabled.includes(language) &&
+        page(config,language,path)?.index_mode!=='noindex');
+}
+
+function apply(res, { path, title, description, image, structured, indexable = true, languages = [], exactLanguages = false, templateValues }) {
     const settings = require('./seoSettings');
     const config = res.locals.seoConfig;
     const available = res.locals.publicLanguages || i18n.keys;
@@ -59,26 +67,34 @@ function apply(res, { path, title, description, image, structured, indexable = t
     const siteName = brand?.configured ? brand.name : global?.site_name || i18n.defaultSiteName;
     const branded = value => typeof value === 'string' ? value.replace(/\{site_name\}|\bEuroMarket\b/g, () => siteName) : value;
     const values = { ...templateValues, title, site_name: siteName };
-    const listingTemplate = templateValues && config?.templates.get(active);
+    const regional = path.startsWith('/market/');
+    const listingTemplate = !regional && templateValues && config?.templates.get(active);
     const expand = value => settings.expand(value.replace(/\bEuroMarket\b/g, '{site_name}'), values);
     const homeTitle = path === '/' && global?.meta_title;
-    title = branded(override?.meta_title) || (listingTemplate?.meta_title && expand(listingTemplate.meta_title)) ||
+    const pageValue=value=>regional && value ? expand(value) : branded(value);
+    title = pageValue(override?.meta_title) || (listingTemplate?.meta_title && expand(listingTemplate.meta_title)) ||
         branded(homeTitle) || (global?.title_template && expand(global.title_template)) || title;
     if (!override?.meta_title && !listingTemplate?.meta_title && !global?.title_template && !homeTitle &&
         !brand?.configured && global?.site_name && typeof title === 'string' && title.endsWith(i18n.defaultSiteName)) {
         const suffix = title.slice(0, -i18n.defaultSiteName.length);
         if (/\s(?:\u2014|\|)\s$/.test(suffix)) title = suffix.slice(0, -3) + (global.title_separator || ' \u2014 ') + siteName;
     }
-    description = branded(override?.meta_description) || (listingTemplate?.meta_description && expand(listingTemplate.meta_description)) ||
+    description = pageValue(override?.meta_description) || (listingTemplate?.meta_description && expand(listingTemplate.meta_description)) ||
         (path === '/' && branded(global?.meta_description)) || description;
     image = override?.og_image || image || (brand?.configured ? res.locals.brandImage?.('socialImage') : global?.og_image);
     if (override?.index_mode === 'noindex') indexable = false;
-    res.locals.seoH1 = override?.h1 || null;
-    res.locals.seoText = override?.seo_text || null;
-    if (active && active !== 'ru' && !languages.includes(active)) indexable = false;
+    res.locals.seoH1 = pageValue(override?.h1) || null;
+    res.locals.seoText = pageValue(override?.seo_text) || null;
+    if (active && (exactLanguages || active !== 'ru') && !languages.includes(active)) indexable = false;
     if (config?.enabled && !available.includes(active)) indexable = false;
-    const variant = (language, target) => language && language !== 'ru' ? i18n.prefix(language,target) : target;
+    const variant = localePath;
     const canonical = absolute(res, variant(active,path));
+    if(indexable && structured?.['@graph']){
+        for(const node of structured['@graph'])if(node['@type']==='Product'){
+            node.url=canonical;
+            if(node.offers)node.offers.url=canonical;
+        }
+    }
     const trail = res.locals.pageBreadcrumbs;
     if (path === '/' && indexable) {
         const organization = { '@type':'Organization',name:siteName,url:absolute(res,'/'),
@@ -93,7 +109,7 @@ function apply(res, { path, title, description, image, structured, indexable = t
         structured = structured ? { ...structured, '@graph': [...structured['@graph'], chain] }
             : { '@context': 'https://schema.org', ...chain };
     }
-    const realLanguages = [...new Set([...(available.includes('ru') ? ['ru'] : []),...languages])].filter(language=>available.includes(language));
+    const realLanguages = regional ? languages : indexLanguages(config,available,path,languages,exactLanguages);
     const defaultAlternate = realLanguages.includes(preferred) ? preferred : realLanguages[0];
     const oldAlternates = languages.length ? [
         ...[...new Set(['ru',...languages])].filter(language=>available.includes(language))
@@ -108,7 +124,7 @@ function apply(res, { path, title, description, image, structured, indexable = t
         ] : [],
         image: image && absolute(res, image), json: structured && jsonForHtml(structured),
         indexable, socialLocale: (res.locals.contentLocale || russian).socialLocale,
-        ogTitle:branded(override?.og_title) || title,ogDescription:branded(override?.og_description) || description,
+        ogTitle:pageValue(override?.og_title) || title,ogDescription:pageValue(override?.og_description) || description,
         socialName: brand?.configured ? siteName : global?.social_name || siteName,
         ogType:structured?.['@graph']?.some(item=>item['@type']==='Product')?'product':'website',
         googleVerification:global?.google_verification || null,bingVerification:global?.bing_verification || null
@@ -134,4 +150,4 @@ function init(origin) {
     };
 }
 
-module.exports = { publicOrigin, plain, listingPath, categoryPath, pagedPath, sellerProfilePath, sellerPath, absolute, localImage, apply, breadcrumbs, init };
+module.exports = { localePath, indexLanguages, publicOrigin, plain, listingPath, categoryPath, pagedPath, sellerProfilePath, sellerPath, absolute, localImage, apply, breadcrumbs, init };

@@ -8,6 +8,7 @@
     <main class="account-content">
         <h1 class="h3"><%= typeof tr === 'function' ? tr('statistics') : 'Статистика продавца' %></h1>
         <%- include('../partials/seller-metrics', { metrics: totals, summary: true }) %>
+        <% if(buyerDemand){ %><%- include('../partials/seller-market-demand') %><% } %>
         <p class="small text-muted mt-3"><%= typeof tr === 'function' ? tr('sellerStatsScope') : "В избранном учитываются текущие добавления. Просмотры и диалоги показаны за всё время." %></p>
         <h2 class="h5 mt-4"><%= typeof tr === 'function' ? tr('statsPerListing') : "По объявлениям" %></h2>
         <% if (!listings.length) { %><p><%= typeof tr === 'function' ? tr('noOwnListings') : "У вас пока нет объявлений." %></p><% } else { %>

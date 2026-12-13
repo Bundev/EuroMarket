@@ -1010,9 +1010,12 @@ async function run() {
         await db.execute('DELETE FROM users WHERE email LIKE ?', [subscriberFixture]);
         assert.match((await request({}, publicProfile, 200)).html, /data-follower-count aria-live="polite">3</);
 
+        // These fixture writes bypass the admin service that normally invalidates the category tree.
+        const invalidateCategories = require('../models/category.model').invalidate;
         const savedPath = '/saved-searches';
         savedChild = (await db.execute("INSERT INTO categories(parent_id,slug,name) VALUES (?,?,'Saved search child')",
             [category, key + '-saved-child']))[0].insertId;
+        invalidateCategories();
         savedCity = (await db.execute("INSERT INTO cities(country_id,name) VALUES (?,'Saved search city')", [country]))[0].insertId;
         const savedFilters = { search: 'Saved match', country_id: country, city_id: savedCity, category_id: category,
             min_price: '24,50', max_price: '25', currency: 'EUR', sort: 'price_desc', page: '3' };
@@ -1391,6 +1394,7 @@ async function run() {
         await db.execute('UPDATE categories SET parent_id=? WHERE id=?', [vehicles.id, category]);
         const [otherCategory] = await db.execute("INSERT INTO categories(slug,name) VALUES (?,'Other fixture')", [key + '-other']);
         attributeOther = otherCategory.insertId;
+        invalidateCategories();
         const attrFields = { title: 'Structured fixture', description: 'Unstructured detail XYZ', price: '42',
             country_id: country, category_id: category, bargaining_enabled: '1', attributes_form: '1',
             attr_car_brand: 'Sample brand', attr_car_model: 'Sample model', attr_car_year: '2022',
@@ -1685,6 +1689,7 @@ async function run() {
         [ { insertId: serviceBranch } ] = await db.execute('INSERT INTO categories(slug,name,parent_id) VALUES (?,?,?)',
             [key + '-services', 'Service branch', existingServices?.id || serviceRoot]);
         await db.execute('UPDATE categories SET parent_id=? WHERE id=?', [serviceBranch, category]);
+        invalidateCategories();
         const service = await listing('Nested service item', 'active');
         await db.execute('UPDATE listings SET bargaining_enabled=1 WHERE id=?', [service]);
         await db.execute('UPDATE users SET phone_public=0 WHERE id=?', [seller.id]);
@@ -1715,11 +1720,13 @@ async function run() {
         assert.match(nestedCards, /class="listing-card-category">\s*<a href="\/category\/[^"]+" title="[^"]+ \/ Service branch \/ Account test">/);
         assert.match(nestedCards, /class="listing-card-category">[\s\S]*?<\/a>\s*<\/div>\s*<div class="search-listing-top">/);
         await db.execute('UPDATE categories SET is_active=0 WHERE id=?', [category]);
+        invalidateCategories();
         const absentCategory = (await request(buyer, serviceSearch, 200)).html;
         assert.match(absentCategory, /Nested service item/);
         assert.doesNotMatch(absentCategory, /class="listing-card-category"/);
         await db.execute('UPDATE categories SET is_active=1 WHERE id=?', [category]);
         await db.execute('UPDATE categories SET is_active=0 WHERE id=?', [serviceBranch]);
+        invalidateCategories();
         const categoryWithoutBranch = (await request(buyer, '/category/' + key, 200)).html;
         assert.match(categoryWithoutBranch, /href="\/category\/services"/);
         assert.doesNotMatch(categoryWithoutBranch, /Service branch/);
@@ -1730,6 +1737,7 @@ async function run() {
         assert.match(profileHtml, /href="\/profile"[\s\S]*Редактирование профиля/);
         assert.doesNotMatch(profileHtml, /"@type":"BreadcrumbList"/);
         await db.execute('UPDATE categories SET parent_id=? WHERE id=?', [originalCategory.parent_id, category]);
+        invalidateCategories();
 
         const categoryAdmin = '/admin/categories';
         const categoryFields = (suffix, parent_id = '') => ({

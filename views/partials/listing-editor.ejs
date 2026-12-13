@@ -11,6 +11,7 @@
     <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-3">
         <div><h1 class="h3 mb-1"><%= typeof bulkMode !== 'undefined' && bulkMode ? tr('bulkEditTitle') : listing ? tr('editListingTitle') : tr('newListingTitle') %></h1>
             <p class="text-muted mb-0"><%= typeof bulkMode !== 'undefined' && bulkMode ? tr('bulkEditHint') : listing ? listing.title : tr('saveAndSubmitDraftHint') %></p></div>
+        <% if (listing && typeof translationTools !== 'undefined' && translationTools){ %><a class="btn btn-outline-primary" href="/listings/<%=listing.id%>/translations"><%=tr('translations')%></a><% } %>
         <% if (typeof bulkMode === 'undefined' || !bulkMode) { %><a class="btn btn-outline-secondary" href="/my-listings"><%= typeof tr === 'function' ? tr('listings') : 'Мои объявления' %></a><% } %>
     </div>
     <% if (listing && ['active','pending_review'].includes(listing.status)) { %>

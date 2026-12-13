@@ -9,10 +9,12 @@ const concepts = require('../services/searchConcepts');
 const { normalize } = require('../services/smartSearch');
 
 const readId = value => typeof value === 'string' && /^[1-9]\d{0,9}$/.test(value) && Number(value) <= 4294967295 ? Number(value) : null;
-const kindOf = value => ['category','listing','attribute','term'].includes(value) ? value : 'category';
+const kindOf = value => ['category','listing','attribute','term','automatic'].includes(value) ? value : 'category';
 async function page(req,res) {
     const kind = kindOf(req.query.kind);
     const language = valid(req.query.language) ? req.query.language : 'en';
+    if(kind==='automatic')return res.render('admin/translation-automatic',{kind,language,languages,
+        dashboard:await require('../services/listingTranslationQueue').dashboard(),key:randomUUID()});
     if (kind === 'attribute' || kind === 'term') {
         const field = typeof req.query.field === 'string' && fieldsByKey.has(req.query.field) ? req.query.field : 'condition';
         const [existing] = kind === 'attribute'
@@ -29,7 +31,7 @@ async function page(req,res) {
             'SELECT name,description FROM categories WHERE id=?',[id]);
         if (!source) return res.sendStatus(404);
         [[current]] = await db.execute(isListing
-            ? 'SELECT title AS name,description,status,source_locale FROM listing_translations WHERE listing_id=? AND locale=?'
+            ? 'SELECT title AS name,description,status,source_locale,source_hash,provider,translated_at FROM listing_translations WHERE listing_id=? AND locale=?'
             : 'SELECT name,description,seo_title,seo_description FROM category_translations WHERE category_id=? AND locale=?',[id,language]);
     }
     res.render('admin/translations',{ kind,language,id,categories,source,current,languages,key:randomUUID(),
@@ -76,4 +78,15 @@ async function save(req,res) {
     flash(req,'success','Перевод сохранён.');
     res.redirect(303,'/admin/translations?' + new URLSearchParams({kind,id,language}));
 }
-module.exports = { page, save };
+async function automatic(req,res){
+    const {action,id,language,request_key:key}=req.body||{};
+    const queue=require('../services/listingTranslationQueue');
+    if(action==='retry'){
+        if(!readId(id)||!valid(language))return res.sendStatus(400);
+        await queue.requestTranslation(readId(id),language,{admin:true});
+    }else if(action==='save'&&typeof key==='string'&&/^[0-9a-f-]{36}$/i.test(key)){
+        await queue.savePolicy(res.locals.admin.id,req.body,key);
+    }else return res.sendStatus(400);
+    return res.redirect(303,'/admin/translations?kind=automatic');
+}
+module.exports = { page, save, automatic };

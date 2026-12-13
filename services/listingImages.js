@@ -16,9 +16,11 @@ const legacyRoot = path.resolve(__dirname, '../public/uploads/listings');
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
 const MAX_PIXELS = 24_000_000;
 const MAX_SIDE = 8192;
+const thumbs = require('./publicCache').createCache('listing thumbnails', { limit:64, ttl:120000 });
 const safeName = /^[a-f0-9-]{36}\.webp$/;
 let processing = 0;
 const waiting = [];
+require('./performanceMetrics').queue('photo decoder',()=>waiting.length);
 
 async function acquireDecoder() {
     if (processing < 2) { processing++; return; }
@@ -212,6 +214,20 @@ async function serve(req, res) {
         );
         if (!allowed) return res.sendStatus(404);
         if (allowed.is_public) res.removeHeader('X-Robots-Tag');
+        if (req.query.size === '320' || req.query.size === '640') {
+            // Permission is checked on every request, including in-memory hits.
+            const size = Number(req.query.size);
+            const photo = await thumbs.get(name+':'+size,async()=>{
+                for (const directory of safeName.test(name) ? [imageRoot, legacyRoot] : [legacyRoot]) {
+                    const filename = path.join(directory,name);
+                    const stat = await fs.lstat(filename).catch(error=>{if(error.code!=='ENOENT')throw error;return null;});
+                    if (!stat?.isFile() || stat.size>MAX_FILE_BYTES) continue;
+                    return encode(filename,{width:size,height:size});
+                }
+                throw invalid();
+            });
+            return res.type('image/webp').send(photo);
+        }
         if (safeName.test(name)) {
             try {
                 await fs.access(path.join(imageRoot, name));

@@ -225,7 +225,17 @@ async function run() {
         assert.equal(snapshot.listings,1);
         const page=await get('/admin?period=today&catalog_country='+country+'&catalog_metric=new_listings',administrator);
         assert.equal(page.status,200);
-        assert.match(await page.text(),/catalog-analytics-title/);
+        const overviewHtml=await page.text();
+        assert.match(overviewHtml,/catalog-analytics-title/);
+        assert.match(overviewHtml,/id="catalog-zero-results"[^>]+data-overview-url=/);
+        const zeroFragment='/admin?period=today&overview_block=catalog-zero-results';
+        assert.notEqual((await get(zeroFragment)).status,200);
+        const fragment=await get(zeroFragment,administrator);
+        assert.equal(fragment.status,200);
+        assert.match(fragment.headers.get('cache-control'),/private, no-store/);
+        const fragmentHtml=await fragment.text();
+        assert.match(fragmentHtml,/^\s*<details[^>]+id="catalog-zero-results"/);
+        assert.doesNotMatch(fragmentHtml,/<html/);
 
         // The expanded report uses actual successful searches, public phrases and the original safe filters.
         const zeroReport=require('../models/catalogZeroResults.model');

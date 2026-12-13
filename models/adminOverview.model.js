@@ -1,4 +1,5 @@
 const db = require('../config/db');
+const { read } = require('../services/overviewSnapshots');
 const { platformTimeline } = require('./listingAnalytics.model');
 
 const dayMs = 86400000;
@@ -6,32 +7,40 @@ const tracked = ['views','favorites','phones'];
 const metrics = ['registrations','created','published',...tracked,'contacts','deals'];
 
 async function daily(start, end) {
-    const [rows] = await db.execute(`SELECT kind,DATE_FORMAT(at,'%Y-%m-%d') AS day,COUNT(*) AS total FROM (
-        SELECT 'registrations' AS kind,created_at AS at FROM users WHERE created_at>=? AND created_at<?
-        UNION ALL SELECT 'created',created_at FROM listings WHERE created_at>=? AND created_at<?
-        UNION ALL SELECT 'published',published_at FROM listings WHERE published_at>=? AND published_at<?
-        UNION ALL SELECT 'deals',created_at FROM deals WHERE created_at>=? AND created_at<?
-    ) events GROUP BY kind,day`,[start,end,start,end,start,end,start,end]);
+    const [rows] = await db.execute(`
+        SELECT 'registrations' AS kind,DATE_FORMAT(created_at,'%Y-%m-%d') AS day,COUNT(*) AS total
+            FROM users WHERE created_at>=? AND created_at<? GROUP BY day
+        UNION ALL SELECT 'created',DATE_FORMAT(created_at,'%Y-%m-%d'),COUNT(*)
+            FROM listings WHERE created_at>=? AND created_at<? GROUP BY DATE_FORMAT(created_at,'%Y-%m-%d')
+        UNION ALL SELECT 'published',DATE_FORMAT(published_at,'%Y-%m-%d'),COUNT(*)
+            FROM listings WHERE published_at>=? AND published_at<? GROUP BY DATE_FORMAT(published_at,'%Y-%m-%d')
+        UNION ALL SELECT 'deals',DATE_FORMAT(created_at,'%Y-%m-%d'),COUNT(*)
+            FROM deals WHERE created_at>=? AND created_at<? GROUP BY DATE_FORMAT(created_at,'%Y-%m-%d')
+        `,[start,end,start,end,start,end,start,end]);
     return rows;
 }
 
 async function snapshot() {
-    const [statuses,countries,categories,attention] = await Promise.all([
+    const [statuses,countries,categories] = await Promise.all([
         db.query('SELECT status,COUNT(*) AS total FROM listings GROUP BY status'),
         db.query(`SELECT c.id,c.code,c.name,t.total FROM
             (SELECT country_id,COUNT(*) AS total FROM listings GROUP BY country_id) t
             JOIN countries c ON c.id=t.country_id ORDER BY t.total DESC,c.id`),
         db.query(`SELECT c.id,c.name,t.total FROM
             (SELECT category_id,COUNT(*) AS total FROM listings GROUP BY category_id ORDER BY total DESC,category_id LIMIT 10) t
-            JOIN categories c ON c.id=t.category_id ORDER BY t.total DESC,c.id`),
-        db.query(`SELECT
+            JOIN categories c ON c.id=t.category_id ORDER BY t.total DESC,c.id`)
+    ]);
+    return {statuses:Object.fromEntries(statuses[0].map(row=>[row.status,Number(row.total)])),
+        countries:countries[0],categories:categories[0]};
+}
+
+async function attention() {
+    const [[row]]=await db.query(`SELECT
             (SELECT COUNT(*) FROM listings WHERE status='pending_review' AND (published_at IS NOT NULL OR review_decided_at IS NOT NULL)) AS repeatReviews,
             (SELECT COUNT(*) FROM support_tickets WHERE status IN ('open','waiting_support','in_progress') AND
                 (block_id IS NOT NULL OR listing_review_version IS NOT NULL)) AS appeals,
-            (SELECT COUNT(*) FROM support_tickets WHERE status='waiting_support') AS waitingSupport`)
-    ]);
-    return {statuses:Object.fromEntries(statuses[0].map(row=>[row.status,Number(row.total)])),
-        countries:countries[0],categories:categories[0],attention:attention[0][0]};
+            (SELECT COUNT(*) FROM support_tickets WHERE status='waiting_support') AS waitingSupport`);
+    return row;
 }
 
 async function latest() {
@@ -52,10 +61,10 @@ async function latest() {
     return {users:users[0],listings:listings[0],activity:activity[0]};
 }
 
-async function overview(period) {
+async function timeline(period) {
     const start = period.previous ?? period.start;
-    const [activity,history,current,recent] = await Promise.all([
-        platformTimeline(start,period.end,period.minimum),daily(start,period.end),snapshot(),latest()
+    const [activity,history] = await Promise.all([
+        platformTimeline(start,period.end,period.minimum),daily(start,period.end)
     ]);
     const byDay = new Map();
     function merge(day, values) {
@@ -83,7 +92,15 @@ async function overview(period) {
         changes[key] = baseline>0 && known.length===series.length && prior.every(row=>row[key]!==null) ?
             (total-baseline)/baseline : null;
     }
-    return { ...current,...recent,series,totals,changes,trackingIncomplete:!activity.firstDay || activity.firstDay>period.start };
+    return {series,totals,changes,trackingIncomplete:!activity.firstDay || activity.firstDay>period.start};
+}
+
+async function overview(period) {
+    const key=JSON.stringify([period.start,period.end,period.previous,period.minimum]);
+    const [periodStats,stock,recent,tasks]=await Promise.all([
+        read('timeline:'+key,()=>timeline(period)),read('stock',snapshot),latest(),attention()
+    ]);
+    return {...stock.value,...periodStats.value,...recent,attention:tasks,updatedAt:Math.min(stock.at,periodStats.at)};
 }
 
 module.exports = { overview };

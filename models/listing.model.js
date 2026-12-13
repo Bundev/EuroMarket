@@ -2,6 +2,7 @@ const { activeCountry } = require('../services/marketSettings');
 
 const db = require('../config/db');
 const transaction = require('../config/transaction');
+const searchInFlight = require('../services/publicCache').coalesce(40);
 const { lockEditable, contentChanged } = require('./listingModeration.model');
 const { declinePendingForListing } = require('./deal.model');
 const { listingMetrics } = require('./marketplaceTools.model');
@@ -408,34 +409,31 @@ async function searchListings(
         params.push(JSON.stringify(attributeFilters));
     }
 
-    const listingJoins = `FROM listings l
+    const listingScope = `FROM listings l
          ${recent ? 'JOIN recently_viewed v ON v.listing_id=l.id AND v.user_id=?' : ''}
          JOIN users seller ON seller.id=l.user_id AND seller.status='active'
-         JOIN categories cat ON cat.id = l.category_id
-         JOIN countries co ON co.id = l.country_id
-         LEFT JOIN cities ci ON ci.id = l.city_id`;
+         JOIN countries co ON co.id = l.country_id`;
+    const listingJoins = listingScope + ' LEFT JOIN cities ci ON ci.id = l.city_id';
     const existingWhere = conditions.join(' AND ');
     const prefix = smartPlan ? `WITH recent_candidates AS (
-        SELECT l.id ${listingJoins} WHERE ${existingWhere} ORDER BY l.id DESC LIMIT 2000
+        SELECT l.id ${listingScope} WHERE ${existingWhere} ORDER BY l.id DESC LIMIT 2000
     ), search_candidates AS (${smartPlan.candidates}) ` : '';
+    const translatedLocale=smartPlan?.translatedLocale;
+    const translateJoin=translatedLocale ? " LEFT JOIN listing_translations tx ON tx.listing_id=l.id AND tx.locale=? AND tx.status='ready' AND tx.title<>'' AND tx.description<>'' "+
+        "AND BINARY tx.source_hash=BINARY SHA2(CONCAT(OCTET_LENGTH(l.title),':',l.title,l.description),256)" : '';
     const fromClause = smartPlan
-        ? `${listingJoins} JOIN search_candidates sc ON sc.id=l.id WHERE ${existingWhere} AND (${smartPlan.textWhere})`
+        ? `${listingJoins}${translateJoin} JOIN search_candidates sc ON sc.id=l.id WHERE ${existingWhere} AND (${smartPlan.textWhere})`
         : `${listingJoins} WHERE ${existingWhere}`;
-    const matchParams = smartPlan ? [...params, ...smartPlan.candidateParams, ...params, ...smartPlan.textParams] : params;
-    const [[count]] = await db.execute(
-        `${prefix}SELECT COUNT(*) AS total ${fromClause}`,
-        matchParams
-    );
-    const total = Number(count.total);
+    const prefixParams = smartPlan ? [...params, ...smartPlan.candidateParams] : [];
+    const filterParams = smartPlan ? (translatedLocale?
+        [...params.slice(0,Number(recent)),translatedLocale,...params.slice(Number(recent)),...smartPlan.textParams]:[...params,...smartPlan.textParams]) : params;
+    const matchParams = [...prefixParams,...filterParams];
+    const execute=(sql,values)=>favoriteUserId || followerId || recentViewerId
+        ? db.execute(sql,values)
+        : searchInFlight(JSON.stringify([sql,values]),()=>db.execute(sql,values));
     const pageSize = 20;
-    const totalPages = Math.ceil(total / pageSize);
     const validPage = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
-    const page = Math.min(validPage, Math.max(1, totalPages));
-    const offset = (page - 1) * pageSize;
-
-    const [rows] = await db.execute(
-        `${prefix}SELECT
-            l.id,
+    const fields = `l.id,
             l.title,
             l.price,
             l.currency,
@@ -451,14 +449,41 @@ async function searchListings(
                 WHERE li.listing_id = l.id
                 ORDER BY li.sort_order ASC, li.id ASC
                 LIMIT 1
-            ) AS main_image
-         ${fromClause}
-         ORDER BY ${smartPlan && sort === 'relevance' ? smartPlan.ranking + ' DESC, ' : ''}${orderBy}
-         LIMIT ? OFFSET ?`,
-        [...matchParams, ...(smartPlan && sort === 'relevance' ? smartPlan.scoreParams : []), pageSize, offset]
-    );
-
-    return { listings: rows, total, page, totalPages };
+            ) AS main_image`;
+    async function pageRows(page) {
+        const offset=(page-1)*pageSize;
+        if(!smartPlan) return (await execute(
+            `SELECT ${fields} ${fromClause} ORDER BY ${orderBy} LIMIT ? OFFSET ?`,
+            [...matchParams,pageSize,offset]
+        ))[0];
+        const ranking=sort==='relevance' ? smartPlan.ranking+' DESC, ' : '';
+        const rankParams=sort==='relevance' ? smartPlan.scoreParams : [];
+        const [rows]=await execute(`${prefix}, ranked AS (
+            SELECT l.id,${translatedLocale?'tx.title AS translated_title,':''}COUNT(*) OVER () AS result_total,ROW_NUMBER() OVER (ORDER BY ${ranking}${orderBy}) AS result_order
+            ${fromClause}
+        ), page_ids AS (
+            SELECT id,result_total,result_order${translatedLocale?',translated_title':''} FROM ranked
+            WHERE result_order > LEAST(?, ((result_total - 1) DIV ${pageSize}) * ${pageSize})
+            ORDER BY result_order LIMIT ?
+        ) SELECT ${fields},p.result_total${translatedLocale?',p.translated_title':''} FROM page_ids p
+          JOIN listings l ON l.id=p.id JOIN users seller ON seller.id=l.user_id
+          JOIN countries co ON co.id=l.country_id LEFT JOIN cities ci ON ci.id=l.city_id
+          ORDER BY p.result_order`,[...prefixParams,...rankParams,...filterParams,offset,pageSize]);
+        return rows;
+    }
+    if(smartPlan) {
+        const rows=await pageRows(Math.min(validPage,Math.floor(Number.MAX_SAFE_INTEGER/pageSize)));
+        const total=Number(rows[0]?.result_total || 0);
+        const totalPages=Math.ceil(total/pageSize);
+        return { listings:rows.map(({result_total,...row})=>row),total,page:Math.min(validPage,totalPages || 1),totalPages };
+    }
+    // Filter-only navigation retains an exact count.
+    const [[count]]=await execute(`${prefix}SELECT COUNT(*) AS total ${fromClause}`,matchParams);
+    const total=Number(count.total);
+    const totalPages=Math.ceil(total/pageSize);
+    const page=Math.min(validPage,Math.max(1,totalPages));
+    const rows=total?await pageRows(page):[];
+    return { listings:rows.map(row=>({...row})),total,page,totalPages };
 }
 
 

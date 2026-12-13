@@ -15,6 +15,7 @@
 .catalog-filters { align-items: end; }
 .catalog-filters label { flex: 1 1 9.2rem; max-width: 100%; }
 .catalog-filters label:has([name="catalog_sort"]) { flex-basis: 12.5rem; }
+[data-market-filters] .admin-overview-dates:not([hidden]) { display: contents; }
 .catalog-filters :is(.form-select,.btn) { min-height: 40px; }
 .catalog-detail > summary { font-weight: 650; }
 .catalog-scroll { overflow-x: auto; max-width: 100%; }

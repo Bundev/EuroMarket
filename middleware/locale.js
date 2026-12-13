@@ -2,13 +2,25 @@ const branding = require('../services/siteBranding');
 const i18n = require('../services/i18n');
 const market = require('../services/marketSettings');
 const adminPath = path => /^\/admin(?:\/|\?|$)/i.test(path);
+const formats = Object.fromEntries(i18n.keys.map(language=>[language,{
+    number:new Intl.NumberFormat(language),date:new Intl.DateTimeFormat(language),plural:new Intl.PluralRules(language)
+}]));
+const currencyFormats = new Map();
+function formatMoney(language, amount, currency) {
+    const key = language + ':' + currency;
+    if(!currencyFormats.has(key)) {
+        if(currencyFormats.size>=64) currencyFormats.delete(currencyFormats.keys().next().value);
+        currencyFormats.set(key,new Intl.NumberFormat(language,{style:'currency',currency}));
+    }
+    return currencyFormats.get(key).format(Number(amount));
+}
 const cookieName = admin => admin ? 'em_admin_locale' : 'em_locale';
 function remember(req,res,language,admin = false) {
     res.cookie(cookieName(admin),language,{ httpOnly:true,sameSite:'lax',secure:req.secure,maxAge:180*86400*1000 });
 }
 
 async function route(req,res,next) {
-    const settings = req.marketSettings = await market.read();
+    const settings = req.marketSettings = await market.publicLanguages();
     const match = /^\/([a-z]{2})(?=\/|\?|$)/.exec(req.url);
     if (match && i18n.valid(match[1]) && ['GET','HEAD'].includes(req.method)) {
         let target = req.url.slice(match[0].length);
@@ -19,7 +31,7 @@ async function route(req,res,next) {
             req.explicitLocale = match[1];
             req.session.locale = match[1];
             req.session.localeOverride = true;
-            if (!req.session.user) remember(req,res,match[1]);
+            if (!req.session.user && !req.internalSeoAudit) remember(req,res,match[1]);
         }
     }
     next();
@@ -35,6 +47,16 @@ const clientKeys = ['moveEditorPhotoLeft', 'moveEditorPhotoRight', 'makeEditorPh
     'uploadCompletionFailed', 'noNotifications', 'readOne', 'loadingSellerContact', 'sellerPhoneUnavailable', 'phoneRequestLimit', 'phoneLoadFailed', 'signInToAccount', 'dismissToast',
     'choose', 'categoriesNotFound', 'sending', 'cityChooseCountry', 'cityLoadingLegacy', 'legacyPhotoLimit', 'legacyPhotoFormats', 'legacyPhotoSize', 'legacyEditorPhotoLimits', 'legacyEditorMaxPhotos', 'photosStoredOnSubmit', 'editorStepWord', 'counterOf', 'characterUnit', 'photoCounterOfTen',
     'pendingPhotoRemoval', 'duplicatesSkipped', 'listingConnectionLost', 'cityLoadError'];
+
+const toastKeys=['favoriteAdded','favoriteRemoved','messageSent','followed','unfollowed','notificationsEnabled','notificationsDisabled','followSettingsFailed'];
+const clientText=Object.fromEntries(i18n.keys.map(language=>[language,{
+    toastTranslations:Object.fromEntries(toastKeys.flatMap(key=>{
+        const label=i18n.translate(language,key);
+        return [[key,label],[i18n.translate('ru',key),label]];
+    })),
+    clientTranslations:Object.fromEntries(clientKeys.map(key=>[i18n.translate('ru',key),i18n.translate(language,key)]))
+}]));
+for(const text of Object.values(clientText)) text.clientTranslationsJSON=JSON.stringify(text.clientTranslations);
 
 function bind(req,res,preferred) {
     const settings = req.marketSettings || market.legacy;
@@ -57,22 +79,17 @@ function bind(req,res,preferred) {
         publicLanguages:settings.public, publicDefault:settings.publicDefault,
         languageChoices:Object.fromEntries(choices.map(code=>[code,i18n.languages[code]])),
         tr:(key,params) => i18n.translate(language,key,{ ...params, ...brandParams }),
-        toastTranslations:Object.fromEntries(['favoriteAdded','favoriteRemoved','messageSent','followed','unfollowed','notificationsEnabled','notificationsDisabled','followSettingsFailed'].flatMap(key => {
-            const label = i18n.translate(language,key);
-            return [[key,label],[i18n.translate('ru',key),label]];
-        })),
-        clientTranslations:Object.fromEntries(clientKeys.map(key =>
-            [i18n.translate('ru',key),i18n.translate(language,key)])),
+        ...clientText[language],
         uiText:value => i18n.localText(language,value,brandParams),
         countryName:(code,fallback) => i18n.countryName(language,code,fallback),
         listingModerationReason:value => i18n.listingModerationReason(language,value),
         adminAuditReason:(action,value) => i18n.adminAuditReason(language,action,value),
         localPath:path => req.explicitLocale || language !== 'ru' ? i18n.prefix(language,path) : path,
         localeReturn:i18n.safeReturn(req.url),
-        number:value => new Intl.NumberFormat(language).format(value),
-        date:value => new Intl.DateTimeFormat(language).format(new Date(value)),
-        plural:(value,forms) => forms[new Intl.PluralRules(language).select(value)] || forms.other,
-        money:(amount,currency) => new Intl.NumberFormat(language,{ style:'currency',currency }).format(Number(amount))
+        number:value => formats[language].number.format(value),
+        date:value => formats[language].date.format(new Date(value)),
+        plural:(value,forms) => forms[formats[language].plural.select(value)] || forms.other,
+        money:(amount,currency) => formatMoney(language,amount,currency)
     });
     res.vary('Accept-Language');
     res.vary('Cookie');

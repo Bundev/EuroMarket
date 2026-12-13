@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="<%=contentLocale.language%>">
+<head><%- include('../partials/head',{pageTitle:tr('catalogStatsDemand')}) %><link rel="stylesheet" href="/css/catalog-analytics.css"></head>
+<body>
+<%- include('../partials/toasts') %><%- include('../partials/header',{adminHeader:true}) %>
+<%- include('./layout-start',{section:'overview'}) %>
+<a href="/admin?period=<%=period.choice%><% if(period.choice==='custom'){ %>&amp;from=<%=period.start%>&amp;to=<%=period.last%><% } %>#catalog-analytics"><%=tr('overview')%></a>
+<h1 class="h3 mt-2"><%=tr('catalogStatsDemand')%></h1>
+<p class="text-muted"><%=tr('marketInternalDemand')%></p>
+<% if(!data){ %><p class="alert alert-info"><%=tr('marketDemandMigration')%></p><% } else {
+    const fmt=value=>value==null?'—':new Intl.NumberFormat(contentLocale.language,{maximumFractionDigits:1}).format(value);
+    const p=value=>value==null?'—':fmt(value*100)+'%';
+    const bands=['<100','100–499.99','500–999.99','1000–4999.99','≥5000'];
+    const tracked=data.tracked;
+    const completeExtras=data.trackedDays===data.coverage.days&&data.trackedDays>0;
+%>
+<form class="admin-overview-period catalog-filters card card-body mb-3" action="/admin/catalog-analytics/market" method="get" data-market-filters>
+    <div class="d-flex flex-wrap gap-3 align-items-end">
+        <%- include('./overview-period-fields',{period}) %>
+        <label><%=tr('country')%><select name="market_country" class="form-select"><option value=""><%=tr('all')%></option>
+            <% for(const country of data.meta.countries.filter(item=>item.is_active)){ %><option value="<%=country.id%>" <%=Number(country.id)===scope.country?'selected':''%>><%=data.names.country(Number(country.id))%></option><% } %>
+        </select></label>
+        <label><%=tr('city')%><select name="market_city" class="form-select"><option value=""><%=tr('all')%></option>
+            <% for(const city of data.meta.cities.filter(item=>item.is_active)){ %><option value="<%=city.id%>" data-country="<%=city.country_id%>" <%=Number(city.id)===scope.city?'selected':''%>><%=city.name%></option><% } %>
+        </select></label>
+        <label><%=tr('category')%><select name="market_category" class="form-select"><option value=""><%=tr('all')%></option>
+            <% for(const category of data.meta.categories.filter(item=>item.is_active)){ %><option value="<%=category.id%>" <%=Number(category.id)===scope.category?'selected':''%>><%=data.names.category(Number(category.id))%></option><% } %>
+        </select></label>
+        <label><%=tr('catalogStatsSegment')%><select name="market_group" class="form-select">
+            <% for(const [key,label] of Object.entries(groupLabel)){ %><option value="<%=key%>" <%=key===scope.group?'selected':''%>><%=tr(label)%></option><% } %>
+        </select></label>
+        <label><%=tr('sort')%><select name="market_sort" class="form-select">
+            <% for(const [key,label] of Object.entries(sorts)){ %><option value="<%=key%>" <%=key===scope.sort?'selected':''%>><%=tr(label)%></option><% } %>
+        </select></label>
+        <button class="btn btn-primary"><%=tr('apply')%></button>
+    </div>
+</form>
+<p class="small text-muted"><%=tr('marketDemandCoverage')%> <%=data.coverage.closedUntil||'—'%> · UTC.
+    <% if(!data.coverage.complete){ %><strong><%=tr('marketInsufficient')%></strong><% } %>
+    <% if(data.inventoryAt){ %><%=tr('catalogStatsActive')%> · <%=date(data.inventoryAt)%><% } %>
+</p>
+<div class="row g-2 mb-3">
+<% for(const [label,value] of [
+    ['catalogStatsSearches',fmt(data.total?.searches)],['catalogStatsNoResults',data.total ? fmt(data.total.misses)+' · '+p(data.total.searches?data.total.misses/data.total.searches:null) : '—'],
+    ['catalogStatsActive',fmt(data.totalStock?.listings)],['catalogStatsSellers',fmt(data.totalStock?.sellers)],
+    ['catalogStatsNew',fmt(completeExtras?tracked?.published:null)],['marketVerifiedSales',fmt(completeExtras?tracked?.sold:null)],
+    ['marketDaysToSale',fmt(completeExtras&&tracked?.sale_samples?tracked.sale_seconds/tracked.sale_samples/86400:null)],
+    ['marketSearchToView',p(completeExtras&&tracked?.tracked_searches>=20?tracked.after_search/tracked.tracked_searches:null)],
+    ['marketViewToContact',p(completeExtras&&tracked?.tracked_views>=20?tracked.after_view/tracked.tracked_views:null)]
+]){ %><div class="col-6 col-md-4 col-xl-3"><div class="card card-body h-100"><span class="small text-muted"><%=tr(label)%></span><strong class="fs-5"><%=value%></strong></div></div><% } %>
+</div>
+<p class="small text-muted"><%=tr('marketFunnelScope')%></p>
+<section class="card card-body mb-3">
+    <div class="d-flex flex-wrap gap-2 justify-content-between mb-2">
+        <h2 class="h5"><%=tr('catalogStatsSegment')%></h2>
+        <div class="d-flex gap-2"><a class="btn btn-sm btn-outline-secondary" href="<%=exportUrl('csv')%>">CSV</a><a class="btn btn-sm btn-outline-secondary" href="<%=exportUrl('xlsx')%>">Excel</a></div>
+    </div>
+    <div class="catalog-scroll" tabindex="0" aria-label="<%=tr('catalogStatsSegment')%>"><table class="table table-sm align-middle mb-0">
+        <thead><tr><th><%=tr(groupLabel[scope.group])%></th><% for(const key of columns){ %><th><%=tr(key)%></th><% } %><th><%=tr('marketDemandAdvice')%></th></tr></thead>
+        <tbody><% for(const row of data.rows){ %><tr>
+            <th scope="row"><a href="<%=row.link%>"><%=row.label%></a></th>
+            <% for(const value of values(row)){ %><td class="text-nowrap"><%=fmt(value)%></td><% } %>
+            <td><%=!row.adequate?tr('marketInsufficient'):row.advice?tr(row.advice):'—'%></td>
+        </tr><% } %></tbody>
+    </table></div>
+    <% if(!data.rows.length){ %><p class="mt-3 mb-0 text-muted"><%=tr('analyticsEmpty')%></p><% } %>
+    <% if(data.pages>1){ %><nav class="d-flex gap-3 mt-3" aria-label="<%=tr('catalogStatsSegment')%>">
+        <% if(scope.page>1){ %><a href="<%=pageUrl(scope.page-1)%>"><%=tr('back')%></a><% } %>
+        <span><%=scope.page%> / <%=data.pages%></span>
+        <% if(scope.page<data.pages){ %><a href="<%=pageUrl(scope.page+1)%>"><%=tr('next')%></a><% } %>
+    </nav><% } %>
+</section>
+<details class="card card-body mb-3"><summary><strong><%=tr('catalogStatsTrends')%></strong></summary>
+    <% const maximum=data.series.reduce((m,row)=>Math.max(m,row.searches||0),1); %>
+    <ol class="list-unstyled mt-3 mb-0">
+        <% for(const row of data.series){ %><li class="d-flex gap-2"><time datetime="<%=row.day%>"><%=row.day%></time>
+            <% if(row.searches!==null){ %><meter class="w-50" min="0" max="<%=maximum%>" value="<%=row.searches%>"><%=fmt(row.searches)%></meter><% } %><%=fmt(row.searches)%></li><% } %>
+    </ol>
+    <p class="mt-3 mb-0"><%=tr('marketSeasonal')%> · <%=data.seasonality.length?'':tr('marketInsufficient')%></p>
+    <% if(data.seasonality.length){ %><ul><% for(const row of data.seasonality){ %><li><%=row.month%> · <%=fmt(row.searches)%> / <%=fmt(row.previous)%></li><% } %></ul><% } %>
+</details>
+<details class="card card-body mb-3"><summary><strong><%=tr('marketPriceBand')%></strong></summary>
+    <div class="table-responsive mt-2"><table class="table table-sm mb-0"><thead><tr><th><%=tr('currency')%></th><th><%=tr('marketPriceBand')%></th><th><%=tr('catalogStatsActive')%></th></tr></thead>
+    <tbody><% for(const row of data.prices){ %><tr><td><%=row.currency%></td><td><%=bands[row.band]%></td><td><%=fmt(row.listings)%></td></tr><% } %></tbody></table></div>
+</details>
+<details class="card card-body mb-3"><summary><strong><%=tr('marketRepeatedQueries')%></strong></summary>
+    <ul class="mt-2"><% for(const row of data.phrases.slice(0,20)){ %>
+        <li><%=row.phrase%> · <%=fmt(row.searches)%> · <%=p(row.misses/row.searches)%>
+            <% if(data.coverage.compare&&row.previous){ %> · <%=p((row.searches-row.previous)/row.previous)%><% } %>
+            <% if(row.misses>=10&&row.misses/row.searches>=0.5){ %> · <a href="/admin/translations?kind=term"><%=tr('marketReviewSynonyms')%></a><% } %>
+        </li><% } %></ul>
+    <% if(!data.phrases.length){ %><p class="text-muted mb-0"><%=tr('marketInsufficient')%></p><% } %>
+</details>
+<script src="/js/admin-market-demand.js" defer></script>
+<% } %>
+</main></div></body></html>

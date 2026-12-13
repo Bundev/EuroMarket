@@ -1,0 +1,48 @@
+<section class="card card-body mb-3">
+    <p>
+        <%=tr('seoRegions')%> <strong><%=number(regionalSeo.total)%></strong> ·
+        <%=tr('seoAllowIndex')%> <strong><%=number(regionalSeo.indexed)%></strong> ·
+        <%=tr('seoNoIndex')%> <strong><%=number(regionalSeo.total-regionalSeo.indexed)%></strong> ·
+        <%=tr('activeListings')%> <strong><%=number(regionalSeo.active)%></strong> ·
+        <%=tr('seoRegionNoDescription')%> <strong><%=number(regionalSeo.withoutDescription)%></strong>
+    </p>
+    <% if(regionalSeo.policy.refreshed_at){ %><p class="small text-muted"><%=date(regionalSeo.policy.refreshed_at)%></p><% } %>
+    <form class="seo-search" method="post" action="/admin/seo/regions">
+        <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+        <fieldset><legend class="h6"><%=tr('seoRegionThresholdHelp')%></legend>
+            <div class="d-flex gap-2">
+                <input class="form-control" name="min_open" type="number" min="3" max="1000" value="<%=regionalSeo.policy.min_open%>" aria-label="<%=tr('seoAllowIndex')%>" required>
+                <input class="form-control" name="min_keep" type="number" min="2" max="999" value="<%=regionalSeo.policy.min_keep%>" aria-label="<%=tr('seoRegionThresholdHelp')%>" required>
+                <button class="btn btn-outline-primary"><%=tr('save')%></button>
+            </div>
+        </fieldset>
+    </form>
+</section>
+<form class="seo-search mb-3" method="get" action="/admin/seo">
+    <input type="hidden" name="tab" value="regions">
+    <label><%=tr('language')%><select class="form-select" name="locale">
+        <% for(const code of marketConfig.public){ %><option value="<%=code%>" <%=code===locale?'selected':''%>><%=code%></option><% } %>
+    </select></label>
+    <label><%=tr('search')%><input class="form-control" type="search" name="q" value="<%=q%>" maxlength="100"></label>
+    <button class="btn btn-outline-primary align-self-end"><%=tr('apply')%></button>
+</form>
+<div class="card card-body mb-3 table-responsive"><table class="table table-sm align-middle">
+    <thead><tr><th><%=tr('seoTarget')%></th><th><%=tr('activeListings')%></th><th><%=tr('seoSitemap')%></th><th><%=tr('seoMetaDescription')%></th>
+    <th><%=tr('seoRegionDemand')%></th><th><%=tr('seoAuditFindings')%></th></tr></thead>
+    <tbody><% for(const row of regionalSeo.pages){ %><tr>
+        <td><%=[row.category,row.city,countryName(row.code,row.country)].filter(Boolean).join(' · ')%><br><a href="/admin/seo?tab=pages&amp;locale=<%=locale%>&amp;path=<%=encodeURIComponent(row.path)%>"><%=row.path%></a></td>
+        <td><%=number(row.listings)%></td>
+        <td><%=tr(row.languages.includes(locale)?'seoAllowIndex':'seoNoIndex')%>
+            <% if(!row.languages.includes(locale)){ %><div class="small text-muted"><%=tr(row.reason || 'seoRegionExcluded')%></div><% } %></td>
+        <td><%=row.custom?'✓':'—'%></td>
+        <td><span title="<%=tr('seoRegionDemand')%>"><%=regionalSeo.demandReady?number(Number(row.searches||0))+' / '+number(Number(row.empty_searches||0)):'—'%></span></td>
+        <td><% if(row.audit!==undefined && regionalSeo.auditId){ %><a href="/admin/seo?tab=audit&amp;run=<%=regionalSeo.auditId%>"><%=number(row.audit)%></a><% } else { %>—<% } %></td>
+    </tr><% } %></tbody>
+</table>
+<% if(regionalSeo.pageCount>1){ %><nav class="d-flex gap-3">
+    <% for(const [page,label] of [[regionalSeo.current-1,'back'],[regionalSeo.current+1,'next']])if(page>=1 && page<=regionalSeo.pageCount){ %>
+        <a href="/admin/seo?tab=regions&amp;locale=<%=locale%>&amp;q=<%=encodeURIComponent(q)%>&amp;region_page=<%=page%>"><%=tr(label)%></a>
+    <% } %>
+    <span><%=regionalSeo.current%> / <%=regionalSeo.pageCount%></span>
+</nav><% } %>
+</div>

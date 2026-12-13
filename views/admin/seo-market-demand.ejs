@@ -1,0 +1,9 @@
+<section class="card card-body mb-3">
+    <h2 class="h5"><%=tr('catalogStatsDemand')%></h2>
+    <p class="small text-muted"><%=tr('marketInternalDemand')%></p>
+    <% if(!regionalDemand.cities.length&&!regionalDemand.categories.length&&!regionalDemand.phrases.length){ %><p class="text-muted"><%=tr('marketInsufficient')%></p><% } %>
+    <ul><% for(const row of regionalDemand.cities){ %><li><a href="<%=row.link%>"><%=row.label%></a> · <%=number(row.searches)%> · <%=tr(row.advice)%></li><% } %></ul>
+    <% for(const row of regionalDemand.categories){ %><p><a href="<%=row.link%>"><%=row.label%></a> · <%=new Intl.NumberFormat(locale,{style:'percent',maximumFractionDigits:1,signDisplay:'always'}).format(row.growth)%></p><% } %>
+    <% for(const row of regionalDemand.phrases){ %><p><a href="/admin?sq_tab=empty&amp;sq_q=<%=encodeURIComponent(row.phrase)%>#catalog-search-queries"><%=row.phrase%></a> · <%=number(row.misses)%> · <%=tr('marketCheckSeo')%></p><% } %>
+    <a href="/admin/catalog-analytics/market?period=30&amp;market_group=city"><%=tr('open')%></a>
+</section>

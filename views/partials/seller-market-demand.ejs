@@ -1,0 +1,11 @@
+<section class="card card-body my-3">
+    <h2 class="h5"><%=tr('catalogSearchTitle')%></h2>
+    <p class="small text-muted"><%=tr('marketInternalDemand')%> · <%=tr('analyticsDays',{count:30})%></p>
+    <% if(!buyerDemand.hasCoverage||!buyerDemand.rows.length){ %><p class="text-muted mb-0"><%=tr('marketInsufficient')%></p><% }else{ %>
+        <ul><% for(const row of buyerDemand.rows){ %><li><%=row.label%> · <%=number(row.searches)%>
+            <% if(row.growth!=null&&row.growth>=0.2){ %> · <%=new Intl.NumberFormat(contentLocale.language,{style:'percent',maximumFractionDigits:1,signDisplay:'always'}).format(row.growth)%><% } %>
+            <% if(row.priority>0){ %> · <%=tr('marketSellerAssortment')%><% } %></li><% } %></ul>
+        <% if(buyerDemand.phrases.length){ %><h3 class="h6"><%=tr('marketRepeatedQueries')%></h3>
+        <ul class="mb-0"><% for(const row of buyerDemand.phrases){ %><li><%=row.phrase%> · <%=number(row.searches)%></li><% } %></ul><% } %>
+    <% } %>
+</section>

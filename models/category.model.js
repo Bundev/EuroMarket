@@ -2,15 +2,23 @@
 const db = require('../config/db');
 
 // Получить все активные категории
-async function getAllCategories({ includeInactive = false } = {}) {
+const {createCache,coalesce}=require('../services/publicCache');
+const categoriesCache = createCache('categories', { limit:1, ttl:30000 });
+const concurrentCounts = coalesce(32);
+
+async function allCategories() {
     const [rows] = await db.query(`
         SELECT id, parent_id, slug, name, icon, is_active, description, sort_order, system_key, version
         FROM categories
-        ${includeInactive ? '' : 'WHERE is_active = 1'}
         ORDER BY sort_order ASC, id ASC
     `);
 
     return rows;
+}
+
+async function getAllCategories({ includeInactive = false, fresh = false } = {}) {
+    const rows = await (fresh ? allCategories() : categoriesCache.get('tree',allCategories));
+    return (includeInactive ? rows : rows.filter(item=>item.is_active)).map(item=>({...item}));
 }
 
 function getCategoryNavigation(category, categories) {
@@ -69,13 +77,14 @@ async function requireGoodsCategory(connection, categoryId) {
     }
 }
 
-async function listingCounts(categories, { countryId = null, publicOnly = true } = {}) {
+async function listingCounts(categories, { countryId = null, cityId = null, publicOnly = true } = {}) {
     const byId = new Map(categories.map(item => [Number(item.id), item]));
     const counts = new Map();
-    const [rows] = await db.execute(
+    const [rows] = await concurrentCounts(JSON.stringify([countryId,cityId,publicOnly]),()=>db.execute(
         `SELECT l.category_id,COUNT(*) AS total FROM listings l
          ${publicOnly ? "JOIN users u ON u.id=l.user_id AND u.status='active' JOIN countries co ON co.id=l.country_id AND co.is_active=1 WHERE l.status='active' AND l.moderation_locked=0 AND (l.expires_at IS NULL OR l.expires_at>UTC_TIMESTAMP(3))" : 'WHERE 1=1'}
-         ${countryId === null ? '' : 'AND l.country_id=?'} GROUP BY l.category_id`, countryId === null ? [] : [countryId]);
+         ${countryId === null ? '' : 'AND l.country_id=?'} ${cityId === null ? '' : 'AND l.city_id=?'} GROUP BY l.category_id`,
+        [countryId,cityId].filter(value=>value!==null)));
     for (const row of rows) {
         for (const item of getCategoryAncestors(byId.get(Number(row.category_id)), byId).reverse()) {
             if (publicOnly && !item.is_active) break;
@@ -92,5 +101,5 @@ async function findAlias(slug) {
     return row?.slug;
 }
 
-module.exports = { getAllCategories, getCategoryNavigation, getCategoryAncestors, isServiceCategory, isServiceCategoryId,
+module.exports = { getAllCategories, invalidate:categoriesCache.invalidate, getCategoryNavigation, getCategoryAncestors, isServiceCategory, isServiceCategoryId,
     requireGoodsCategory, listingCounts, findAlias };

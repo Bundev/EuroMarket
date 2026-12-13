@@ -1,0 +1,182 @@
+[
+  {
+    "stage": 1,
+    "wallMs": 29735.34,
+    "idleMs": 16281.66000000018,
+    "ejsStackMs": 11452.714999999938,
+    "ejsSyncFsMs": 5245.213999999996,
+    "gcMs": 128.16299999999998,
+    "requestCount": 272,
+    "ejsStackMsPerResponse": 42.10556985294095,
+    "hottestSelfMs": [
+      [
+        "(idle)",
+        16281.66000000018
+      ],
+      [
+        "existsSync",
+        3160.417000000009
+      ],
+      [
+        "compile ejs.js",
+        1189.5230000000008
+      ],
+      [
+        "open",
+        1015.7830000000005
+      ],
+      [
+        "utils.shallowCopy utils.js",
+        725.9650000000001
+      ],
+      [
+        "_addOutput ejs.js",
+        582.1340000000001
+      ],
+      [
+        "close",
+        377.3949999999999
+      ],
+      [
+        "generateSource ejs.js",
+        340.724
+      ],
+      [
+        "read",
+        339.62500000000017
+      ],
+      [
+        "fstat",
+        304.731
+      ],
+      [
+        "anonymous ejs.js",
+        225.7989999999999
+      ],
+      [
+        "scanLine ejs.js",
+        218.809
+      ]
+    ]
+  },
+  {
+    "stage": 2,
+    "wallMs": 26456.544,
+    "idleMs": 6914.990000000013,
+    "ejsStackMs": 14350.282999999952,
+    "ejsSyncFsMs": 0,
+    "gcMs": 432.869,
+    "requestCount": 861,
+    "ejsStackMsPerResponse": 16.6669953542392,
+    "hottestSelfMs": [
+      [
+        "(idle)",
+        6914.990000000013
+      ],
+      [
+        "render compiledViews.js",
+        4321.501000000002
+      ],
+      [
+        "include compiledViews.js",
+        4321.018999999999
+      ],
+      [
+        "utils.shallowCopy utils.js",
+        1026.4070000000022
+      ],
+      [
+        "captureStackHolder capture_local_err.js",
+        651.2489999999997
+      ],
+      [
+        "",
+        643.9150000000005
+      ],
+      [
+        "writeBuffer",
+        564.8990000000001
+      ],
+      [
+        "(garbage collector)",
+        432.869
+      ],
+      [
+        "utils.escapeXML utils.js",
+        385.90399999999994
+      ],
+      [
+        " site-footer.ejs\"",
+        271.39400000000006
+      ],
+      [
+        "utf8Write buffer",
+        257.467
+      ],
+      [
+        " catalog-metrics-table.ejs\"",
+        251.79699999999988
+      ]
+    ]
+  },
+  {
+    "stage": 3,
+    "wallMs": 25699.71,
+    "idleMs": 10224.003999999977,
+    "ejsStackMs": 10577.184999999921,
+    "ejsSyncFsMs": 0,
+    "gcMs": 377.2510000000001,
+    "requestCount": 1036,
+    "ejsStackMsPerResponse": 10.209638030887955,
+    "hottestSelfMs": [
+      [
+        "(idle)",
+        10224.003999999977
+      ],
+      [
+        "locals.include compiledViews.js",
+        4697.458000000004
+      ],
+      [
+        "utils.shallowCopy utils.js",
+        1149.4410000000007
+      ],
+      [
+        "",
+        719.2309999999999
+      ],
+      [
+        "captureStackHolder capture_local_err.js",
+        556.4350000000002
+      ],
+      [
+        "writeBuffer",
+        379.5259999999997
+      ],
+      [
+        "(garbage collector)",
+        377.2510000000001
+      ],
+      [
+        "utils.escapeXML utils.js",
+        362.09800000000035
+      ],
+      [
+        " site-footer.ejs\"",
+        305.969
+      ],
+      [
+        "utf8Write buffer",
+        281.41199999999986
+      ],
+      [
+        "dateKey siteVisitReport.model.js",
+        237.946
+      ],
+      [
+        " category-catalog.ejs\"",
+        228.98900000000006
+      ]
+    ]
+  }
+]

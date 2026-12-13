@@ -1,0 +1,44 @@
+{
+  "stock": 100000,
+  "readyTranslations": 72728,
+  "idle": {
+    "original": {
+      "statuses": {
+        "200": 10
+      },
+      "p95Ms": 1265
+    },
+    "translated": {
+      "statuses": {
+        "200": 10
+      },
+      "p95Ms": 981
+    }
+  },
+  "busy": {
+    "original": {
+      "statuses": {
+        "200": 10
+      },
+      "p95Ms": 1493
+    },
+    "translated": {
+      "statuses": {
+        "200": 10
+      },
+      "p95Ms": 889
+    }
+  },
+  "processed": 24,
+  "elapsedMs": 18485,
+  "nodeCpuMs": 797,
+  "rssMiB": 137,
+  "usage": [
+    {
+      "chars": 1541,
+      "requests": 24,
+      "reserved_micros": 0
+    }
+  ],
+  "translatedCandidateIndex": "idx_listing_translation_text"
+}

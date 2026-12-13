@@ -1,0 +1,45 @@
+<% if(lastAudit?.automation_state){
+    const running=['queued','running'].includes(lastAudit.automation_state);
+    const progressed=lastAudit.automation_checked||0;
+    const planned=lastAudit.automation_planned||0;
+    const duration=lastAudit.automation_started?Math.max(0,((lastAudit.automation_finished?new Date(lastAudit.automation_finished).getTime():Date.now())-new Date(lastAudit.automation_started).getTime())/1000):0;
+%>
+<section class="card card-body mb-3" <% if(running){ %>data-seo-audit-progress="/admin/seo/audit/<%=lastAudit.id%>/status" data-state="<%=lastAudit.automation_state%>"<% } %>>
+    <p role="status"><%=tr(auditStateLabels[lastAudit.automation_state])%></p>
+    <progress class="w-100" value="<%=progressed%>" max="<%=planned||1%>" aria-label="<%=tr('seoAudit')%>"></progress>
+    <p data-seo-count><%=number(progressed)%> / <%=number(planned)%> · <%=planned?Math.floor(progressed*100/planned):0%>%</p>
+    <p><%=tr('seoAuditUrlRate')%> <strong data-seo-rate><%=duration?number((progressed/duration).toFixed(1)):'—'%></strong> ·
+        <%=tr('seoAuditElapsed')%> <strong data-seo-duration><%=number(Math.round(duration))%></strong></p>
+    <p><%=tr('seoLevelCritical')%> <strong data-seo-critical><%=number(report.critical||0)%></strong> · <%=tr('seoLevelWarning')%> <strong data-seo-warning><%=number(report.warning||0)%></strong> · <%=tr('seoAuditSkipped')%> <strong data-seo-skipped><%=number(report.skipped||0)%></strong></p>
+    <% if(report.state==='done'){ %>
+        <% for(const [reason,total] of Object.entries(report.skippedByReason||{})){ %><p class="small"><%=tr(reason==='overload'?'reloadAndRetry':'seoSampleUnavailable')%> · <%=number(total)%></p><% } %>
+    <% } %>
+    <% if(running || lastAudit.automation_state==='paused'){ %>
+    <form method="post" action="/admin/seo/audit/<%=lastAudit.id%>/control" class="d-flex flex-wrap gap-2">
+        <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+        <button class="btn btn-outline-primary" name="action" value="<%=running?'pause':'resume'%>"><%=tr(running?'seoAuditPause':'seoAuditResume')%></button>
+        <button class="btn btn-outline-danger" name="action" value="cancel"><%=tr('cancel')%></button>
+    </form>
+    <% } %>
+    <% if(report.previous){ %><p class="mt-3"><a href="/admin/seo?tab=audit&amp;run=<%=report.previous%>">#<%=report.previous%></a> ·
+    <%=tr('seoAuditNew')%> <%=number(report.deltas.new)%> · <%=tr('seoAuditRepeated')%> <%=number(report.deltas.repeat)%> · <%=tr('seoAuditFixed')%> <%=number(report.deltas.fixed)%></p><% } %>
+</section>
+<% } %>
+<% if(report.groups?.length){ %><details class="card card-body mb-3"><summary><%=tr('seoAuditFindings')%></summary>
+<table class="table table-sm"><thead><tr><th><%=tr('category')%></th><th><%=tr('country')%></th><th><%=tr('language')%></th><th><%=tr('seoAuditFindings')%></th></tr></thead><tbody>
+<% for(const row of report.groups){ %><tr><td><%=categories.find(item=>Number(item.id)===Number(row.category))?.name || '—'%></td><td><%=row.country ? countryName(row.country,row.country) : '—'%></td><td><%=row.language || '—'%></td><td><%=number(Number(row.issues))%></td></tr><% } %>
+</tbody></table></details><% } %>
+<% if(schedules.length){ %><details class="card card-body mb-3"><summary><%=tr('seoAuditSchedule')%></summary>
+    <% for(const row of schedules){ %><form method="post" action="/admin/seo/audit/schedule" class="seo-search mt-3">
+        <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>"><input type="hidden" name="mode" value="<%=row.mode%>">
+        <label><%=tr(auditModeLabels[row.mode])%><select name="enabled" class="form-select"><option value="0"><%=tr('marketDisabled')%></option><option value="1" <%=row.next_at?'selected':''%>><%=tr('marketEnabled')%></option></select></label>
+        <label><%=tr('seoAuditMinutes')%><input name="minutes" type="number" min="15" max="43200" class="form-control" value="<%=row.interval_minutes%>" required></label>
+        <button class="btn btn-outline-primary align-self-end"><%=tr('save')%></button>
+        <span><%=tr('seoAuditNext')%> · <%=row.next_at?date(row.next_at):'—'%></span>
+    </form><% } %>
+</details><% } %>
+<% const trend=runHistory.filter(row=>row.critical!=null).slice().reverse(); if(trend.length>1){
+    const peak=Math.max(1,...trend.map(row=>Number(row.critical)));
+%><div class="card card-body mb-3"><h2 class="h6"><%=tr('seoLevelCritical')%></h2>
+    <% for(const point of trend){ %><div class="d-flex align-items-center gap-2"><a href="/admin/seo?tab=audit&amp;run=<%=point.id%>">#<%=point.id%></a><meter value="<%=point.critical%>" max="<%=peak%>"></meter><%=number(Number(point.critical))%></div><% } %>
+</div><% } %>

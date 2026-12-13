@@ -69,7 +69,8 @@ async function report(req,res) {
     const pageBreadcrumbs = trail({name:tr('profile'),path:'/profile'},
         {name:tr('statistics'),path:item && !invalid ? '/analytics?'+query : '/analytics'});
     if (item) pageBreadcrumbs.push({name:item.title,path:req.path,literal:true});
-    res.status(invalid?400:200).render('pages/analytics',{...data,item,listings,categories,filters,statuses,period:displayPeriod,query,resetQuery,
+    const buyerDemand=invalid||item?null:await require('../services/marketDemandReport').seller(res.locals.selectedCountryInfo?.id,res.locals);
+    res.status(invalid?400:200).render('pages/analytics',{...data,item,listings,categories,filters,statuses,period:displayPeriod,query,resetQuery,buyerDemand,
         pageBreadcrumbs,filterError:invalid?tr('analyticsInvalidPeriod'):'',
         editable:item && require('../models/listingModeration.model').editableStatuses.includes(item.status)});
 }

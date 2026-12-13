@@ -12,7 +12,7 @@ const fail = key => Object.assign(new Error(key),{key});
 const sources = {
     'listing-images':path.resolve(process.env.LISTING_IMAGE_STORAGE_ROOT || path.join(root,'.storage'),'listing-images'),
     'legacy-listings':path.join(root,'public/uploads/listings'),
-    'carrier-logos':path.join(root,'public/images/carriers')
+    'carrier-logos':require('./carrierLogos').root
 };
 
 async function copy(source,destination,signal) {

@@ -47,6 +47,8 @@ async function present(period, scope, locals) {
         ...data, name, country, cell, categoriesById, categoryColumns, cityColumns, columnLabels,
         phraseLabel: value=>smart.popularLabel(value,language),
         chart: rows=>({...model.series(rows,data),labels:Object.fromEntries(rows.slice(0,3).map(row=>[row.id,name(row)]))}),
+        marketUrl:'/admin/catalog-analytics/market?'+new URLSearchParams([...periodParams(period),
+            ...Object.entries({market_country:data.scope.country,market_city:data.scope.city,market_category:data.scope.subcategory||data.scope.category}).filter(([,value])=>value)]),
         exportUrl: (report,format) => '/admin/catalog-analytics/'+report+'/'+format+'?'+params
     };
 }
@@ -128,11 +130,12 @@ async function exportSearches(period,req,res,format) {
 
 async function exportReport(req,res) {
     const {report,format} = req.params;
-    if (!['categories','cities','demand','queries','no-results','searches'].includes(report) || !['csv','xlsx'].includes(format)) return res.sendStatus(404);
+    if (!['categories','cities','demand','queries','no-results','searches','market'].includes(report) || !['csv','xlsx'].includes(format)) return res.sendStatus(404);
     const period=parsePeriod(req.query);
     if (!period) return res.status(400).send(res.locals.tr('analyticsInvalidPeriod'));
     if (report==='no-results') return exportZero(period,req,res,format);
     if (report==='searches') return exportSearches(period,req,res,format);
+    if (report==='market') return require('./marketDemand.controller').exportMarket(period,req,res,format);
     const data=await present(period,model.filters(req.query),res.locals);
     if (!data) return res.status(503).send(res.locals.tr('catalogStatsMigration'));
     const tr=res.locals.tr;

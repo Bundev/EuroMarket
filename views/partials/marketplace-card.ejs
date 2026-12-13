@@ -2,7 +2,7 @@
     <a href="<%= listingPath(listing) %>" class="d-block" aria-label="<%= listing.title %>">
         <div class="marketplace-card-image">
             <% if (listing.main_image) { %>
-                <img src="<%= listing.main_image %>" alt="<%= listing.title %>" loading="lazy">
+                <%- include('./listing-card-photo', { listing }) %>
             <% } else { %>
                 <div class="marketplace-no-image"><%= typeof tr === 'function' ? tr('noPhoto') : 'Нет фото' %></div>
             <% } %>

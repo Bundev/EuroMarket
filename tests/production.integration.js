@@ -54,7 +54,8 @@ async function launch(cwd, overrides = {}) {
 
 async function stop({ child }) {
     const exited = once(child, 'exit');
-    child.send('shutdown');
+    if (process.platform === 'win32') child.send('shutdown');
+    else child.kill('SIGTERM');
     assert.equal((await exited)[0], 0);
 }
 
@@ -105,7 +106,12 @@ async function run() {
         await fs.mkdir(imageDir);
         await require('sharp')({ create: { width: 10, height: 10, channels: 3, background: 'blue' } })
             .webp().toFile(path.join(imageDir, imageName));
-        backend = await launch(fixture, { LISTING_IMAGE_STORAGE_ROOT: fixture });
+        const carrierDirectory=path.join(fixture,'carrier-logos');
+        const carrierImage=crypto.randomBytes(16).toString('hex')+'.webp';
+        await fs.mkdir(carrierDirectory);
+        await fs.copyFile(path.join(imageDir,imageName),path.join(carrierDirectory,carrierImage));
+        await fs.writeFile(path.join(carrierDirectory,'private.txt'),'fixture');
+        backend = await launch(fixture, { LISTING_IMAGE_STORAGE_ROOT: fixture, CARRIER_LOGO_STORAGE_ROOT:carrierDirectory });
         proxy = https.createServer({ key: await fs.readFile(keyPath), cert }, (req, res) => {
             const upstream = http.request({
                 hostname: host, port: backend.port, path: req.url, method: req.method,
@@ -133,6 +139,14 @@ async function run() {
             }
             return result;
         };
+        for(const route of ['/health/live','/health/ready']){
+            const probe=await secureRequest(route);
+            assert.equal(probe.status,204);
+            assert.equal(probe.headers['cache-control'],'no-store');
+            assert.equal(probe.headers['set-cookie'],undefined);
+        }
+        assert.equal((await secureRequest('/images/carriers/'+carrierImage)).status,200);
+        assert.equal((await secureRequest('/images/carriers/private.txt')).status,404);
         const login = await secureRequest('/login', { headers: { 'x-forwarded-proto': 'http' } });
         assert.equal(login.status, 200);
         assert.equal(login.headers['x-frame-options'], 'DENY');
@@ -197,6 +211,24 @@ async function run() {
         assert.match(local.headers['content-security-policy'], /frame-ancestors 'none'/);
         assert.equal((await request(dev.port, '/search', { headers: { cookie: local.headers['set-cookie'][0].split(';')[0] } })).status, 200);
         assert.doesNotMatch(backend.stderr() + dev.stderr(), /SELECT |password_hash|SYNTHETIC_SECRET/);
+        const {closeHttp}=require('../services/httpLifecycle');
+        let enter, release;
+        const entered=new Promise(resolve=>{enter=resolve;});
+        const held=new Promise(resolve=>{release=resolve;});
+        errors=http.createServer(async (_req,res)=>{
+            enter();
+            await held;
+            res.end('completed');
+        });
+        const drainingPort=await listen(errors);
+        const active=request(drainingPort,'/');
+        await entered;
+        const drained=closeHttp(errors);
+        try { await assert.rejects(request(drainingPort,'/'),{code:'ECONNREFUSED'}); }
+        finally { release(); }
+        assert.equal((await active).body.toString(),'completed');
+        await drained;
+        errors=null;
         await stop(dev); dev = null;
         await close(proxy); proxy = null;
         await stop(backend); backend = null;

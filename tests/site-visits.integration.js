@@ -49,7 +49,7 @@ async function run() {
         const [[prior]] = await db.query('SELECT COALESCE(MAX(id),0) AS last FROM site_page_views');
         lastPageId=prior.last;
         const period=report.parsePeriod({period:'7'});
-        const initial=await report.report(period);
+        const initial=await report.report(period,{snapshot:true});
         const initialToday=await report.totals(period.today,new Date(Date.parse(period.today)+86400000).toISOString().slice(0,10));
         const analyticsCookies=id=>'em_analytics_consent=v2; em_analytics_id='+id;
         const get=(path,cookie,headers={})=>fetch(origin+path,{headers:{'User-Agent':agent,cookie,...headers},redirect:'manual'});
@@ -93,6 +93,9 @@ async function run() {
         assert.equal(Number(counts.visitors),2);
         assert.ok(period&&report.parsePeriod({period:'yesterday'})&&report.parsePeriod({period:'month'}));
         assert.equal(report.parsePeriod({period:'custom',from:'2025-01-01',to:'2025-01-02'}),null);
+        const cached=await report.report(period,{snapshot:true});
+        assert.equal(cached.current.page_views,initial.current.page_views);
+        assert.equal(cached.online.total,2);
         const result=await report.report(period);
         assert.equal(result.current.visits-initial.current.visits,2);
         assert.equal(result.current.visitors,2);
@@ -149,7 +152,16 @@ async function run() {
             VALUES (?,UTC_TIMESTAMP(3)-INTERVAL 100 DAY,UTC_TIMESTAMP(3)-INTERVAL 100 DAY,'uk')`,[expiredHash]);
         await db.execute(`INSERT INTO site_page_views(visit_id,page_path,page_kind,locale,viewed_at)
             VALUES (?,'/','home','uk',UTC_TIMESTAMP(3)-INTERVAL 100 DAY)`,[oldVisit.insertId]);
-        await visits.maintenance();
+        const claimant=await db.getConnection();
+        try{
+            const [[lease]]=await claimant.execute('SELECT GET_LOCK(?,0) AS acquired',['avizo-site-analytics:euromarket_test']);
+            assert.equal(Number(lease.acquired),1);
+            assert.equal(await visits.maintenance(),false);
+        } finally {
+            try { await claimant.execute('DO RELEASE_LOCK(?)',['avizo-site-analytics:euromarket_test']); }
+            finally { claimant.release(); }
+        }
+        assert.equal(await visits.maintenance(),true);
         const [[retained]]=await db.execute('SELECT COUNT(*) AS n FROM site_page_views WHERE visit_id=?',[oldVisit.insertId]);
         assert.equal(Number(retained.n),0);
         if(process.env.VISIT_SCREENSHOTS==='1'){

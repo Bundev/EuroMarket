@@ -5,7 +5,7 @@ const multer = require('multer');
 const sharp = require('sharp');
 const db = require('../config/db');
 
-const root = path.resolve(__dirname, '../public/images/carriers');
+const root = path.resolve(process.env.CARRIER_LOGO_STORAGE_ROOT || path.resolve(__dirname, '../public/images/carriers'));
 const fallback = '/images/carriers/parcel.svg';
 const validFile = file => typeof file === 'string' && /^[a-f0-9]{32}\.webp$/.test(file);
 const url = file => validFile(file) ? '/images/carriers/' + file : fallback;
@@ -40,4 +40,12 @@ async function removeUnused(file) {
     if (!used) await fs.unlink(path.join(root, file)).catch(error => { if (error.code !== 'ENOENT') throw error; });
 }
 
-module.exports = { fallback, url, upload, save, removeUnused };
+function serve(req,res,next) {
+    if (!process.env.CARRIER_LOGO_STORAGE_ROOT || !validFile(req.params.file)) return next();
+    res.sendFile(req.params.file,{root,dotfiles:'deny',cacheControl:false},error=>{
+        if (error?.status === 404) return next();
+        if (error) next(error);
+    });
+}
+
+module.exports = { root, fallback, url, upload, save, removeUnused, serve };

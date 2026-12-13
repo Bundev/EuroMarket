@@ -13,7 +13,7 @@ async function start() {
     const imports = require('./services/listingImport');
     const priceUpdates = require('./services/listingPriceUpdate');
     const photoBatches = require('./services/listingPhotoBatch');
-    let sessionMiddleware, server;
+    let sessionMiddleware, server, app;
 
     try {
         // In production these tables must already exist. The server never runs migrations.
@@ -53,7 +53,8 @@ async function start() {
         await photoBatches.detect();
         sessionMiddleware = require('./config/session');
         await sessionMiddleware.store.onReady();
-        const app = require('./config/app')({ settings, trustedProxies, sessionMiddleware });
+        app = require('./config/app')({ settings, trustedProxies, sessionMiddleware,
+            liveViews:process.env.npm_lifecycle_event==='dev' });
         server = app.listen(settings.port, settings.host);
         await once(server, 'listening');
     } catch (error) {
@@ -65,16 +66,23 @@ async function start() {
     const stopPublications = require('./services/publicationWorker').start();
     const stopSiteVisits = require('./services/siteVisits').start();
     const stopReferrals = require('./models/referral.model').start();
+    const stopListingTranslations = require('./services/listingTranslationQueue').start();
+    const stopRegionalSeo = require('./services/regionalSeo').start();
+    const stopSeoAudit = require('./services/seoAuditAutomation').start(app,settings.publicOrigin);
     const stopBackups = backupsAvailable ? require('./services/databaseBackupScheduler')() : () => {};
     const driveBackups=require('./services/databaseBackupDrive');
     if(backupsAvailable)driveBackups.start(error=>logError('DRIVE_BACKUP_WORKER',error));
+    const monitorTask=require('./services/performanceMetrics').task;
+    const importWork=monitorTask('imports',imports.processOne);
+    const priceWork=monitorTask('prices',priceUpdates.processOne);
+    const photoWork=monitorTask('photos',photoBatches.processOne);
     let activeImport;
     const importTimer = imports.usable()?setInterval(()=>{
-        if(!activeImport) activeImport=imports.processOne().catch(error=>logError('LISTING_IMPORT',error)).finally(()=>{activeImport=null;});
+        if(!activeImport) activeImport=importWork().catch(error=>logError('LISTING_IMPORT',error)).finally(()=>{activeImport=null;});
     },2000).unref():null;
     let activePriceUpdate;
     const priceTimer=priceUpdates.available()?setInterval(()=>{
-        if(!activePriceUpdate)activePriceUpdate=priceUpdates.processOne().catch(error=>logError('PRICE_UPDATE',error)).finally(()=>{activePriceUpdate=null;});
+        if(!activePriceUpdate)activePriceUpdate=priceWork().catch(error=>logError('PRICE_UPDATE',error)).finally(()=>{activePriceUpdate=null;});
     },2000).unref():null;
     let activeEmailMaintenance;
     const emailTimer = setInterval(() => {
@@ -83,15 +91,15 @@ async function start() {
     }, 600000).unref();
     let activePhotoBatch;
     const photoTimer=photoBatches.available()?setInterval(()=>{
-        if(!activePhotoBatch)activePhotoBatch=photoBatches.processOne().catch(error=>logError('PHOTO_BATCH',error)).finally(()=>{activePhotoBatch=null;});
+        if(!activePhotoBatch)activePhotoBatch=photoWork().catch(error=>logError('PHOTO_BATCH',error)).finally(()=>{activePhotoBatch=null;});
     },2000).unref():null;
 
     let stopping = false;
     async function shutdown(signal, exitCode = 0) {
         if (stopping) return;
         stopping = true;
+        app.locals.draining = true;
         stopBackups();
-        stopSiteVisits();
         clearInterval(importTimer);
         clearInterval(priceTimer);
         clearInterval(photoTimer);
@@ -101,12 +109,12 @@ async function start() {
             logError('Истекло время остановки EuroMarket');
             server.closeAllConnections();
             process.exit(1);
-        }, 15000);
+        }, 30000);
         deadline.unref();
-        await Promise.all([new Promise(resolve => server.close(resolve)), stopPublications(), stopReferrals(), driveBackups.stop(), require('./services/databaseBackup').shutdown(), activeImport, activePriceUpdate, activePhotoBatch, activeEmailMaintenance]);
+        const drained = await Promise.allSettled([require('./services/httpLifecycle').closeHttp(server), stopPublications(), stopSiteVisits(), stopReferrals(), stopSeoAudit(), stopRegionalSeo(), stopListingTranslations(), driveBackups.stop(), require('./services/databaseBackup').shutdown(), activeImport, activePriceUpdate, activePhotoBatch, activeEmailMaintenance]);
         const closed = await Promise.allSettled([sessionMiddleware.store.close(), db.end(), require('./services/databaseMigrations').close()]);
         clearTimeout(deadline);
-        if (closed.some(result => result.status === 'rejected')) {
+        if ([...drained,...closed].some(result => result.status === 'rejected')) {
             logError('Ошибка закрытия соединений EuroMarket');
             process.exitCode = 1;
         } else {

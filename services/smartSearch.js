@@ -46,7 +46,7 @@ function inCategories(ids) {
     return ids.length ? `l.category_id IN (${ids.map(() => '?').join(',')})` : 'FALSE';
 }
 
-function searchPlan(query, categories, equivalents) {
+function searchPlan(query, categories, equivalents, translatedLocale = null) {
     const normalized = normalize(query);
     const tokens = [...new Set(tokenize(normalized))];
     if (!tokens.length) tokens.push(normalized);
@@ -69,7 +69,14 @@ function searchPlan(query, categories, equivalents) {
     const candidateParams = [];
     if (words.length) {
         branches.push('SELECT id FROM listings WHERE MATCH(title,description) AGAINST (? IN BOOLEAN MODE)');
-        candidateParams.push(words.map(word => word + '*').join(' '));
+        const fullText=words.map(word => word+'*').join(' ');
+        candidateParams.push(fullText);
+        if(translatedLocale){
+            branches.push("SELECT listing_id FROM listing_translations WHERE locale=? AND status='ready' AND MATCH(title,description) AGAINST (? IN BOOLEAN MODE)");
+            const translatedWords=tokensData.map(data=>[...new Set(data.terms.flatMap(term=>term.match(/[\p{L}\p{N}]{2,}/gu)||[]))])
+                .filter(group=>group.length).map(group=>'+('+group.map(word=>word+'*').join(' ')+')').join(' ');
+            candidateParams.push(translatedLocale,translatedWords);
+        }
     }
     branches.push(`SELECT listing_id FROM listing_attributes WHERE field_key IN ${brandFields} AND ${textMatch('text_value', prefix)}`);
     candidateParams.push(...prefix);
@@ -85,8 +92,10 @@ function searchPlan(query, categories, equivalents) {
         AND ${textMatch('sa.text_value', data.contains)})`;
     const title = data => textMatch('l.title', data.contains);
     const textWhere = tokensData.map(data => `(${title(data)} OR ${attributes(data)} OR ${inCategories(data.categoryIds)}
-        OR (ci.is_active=1 AND ${textMatch('ci.name', data.contains)}) OR ${textMatch('l.description', data.contains)})`).join(' AND ');
-    const textParams = tokensData.flatMap(data => [...data.contains, ...data.contains, ...data.categoryIds, ...data.contains, ...data.contains]);
+        OR (ci.is_active=1 AND ${textMatch('ci.name', data.contains)}) OR ${textMatch('l.description', data.contains)}${translatedLocale?
+            ' OR '+textMatch('tx.title',data.contains)+' OR '+textMatch('tx.description',data.contains):''})`).join(' AND ');
+    const textParams = tokensData.flatMap(data => [...data.contains, ...data.contains, ...data.categoryIds, ...data.contains, ...data.contains,
+        ...(translatedLocale?[...data.contains,...data.contains]:[])]);
     const ranking = [
         '(CASE WHEN l.title = ? THEN 100 ELSE 0 END)',
         "(CASE WHEN l.title LIKE ? ESCAPE '!' THEN 60 ELSE 0 END)",
@@ -97,7 +106,7 @@ function searchPlan(query, categories, equivalents) {
     ].join(' + ');
     const tokenParams = tokensData.flatMap(data => data.contains);
     const scoreParams = [normalized, '%' + like(normalized) + '%', ...predicates(tokens), ...tokenParams, ...categoryIds, ...tokenParams];
-    return { candidates: branches.join(' UNION DISTINCT '), candidateParams, textWhere, textParams, ranking, scoreParams };
+    return { candidates: branches.join(' UNION DISTINCT '), candidateParams, textWhere, textParams, ranking, scoreParams, translatedLocale };
 }
 
 function distance(a, b, limit) {

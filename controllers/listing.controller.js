@@ -228,14 +228,23 @@ async function show(req, res) {
             req.catalogMeasurement = { categoryId: listing.category_id, countryId: listing.country_id, cityId: listing.city_id };
         }
 
-        const images = await listingImageModel.getImagesByListingId(
-            listing.id
-        );
-        const categories = await translations.localizeCategories(await getAllCategories({ includeInactive: true }),res.locals.contentLocale?.language);
-        const translated = isPublic && res.locals.contentLocale?.language !== 'ru'
-            ? await translations.listingText(listing,res.locals.contentLocale?.language) : null;
+        const language=res.locals.contentLocale?.language;
+        const translationTools=await require('../services/listingTranslationQueue').installed();
+        const [images,categories,translated,variants,attributeRows] = await Promise.all([
+            listingImageModel.getImagesByListingId(listing.id),
+            getAllCategories({includeInactive:true}).then(tree=>translations.localizeCategories(tree,language)),
+            isPublic && (language !== 'ru' || translationTools) ? translations.listingText(listing,language) : null,
+            isPublic ? translations.listingLanguages(listing,translationTools) : null,
+            attributes.load([listing.id],db,isPublic)
+        ]);
         const demoListing = listing.title.startsWith(require('../services/demoListings').titlePrefix);
         const displayText = !demoListing && translated && req.query.original !== '1' ? translated : listing;
+        const localizedAttributes=attributeRows.get(listing.id);
+        if(displayText===translated && translated.attributes_json && localizedAttributes){
+            const data=typeof translated.attributes_json==='string'?JSON.parse(translated.attributes_json):translated.attributes_json;
+            if(data?.device_color?.original===localizedAttributes.get('device_color') && typeof data.device_color.value==='string')
+                localizedAttributes.set('device_color',data.device_color.value);
+        }
         const category = categories.find(item => Number(item.id) === Number(listing.category_id));
         const ancestors = category ? getCategoryAncestors(category, categories) : [];
         const isService = isServiceCategory(ancestors);
@@ -263,7 +272,8 @@ async function show(req, res) {
             seo.apply(res, {
                 path, title: `${name} · ${place} · №${listing.id} — ${res.locals.siteBranding.name}`, description, image: allowedImages[0],
                 indexable: req.query.original !== '1',
-                languages: await translations.listingLanguages(listing),
+                languages:variants.languages,
+                exactLanguages:variants.exact,
                 structured: isService ? undefined : { '@context': 'https://schema.org', '@graph': [product] },
                 templateValues: { title:name, category:categoryName, country:place,
                     city:listing.city_name || '', price:listing.price, currency:listing.currency }
@@ -273,28 +283,37 @@ async function show(req, res) {
         const canFollowSeller = isPublic && Number(currentUserId) !== Number(listing.user_id);
         const canOfferPrice = Boolean(!demoListing && !isService && currentUserId && isPublic &&
             Number(currentUserId) !== Number(listing.user_id) && listing.bargaining_enabled && !listing.reserved);
-        const sellerFollow = canFollowSeller ? {
-            following: currentUserId ? await isFollowing(listing.user_id, currentUserId) : false
-        } : null;
-        const recentListings = res.locals.viewingHistoryEnabled ? await recentlyViewed.preview(currentUserId, listing.id) : [];
-        const related = isPublic ? await recommendations({ userId: currentUserId,
-            countryId: res.locals.selectedCountryInfo?.id, similar: listing, previewSize: 4 }) : null;
+        const inFavorites = isPublic && res.locals.favoriteIds?.has(Number(listing.id));
+        const [following,recentListings,related,siteAd,cardCategory,deliveryOptions,sellerRating,priceAlert,priceHistory] = await Promise.all([
+            canFollowSeller && currentUserId ? isFollowing(listing.user_id,currentUserId) : false,
+            res.locals.viewingHistoryEnabled ? recentlyViewed.preview(currentUserId,listing.id) : [],
+            isPublic ? recommendations({userId:currentUserId,countryId:res.locals.selectedCountryInfo?.id,similar:listing,previewSize:4}) : null,
+            isPublic ? require('../services/siteAds').slot(req,res,'listing',{
+                country:listing.country_code,city:listing.city_id,category:listing.category_id
+            }) : null,
+            cardCategories(categories),
+            isService ? null : delivery.load(id,db,listing),
+            ratingFor(listing.user_id),
+            inFavorites ? marketplaceTools.priceAlert(listing.id,currentUserId) : null,
+            isPublic || Number(currentUserId) === Number(listing.user_id) ? marketplaceTools.prices(listing.id,currentUserId) : []
+        ]);
+        const priceReductions = await marketplaceTools.priceReductions([...(isPublic ? [listing] : []),...recentListings,...(related?.listings || [])]);
         res.set('Cache-Control', 'private, no-store');
 
         res.render('pages/listing-show', {
-            siteAd: isPublic ? await require('../services/siteAds').slot(req,res,'listing',{
-                country:listing.country_code,city:listing.city_id,category:listing.category_id
-            }) : null,
-            cardCategory: await cardCategories(categories),
-            priceReductions: await marketplaceTools.priceReductions([...(isPublic ? [listing] : []), ...recentListings, ...(related?.listings || [])]),
-            deliveryDisplay: isService ? null : { methods: delivery.methods, options: await delivery.load(id, db, listing) },
+            siteAd,cardCategory,priceReductions,
+            regionalLinks:isPublic ? await require('../services/regionalSeo').related(res.locals.seoConfig,
+                await require('../services/marketSettings').publicLanguages(),res.locals.contentLocale.language,
+                {country:listing.country_id||0,city:listing.city_id||0,category:listing.category_id||0}) : [],
+            deliveryDisplay: isService ? null : {methods:delivery.methods,options:deliveryOptions},
             listing,
             demoListing,
             displayText,
             translated,
+            translationTools,
             originalText: req.query.original === '1',
             translationPath: res.locals.localPath(path),
-            characteristics: attributes.formatted((await attributes.load([listing.id], db, isPublic)).get(listing.id), listing.item_condition,
+            characteristics: attributes.formatted(localizedAttributes, listing.item_condition,
                 { text:res.locals.attributeText, number:res.locals.contentLocale.language === 'ru' ? String : res.locals.number }),
             images,
             isService,
@@ -302,15 +321,12 @@ async function show(req, res) {
                 Number(currentUserId) !== Number(listing.user_id) ? require('node:crypto').randomUUID() : null,
             reviewKey: req.session.user?.role === 'admin' && listing.status === 'pending_review'
                 ? require('node:crypto').randomUUID() : null,
-            sellerRating: await ratingFor(listing.user_id),
-            sellerFollow,
+            sellerRating,
+            sellerFollow:canFollowSeller ? {following} : null,
             recentListings,
             isPublic,
             offerRequestKey: canOfferPrice ? require('node:crypto').randomUUID() : null,
-            priceAlert: isPublic && res.locals.favoriteIds?.has(Number(listing.id))
-                ? await marketplaceTools.priceAlert(listing.id, currentUserId) : null,
-            priceHistory: isPublic || Number(currentUserId) === Number(listing.user_id)
-                ? await marketplaceTools.prices(listing.id, currentUserId) : [],
+            priceAlert,priceHistory,
             related: related?.listings,
             listingPath: seo.listingPath,
             viewTicket: isPublic && Number(currentUserId) !== Number(listing.user_id)
@@ -320,6 +336,7 @@ async function show(req, res) {
         });
 
     } catch (error) {
+        if (error.code==='ER_AVIZO_POOL_BUSY') return require('../middleware/httpErrors').busy(req,res);
         logError('Ошибка загрузки объявления:', error);
         serverFailure(res);
     }
@@ -357,6 +374,7 @@ async function editPage(req, res) {
             ORDER BY name`, [listing.country_id]
         );
         res.render('pages/listing-edit', {
+            translationTools:await require('../services/listingTranslationQueue').installed(),
             listing,
             categories,
             attributeGroups: presentAttributeGroups(attributeDefinitions.groups(categories),res.locals),
