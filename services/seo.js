@@ -1,4 +1,5 @@
 const { URL } = require('node:url');
+const {isIP}=require('node:net');
 const i18n = require('./i18n');
 
 // Language and market are independent.
@@ -9,7 +10,7 @@ function publicOrigin(value, production, port = 3000) {
     const url = new URL(value || '');
     if ((production ? url.protocol !== 'https:' : !['http:', 'https:'].includes(url.protocol)) ||
         url.username || url.password || url.pathname !== '/' || url.search || url.hash ||
-        (production && ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname))) {
+        (production && (url.hostname==='localhost'||isIP(url.hostname.replace(/^\[|\]$/g,''))))) {
         throw new Error('Invalid public origin');
     }
     return url.origin;
@@ -82,7 +83,7 @@ function apply(res, { path, title, description, image, structured, indexable = t
     description = pageValue(override?.meta_description) || (listingTemplate?.meta_description && expand(listingTemplate.meta_description)) ||
         (path === '/' && branded(global?.meta_description)) || description;
     image = override?.og_image || image || (brand?.configured ? res.locals.brandImage?.('socialImage') : global?.og_image);
-    if (override?.index_mode === 'noindex') indexable = false;
+    if (override?.index_mode === 'noindex'||res.locals.seoNoindex) indexable = false;
     res.locals.seoH1 = pageValue(override?.h1) || null;
     res.locals.seoText = pageValue(override?.seo_text) || null;
     if (active && (exactLanguages || active !== 'ru') && !languages.includes(active)) indexable = false;
@@ -118,11 +119,11 @@ function apply(res, { path, title, description, image, structured, indexable = t
     ] : [];
     res.locals.seo = {
         title, description, canonical: indexable ? canonical : null,
-        alternates: indexable && !config?.enabled ? oldAlternates : indexable && realLanguages.length > 1 ? [
+        alternates: indexable && !config?.enabled && !exactLanguages ? oldAlternates : indexable && realLanguages.length > 1 ? [
             ...realLanguages.map(language => ({ language, href:absolute(res,variant(language,path)) })),
             { language:'x-default',href:absolute(res,variant(defaultAlternate,path)) }
         ] : [],
-        image: image && absolute(res, image), json: structured && jsonForHtml(structured),
+        image: image && absolute(res, image), json: !res.locals.seoNoindex && structured && jsonForHtml(structured),
         indexable, socialLocale: (res.locals.contentLocale || russian).socialLocale,
         ogTitle:pageValue(override?.og_title) || title,ogDescription:pageValue(override?.og_description) || description,
         socialName: brand?.configured ? siteName : global?.social_name || siteName,
@@ -141,9 +142,10 @@ function breadcrumbs(res, items) {
     };
 }
 
-function init(origin) {
+function init(origin,seoNoindex=false) {
     return (req, res, next) => {
         res.locals.publicOrigin = origin;
+        res.locals.seoNoindex=seoNoindex;
         res.locals.contentLocale = russian;
         res.set('X-Robots-Tag', noIndex);
         next();

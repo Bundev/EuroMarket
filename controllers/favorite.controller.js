@@ -14,7 +14,10 @@ async function change(req, res) {
     try {
         const userId = req.session.user.id;
         if (req.method === 'PUT') {
-            const added = await favoriteModel.addFavorite(userId, listingId);
+            const added = await favoriteModel.addFavorite(userId,listingId,()=>{
+                require('../services/seoGa4').record(req,'add_to_wishlist');
+                require('../services/seoOrganicConversions').observe(req,'favorite');
+            });
             if (!added) {
                 return res.status(404).json({ error: (res.locals.tr?.('listingNoLongerAvailable') ?? 'Объявление больше недоступно.') });
             }

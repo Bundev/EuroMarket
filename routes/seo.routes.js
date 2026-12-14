@@ -9,7 +9,10 @@ const {busy} = require('../middleware/httpErrors');
 let rendering = 0;
 const waiting = [];
 const indexCache=require('../services/publicCache').createCache('sitemap index paths',{limit:2,ttl:60000});
-const joinIndex=require('../services/publicCache').coalesce(2);
+const {coalesce}=require('../services/publicCache');
+const joinIndex=coalesce(2);
+const joinRoot=coalesce(2);
+let rootIndex=null;
 
 function bounded(work) {
     if (rendering >= 2) {
@@ -24,13 +27,15 @@ function bounded(work) {
 }
 
 const sitemap = handler => async (req,res,next) => {
+    if(res.locals.seoNoindex)return res.sendStatus(404);
     if (!await bounded(()=>res.destroyed ? undefined : handler(req,res,next))) busy(req,res);
 };
 
 // Eight language variants must remain below 50,000 entries in every file.
 const chunkSize = 500;
 const publicListings = `FROM listings l JOIN users u ON u.id=l.user_id AND u.status='active' JOIN countries co ON co.id=l.country_id AND co.is_active=1
-    WHERE l.status='active' AND (l.expires_at IS NULL OR l.expires_at>UTC_TIMESTAMP(3)) AND l.moderation_locked=0`;
+    WHERE l.status='active' AND (l.expires_at IS NULL OR l.expires_at>UTC_TIMESTAMP(3)) AND l.moderation_locked=0
+    AND LEFT(l.title,7)<>'[DEMO] '`;
 const xml = value => String(value).replace(/[<>&"']/g, char => ({
     '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;'
 })[char]);
@@ -99,7 +104,7 @@ async function listingEntries(res,listings) {
     });
 }
 
-router.get('/sitemap.xml', sitemap(async (req, res) => {
+async function rootEntries(res){
     res.locals.marketLocale = await market.read();
     res.locals.seoConfig = await seoSettings.snapshot();
     const [listings] = await db.execute('SELECT l.id,l.title,l.updated_at ' + publicListings + ' ORDER BY l.id LIMIT ?', [chunkSize + 1]);
@@ -108,7 +113,7 @@ router.get('/sitemap.xml', sitemap(async (req, res) => {
         const entries=[...catalog,...await listingEntries(res,listings)];
         // Keep the established direct URL set for small catalogs with a bounded XML size.
         if(entries.length<=4000 && entries.reduce((sum,row)=>sum+Buffer.byteLength(row)+1,0)<45*1024*1024)
-            return sendXml(res, 'urlset', entries);
+            return {root:'urlset',entries};
     }
     const origin=res.locals.publicOrigin;
     const listingChunks=await indexCache.get(origin,()=>joinIndex(origin,async()=>{
@@ -120,8 +125,22 @@ router.get('/sitemap.xml', sitemap(async (req, res) => {
     const paths = Array.from({ length: catalogChunks }, (_, i) => '/sitemap-catalog-' + i + '.xml');
     paths.push(...listingChunks.map(bucket => '/sitemap-listings-' + bucket + '.xml'));
     if (paths.length > 50000) throw new Error('Sitemap index exceeds capacity');
-    return sendXml(res, 'sitemapindex', paths.map(path => '<sitemap><loc>' + xml(seo.absolute(res, path)) + '</loc></sitemap>'));
-}));
+    return {root:'sitemapindex',entries:paths.map(path => '<sitemap><loc>' + xml(seo.absolute(res, path)) + '</loc></sitemap>')};
+}
+
+router.get('/sitemap.xml',async(req,res)=>{
+    if(res.locals.seoNoindex)return res.sendStatus(404);
+    const origin=res.locals.publicOrigin;
+    const cached=rootIndex?.origin===origin&&rootIndex.expires>Date.now()?rootIndex.output:null;
+    const output=cached||await joinRoot(origin,async()=>{
+        let result;
+        await bounded(async()=>{result=await rootEntries({locals:{publicOrigin:origin}});});
+        // Cache the segment inventory only. A direct URL set must reflect current listing visibility.
+        if(result?.root==='sitemapindex')rootIndex={origin,expires:Date.now()+30000,output:result};
+        return result;
+    });
+    return output?sendXml(res,output.root,output.entries):busy(req,res);
+});
 
 router.get('/sitemap-:name.xml', sitemap(async (req, res, next) => {
     const match = /^(catalog|listings)-(0|[1-9]\d{0,5})$/.exec(req.params.name);
@@ -140,6 +159,7 @@ router.get('/sitemap-:name.xml', sitemap(async (req, res, next) => {
 }));
 
 router.get('/robots.txt', async (req, res) => {
+    if(res.locals.seoNoindex)return res.type('text/plain').send('User-agent: *\nDisallow: /\n');
     res.removeHeader('X-Robots-Tag');
     const privatePaths = ['/profile', '/referrals', '/advertising/click', '/advertising/impression', '/my-listings', '/my-purchases', '/deals', '/disputes', '/admin', '/messages', '/notifications',
         '/following', '/saved-searches', '/recently-viewed', '/recommendations', '/compare', '/seller-stats', '/offers', '/favorites', '/api/', '/login', '/register', '/logout',
@@ -204,9 +224,11 @@ async function inventory(origin,config,marketLocale,{visit,since=null,category=n
 }
 router.inventory=inventory;
 router.chunkSize=chunkSize;
-router.invalidateIndex=()=>indexCache.invalidate();
+router.invalidateIndex=()=>{indexCache.invalidate();rootIndex=null;};
 router.primeIndex=(origin,buckets)=>{
-    indexCache.invalidate();
+    router.invalidateIndex();
     return indexCache.get(origin,()=>buckets);
 };
+router.get('/:proof.txt', require('../services/searchEngineIntegrations').proof);
+
 module.exports = router;

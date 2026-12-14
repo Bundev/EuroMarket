@@ -1,24 +1,127 @@
-<section class="card card-body">
-    <h2 class="h5"><%=tr('seoGoogleConsole')%></h2>
-    <p role="status"><%=tr(consoleLabel)%></p>
-    <a href="https://search.google.com/search-console" target="_blank" rel="noopener noreferrer">Google Search Console</a>
-    <a href="/sitemap.xml" class="text-break"><%=siteOrigin%>/sitemap.xml</a>
-    <% if(consoleReport.state==='disconnected'){ %>
-        <a href="/admin/seo?tab=general"><%=tr('seoGoogleCode')%></a>
-    <% } %>
-    <% if(consoleReport.canSubmit){ %>
-        <form method="post" action="/admin/seo/console/sitemap" class="mt-3">
-            <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
-            <button class="btn btn-outline-primary"><%=tr('seoSubmitSitemap')%></button>
-        </form>
-    <% } %>
-    <% if(consoleReport.state==='connected'){ %>
-        <p class="mt-3"><%=consoleReport.start%> – <%=consoleReport.end%></p>
-        <% for(const [label,list] of [['seoOverview',consoleReport.total?[consoleReport.total]:[]],['querySuggestions',consoleReport.queries],['seoPages',consoleReport.pages]]){ %>
-        <h3 class="h6 mt-3"><%=tr(label)%></h3>
-        <% if(!list.length){ %><p><%=tr('noRecords')%></p><% } else { %>
-            <div class="table-responsive"><table class="table table-sm"><thead><tr><th><%=tr('seoTarget')%></th><th><%=tr('siteImpressions')%></th><th><%=tr('siteClicks')%></th><th>CTR</th><th><%=tr('seoPosition')%></th></tr></thead>
-            <tbody><% for(const row of list){ %><tr><td class="text-break"><%= row.keys?.[0] || '—' %></td><td><%=number(row.impressions)%></td><td><%=number(row.clicks)%></td><td><%=number(row.ctr*100)%>%</td><td><%=number(Number(row.position.toFixed(2)))%></td></tr><% } %></tbody></table></div>
+<%
+const dashboard=enginesDashboard;
+const engineNames={google:'Google Search Console',bing:'Bing Webmaster Tools',indexnow:'IndexNow',ga4:'Google Analytics 4'};
+const operationLabels={sync:'seoEngineSync',verify:'emailSmtpCheck',sitemap:'seoSubmitSitemap',inspect:'seoEngineInspect',notify:'seoEngineNotify'};
+const amount=value=>value==null?'—':number(Number(value));
+const percent=value=>value==null?'—':number(Number((value*100).toFixed(2)))+'%';
+const timestamp=new Intl.DateTimeFormat(locale,{dateStyle:'short',timeStyle:'short'});
+const fullDate=value=>value&&Number.isFinite(new Date(value).valueOf())?timestamp.format(new Date(value)):'—';
+%>
+<% for(const provider of ['google','bing']){ const source=dashboard[provider]; const flag=dashboard.flags[provider]; %>
+<section class="card card-body mb-3">
+    <%- include('seo-connection-controls',{provider,source,flag,link:dashboard.connectionState[provider],hasControls:dashboard.controls,serviceName:engineNames[provider],fullDate,operationLabels}) %>
+    <% if(source.trend){ %>
+      <div class="table-responsive mt-2"><table class="table table-sm align-middle"><thead><tr><th><%=tr('seoEnginePeriod')%></th><th><%=tr('siteImpressions')%></th><th><%=tr('siteClicks')%></th><th>CTR</th><th><%=tr('seoPosition')%></th></tr></thead>
+      <tbody>
+        <% for(const [start,end,row] of [[source.start,source.end,source.total],[source.pastStart,source.pastEnd,source.previous]]){ if(start&&end){ %>
+        <tr><td><% if(row===source.previous){ %><span class="text-muted"><%=tr('analyticsPrevious')%> · </span><% } %><%=start%> · <%=end%></td><td><%=amount(row?.impressions)%></td><td><%=amount(row?.clicks)%></td><td><%=percent(row?.ctr)%></td><td><%=amount(row?.position==null?null:row.position.toFixed(2))%></td></tr>
         <% }} %>
+      </tbody></table></div>
+      <% for(const [label,rows] of [['seoEngineTrend',source.trend],['querySuggestions',source.queries],['seoPages',source.pages],['countries',source.countries],['seoEngineDevice',source.devices]]){ if(!rows?.length)continue; const peak=Math.max(1,...rows.map(row=>row.impressions||0)); %>
+      <details class="border-top py-2">
+        <summary class="fw-semibold"><%=tr(label)%></summary>
+        <div class="table-responsive mt-2"><table class="table table-sm align-middle mb-0">
+            <thead><tr><th><%=tr(label==='seoEngineTrend'?'seoDate':'seoTarget')%></th><th><%=tr('siteImpressions')%></th><th><%=tr('siteClicks')%></th><th>CTR</th><th><%=tr('seoPosition')%></th></tr></thead>
+            <tbody><% for(const row of rows){ %>
+                <tr><td class="text-break"><%=row.key%></td><td><%=amount(row.impressions)%> <% if(label==='seoEngineTrend'&&row.impressions!=null){ %><meter min="0" max="<%=peak%>" value="<%=row.impressions%>" aria-label="<%=tr('siteImpressions')%>"></meter><% } %></td><td><%=amount(row.clicks)%></td><td><%=percent(row.ctr)%></td><td><%=amount(row.position==null?null:row.position.toFixed(2))%></td></tr>
+            <% } %></tbody>
+        </table></div>
+      </details>
+      <% } %>
+      <% if(source.maps?.length){ for(const map of source.maps){ %>
+          <p class="mt-2 mb-1"><%=tr('seoEngineSitemapRead')%> · <%=map.lastDownloaded?fullDate(map.lastDownloaded):tr('seoEngineWaiting')%> · <%=tr('seoEngineErrors')%> <%=amount(map.errors)%> · <%=tr('seoEngineWarnings')%> <%=amount(map.warnings)%></p>
+      <% }} %>
+      <% if(source.crawl?.length||source.issues?.length){ %>
+      <details class="border-top py-2">
+        <summary class="fw-semibold"><%=tr('seoEngineCrawl')%></summary>
+        <div class="table-responsive mt-2"><table class="table table-sm align-middle mb-0">
+            <thead><tr><th><%=tr('seoDate')%></th><th><%=tr('seoEngineIndexed')%></th><th><%=tr('seoEngineCrawled')%></th><th><%=tr('seoEngineErrors')%></th></tr></thead>
+            <tbody><% for(const row of source.crawl){ %><tr><td><%=row.key%></td><td><%=amount(row.indexed)%></td><td><%=amount(row.crawled)%></td><td><%=amount(row.errors)%></td></tr><% } %></tbody>
+        </table></div>
+        <% if(source.issues.length){ %><div class="table-responsive mt-3"><table class="table table-sm mb-0"><thead><tr><th>URL</th><th>HTTP</th><th><%=tr('seoEngineErrors')%> (Bing)</th></tr></thead>
+        <tbody><% for(const row of source.issues){ %><tr><td class="text-break"><%=row.key%></td><td><%=amount(row.status)%></td><td><%=amount(row.flags)%></td></tr><% } %></tbody></table></div><% } %>
+      </details>
+      <% } %>
+    <% } %>
+    <% if(provider==='google'&&flag.configured&&(source.verified||flag.enabled&&!dashboard.controls)){ %>
+      <form class="seo-search mt-3" method="post" action="/admin/seo/console/job">
+        <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+        <input type="hidden" name="provider" value="google"><input type="hidden" name="operation" value="inspect">
+        <label class="flex-grow-1"><%=tr('seoEngineInspectionHint')%><input name="target" class="form-control" maxlength="1080" placeholder="/" required></label>
+        <button class="btn btn-outline-primary btn-sm align-self-end"><%=tr('seoEngineInspect')%></button>
+      </form>
+    <% } %>
+    <% if(provider==='google'&&dashboard.inspections.length){ %>
+        <div class="table-responsive mt-3"><table class="table table-sm"><thead><tr><th>URL</th><th><%=tr('seoEngineUpdated')%></th><th><%=tr('status')%></th><th>Canonical</th></tr></thead>
+        <tbody><% for(const row of dashboard.inspections){ %><tr><td class="text-break"><%=row.path%></td><td><%=fullDate(row.updated_at)%></td><td><%=row.report.verdict||'—'%> · <%=row.report.coverage||'—'%></td><td class="text-break"><%=row.report.canonical||'—'%></td></tr><% } %></tbody></table></div>
     <% } %>
 </section>
+<% } %>
+<section class="card card-body mb-3">
+    <h2 class="h5"><%=tr('seoEngineTitle')%></h2>
+    <div class="d-flex flex-wrap gap-3">
+        <a href="/admin/seo?tab=general"><%=tr('seoEngineVerify')%></a>
+        <a href="/sitemap.xml">/sitemap.xml</a>
+    </div>
+    <% if(!dashboard.available){ %>
+        <p class="text-muted mb-0 mt-3"><%=tr('seoEngineNeedsMigration')%></p>
+    <% }else{ %>
+        <h3 class="h6 mt-3 mb-1"><%=tr('seoEngineSettings')%></h3>
+        <div class="d-flex flex-column mt-1">
+            <% for(const [provider,flag] of Object.entries(dashboard.flags).filter(([provider])=>!['google','bing'].includes(provider))){ %>
+                <div class="border-top py-2 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <div><strong><%=engineNames[provider]%></strong>
+                        <span class="d-block text-muted small"><%=tr(!flag.configured?'seoEngineNeedsConfig':flag.enabled?'siteStatusActive':'marketDisabled')%></span>
+                    </div>
+                    <form action="/admin/seo/console/settings" method="post">
+                        <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+                        <input type="hidden" name="provider" value="<%=provider%>">
+                        <input type="hidden" name="enabled" value="<%=flag.enabled?0:1%>">
+                        <button class="btn btn-outline-secondary btn-sm" <%=flag.configured||flag.enabled?'':'disabled'%>><%=tr(flag.enabled?'marketDisable':'marketEnable')%></button>
+                    </form>
+                </div>
+            <% } %>
+        </div>
+    <% } %>
+</section>
+<section class="card card-body mb-3">
+    <h2 class="h5"><%=tr('seoEngineOrganic')%></h2>
+    <p class="text-muted"><%=tr('seoEngineOrganicNote')%></p>
+    <% if(!dashboard.organic){ %><p class="mb-0"><%=tr('noRecords')%></p><% }else{ %>
+        <div class="d-flex flex-wrap gap-3 align-items-center mb-2">
+            <span><strong><%=amount(dashboard.organic.visits)%></strong> · <%=tr('visitVisits')%></span>
+            <span><strong><%=amount(dashboard.organic.listingVisits)%></strong> · <%=tr('seoEngineListingVisits')%></span>
+            <span class="small text-muted"><%=tr('seoEngineUpdated')%> · <%=fullDate(dashboard.organic.updatedAt)%></span>
+        </div>
+        <% if(dashboard.organic.actions){ const actionLabels={favorite:'catalogStatsFavorites',registration:'overviewRegistrations',contact:'visitConversations',publication:'overviewPublished',completed:'visitCompletedDeals'}; %>
+        <details class="border-top py-2">
+            <summary class="fw-semibold"><%=tr('seoOrganicActions')%></summary>
+            <p class="text-muted small mt-2"><%=tr('seoOrganicMethod')%></p>
+            <div class="table-responsive"><table class="table table-sm mb-0">
+                <thead><tr><th><%=tr('actions')%></th><th><%=tr('seoOrganicDirect')%></th><th><%=tr('seoOrganicAssisted')%></th></tr></thead>
+                <tbody><% for(const row of dashboard.organic.actions){ %>
+                    <tr><td><%=tr(actionLabels[row.action])%></td><td><%=amount(row.direct)%></td><td><%=amount(row.assisted)%></td></tr>
+                <% } %></tbody>
+            </table></div>
+        </details>
+        <% } %>
+        <% if(dashboard.organic.landings.length){ %>
+            <div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th><%=tr('seoPages')%></th><th><%=tr('visitVisits')%></th></tr></thead>
+            <tbody><% for(const row of dashboard.organic.landings){ %><tr><td class="text-break"><%=row.path%></td><td><%=amount(row.visits)%></td></tr><% } %></tbody></table></div>
+        <% } %>
+    <% } %>
+</section>
+<% if(dashboard.available){ %>
+<section class="card card-body mb-3">
+    <h2 class="h5"><%=tr('seoEngineHistory')%></h2>
+    <p class="text-muted">IndexNow · <%=tr('seoEngineWaiting')%> <%=amount(dashboard.indexnowPending)%> · <%=tr('seoEngineIndexNowNote')%></p>
+    <% if(!dashboard.jobs.length){ %><p class="mb-0"><%=tr('noRecords')%></p><% }else{ %>
+        <div class="table-responsive"><table class="table table-sm mb-0">
+            <thead><tr><th>ID</th><th><%=tr('seoEngineTitle')%></th><th><%=tr('actions')%></th><th><%=tr('status')%></th><th><%=tr('seoEngineAttempts')%></th><th><%=tr('seoEngineFinishedAt')%></th></tr></thead>
+            <tbody><% for(const job of dashboard.jobs){ %><tr><td><%=job.id%></td><td><%=engineNames[job.provider]%></td><td><%=tr(operationLabels[job.operation])%></td>
+                <td><%=tr(job.finished_at?(job.error_code?'seoEngineJobError':'seoEngineComplete'):(job.error_code?'seoEngineRetry':'seoEngineWaiting'))%><% if(job.error_code){ %> · <code><%=job.error_code%></code><% } %></td>
+                <td><%=job.attempts%></td><td><%=fullDate(job.finished_at)%></td></tr><% } %></tbody>
+        </table></div>
+    <% } %>
+</section>
+<% } %>

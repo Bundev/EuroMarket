@@ -97,7 +97,7 @@ async function declinePendingForListing(connection, listingId, messageKey) {
     await connection.execute("UPDATE deals SET status='declined' WHERE listing_id=? AND status='requested'", [listingId]);
 }
 
-async function transition(id, actor, action) {
+async function transition(id, actor, action, withOutcome=false) {
     const initial = await findParticipantDeal(id, actor);
     if (!initial) fail('dealNotFound', 404);
     const buyer = Number(initial.buyer_id), seller = Number(initial.seller_id);
@@ -156,7 +156,7 @@ async function transition(id, actor, action) {
             await connection.execute("UPDATE listings SET status='sold', updated_at=NOW() WHERE id=?", [listing.id]);
             await notify(buyer, 'completed', 'Сделка завершена');
             await notify(seller, 'completed', 'Сделка завершена');
-            return 'Сделка завершена.';
+            return withOutcome?{completed:true,message:'Сделка завершена.'}:'Сделка завершена.';
         }
         fail('dealActionUnavailable');
     });

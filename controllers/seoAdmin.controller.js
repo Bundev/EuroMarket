@@ -9,7 +9,9 @@ const { mutate } = require('../models/admin.model');
 const seo = require('../services/seo');
 const auditJobs = require('../services/seoAudit');
 const automation = require('../services/seoAuditAutomation');
-const searchConsole = require('../services/seoSearchConsole');
+const engines = require('../services/searchEngineIntegrations');
+const connections = require('../services/seoConnections');
+const {flash}=require('../middleware/toasts');
 
 const base='/admin/seo';
 const tabs=new Set(['overview','general','pages','categories','regions','templates','sitemap','redirects','audit','console']);
@@ -108,12 +110,13 @@ async function page(req,res) {
     const regionalSeo=tab==='regions'?await require('../services/regionalSeo').report(config,marketConfig,locale,q,req.query.region_page):null;
     const regionalDemand=tab==='regions'?await require('../services/marketDemandReport').seoSuggestions(config,marketConfig,res.locals):null;
     const regionalTarget=Boolean(require('../services/regionalSeo').parse(pagePath));
-    const consoleReport=tab==='console' ? await searchConsole.report(res.locals.publicOrigin) :
-        {state:searchConsole.configured(res.locals.publicOrigin)?'configured':'disconnected'};
+    const enginesDashboard=tab==='console'?await engines.dashboard(res.locals.publicOrigin):null;
     const consoleLabels={configured:'seoConsoleConfigured',connected:'seoConsoleConnected',disconnected:'seoConsoleDisconnected',unavailable:'seoConsoleUnavailable'};
+    const googleLink=tab==='overview'?await connections.status('google',res.locals.publicOrigin):null;
+    const consoleLabel=googleLink?.configured?(googleLink.verified?consoleLabels.connected:consoleLabels.configured):consoleLabels.disconnected;
     const auditModeLabels={quick:'seoAuditQuick',full:'seoAuditFull',incremental:'seoAuditIncremental'};
     const auditStateLabels={queued:'seoAuditStateQueued',running:'seoJobRunning',paused:'seoAuditStatePaused',cancelled:'seoAuditStateCancelled',done:'seoAuditStateDone',failed:'seoJobFailed'};
-    res.render('admin/seo',{regionalSeo,regionalDemand,regionalTarget,automated,schedules,auditModeLabels,auditStateLabels,consoleReport,consoleLabel:consoleLabels[consoleReport.state],levelLabels:auditJobs.levelLabels,section:'seo',tab,locale,locales:i18n.keys,config,marketConfig,
+    res.render('admin/seo',{regionalSeo,regionalDemand,regionalTarget,automated,schedules,auditModeLabels,auditStateLabels,enginesDashboard,consoleLabels,consoleLabel,levelLabels:auditJobs.levelLabels,section:'seo',tab,locale,locales:i18n.keys,config,marketConfig,
         global:config.globals.get(locale)||{},target:config.pages.get(locale+':'+pagePath)||{},
         inheritedTarget:settings.page(config,locale,pagePath),template:config.templates.get(locale)||{},
         pagePath,q,categories:categories[0].filter(row=>!q||`${row.name} ${row.slug}`.toLowerCase().includes(q.toLowerCase())),
@@ -279,10 +282,66 @@ async function restore(req,res) {
     res.redirect(303,base+'?tab=overview');
 }
 async function submitSitemap(req,res) {
-    let sent;
-    try { sent=await searchConsole.submit(res.locals.publicOrigin); }
-    catch { return res.status(502).send(res.locals.tr('seoConsoleUnavailable')); }
-    if(!sent)return res.status(409).send(res.locals.tr('seoConsoleDisconnected'));
-    return res.redirect(303,base+'?tab=console&sent=1');
+    return queueEngine(req,res,'google','sitemap');
 }
-module.exports={regionPolicy,auditStatus,auditControl,auditSchedule,submitSitemap,page,saveGlobal,savePage,saveTemplate,saveRedirect,robots,refreshSitemap,audit,auditCsv,restore};
+
+async function queueEngine(req,res,provider=req.body.provider,operation=req.body.operation) {
+    const status=await engines.enqueue(res.locals.publicOrigin,provider,operation,req.body.target,res.locals.admin.id);
+    if(status!==303)return res.status(status).send(res.locals.tr(status===409?'seoConsoleDisconnected':status===429?'seoEngineQueueLimit':'seoPathInvalid'));
+    if(operation==='verify')flash(req,'success',res.locals.tr('seoConnectionCheckQueued'));
+    return res.redirect(303,base+'?tab=console#seo-connection-'+provider);
+}
+
+async function changeEngine(req,res) {
+    const {provider,enabled}=req.body;
+    if(!['0','1'].includes(enabled))return res.sendStatus(400);
+    if(!await engines.set(res.locals.admin.id,provider,enabled==='1',res.locals.publicOrigin))
+        return res.status(409).send(res.locals.tr('seoConsoleUnavailable'));
+    return res.redirect(303,base+'?tab=console');
+}
+
+const connectionReturn=base+'?tab=console';
+const connectionPanel=provider=>connectionReturn+'#seo-connection-'+provider;
+
+async function saveConnection(req,res){
+    const body=req.body||{};
+    const provider=connections.providers.includes(body.provider)?body.provider:null;
+    if(!provider)return res.sendStatus(400);
+    try{
+        await connections.save(res.locals.admin.id,res.locals.publicOrigin,body);
+        engines.invalidateSettings();
+        flash(req,'success',res.locals.tr('seoConnectionSaved'));
+    }catch(error){
+        if(![400,409].includes(error.status))throw error;
+        flash(req,'error',res.locals.tr(error.message));
+    }
+    return res.redirect(303,connectionPanel(provider));
+}
+
+async function startGoogle(req,res){
+    res.set('Referrer-Policy','no-referrer');
+    try{
+        const destination=await connections.startGoogle(res.locals.admin.id,res.locals.publicOrigin,req.session);
+        return res.redirect(303,destination);
+    }catch(error){
+        if(error.status!==409)throw error;
+        flash(req,'error',res.locals.tr(error.message));
+        return res.redirect(303,connectionPanel('google'));
+    }
+}
+
+async function finishGoogle(req,res){
+    res.set('Referrer-Policy','no-referrer');
+    try{
+        await connections.finishGoogle(res.locals.admin.id,res.locals.publicOrigin,req.session,req.query);
+        engines.invalidateSettings();
+        flash(req,'success',res.locals.tr('seoConnectionCheckQueued'));
+    }catch(error){
+        if(![400,409].includes(error.status))throw error;
+        flash(req,'error',res.locals.tr(error.message));
+    }
+    return res.redirect(303,connectionPanel('google'));
+}
+
+const engineJob=(req,res)=>queueEngine(req,res);
+module.exports={regionPolicy,auditStatus,auditControl,auditSchedule,submitSitemap,engineJob,changeEngine,saveConnection,startGoogle,finishGoogle,page,saveGlobal,savePage,saveTemplate,saveRedirect,robots,refreshSitemap,audit,auditCsv,restore};

@@ -65,7 +65,10 @@ function createAuthSecurity({ store, secret, policy = limits, sourceFor = req =>
                 res.once('finish', () => { void finish(req, null).catch(error => logError('AUTH_LEASE_RELEASE_FAILED', error)); });
             }
             next();
-        } catch (error) { respond(res, error); }
+        } catch (error) {
+            if(error.status===429)require('./antiFraud').observe('mass_activity',{ip:source,key:source+':'+Math.floor(Date.now()/60000)});
+            respond(res, error);
+        }
     }
     async function finish(req, success) {
         const attempt = req.authAttempt;

@@ -66,6 +66,7 @@ async function pageContext(req, res, next) {
         res.locals.footerTermsUrl = branding.footerUrl(brandingLinks.termsUrl);
         res.locals.siteAnalyticsEnabled = !req.path.startsWith('/admin') &&
             (res.locals.siteFooterEnabled || siteVisits.optedIn(req)) && await siteVisits.enabled();
+        res.locals.ga4Available = Boolean(res.locals.siteAnalyticsEnabled && await require('../services/seoGa4').available(res.locals.publicOrigin));
         if (!isSearchSuggestion && req.session.restrictedUserId && !req.session.user) {
             const details = await accountRestriction.findBlocked(req.session.restrictedUserId);
             if (!details) delete req.session.restrictedUserId;

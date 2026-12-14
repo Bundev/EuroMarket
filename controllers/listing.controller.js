@@ -172,6 +172,7 @@ async function store(req, res) {
             return id;
         });
         committed = true;
+        require('../services/antiFraud').observe('listing_create',{account:req.session.user.id,object:listingId,key:listingId,title,content:description});
 
         flash(req, 'success', 'Объявление создано.');
 
@@ -271,7 +272,7 @@ async function show(req, res) {
             }
             seo.apply(res, {
                 path, title: `${name} · ${place} · №${listing.id} — ${res.locals.siteBranding.name}`, description, image: allowedImages[0],
-                indexable: req.query.original !== '1',
+                indexable: !demoListing && req.query.original !== '1',
                 languages:variants.languages,
                 exactLanguages:variants.exact,
                 structured: isService ? undefined : { '@context': 'https://schema.org', '@graph': [product] },
@@ -300,6 +301,8 @@ async function show(req, res) {
         const priceReductions = await marketplaceTools.priceReductions([...(isPublic ? [listing] : []),...recentListings,...(related?.listings || [])]);
         res.set('Cache-Control', 'private, no-store');
 
+        if(isPublic&&!demoListing)
+            require('../services/seoGa4').afterResponse(req,res,'view_item');
         res.render('pages/listing-show', {
             siteAd,cardCategory,priceReductions,
             regionalLinks:isPublic ? await require('../services/regionalSeo').related(res.locals.seoConfig,
@@ -521,6 +524,8 @@ async function update(req, res) {
                 stagePhotoDeletion: async path => { deletions.push(await images.queueDeletion(path)); }
             }
         );
+        require('../services/antiFraud').observe('listing_edit',{account:userId,object:listingId,
+            key:Math.floor(Date.now()/60000),title,content:description});
 
         stage = 'response';
         committed = true;
@@ -633,6 +638,11 @@ async function publish(req, res) {
             userId
         );
 
+        if(published){
+            require('../services/antiFraud').observe('listing_submit',{account:userId,object:listingId,key:Math.floor(Date.now()/60000)});
+            require('../services/seoGa4').watchPublication(req,listingId);
+            require('../services/seoOrganicConversions').watchPublication(req,listingId);
+        }
         if (!published) {
             return res.status(404).send(
                 res.locals.tr?.('listingMissingOrPublished') ?? 'Объявление не найдено или уже опубликовано'

@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="<%=contentLocale.language%>">
+<head><%- include('../partials/head',{pageTitle:tr('antiFraudTitle')}) %><link rel="stylesheet" href="/css/admin-seo.css"></head>
+<body class="bg-light">
+<%- include('../partials/toasts') %>
+<%- include('../partials/header',{adminHeader:true}) %>
+<%- include('layout-start',{section,contentClass:'report-workspace seo-workspace'}) %>
+<%
+const names={overview:'overview',events:'antiFraudEvents',accounts:'antiFraudAccounts',listings:'antiFraudListings',messages:'antiFraudMessages',
+    queue:'antiFraudQueue',rules:'antiFraudRules',history:'antiFraudHistory',settings:'antiFraudSettings'};
+const states={open:'antiFraudOpen',confirmed:'antiFraudConfirmed',false_positive:'antiFraudFalsePositive',closed:'antiFraudClosed',assign:'antiFraudAssign',note:'antiFraudNote'};
+const levels={low:'antiFraudLow',medium:'antiFraudMedium',high:'antiFraudHigh',critical:'antiFraudCritical'};
+const colors={low:'secondary',medium:'info',high:'warning',critical:'danger'};
+const eventLabels={register:'antiFraudEventRegister',login_ok:'antiFraudEventLogin',login_failed:'antiFraudEventFail',contact:'antiFraudEventContact',
+    password_reset:'antiFraudEventReset',listing_create:'antiFraudEventCreate',listing_edit:'antiFraudEventEdit',listing_submit:'antiFraudEventSubmit',
+    listing_publish:'antiFraudEventPublish',message:'antiFraudEventMessage',report:'antiFraudEventReport',report_seller:'antiFraudEventSellerReport',report_review:'antiFraudEventReviewReport',deal:'antiFraudEventDeal',mass_activity:'antiFraudEventMass'};
+const ruleLabels={failedLogin:'antiFraudRuleLogin',signupBurst:'antiFraudRuleSignup',publishBurst:'antiFraudRulePublish',duplicateListing:'antiFraudRuleListing',repeatedMessage:'antiFraudRuleMessage',
+    suspiciousLink:'antiFraudRuleLink',contactChurn:'antiFraudRuleContact',repeatViolation:'antiFraudRuleRepeat',unusualActivity:'antiFraudRuleUnusual',rateLimitBurst:'antiFraudRuleLimit'};
+const label=name=>tr(ruleLabels[name]);
+const date=value=>value?new Intl.DateTimeFormat(contentLocale.language,{dateStyle:'short',timeStyle:'short'}).format(new Date(value)):'—';
+const precision=value=>Number(value||0).toLocaleString(contentLocale.language);
+const csrf=favoritesCsrfToken;
+%>
+<h1 class="h3 mb-2"><%=tr('antiFraudTitle')%></h1>
+<p class="text-muted small mb-3"><%=tr('antiFraudObservation')%></p>
+<nav class="admin-tabs seo-tabs mb-3" aria-label="<%=tr('antiFraudTitle')%>">
+    <% for(const name of panels){ %><a class="admin-tab<%=tab===name&&!item?' is-current':''%>" href="<%=base%>?tab=<%=name%>" <%=tab===name&&!item?'aria-current=page':''%>><%=tr(names[name])%></a><% } %>
+</nav>
+<% if(!control){ %><p class="card card-body"><%=tr('antiFraudMigration')%></p>
+<% } else if(item){ %>
+    <section class="card card-body mb-3">
+        <div class="d-flex flex-wrap gap-2 align-items-center justify-content-between">
+            <h2 class="h5 mb-0"><%=tr(eventLabels[item.kind])%> · #<%=item.id%></h2>
+            <% if(item.risk){ %><span class="badge text-bg-<%=colors[item.risk]%>"><%=tr(levels[item.risk])%> · <%=item.score%>/100</span><% } %>
+        </div>
+        <p class="text-muted mb-2"><%=date(item.created_at)%> · <%=tr('antiFraudVersion')%> <%=item.policy_version||'—'%></p>
+        <div class="d-flex flex-wrap gap-3">
+            <% const linkedAccount=item.account_id||(item.object_type==='account'?item.object_id:null); %>
+            <% if(linkedAccount){ %><a href="/admin/users/<%=linkedAccount%>"><%=tr('adminUsers')%> · #<%=linkedAccount%></a><% } %>
+            <% if(item.object_type==='listing'&&item.object_id){ %><a href="/admin/moderation/<%=item.object_id%>"><%=tr('antiFraudOpenListing')%> · #<%=item.object_id%></a>
+            <% }else if(item.object_id&&item.object_type!=='account'){ %><span><%=tr('seoTarget')%> · #<%=item.object_id%></span><% } %>
+        </div>
+        <h3 class="h6 mt-3"><%=tr('antiFraudEvidence')%></h3>
+        <% if(!item.reasons.length){ %><p class="mb-0"><%=tr('noRecords')%></p><% }else{ %>
+        <ul class="mb-0"><% for(const reason of item.reasons){ %>
+            <li><strong><%=label(reason.rule)%></strong> · <%=tr('antiFraudObserved')%> <%=reason.observed%>/<%=reason.threshold%> · <%=reason.minutes%> <%=tr('antiFraudMinutes')%> · +<%=reason.contribution%></li>
+        <% } %></ul><% } %>
+    </section>
+    <% if(item.case_id){ %>
+    <section class="card card-body mb-3">
+        <h2 class="h5"><%=tr('antiFraudManual')%> · <%=tr(states[item.status])%></h2>
+        <p class="text-muted"><%=tr('antiFraudAssignee')%> · <%=item.owner_id?'#'+item.owner_id:'—'%><% if(item.review_result){ %> · <%=tr(states[item.review_result])%><% } %></p>
+        <form method="post" action="<%=base%>/events/<%=item.id%>">
+            <input type="hidden" name="_csrf" value="<%=csrf%>"><input type="hidden" name="revision" value="<%=item.revision%>">
+            <div class="seo-field-grid">
+                <label><%=tr('actions')%><select class="form-select" name="action">
+                    <% const actions=['note','assign',...(item.status==='open'?['confirmed','false_positive','closed']:item.status==='closed'?['open']:['open','closed'])]; %>
+                    <% for(const action of actions){ %><option value="<%=action%>"><%=tr(states[action])%></option><% } %>
+                </select></label>
+                <label><%=tr('antiFraudAssignee')%><select class="form-select" name="owner"><option value="">—</option>
+                    <% for(const admin of item.admins){ %><option value="<%=admin.id%>" <%=Number(item.owner_id)===Number(admin.id)?'selected':''%>><%=admin.name%></option><% } %>
+                </select></label>
+                <label class="seo-wide"><%=tr('antiFraudNote')%><textarea class="form-control" name="note" maxlength="800" rows="2"></textarea></label>
+            </div>
+            <button class="btn btn-primary btn-sm mt-2"><%=tr('save')%></button>
+        </form>
+    </section>
+    <section class="card card-body">
+        <h2 class="h5"><%=tr('antiFraudHistory')%></h2>
+        <% if(!item.decisions.length){ %><p class="mb-0"><%=tr('noRecords')%></p><% } %>
+        <% for(const decision of item.decisions){ %><div class="border-top py-2">
+            <strong><%=tr(states[decision.action])%></strong> · #<%=decision.actor_id%> · <%=date(decision.created_at)%>
+            <% if(decision.owner_id){ %> · <%=tr('antiFraudAssignee')%> #<%=decision.owner_id%><% } %>
+            <% if(decision.note){ %><p class="text-break mb-0"><%=decision.note%></p><% } %>
+        </div><% } %>
+    </section>
+    <% } %>
+<% } else if(tab==='overview'){ %>
+    <div class="seo-stat-grid mb-3">
+        <% for(const [key,value] of [['antiFraudChecked',overview.checked],['antiFraudSuspicious',overview.suspicious],['antiFraudQueue',overview.totals.open],
+            ['antiFraudConfirmed',overview.totals.confirmed],['antiFraudFalsePositive',overview.totals.falsePositive]]){ %>
+            <div class="card card-body"><span><%=tr(key)%></span><strong><%=precision(value)%></strong></div>
+        <% } %>
+    </div>
+    <div class="seo-stat-grid mb-3">
+        <% for(const name of risks){ %><div class="card card-body"><span><%=tr(levels[name])%></span><strong><%=precision(overview.levels[name])%></strong></div><% } %>
+    </div>
+    <section class="card card-body mb-3">
+        <h2 class="h5"><%=tr('antiFraudTrend')%></h2>
+        <% if(!overview.days.length){ %><p><%=tr('noRecords')%></p><% } %>
+        <% const maximum=Math.max(1,...overview.days.map(day=>Number(day.n||0))); %>
+        <% for(const day of overview.days){ %><div class="d-flex align-items-center gap-2"><time datetime="<%=day.day%>"><%=day.day%></time>
+            <meter min="0" max="<%=maximum%>" value="<%=day.n||0%>" aria-label="<%=tr('antiFraudSuspicious')%>"></meter><span><%=precision(day.n)%></span></div><% } %>
+    </section>
+    <section class="card card-body mb-3">
+        <h2 class="h5"><%=tr('antiFraudRules')%></h2>
+        <% if(!overview.rules.length){ %><p class="mb-0"><%=tr('noRecords')%></p><% } %>
+        <% for(const row of overview.rules){ %><p class="mb-1"><%=label(row.rule)%> · <%=precision(row.n)%></p><% } %>
+    </section>
+    <section class="card card-body">
+        <h2 class="h5"><%=tr('antiFraudWorker')%></h2>
+        <p class="mb-1"><%=tr(control.enabled?'marketEnabled':'marketDisabled')%> · <%=tr('antiFraudBuffered')%> <%=worker.buffered%> · <%=tr('antiFraudPending')%> <%=overview.pending%> · <%=tr('antiFraudSkipped')%> <%=worker.dropped%></p>
+        <p class="small text-muted mb-0"><%=tr('antiFraudLastBatch')%> · <%=worker.lastBatch%> · <%=worker.lastMs%> ms<% if(worker.error){ %> · <%=tr('antiFraudWorkerError')%><% } %></p>
+    </section>
+<% } else if(tab==='settings'||tab==='rules'){ %>
+    <% const editorRows=tab==='rules'?Object.entries(control.rules):[[null,control]]; %>
+    <% for(const [rule,config] of editorRows){ %>
+    <form class="card card-body mb-3" method="post" action="<%=base%>/settings">
+        <input type="hidden" name="_csrf" value="<%=csrf%>"><input type="hidden" name="version" value="<%=control.version%>">
+        <% if(rule){ %>
+            <input type="hidden" name="rule" value="<%=rule%>">
+            <h2 class="h5"><%=label(rule)%> · <%=precision(overview.rules.find(row=>row.rule===rule)?.n)%></h2>
+            <p class="small text-muted"><%=tr('antiFraudRuleDescription',{events:config.kinds.map(kind=>tr(eventLabels[kind])).join(' · '),
+                threshold:config.threshold,minutes:config.minutes})%></p>
+        <% }else{ %><h2 class="h5"><%=tr('antiFraudSettings')%></h2><% } %>
+        <div class="seo-field-grid">
+            <label><%=tr('status')%><select class="form-select" name="enabled"><option value="1" <%=config.enabled?'selected':''%>><%=tr('marketEnabled')%></option><option value="0" <%=config.enabled?'':'selected'%>><%=tr('marketDisabled')%></option></select></label>
+            <% for(const [field,key,value,min,max] of rule?[
+                ['weight','antiFraudWeight',config.weight,0,100],['threshold','antiFraudThreshold',config.threshold,1,500],['minutes','antiFraudMinutes',config.minutes,1,20160]
+            ]:[
+                ['retention','antiFraudRetention',config.retention_days,7,90],['medium','antiFraudMedium',config.medium,1,98],
+                ['high','antiFraudHigh',config.high,2,99],['critical','antiFraudCritical',config.critical,3,100]
+            ]){ %>
+                <label><%=tr(key)%><input class="form-control" required type="number" name="<%=field%>" value="<%=value%>" min="<%=min%>" max="<%=max%>"></label>
+            <% } %>
+        </div>
+        <button class="btn btn-primary btn-sm align-self-start mt-2"><%=tr('save')%></button>
+    </form>
+    <% } %>
+    <% if(tab==='rules'){ %><section class="card card-body">
+        <h2 class="h5"><%=tr('antiFraudHistory')%></h2>
+        <% if(!ruleHistory.length){ %><p class="mb-0"><%=tr('noRecords')%></p><% } %>
+        <% for(const row of ruleHistory){
+            const old=typeof row.before_state==='string'?JSON.parse(row.before_state):row.before_state;
+            const next=typeof row.after_state==='string'?JSON.parse(row.after_state):row.after_state; %>
+            <div class="border-top py-2"><strong><%=ruleLabels[row.reason]?label(row.reason):tr('antiFraudSettings')%></strong> · <%=row.admin_name%> · <%=date(row.created_at)%> · v<%=old.version%> → v<%=next.version%>
+                <% if(next.value){ %><p class="small mb-0"><%=tr('antiFraudWeight')%> <%=old.value.weight%> → <%=next.value.weight%> · <%=tr('antiFraudThreshold')%> <%=old.value.threshold%> → <%=next.value.threshold%> · <%=tr('antiFraudMinutes')%> <%=old.value.minutes%> → <%=next.value.minutes%></p><% } %>
+            </div>
+        <% } %>
+    </section><% } %>
+<% } else if(listing){ %>
+    <form method="get" action="<%=base%>" class="seo-search mb-3">
+        <input type="hidden" name="tab" value="<%=tab%>">
+        <label><%=tr('antiFraudRisk')%><select class="form-select" name="risk"><option value=""><%=tr('all')%></option>
+            <% for(const risk of risks){ %><option value="<%=risk%>" <%=listing.risk===risk?'selected':''%>><%=tr(levels[risk])%></option><% } %>
+        </select></label>
+        <label><%=tr('antiFraudEvents')%><select class="form-select" name="kind"><option value=""><%=tr('all')%></option>
+            <% for(const kind of Object.keys(eventTypes)){ %><option value="<%=kind%>" <%=listing.kind===kind?'selected':''%>><%=tr(eventLabels[kind])%></option><% } %>
+        </select></label>
+        <button class="btn btn-outline-primary btn-sm"><%=tr('find')%></button>
+    </form>
+    <% if(!listing.rows.length){ %><p class="card card-body"><%=tr('noRecords')%></p><% } else { %>
+    <div class="card card-body table-responsive">
+        <table class="table table-sm mb-0"><thead><tr><th>ID</th><th><%=tr('antiFraudEvents')%></th><th><%=tr('antiFraudRisk')%></th><th><%=tr('status')%></th><th><%=tr('antiFraudAssignee')%></th></tr></thead>
+        <tbody><% for(const row of listing.rows){ %><tr>
+            <td><a href="<%=base%>/events/<%=row.id%>">#<%=row.id%></a></td>
+            <td><%=tr(eventLabels[row.kind])%> · <%=date(row.created_at)%></td>
+            <td><% if(row.risk){ %><span class="badge text-bg-<%=colors[row.risk]%>"><%=tr(levels[row.risk])%> · <%=row.score%></span><% }else{ %>—<% } %></td>
+            <td><%=row.status?tr(states[row.status]):'—'%></td><td><%=row.owner_id?'#'+row.owner_id:'—'%></td>
+        </tr><% } %></tbody></table>
+    </div>
+    <div class="d-flex gap-2 mt-3">
+        <% if(listing.page>1){ %><a class="btn btn-outline-secondary btn-sm" href="<%=listing.pageUrl(listing.page-1)%>" aria-label="<%=listing.page-1%>">←</a><% } %>
+        <span class="align-self-center"><%=listing.page%></span>
+        <% if(listing.next){ %><a class="btn btn-outline-secondary btn-sm" href="<%=listing.pageUrl(listing.page+1)%>" aria-label="<%=tr('next')%>">→</a><% } %>
+    </div>
+    <% } %>
+<% } %>
+</main></div>
+</body></html>

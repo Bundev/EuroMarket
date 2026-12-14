@@ -7,14 +7,15 @@ const cache = new Map();
 const visitorRate = new Map();
 let installed, anonymousInstalled, checkedAt = 0;
 const cookie = (req,name) => new RegExp('(?:^|;\\s*)'+name+'=([^;]+)').exec(req.get('Cookie')||'')?.[1];
-const permittedPath = path => path==='/' || path==='/search' ||
+const regionalPath=/^\/market\/[a-z]{2}(?:\/city\/[1-9]\d{0,9})?(?:\/category\/[a-zA-Z0-9_-]{1,100})?$/;
+const permittedPath = path => path==='/' || path==='/search' || regionalPath.test(path) ||
     /^\/category\/[a-zA-Z0-9_-]+$/.test(path) || /^\/listing\/[1-9]\d{0,9}\/[^/?#]+$/.test(path) ||
     /^\/users\/[1-9]\d{0,9}$/.test(path);
 function pathKind(path) {
     if(path==='/')return ['home',null];
     if(path==='/search')return ['search',null];
     const category=/^\/category\/([a-zA-Z0-9_-]+)$/.exec(path);
-    if(category)return ['category',null];
+    if(category||regionalPath.test(path))return ['category',null];
     const listing=/^\/listings?\/([1-9]\d*)(?:\/|$)/.exec(path);
     if(listing)return ['listing',Number(listing[1])];
     return ['seller',Number(/^\/users\/([1-9]\d*)$/.exec(path)?.[1])];
@@ -33,7 +34,10 @@ function sourceOf(req) {
         const referrer=new URL(req.get('Referer')||'');
         if (referrer.hostname===req.hostname) return 'direct';
         const host=referrer.hostname.toLowerCase();
-        if (/(^|\.)(google|bing|duckduckgo|yahoo|yandex|ecosia)\./.test(host)) return 'search';
+        const searchHost=host.replace(/^www\./,'');
+        if (['http:','https:'].includes(referrer.protocol)&&(
+            /^google\.(?:com|de|pl|com\.ua|at|fr|es|it|co\.uk|ca|nl|be|ch|cz|sk|ro|se|no|fi|dk|ie|pt|gr|ru|com\.tr|com\.au)$/.test(searchHost) ||
+            /^(?:bing\.com|duckduckgo\.com|search\.yahoo\.com|yandex\.(?:com|ru)|ecosia\.org)$/.test(searchHost))) return 'search';
         if (/(^|\.)(facebook|instagram|tiktok|pinterest|reddit|x|twitter|linkedin)\./.test(host)) return 'social';
         return ['http:','https:'].includes(referrer.protocol)?'referral':'direct';
     } catch { return 'direct'; }
@@ -254,6 +258,7 @@ async function maintainData() {
     let at=Number.isFinite(afterLast)?afterLast:first;
     for(let count=0;Number.isFinite(at)&&at<=Date.parse(yesterday)&&count<90;count++,at+=86400000)
         await rollup(new Date(at).toISOString().slice(0,10));
+    await require('./seoOrganicConversions').prune();
     await db.query('DELETE FROM site_visits WHERE started_at<UTC_TIMESTAMP(3)-INTERVAL 90 DAY ORDER BY id LIMIT 1000');
     await db.query('DELETE FROM site_visitors WHERE last_seen<UTC_TIMESTAMP(3)-INTERVAL 90 DAY LIMIT 1000');
     await db.query('DELETE FROM site_presence WHERE last_seen<UTC_TIMESTAMP(3)-INTERVAL 1 DAY LIMIT 1000');

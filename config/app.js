@@ -30,7 +30,7 @@ module.exports = function createApp({ settings, trustedProxies, sessionMiddlewar
     app.use(require('../middleware/publicAssets'));
     app.use(require('../middleware/databasePressure'));
     app.use(require('../middleware/accountExpiry'));
-    app.use(require('../services/seo').init(settings.publicOrigin));
+    app.use(require('../services/seo').init(settings.publicOrigin,settings.seoNoindex));
     app.use(require('../routes/seo.routes'));
     app.use(express.urlencoded({ extended: false }));
     app.use(express.json());

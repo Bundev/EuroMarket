@@ -25,4 +25,9 @@
 .seo-workspace .seo-serp strong{color:#1756b5;font-size:1rem;font-weight:600}
 .seo-workspace .seo-serp p{margin:0;color:#586984}
 .seo-workspace .seo-category-list{display:flex;flex-wrap:wrap;gap:8px}
+.seo-engines-workspace .card,.seo-engines-workspace :is(details,.table-responsive){min-inline-size:0;max-inline-size:100%}
+.seo-engines-workspace .card :is(a,summary,p,td){overflow-wrap:anywhere}
+.seo-engines-workspace .card .d-flex>div{min-inline-size:0}
+.seo-connection-details{scroll-margin-top:90px}
+.seo-redirect-uri{inline-size:min(100%,38rem)}
 @media(max-width:575px){.seo-workspace .card-body{padding:14px}.seo-workspace .seo-tabs .admin-tab{min-height:38px;padding:7px 10px;font-size:.84rem}.seo-workspace .seo-search>*{width:100%}.seo-workspace .seo-search>label{flex-basis:100%}}

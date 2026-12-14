@@ -66,12 +66,13 @@ async function savePhone(req, res) {
     }
     try {
         const [users] = await db.execute(
-            "SELECT id FROM users WHERE id = ? AND status = 'active'", [req.session.user.id]
+            "SELECT id,phone FROM users WHERE id = ? AND status = 'active'", [req.session.user.id]
         );
         if (!users.length) return profileError(req,res,403,'profileUnavailable');
         if (!await userModel.updatePhone(req.session.user.id, phone, phone !== null && req.body.phone_public === '1')) {
             return profileError(req,res,403,'profileUnavailable');
         }
+        if(users[0].phone!==phone)require('../services/antiFraud').observe('contact',{account:req.session.user.id});
         if(wantsJson(req)){
             const [[contact]] = await db.execute("SELECT phone,phone_public,phone_verified_at FROM users WHERE id=? AND status='active'",[req.session.user.id]);
             if (!contact) return profileError(req,res,403,'profileUnavailable');
@@ -118,6 +119,8 @@ async function myListings(req, res, next) {
         const labels = options => Object.fromEntries(Object.entries(options).map(([value, key]) => [value, tr(key)]));
         const prices=await require('../services/listingPriceUpdate').settings();
         const photoBatches=await require('../services/listingPhotoBatch').settings();
+        if(req.session.ga4Publications&&req.session.user)await require('../services/seoGa4').observePublications(req).catch(()=>{});
+        require('../services/seoOrganicConversions').observePublications(req,result.listings);
         res.render('pages/my-listings', { ...result, tabs: labels(tabs), sorts: labels(sorts), status, sort, q, pageUrl, cardCategory,
             bulkSelect: req.query.bulk === 'select',
             priceUpdateEnabled:Boolean(prices?.enabled),

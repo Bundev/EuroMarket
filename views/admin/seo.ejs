@@ -3,10 +3,10 @@
 <head><%- include('../partials/head',{pageTitle:tr('seoManagementTitle')}) %><link rel="stylesheet" href="/css/admin-seo.css"></head>
 <body class="bg-light">
 <%- include('../partials/toasts') %><%- include('../partials/header',{adminHeader:true}) %>
-<%- include('layout-start',{section:'seo',contentClass:'report-workspace seo-workspace'}) %>
+<%- include('layout-start',{section:'seo',contentClass:'report-workspace seo-workspace'+(tab==='console'?' seo-engines-workspace':'')}) %>
 <h1 class="h3 mb-3"><%=tr('seoManagementTitle')%></h1>
 <nav class="admin-tabs seo-tabs mb-3" aria-label="<%=tr('seoManagementTitle')%>">
-    <% for(const [key,label] of [['overview','seoOverview'],['general','seoGeneral'],['pages','seoPages'],['categories','seoCategories'],['regions','seoRegions'],['templates','seoTemplates'],['sitemap','seoSitemap'],['redirects','seoRedirects'],['audit','seoAudit'],['console','seoGoogleConsole']]){ %>
+    <% for(const [key,label] of [['overview','seoOverview'],['general','seoGeneral'],['pages','seoPages'],['categories','seoCategories'],['regions','seoRegions'],['templates','seoTemplates'],['sitemap','seoSitemap'],['redirects','seoRedirects'],['audit','seoAudit'],['console','seoEngineTitle']]){ %>
         <a class="admin-tab<%=tab===key?' is-current':''%>" href="/admin/seo?tab=<%=key%>&locale=<%=locale%>" <% if(tab===key){ %>aria-current="page"<% } %>><%=tr(label)%></a>
     <% } %>
 </nav>
@@ -43,7 +43,7 @@
     <label class="seo-wide"><span><%=tr('seoMetaDescription')%></span><textarea class="form-control" name="meta_description" rows="3" maxlength="1000"><%=global.meta_description||''%></textarea></label>
     </div><p class="small text-muted mb-2"><%=tr('seoVerificationHint')%></p><button class="btn btn-primary align-self-start"><%=tr('save')%></button>
 </form>
-<a class="btn btn-link" href="/admin/seo?tab=console"><%=tr('seoGoogleConsole')%></a>
+<a class="btn btn-link" href="/admin/seo?tab=console"><%=tr('seoEngineTitle')%></a>
 <% } %>
 <% if(['pages','categories'].includes(tab)){ %>
 <% if(tab==='categories'){ %>
@@ -88,5 +88,5 @@
 <div class="card card-body table-responsive"><table class="table table-sm align-middle mb-0"><thead><tr><th>ID</th><th><%=tr('seoOldUrl')%></th><th><%=tr('seoNewUrl')%></th><th><%=tr('seoType')%></th><th><%=tr('status')%></th><th><%=tr('seoDate')%></th><th><%=tr('actions')%></th></tr></thead><tbody><% for(const row of redirects){ %><tr><td><%=row.id%></td><td class="text-break"><%=row.source_path%></td><td class="text-break"><%=row.target_path%></td><td><%=row.code%></td><td><%=tr(row.is_active?'marketEnabled':'marketDisabled')%></td><td><%=date(row.created_at)%></td><td><form method="post" action="/admin/seo/redirect"><input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>"><input type="hidden" name="source_path" value="<%=row.source_path%>"><input type="hidden" name="target_path" value="<%=row.target_path%>"><input type="hidden" name="code" value="<%=row.code%>"><input type="hidden" name="is_active" value="<%=row.is_active?0:1%>"><button class="btn btn-outline-secondary btn-sm"><%=tr(row.is_active?'seoDisable':'seoEnable')%></button></form></td></tr><% } %></tbody></table></div>
 <% } %>
 <% if(tab==='audit'){ %><%- include('seo-audit-report') %><% } %>
-<% if(tab==='console'){ %><%- include('seo-console') %><% } %>
+<% if(tab==='console'){ %><%- include('seo-console') %><script src="<%=assetUrl('/js/seo-connections.js')%>" defer></script><% } %>
 </main></div><script src="/js/admin-seo.js" defer></script></body></html>

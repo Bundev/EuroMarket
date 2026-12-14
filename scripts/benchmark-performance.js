@@ -327,7 +327,7 @@ async function run() {
                         SHA2(CONCAT(OCTET_LENGTH(title),':',title,description),256)
                     FROM listings WHERE user_id=? AND status='active'`,[seller.insertId]);
                 if(process.env.PERF_SEO_COMPARE==='1'){
-                    await require('./benchmark-regional-seo').benchmark({db,targetApp,siteOrigin,origin,stock,actor:admin.insertId,buyer:buyer.insertId});
+                    await require('./benchmark-regional-seo').benchmark({db,targetApp,siteOrigin,origin,stock,actor:admin.insertId,buyer:buyer.insertId,background});
                     return;
                 }
                 if(process.env.PERF_SEO_FULL==='1') {

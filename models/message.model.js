@@ -104,7 +104,7 @@ async function history(conversationId, userId, { after = null, before = null } =
     return { messages: selected.map(row => toMessage(row, userId)), hasMore, readThrough: Number(receipt.read_through || 0) };
 }
 
-async function send(conversationId, userId, body, clientKey) {
+async function send(conversationId, userId, body, clientKey, firstContact, organicContact) {
     const [[buyer]] = await db.execute('SELECT buyer_id FROM conversations WHERE id=? AND buyer_id=?', [conversationId, userId]);
     if (buyer) await require('../services/emailAccess').requireVerified(userId);
     await db.execute(
@@ -122,6 +122,15 @@ async function send(conversationId, userId, body, clientKey) {
     );
     if (!rows.length) return null;
     if (rows[0].body !== body) return { conflict: true };
+    if(buyer&&(firstContact||organicContact)){
+        try{
+            const [[first]]=await db.execute('SELECT id FROM messages WHERE conversation_id=? AND sender_id=? ORDER BY id LIMIT 1',[conversationId,userId]);
+            if(first&&Number(first.id)===Number(rows[0].id)){
+                firstContact?.();
+                organicContact?.();
+            }
+        }catch{ /* Message delivery is independent of optional analytics. */ }
+    }
     return toMessage(rows[0], userId);
 }
 

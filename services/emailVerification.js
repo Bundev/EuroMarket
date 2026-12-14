@@ -139,9 +139,10 @@ async function confirm({ id, ip, code }) {
             throw error;
         }
         await require('./emailReminders').close(connection, id);
-        return true;
+        return {changed:row.destination!==user.email};
     });
     if (!confirmed) throw fault('emailCodeInvalid');
+    if(confirmed.changed)require('./antiFraud').observe('contact',{account:id});
 }
 
 async function prune() {

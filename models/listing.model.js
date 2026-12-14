@@ -89,7 +89,7 @@ async function getUserListings(userId, { status, q, sort, requestedPage }) {
     const page = Math.min(requestedPage, totalPages);
     const [rows] = await db.execute(
         `SELECT l.id,l.title,l.category_id,l.price,l.currency,l.status,l.moderation_locked,l.moderation_reason,
-            co.code AS country_code,co.name AS country,ci.name AS city,
+            co.code AS country_code,co.name AS country,co.is_active AS country_active,ci.name AS city,
             l.review_reason,l.review_reason_code,l.review_outcome,l.review_decided_at,l.review_version,l.created_at,${listingMetrics},
             DATE_FORMAT(l.published_at,'%d.%m.%Y') AS publication_date,
             DATE_FORMAT(l.expires_at,'%d.%m.%Y') AS expiry_date,

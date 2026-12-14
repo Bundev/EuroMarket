@@ -32,6 +32,7 @@ async function report(req, res) {
     const result = await reports.create(author, seller, reason, comment.trim());
     if (result === 'unavailable') return res.status(404).send((res.locals.tr?.('sellerUnavailable') ?? 'Продавец недоступен.'));
     if (result === 'duplicate') return res.status(409).send((res.locals.tr?.('sellerReportDuplicate') ?? "Жалоба уже подана. Повторная жалоба доступна через сутки после отправки и после закрытия предыдущей."));
+    require('../services/antiFraud').observe('report_seller',{object:seller,key:author+':'+Math.floor(Date.now()/86400000)});
     flash(req, 'success', 'Жалоба отправлена модератору.');
     res.redirect(303, '/users/' + seller);
 }

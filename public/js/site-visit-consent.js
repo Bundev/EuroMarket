@@ -34,9 +34,23 @@
                 if(token)await fetch('/api/registration-attribution',{method:'POST',headers,
                     body:JSON.stringify({withdraw:true}),signal:AbortSignal.timeout(1500)});
             } catch { /* Local withdrawal applies even if the server is unavailable. */ }
+            cookie('avizo_ga4_consent','',-1);
             cookie('em_analytics_id','',-1);
             cookie('em_analytics_consent','',-1);
             location.reload();
+        });
+    }
+    const gaControls=[...document.querySelectorAll('[data-ga4-controls]')];
+    for(const controls of gaControls){
+        controls.hidden=!optedIn();
+        const checkbox=controls.querySelector('[data-ga4-consent]');
+        checkbox.checked=/^v1\.[a-f0-9]{32}$/.test(get('avizo_ga4_consent')||'');
+        checkbox.addEventListener('change',()=>{
+            const allowed=checkbox.checked&&optedIn();
+            const value=allowed?'v1.'+[...crypto.getRandomValues(new Uint8Array(16))]
+                .map(byte=>byte.toString(16).padStart(2,'0')).join(''):'';
+            cookie('avizo_ga4_consent',value,allowed?180:-1);
+            for(const control of gaControls)control.querySelector('[data-ga4-consent]').checked=allowed;
         });
     }
     if(!token||!optedIn())return;

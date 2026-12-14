@@ -90,6 +90,7 @@ async function open(req, res) {
     let permitted = false;
     if (link === '/my-listings' || link === '/profile' || link === '/profile/email' || link === '/referrals') permitted = true;
     if (link && /^\/support\/[1-9]\d{0,9}$/.test(link)) permitted = true;
+    if (req.session.user.role === 'admin' && link === '/admin/security/anti-fraud?tab=queue') permitted = true;
     if (req.session.user.role === 'admin' && link && /^\/admin\/support\/[1-9]\d{0,9}$/.test(link)) permitted = true;
     const chat = link && /^\/messages\/([1-9]\d*)$/.exec(link);
     const listing = link && /^\/listings\/([1-9]\d*)$/.exec(link);

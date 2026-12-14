@@ -14,7 +14,7 @@ async function getUserFavorites(userId) {
     return rows;
 }
 
-async function addFavorite(userId, listingId) {
+async function addFavorite(userId, listingId, onAdded) {
     // INSERT ... SELECT проверяет доступность в том же запросе, что и запись.
     const [result] = await db.execute(
         `INSERT IGNORE INTO favorites (user_id, listing_id)
@@ -22,7 +22,10 @@ async function addFavorite(userId, listingId) {
          WHERE l.id = ? AND l.status = 'active' AND (l.expires_at IS NULL OR l.expires_at>UTC_TIMESTAMP(3)) AND l.moderation_locked=0 AND ${activeCountry()}`,
         [userId, listingId]
     );
-    if (result.affectedRows) await require('./listingAnalytics.model').favorite(listingId,userId,'favorite_add');
+    if (result.affectedRows) {
+        await require('./listingAnalytics.model').favorite(listingId,userId,'favorite_add');
+        onAdded?.();
+    }
     const [rows] = await db.execute(
         `SELECT f.listing_id
          FROM favorites f JOIN listings l ON l.id = f.listing_id

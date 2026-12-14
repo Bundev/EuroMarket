@@ -154,6 +154,7 @@ async function report(req, res) {
     if (!listing || typeof reason !== 'string' || !Object.hasOwn(reasons, reason) || typeof comment !== 'string' || comment.trim().length > 1000) return invalid(res);
     const created = await model.createReport(req.session.user.id, listing, reason, comment.trim());
     if (!created) return res.status(404).send((res.locals.tr?.('listingReportUnavailable') ?? "Объявление недоступно или принадлежит вам."));
+    require('../services/antiFraud').observe('report',{object:listing,key:created});
     flash(req, 'success', 'Жалоба передана на рассмотрение.');
     res.redirect(303, '/listings/' + listing);
 }

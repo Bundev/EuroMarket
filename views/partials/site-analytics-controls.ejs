@@ -2,3 +2,12 @@
     <button type="button" class="btn btn-outline-primary" data-analytics-enable hidden><%=tr('visitConsentAccept')%></button>
     <button type="button" class="btn btn-outline-secondary" data-analytics-disable hidden><%=tr('visitConsentDecline')%></button>
 </div>
+<% if(typeof ga4Available!=='undefined'&&ga4Available){ %>
+    <div class="mt-3" data-ga4-controls hidden>
+        <label class="form-check d-flex gap-2 align-items-start mb-1">
+            <input class="form-check-input flex-shrink-0" type="checkbox" data-ga4-consent>
+            <span><%=tr('seoEngineGaConsent')%></span>
+        </label>
+        <p class="text-muted small mb-0"><%=tr('seoEngineGaNote')%></p>
+    </div>
+<% } %>

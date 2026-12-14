@@ -33,7 +33,7 @@ async function sitemap(origin){
         rootBytes:Buffer.byteLength(index),milliseconds:Math.round(performance.now()-start)};
 }
 
-async function benchmark({db,targetApp,siteOrigin,origin,stock,actor,buyer}) {
+async function benchmark({db,targetApp,siteOrigin,origin,stock,actor,buyer,background}) {
     const output=process.env.PERF_OUTPUT;
     assert.ok(output,'Specify an isolated output path');
     const directory=await mkdtemp(join(dirname(output),'seo-clients-'));
@@ -48,9 +48,11 @@ async function benchmark({db,targetApp,siteOrigin,origin,stock,actor,buyer}) {
     assert.ok(map.regional>0);
     const market='/uk'+regions.find(row=>!row.city_id&&!row.category_id&&row.languages.includes('uk')).path;
     const scenarios=[['home','/uk/'],['search','/uk/search?search=bench-laptop&country=all'],['region',market]];
+    const mixed=process.env.PERF_SEO_MIXED==='1';
+    if(mixed)scenarios.push(['sitemap','/sitemap.xml']);
     const runDuration=Number(process.env.PERF_SEO_WINDOW_MS||18000);
     const matrix=[];
-    let job,stop;
+    let job,stop,workers;
     async function state(){
         if(!job)return null;
         const [[row]]=await db.execute('SELECT automation_state AS state,automation_checked AS checked,automation_planned AS planned FROM seo_audit_runs WHERE id=?',[job]);
@@ -69,10 +71,16 @@ async function benchmark({db,targetApp,siteOrigin,origin,stock,actor,buyer}) {
                     await delay(1000);
                 }
                 assert.ok((await state()).checked>0,'Audit must be crawling when comparison begins');
+                if(mixed){
+                    workers=await require('./benchmark-seo-final-workers')({db,siteOrigin,actor,backup:background});
+                    workers.start();
+                }
             }
             for(const vus of [10,50,100]){
                 const out=join(directory,(audit?'on':'off')+'-'+vus+'.json');
+                if(workers)await workers.seed();
                 const before=await state();
+                const work=workers?.workloads();
                 const child=fork(join(__dirname,'benchmark-performance-client.js'),[],{execArgv:[]});
                 const exited=once(child,'exit');
                 child.send({origin,scenarios,output:out,vus,duration:runDuration,reuseGuest:true});
@@ -87,13 +95,15 @@ async function benchmark({db,targetApp,siteOrigin,origin,stock,actor,buyer}) {
                 }));
                 const result={audit,vus,elapsedMs:Math.round(raw.elapsed),requests,
                     requestsPerSecond:Math.round(requests/raw.elapsed*10000)/10,routes,
-                    before,after:await state(),pools:metrics.poolStatus()};
+                    before,after:await state(),pools:metrics.poolStatus(),
+                    ...(mixed?{background:await work,workers:workers?.summary()}: {})};
                 matrix.push(result);
                 console.log(JSON.stringify(result));
                 await delay(5000);
             }
         }
     }finally{
+        await workers?.stop();
         if(job)await automation.control(job,'cancel');
         await stop?.();
     }

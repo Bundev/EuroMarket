@@ -73,6 +73,7 @@ async function start(req, res) {
         return res.status(400).send((res.locals.tr?.('purchaseRetry') ?? 'Обновите страницу и повторите запрос на покупку.'));
     }
     const dealId = await deals.requestPurchase(listingId, Number(req.session.user.id), requestKey.toLowerCase());
+    require('../services/antiFraud').observe('deal',{account:req.session.user.id,object:dealId,key:dealId});
     flash(req, 'success', 'Запрос на покупку отправлен продавцу');
     res.redirect(303, '/deals/' + dealId);
 }
@@ -82,8 +83,12 @@ async function change(req, res) {
     if (!dealId || !['accept', 'decline', 'confirm', 'cancel'].includes(action)) {
         return res.status(400).send((res.locals.tr?.('selectValidAction') ?? 'Выберите допустимое действие.'));
     }
-    const message = await deals.transition(dealId, Number(req.session.user.id), action);
-    flash(req, 'success', message);
+    const outcome = await deals.transition(dealId, Number(req.session.user.id), action,true);
+    if(outcome.completed){
+        require('../services/seoGa4').record(req,'deal_completed');
+        require('../services/seoOrganicConversions').observe(req,'completed');
+    }
+    flash(req, 'success', outcome.message||outcome);
     res.redirect(303, '/deals/' + dealId);
 }
 

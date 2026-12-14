@@ -50,7 +50,10 @@ async function register(req, res) {
             await reminders.register(connection, id);
         } : trackRegistration;
         const userId=await createUser({ name, email, password, onCreate });
+        require('../services/antiFraud').observe('register',{account:userId,key:userId,ip:req.ip});
         require('../services/sellerConversion').observe(req,userId);
+        require('../services/seoGa4').record(req,'sign_up');
+        require('../services/seoOrganicConversions').observe(req,'registration');
         require('./emailVerification.controller').registration(req, res, userId);
 
         registered(req, res);
@@ -100,9 +103,11 @@ async function login(req, res) {
 
         if (!user || !validPassword) {
             await getAuthSecurity().finish(req, false);
+            require('../services/antiFraud').observe('login_failed',{ip:req.ip,login:email});
             return res.status(401).send(res.locals.tr?.('authInvalid') || 'Неверный email или пароль');
         }
         await getAuthSecurity().finish(req, true);
+        require('../services/antiFraud').observe('login_ok',{account:user.id});
 
         const emailPrompt = user.status === 'active' && !user.email_verified_at &&
             !await require('../services/emailAccess').allowed(user.id);

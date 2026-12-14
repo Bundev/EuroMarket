@@ -61,10 +61,10 @@ async function detail(req,res) {
 const localError = (status,key) => Object.assign(new Error(key),{status,key});
 
 async function applyDecision(actor, listingId, version, mode, reason, key, code, internal) {
-    let photosChecked = false;
+    let photosChecked = false,owner;
     if (mode === 'approve') {
         const [[listing]] = await db.execute(
-            `SELECT l.status,l.review_version,l.moderation_locked,u.status AS seller_status
+            `SELECT l.status,l.review_version,l.moderation_locked,l.user_id,u.status AS seller_status
              FROM listings l JOIN users u ON u.id=l.user_id WHERE l.id=?`, [listingId]);
         if (listing?.status === 'pending_review' && Number(listing.review_version) === version && !listing.moderation_locked && listing.seller_status === 'active') {
             for (const image of await getImagesByListingId(listingId)) {
@@ -76,9 +76,11 @@ async function applyDecision(actor, listingId, version, mode, reason, key, code,
                 }
             }
             photosChecked = true;
+            owner=listing.user_id;
         }
     }
     await decideListing(actor,listingId,version,mode,reason || 'Проверка пройдена',key.toLowerCase(),photosChecked,{code,internal});
+    if(mode==='approve'&&owner)require('../services/antiFraud').observe('listing_publish',{account:owner,object:listingId,key:version});
 }
 
 const validKey = key => typeof key === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(key);

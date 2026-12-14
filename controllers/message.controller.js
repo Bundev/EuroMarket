@@ -96,9 +96,14 @@ async function send(req, res) {
         return res.status(400).json({ error: (res.locals.tr?.('messageLength') ?? 'Введите сообщение длиной от 1 до 2000 символов.') });
     }
     if (!res.locals.chat.can_send) return res.status(409).json({ error: (res.locals.tr?.('chatUserUnavailable') ?? "Собеседник больше недоступен.") });
-    const message = await model.send(res.locals.chat.id, req.session.user.id, body.trim(), key.toLowerCase());
+    const ga4=require('../services/seoGa4');
+    const firstContact=ga4.eligible(req)?()=>ga4.contact(req,res.locals.chat.id):undefined;
+    const organic=require('../services/seoOrganicConversions');
+    const organicContact=organic.eligible(req)?()=>organic.observe(req,'contact'):undefined;
+    const message = await model.send(res.locals.chat.id, req.session.user.id, body.trim(), key.toLowerCase(),firstContact,organicContact);
     if (!message) return res.status(409).json({ error: (res.locals.tr?.('chatUnavailable') ?? "Диалог больше недоступен.") });
     if (message.conflict) return res.status(409).json({ error: (res.locals.tr?.('retrySending') ?? "Обновите страницу и повторите отправку.") });
+    require('../services/antiFraud').observe('message',{account:req.session.user.id,object:res.locals.chat.id,key:message.id,content:body.trim()});
     res.json({ message });
 }
 

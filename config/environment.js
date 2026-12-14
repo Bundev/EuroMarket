@@ -33,7 +33,7 @@ function readEnvironment(env = process.env) {
         error.code = 'INVALID_ENVIRONMENT';
         throw error;
     }
-    return { production, port, host, csp, rateStore, publicOrigin: origin };
+    return { production, port, host, csp, rateStore, publicOrigin: origin,seoNoindex:env.SEO_NOINDEX==='1' };
 }
 
 module.exports = readEnvironment;

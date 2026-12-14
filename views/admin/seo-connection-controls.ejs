@@ -1,0 +1,116 @@
+<%
+const isGoogle=provider==='google';
+const official=isGoogle?'https://search.google.com/search-console/about':'https://www.bing.com/webmasters/about';
+const logo=isGoogle?'/images/seo-search-console.png':'/images/seo-bing.ico';
+const mode=isGoogle?'google_oauth':'bing_key';
+const open=link.mode===mode&&!source.verified;
+const canRun=flag.configured&&(source.verified||(!hasControls&&flag.enabled));
+const connectionState=source.state==='configured'?'seoConnectionUnverified':source.state==='unavailable'?'seoConnectionFailed':consoleLabels[source.state];
+const errorLabel=source.error==='oauth_failed'?'seoConnectionOAuthFailed':
+    ['http_400','http_401','http_403'].includes(source.error)?'seoConnectionDenied':
+    ['quota','http_429'].includes(source.error)?'seoConnectionQuota':'seoConnectionFailed';
+%>
+<header class="d-flex flex-wrap justify-content-between gap-2 mb-2">
+    <div class="d-flex align-items-start gap-2">
+        <img width="24" height="24" src="<%=logo%>" alt="" class="object-fit-contain">
+        <div>
+            <h2 class="h5 mb-1"><%=serviceName%></h2>
+            <p class="mb-1" role="status"><%=tr(connectionState)%></p>
+            <p class="text-muted small mb-0"><%=tr('seoConnectionLastSync')%> · <%=fullDate(source.updatedAt)%></p>
+        </div>
+    </div>
+    <a href="<%=official%>" target="_blank" rel="noopener noreferrer"><%=tr('seoConnectionOfficial')%></a>
+</header>
+<% if(!link.choices.length){ %><p class="text-danger small mb-2"><%=tr('seoConnectionDomain')%></p><% }else if(!link.externalAllowed){ %><p class="text-muted small mb-2"><%=tr('seoConnectionExternalOff')%></p><% } %>
+<% if(source.error){ %><p class="text-danger small mb-2" role="status"><%=tr(errorLabel)%><% if(/^http_[1-5][0-9]{2}$/.test(source.error)){ %> · HTTP <%=source.error.slice(5)%><% } %></p><% } %>
+<div class="d-flex flex-wrap gap-2 mb-2">
+    <% for(const operation of ['verify','sync','sitemap']){ %>
+    <form action="/admin/seo/console/job" method="post">
+        <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+        <input type="hidden" name="provider" value="<%=provider%>">
+        <input type="hidden" name="operation" value="<%=operation%>">
+        <button class="btn btn-outline-primary btn-sm" <% if(operation==='verify'?!(hasControls&&flag.configured):!(canRun&&(operation!=='sitemap'||flag.canSubmit))){ %>disabled<% } %>><%=tr(operationLabels[operation])%></button>
+    </form>
+    <% } %>
+    <% if(hasControls){ %>
+    <form action="/admin/seo/console/connection" method="post">
+        <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+        <input type="hidden" name="provider" value="<%=provider%>">
+        <input type="hidden" name="mode" value="disconnected">
+        <button class="btn btn-outline-secondary btn-sm" <%=link.mode==='disconnected'||(!link.revision&&!flag.enabled&&!flag.configured)?'disabled':''%>><%=tr('marketDisable')%></button>
+    </form>
+    <% }else if(flag.enabled){ %>
+    <form action="/admin/seo/console/settings" method="post">
+        <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+        <input type="hidden" name="provider" value="<%=provider%>">
+        <input type="hidden" name="enabled" value="0">
+        <button class="btn btn-outline-secondary btn-sm"><%=tr('marketDisable')%></button>
+    </form>
+    <% } %>
+</div>
+<details id="seo-connection-<%=provider%>" class="border-top py-2 seo-connection-details" <%=open?'open':''%>>
+    <summary class="fw-semibold"><%=tr('seoConnectionSetup')%></summary>
+    <ol class="mt-2 ps-4">
+        <% for(const item of isGoogle?['seoConnectionGoogleStep1','seoConnectionGoogleStep2','seoConnectionGoogleStep3']:['seoConnectionBingStep1','seoConnectionBingStep2']){ %>
+            <li class="mb-1"><%=tr(item)%></li>
+        <% } %>
+    </ol>
+    <% if(isGoogle&&link.redirect){ %>
+        <label for="seo-google-redirect" class="form-label">OAuth Redirect URI</label>
+        <div class="d-flex gap-2 flex-wrap align-items-center mb-1">
+            <input id="seo-google-redirect" class="form-control seo-redirect-uri" readonly value="<%=link.redirect%>">
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-seo-copy><%=tr('seoConnectionCopyRedirect')%></button>
+        </div>
+        <p class="small text-muted mb-2" aria-live="polite" data-seo-copy-status data-copied="<%=tr('seoConnectionCopied')%>"></p>
+    <% } %>
+    <% if(!hasControls){ %>
+        <p class="text-muted small mb-1"><%=tr('seoConnectionMigration')%></p>
+    <% }else{ %>
+        <% if(link.choices.length&&!link.canStore){ %><p class="text-muted small"><%=tr('seoConnectionVault')%></p><% } %>
+        <% if(link.canStore){ %>
+        <form action="/admin/seo/console/connection" method="post" class="mt-3">
+            <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+            <input type="hidden" name="provider" value="<%=provider%>">
+            <input type="hidden" name="mode" value="<%=mode%>">
+            <div class="seo-field-grid">
+                <label><%=tr('seoConnectionResource')%><select class="form-select" name="resource">
+                    <% for(const resource of link.choices){ %><option value="<%=resource%>" <%=resource===link.resource?'selected':''%>><%=resource%></option><% } %>
+                </select></label>
+                <% if(isGoogle){ %>
+                    <label>OAuth Client ID<input class="form-control" name="clientId" autocomplete="off" required maxlength="206"></label>
+                    <label><%=tr('seoConnectionSecret')%><input class="form-control" type="password" name="clientSecret" autocomplete="new-password" required maxlength="240"></label>
+                <% }else{ %>
+                    <label>API Key<input class="form-control" type="password" name="apiKey" autocomplete="new-password" required maxlength="128"></label>
+                <% } %>
+            </div>
+            <% if(isGoogle){ %><label class="d-flex align-items-center gap-2 mt-2"><input type="checkbox" name="write" value="1"> <%=tr('seoConnectionWrite')%></label><% } %>
+            <button class="btn btn-primary btn-sm mt-2"><%=tr('save')%></button>
+        </form>
+        <% } %>
+        <div class="d-flex flex-wrap gap-2 mt-2">
+            <% if(isGoogle&&link.mode===mode){ %>
+            <form action="/admin/seo/console/google/authorize" method="post">
+                <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+                <button class="btn btn-outline-primary btn-sm" <%=link.canAuthorize?'':'disabled'%>><%=tr('seoConnectionGoogleAuth')%></button>
+            </form>
+            <% } %>
+            <% if(link.mode!=='environment'&&link.choices.length){ %>
+            <form action="/admin/seo/console/connection" method="post">
+                <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+                <input type="hidden" name="provider" value="<%=provider%>">
+                <input type="hidden" name="mode" value="environment">
+                <button class="btn btn-outline-secondary btn-sm"><%=tr('seoConnectionUseServer')%></button>
+            </form>
+            <% } %>
+            <% if(canRun){ %>
+            <form action="/admin/seo/console/settings" method="post" class="d-flex gap-2 align-items-center">
+                <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+                <input type="hidden" name="provider" value="<%=provider%>">
+                <input type="hidden" name="enabled" value="<%=flag.enabled?0:1%>">
+                <span class="small"><%=tr('seoConnectionAutosync')%></span>
+                <button class="btn btn-outline-secondary btn-sm"><%=tr(flag.enabled?'marketDisable':'marketEnable')%></button>
+            </form>
+            <% } %>
+        </div>
+    <% } %>
+</details>

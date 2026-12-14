@@ -46,6 +46,7 @@ async function report(req, res) {
     const reason = typeof req.body?.reason === 'string' ? req.body.reason.trim() : '';
     if (!dealId || !reason || reason.length > 500) return res.status(400).send(res.locals.tr?.('reviewReportReasonLimit') ?? 'Укажите причину жалобы длиной до 500 символов.');
     const sellerId = await reviews.report(dealId, req.session.user.id, reason);
+    require('../services/antiFraud').observe('report_review',{object:dealId,key:req.session.user.id});
     flash(req, 'success', 'Жалоба передана модератору.');
     res.redirect(303, '/users/' + sellerId + '/reviews');
 }
