@@ -5,7 +5,8 @@
      ['/saved-searches','savedSearches','bookmark'],['/recently-viewed','recentlyViewed','history'],
      ['/recommendations','recommendations','recommendations'],['/referrals','referralInviteFriends','following']],
     [['/support','supportTitle','support']]
-]; %>
+];
+if(typeof accountSecurityEnabled!=='undefined'&&accountSecurityEnabled)groups[0].splice(1,0,['/profile/security','securityTitle','lock']); %>
 <nav class="account-nav" aria-label="<%=tr('account')%>">
     <% for(const group of groups){ %>
         <div class="account-nav-group">

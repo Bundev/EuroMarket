@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="<%=contentLocale.language%>">
+<head><%- include('../partials/head',{pageTitle:tr('chatCaseEvidence')}) %><link rel="stylesheet" href="<%=typeof assetUrl==='function'?assetUrl('/css/chat-security.css'):'/css/chat-security.css'%>"></head>
+<body class="bg-light">
+<%- include('../partials/header',{adminHeader:true}) %>
+<%- include('layout-start',{section}) %>
+<section class="card card-body">
+  <a class="small mb-2" href="<%=back%>"><%=tr('back')%></a>
+  <h1 class="h4"><%=tr('chatCaseEvidence')%> #<%=evidence.id%></h1>
+  <p class="chat-message-text mb-0"><%=evidence.body%></p>
+</section>
+</main></div>
+</body></html>

@@ -120,6 +120,7 @@ async function user(req, res) {
     if (!row) return res.status(404).send((res.locals.tr?.('adminUserNotFound') ?? 'Пользователь не найден.'));
     const attribution = await referralReport.userAttribution(userId);
     res.render('admin/user', { profile: row, requestKey: crypto.randomUUID(), blockReasons, durations,
+        securityReady:await require('../services/accountSecurity').enabled(),
         attribution, sourceLabels: registration.sourceLabels, tagLabels: registration.tagLabels });
 }
 

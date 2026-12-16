@@ -2,6 +2,10 @@ const db=require('../config/db');
 const {randomUUID}=require('node:crypto');
 const {mutate}=require('../models/admin.model');
 const fraud=require('../services/antiFraud');
+const listingProtection=require('./antiFraudListings.admin');
+const chatProtection=require('../services/chatSecurity');
+const chatAdmin=require('./chatSecurity.admin');
+const {signalBits}=require('../services/antiFraudListingRules');
 const {ruleNames,eventTypes}=require('../services/antiFraudRules');
 const {createCache}=require('../services/publicCache');
 
@@ -35,7 +39,7 @@ async function overview(){
     });
 }
 
-async function rowsFor(tab,query){
+async function rowsFor(tab,query,protection){
     const clauses=[],values=[];
     const risk=risks.includes(query.risk)?query.risk:'';
     const kind=typeof query.kind==='string'&&Object.hasOwn(eventTypes,query.kind)?query.kind:'';
@@ -43,19 +47,29 @@ async function rowsFor(tab,query){
     if(risk){clauses.push('e.risk=?');values.push(risk);}
     if(kind){clauses.push('e.kind=?');values.push(kind);}
     const scopes={accounts:'account',listings:'listing',messages:'message'};
-    if(scopes[tab]){
-        clauses.push("e.object_type=? AND COALESCE(e.risk,'low')<>'low'");
+    const filters=tab==='listings'&&protection?listingProtection.filters(query):null;
+    if(filters){
+        clauses.push("e.kind='listing_analysis'");
+        if(filters.country){clauses.push('r.country_id=?');values.push(filters.country);}
+        if(filters.category){clauses.push('r.category_id=?');values.push(filters.category);}
+        if(filters.period){clauses.push('e.created_at>=UTC_DATE()-INTERVAL ? DAY');values.push(filters.period-1);}
+        if(filters.signal){clauses.push('(r.signals & ?)<>0');values.push(signalBits[filters.signal]);}
+    }else if(scopes[tab]){
+        clauses.push("e.object_type=? AND (COALESCE(e.risk,'low')<>'low' OR e.kind IN ('login_unfamiliar','password_reset','password_recovered','contact') OR (e.kind='login_ok' AND JSON_LENGTH(e.reasons)>0) OR e.kind='message_report' OR (e.kind='message' AND e.risky_link=1) OR (e.kind='chat_open' AND JSON_LENGTH(e.reasons)>0))");
         values.push(scopes[tab]);
-        if(tab==='accounts')clauses.push('e.account_id IS NOT NULL');
+        if(tab==='accounts')clauses.push("(e.account_id IS NOT NULL OR e.kind IN ('password_reset','login_failed','mass_activity'))");
     }
     if(tab==='queue')clauses.push("c.status='open'");
     if(tab==='history')clauses.push("c.id IS NOT NULL AND EXISTS(SELECT 1 FROM anti_fraud_decisions d WHERE d.case_id=c.id)");
     const sql='SELECT e.id,e.kind,e.object_type,e.object_id,e.account_id,e.created_at,e.evaluated_at,e.risk,e.score,e.policy_version,'+
-        'c.id AS case_id,c.status,c.review_result,c.owner_id FROM anti_fraud_events e LEFT JOIN anti_fraud_cases c ON c.event_id=e.id';
+        'c.id AS case_id,c.status,c.review_result,c.owner_id FROM anti_fraud_events e LEFT JOIN anti_fraud_cases c ON c.event_id=e.id'+
+        (filters?' JOIN anti_fraud_listing_reports r ON r.event_id=e.id':'');
     const priority=tab==='queue'?'e.score DESC, ':tab==='history'?'c.updated_at DESC, ':'';
     const [rows]=await db.query(sql+(clauses.length?' WHERE '+clauses.join(' AND '):'')+' ORDER BY '+priority+'e.id DESC LIMIT 51 OFFSET ?',[...values,(page-1)*50]);
-    const pageUrl=target=>path+'?'+new URLSearchParams({tab,risk,kind,page:String(target)});
-    return {rows:rows.slice(0,50),next:rows.length>50&&page<200,page,risk,kind,pageUrl};
+    const pageUrl=target=>path+'?'+new URLSearchParams(Object.entries({tab,risk,kind,...filters,page:target}).filter(([,value])=>value));
+    const options=filters?await Promise.all([db.query('SELECT id,name FROM countries ORDER BY name'),db.query('SELECT id,name FROM categories ORDER BY name')]):null;
+    return {rows:rows.slice(0,50),next:rows.length>50&&page<200,page,risk,kind,pageUrl,filters,
+        countries:options?.[0][0],categories:options?.[1][0]};
 }
 
 async function detail(eventId){
@@ -64,7 +78,9 @@ async function detail(eventId){
     if(!item)return null;
     const decisions=item.case_id?(await db.execute('SELECT d.action,d.actor_id,d.owner_id,d.note,d.created_at FROM anti_fraud_decisions d WHERE d.case_id=? ORDER BY id DESC LIMIT 100',[item.case_id]))[0]:[];
     const admins=item.case_id?(await db.query("SELECT id,name FROM users WHERE role='admin' AND status='active' ORDER BY name,id LIMIT 200"))[0]:[];
-    return {...item,reasons:typeof item.reasons==='string'?JSON.parse(item.reasons):item.reasons||[],decisions,admins};
+    const report=item.kind==='listing_analysis'?await listingProtection.evidence(item.id):null;
+    const message=item.object_type==='message'?await chatProtection.eventContext(item.id):null;
+    return {...item,report,message,messageFlags:chatAdmin.flags(message?.facts?.flags||0),reasons:typeof item.reasons==='string'?JSON.parse(item.reasons):item.reasons||[],decisions,admins};
 }
 
 async function page(req,res){
@@ -75,8 +91,9 @@ async function page(req,res){
     if(req.params.id&&control&&!item)return res.sendStatus(404);
     res.locals.pageBreadcrumbs=require('../services/breadcrumbs').trail({name:res.locals.tr('administration'),path:'/admin'},
         {name:res.locals.tr('antiFraudTitle'),path},...(item?[{name:'#'+item.id,path:path+'/events/'+item.id}]:[]));
-    res.render('admin/anti-fraud',{section:'security/anti-fraud',base:path,panels,tab,control,item,risks,eventTypes,ruleNames,
-        listing:control&&!item&&!['overview','settings','rules'].includes(tab)?await rowsFor(tab,req.query):null,
+    const protection=control&&['overview','listings','settings'].includes(tab)?await listingProtection.settingsAvailable():null;
+    res.render('admin/anti-fraud',{chatReportReasons:chatProtection.errors,chatStats:control&&!item&&tab==='messages'&&await chatProtection.enabled()?await chatAdmin.stats():null,protection,listingMetrics:protection&&tab==='overview'?await listingProtection.overview():null,section:'security/anti-fraud',base:path,panels,tab,control,item,risks,eventTypes,ruleNames,
+        listing:control&&!item&&!['overview','settings','rules'].includes(tab)?await rowsFor(tab,req.query,protection):null,
         overview:control&&!item&&['overview','rules'].includes(tab)?await overview():null,
         ruleHistory:control&&tab==='rules'?(await db.query("SELECT admin_name,reason,before_state,after_state,created_at FROM admin_logs WHERE action IN ('anti_fraud_rule','anti_fraud_policy') ORDER BY id DESC LIMIT 30"))[0]:[],
         worker:fraud.state()});
@@ -91,7 +108,12 @@ async function decide(req,res){
     if(!eventId||!expected||!['assign','note','confirmed','false_positive','closed','open'].includes(action)||
         comment.length>800||/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(comment)||
         (action==='note'&&!comment)||(action==='assign'&&!assigned))fail(400,'antiFraudInvalid');
+    const notifyChat=['confirmed','false_positive'].includes(action)&&await chatProtection.enabled();
     await mutate(res.locals.admin.id,'anti_fraud_'+action,eventId,'Anti-Fraud',randomUUID(),async conn=>{
+        if(action==='confirmed'){
+            const [[event]]=await conn.execute("SELECT object_id FROM anti_fraud_events WHERE id=? AND kind='listing_analysis'",[eventId]);
+            if(event&&!await listingProtection.isCurrent(conn,event.object_id,eventId))fail(409,'antiFraudConflict');
+        }
         const [[current]]=await conn.execute('SELECT id,status,review_result,owner_id,revision FROM anti_fraud_cases WHERE event_id=? FOR UPDATE',[eventId]);
         if(!current)fail(404,'notFound');
         if(Number(current.revision)!==expected)fail(409,'antiFraudConflict');
@@ -112,9 +134,11 @@ async function decide(req,res){
             [ownerId,status,result,action,action,current.id]);
         await conn.execute('INSERT INTO anti_fraud_decisions(case_id,actor_id,action,owner_id,note) VALUES (?,?,?,?,?)',
             [current.id,res.locals.admin.id,action,action==='assign'?ownerId:null,comment||null]);
+        if(notifyChat)await chatAdmin.notifyResolution(conn,eventId,action);
         return {before:{status:current.status,owner:current.owner_id},after:{status,owner:ownerId,result}};
     });
     rollup.invalidate();
+    listingProtection.invalidate();
     res.redirect(303,path+'/events/'+eventId);
 }
 

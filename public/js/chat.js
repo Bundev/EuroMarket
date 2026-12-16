@@ -71,6 +71,39 @@
         node.classList.toggle('is-read',read);
     }
 
+    function safeLink(part) {
+        const host=document.createElement('bdi');
+        host.textContent=part.host;
+        if(part.denied){
+            const label=document.createElement('span');
+            label.className='chat-link-blocked';
+            label.append(host,' '+labels.disabledLink);
+            return label;
+        }
+        let url;
+        try{url=new URL(part.href);}catch{return host;}
+        if(!['http:','https:'].includes(url.protocol)||url.username||url.password||url.hostname!==part.host)return host;
+        const link=document.createElement('a');
+        link.href=url.href;
+        link.rel='noopener noreferrer nofollow ugc';
+        link.target='_blank';
+        if(!part.caution){link.append(host);return link;}
+        const details=document.createElement('details');
+        const summary=document.createElement('summary');
+        summary.append(host);
+        details.className='chat-link-caution';
+        link.append(labels.external+' ',host.cloneNode(true));
+        details.append(summary,labels.riskLink+' ',link);
+        return details;
+    }
+
+    function reportLink(id,text,href='/messages/'+page.dataset.chatId+'/report/'+id){
+        const link=document.createElement('a');
+        link.href=href;
+        link.textContent=text;
+        return link;
+    }
+
     function render(message) {
         const id = Number(message.id);
         if (seen.has(id)) return false;
@@ -80,8 +113,11 @@
         row.dataset.mine = String(message.mine);
         const instant = new Date(message.createdAt);
         row.dataset.day = instant.toISOString().slice(0,10);
-        const text = document.createElement('p');
-        text.textContent = message.body;
+        const text = document.createElement(message.parts?'div':'p');
+        if(message.parts){
+            text.className='chat-message-text';
+            for(const part of message.parts)text.append(part.text===undefined?safeLink(part):part.text);
+        }else text.textContent = message.body;
         const meta = document.createElement('small');
         const time = document.createElement('time');
         time.dateTime = instant.toISOString();
@@ -95,7 +131,24 @@
             receipt(icon,Boolean(message.readAt));
             meta.append(icon);
         }
-        row.append(text,meta);
+        row.append(text);
+        if(message.parts&&!message.mine){
+            const report=reportLink(id,labels.report);
+            const warning=Object.hasOwn(labels.warnings,message.warning)?labels.warnings[message.warning]:null;
+            if(warning&&![...list.querySelectorAll('[data-chat-warning]')].some(node=>!node.hidden&&node.dataset.chatWarning===message.warning)){
+                const panel=document.createElement('aside');
+                const title=document.createElement('strong');
+                title.textContent=warning;
+                panel.className='chat-security-warning';
+                panel.dataset.chatWarning=message.warning;
+                panel.append(title,reportLink(id,labels.help,'/messages/safety'),report,reportLink(id,labels.block,'#chat-block-control'));
+                row.append(panel);
+            }else{
+                report.className='chat-message-report';
+                meta.append(report);
+            }
+        }
+        row.append(meta);
         const next = [...list.children].find(item=>Number(item.dataset.messageId)>id);
         list.insertBefore(row,next||null);
         seen.set(id,row);
@@ -119,6 +172,12 @@
             list.insertBefore(title,row);
         }
     }
+
+    page.addEventListener('click',event=>{
+        if(!event.target.closest('a[href="#chat-block-control"]'))return;
+        const control=page.querySelector('#chat-block-control');
+        if(control){control.closest('details').open=true;control.querySelector('button')?.focus();}
+    });
 
     const nearBottom = () => history.scrollHeight-history.clientHeight-history.scrollTop<80;
     function bottom() { history.scrollTop=history.scrollHeight; jump.hidden=true; }

@@ -67,6 +67,16 @@ function render({ to, language, brand, origin, code }) {
     return { to, subject, html, text: [brand.name, message, code, footer].filter(Boolean).join('\n\n') };
 }
 
+function security({to,language,brand,key,url}){
+    const subject=translate(language,key,{siteName:brand.name});
+    const title=escapeHtml(brand.name);
+    const body=escapeHtml(subject);
+    const link=url?'<p><a href="'+escapeHtml(url)+'">'+escapeHtml(translate(language,'securityNewPassword'))+'</a></p>':'';
+    const html='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>'+
+        '<body style="background:#f3f6fa;color:#182b45;font-family:Arial,sans-serif"><main style="max-width:520px;margin:24px auto;padding:20px;background:#fff">'+
+        '<strong style="color:#1d4ed8">'+title+'</strong><p>'+body+'</p>'+link+'</main></body></html>';
+    return {to,subject,text:[brand.name,subject,url].filter(Boolean).join('\n\n'),html,brandName:brand.name};
+}
 async function send(message, mock) {
     if (!address(message.to)) throw Object.assign(new Error('Invalid recipient'), { code: 'EENVELOPE' });
     if (mock && process.env.NODE_ENV === 'test') return mock(message);
@@ -80,4 +90,4 @@ async function verify(mock) {
     await transport().verify();
 }
 
-module.exports = { address, settings, render, send, verify, recordError };
+module.exports = { address, settings, render, security, send, verify, recordError };

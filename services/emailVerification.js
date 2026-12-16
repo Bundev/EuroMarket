@@ -67,7 +67,7 @@ async function status(id) {
     };
 }
 
-async function issue({ id, ip, purpose = 'current', nextEmail, password, context, preferRecipientLanguage, mock }) {
+async function issue({ id, ip, purpose = 'current', nextEmail, password, context, preferRecipientLanguage, mock, verifyFactor }) {
     if (!await rollout()) throw fault('emailFeatureUnavailable', 503);
     const user = await account(db, id);
     if (!user) throw fault('emailRequestUnavailable', 400);
@@ -85,6 +85,7 @@ async function issue({ id, ip, purpose = 'current', nextEmail, password, context
         const current = await account(connection, id, true);
         if (!current || current.email !== user.email || current.password_hash !== user.password_hash) throw fault('emailRequestUnavailable');
         const previous = await challenge(connection, id);
+        if(verifyFactor)await verifyFactor(connection);
         if (previous?.retry > 0) throw fault('emailRateLimited', 429, Number(previous.retry));
         const pendingChange = previous?.recent && previous.state !== 'used' &&
             previous.current_email === current.email && previous.destination !== current.email;
@@ -122,6 +123,8 @@ async function confirm({ id, ip, code }) {
     if (!await rollout()) throw fault('emailFeatureUnavailable', 503);
     await budget([['confirm-user', id, 30], ['confirm-ip', ip, 100]]);
     if (typeof code !== 'string' || !/^\d{6}$/.test(code)) throw fault('emailCodeInvalid');
+    const security=require('./accountSecurity');
+    const managed=await security.enabled();
     const confirmed = await transaction(async connection => {
         const user = await account(connection, id, true);
         if (!user) return false;
@@ -139,7 +142,12 @@ async function confirm({ id, ip, code }) {
             throw error;
         }
         await require('./emailReminders').close(connection, id);
-        return {changed:row.destination!==user.email};
+        const changed=row.destination!==user.email;
+        if(managed&&changed){
+            await connection.execute('DELETE FROM account_password_resets WHERE user_id=?',[id]);
+            await security.history(connection,await security.lockUser(connection,id),'email_changed');
+        }
+        return {changed};
     });
     if (!confirmed) throw fault('emailCodeInvalid');
     if(confirmed.changed)require('./antiFraud').observe('contact',{account:id});

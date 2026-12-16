@@ -11,6 +11,8 @@ async function checkAdmin(req, res, next, includeCounters) {
             [req.session.user.id]
         );
         if (!rows.length) return res.status(403).send(res.locals.tr?.('forbidden') || 'Доступ запрещён.');
+        if(process.env.ADMIN_TOTP_REQUIRED==='1'&&(!req.session.securityMfa||!await require('../services/accountSecurity').enabled()))
+            return res.status(403).send(res.locals.tr?.('securityAdminMfa')||translate('ru','securityAdminMfa'));
         res.locals.admin = rows[0];
         if (includeCounters && req.method === 'GET') {
             res.locals.adminCounts = await require('../models/admin.model').counters();

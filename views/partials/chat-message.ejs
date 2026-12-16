@@ -2,8 +2,11 @@
    const long=new Intl.DateTimeFormat(language,{dateStyle:'medium',timeStyle:'short',timeZone:'UTC'}).format(val)+' UTC';
    const short=new Intl.DateTimeFormat(language,{hour:'numeric',minute:'2-digit',timeZone:'UTC'}).format(val); %>
 <article class="chat-message<%=message.mine?' chat-message-mine':''%>" data-message-id="<%=message.id%>" data-mine="<%=message.mine%>" data-day="<%=stamp.slice(0,10)%>">
-    <p><%=message.body%></p>
+    <% if(message.parts){ %><%- include('chat-message-content',{message,duplicate}) %><% }else{ %><p><%=message.body%></p><% } %>
     <small><time datetime="<%=stamp%>" title="<%=long%>" aria-label="<%=long%>"><%=short%></time>
+        <% if(typeof chat!=='undefined'&&chat.security&&!message.mine&&(!message.warning||duplicate)){ %>
+            <a class="chat-message-report" href="/messages/<%=chat.id%>/report/<%=message.id%>"><%=tr('chatReportMessage')%></a>
+        <% } %>
         <% if(message.mine){ const label=tr(message.readAt?'readStatus':'chatSent'); %><span data-receipt class="<%=message.readAt?'is-read':''%>" title="<%=label%>" aria-label="<%=label%>"><%=message.readAt?'✓✓':'✓'%></span><% } %>
     </small>
 </article>

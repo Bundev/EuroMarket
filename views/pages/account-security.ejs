@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="<%=contentLocale.language%>">
+<head><%- include('../partials/head',{pageTitle:tr('securityTitle')}) %></head>
+<body class="bg-light">
+<%- include('../partials/toasts') %>
+<%- include('../partials/header',{pageBreadcrumbs:[{name:tr('home'),path:'/',literal:true},{name:tr('profile'),path:'/profile',literal:true},{name:tr('securityTitle'),path:'/profile/security',literal:true}]}) %>
+<%- include('../partials/account-layout-start',{activeAccountPage:'/profile/security'}) %>
+<main class="account-content">
+  <h1 class="h4 mb-3"><%=tr('securityTitle')%></h1>
+  <% const csrf=favoritesCsrfToken;
+  const date=value=>new Intl.DateTimeFormat(contentLocale.language,{dateStyle:'short',timeStyle:'short'}).format(new Date(value));
+  const deviceKeys={mobile:'securityMobile',tablet:'securityTablet',desktop:'securityDesktop',unknown:'securityUnknownDevice'};
+  %>
+  <% if(error){ %><p class="alert alert-danger" role="alert"><%=tr(error)%></p><% } %>
+  <section class="card card-body mb-3">
+    <h2 class="h5">Email</h2>
+    <p class="mb-0"><a href="/profile/email"><%=tr(account.email_verified_at?'emailVerified':'emailUnverified')%></a></p>
+  </section>
+  <% if(codes){ %>
+  <section class="card card-body mb-3">
+    <h2 class="h5"><%=tr('securityRecoveryCodes')%></h2>
+    <p><%=tr('securityCodesOnce')%></p>
+    <ul class="list-unstyled mb-0"><% for(const code of codes){ %><li><code><%=code%></code></li><% } %></ul>
+  </section>
+  <% } %>
+  <section class="card card-body mb-3">
+    <h2 class="h5"><%=tr('securityFactorTitle')%></h2>
+    <% if(!totpReady&&!hasFactor){ %><p class="text-muted mb-0"><%=tr('securityUnavailable')%></p><% }else if(enrollment){ %>
+      <img src="<%=enrollment.qr%>" alt="<%=tr('securityFactorTitle')%>" width="152" height="152" class="mb-2">
+      <p class="text-break"><code><%=enrollment.secret%></code></p>
+      <%- include('../partials/security-reauth',{operation:'enable',factor:true,button:'securityEnableFactor',csrf}) %>
+    <% }else if(hasFactor){ %>
+      <details class="mb-2"><summary><%=tr('securityGenerateCodes')%></summary>
+        <%- include('../partials/security-reauth',{operation:'codes',factor:true,button:'securityGenerateCodes',csrf}) %>
+      </details>
+      <details><summary><%=tr('securityDisableFactor')%></summary>
+        <%- include('../partials/security-reauth',{operation:'disable',factor:true,button:'securityDisableFactor',csrf}) %>
+      </details>
+    <% }else{ %>
+      <%- include('../partials/security-reauth',{operation:'setup',factor:false,button:'securityEnableFactor',csrf}) %>
+    <% } %>
+  </section>
+  <section class="card card-body mb-3">
+    <h2 class="h5"><%=tr('password')%></h2>
+    <%- include('../partials/security-reauth',{operation:'password',factor:hasFactor,button:'securityNewPassword',csrf}) %>
+  </section>
+  <section class="card card-body mb-3">
+    <h2 class="h5"><%=tr('securitySessions')%></h2>
+    <ul class="list-group list-group-flush mb-2">
+      <% for(const session of sessions){ %>
+        <li class="list-group-item px-0 d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <div>
+            <strong><%=tr(deviceKeys[session.device])%> · <%=session.browser==='unknown'?'—':session.browser%> · <%=session.platform==='unknown'?'—':session.platform%></strong>
+            <% if(session.current){ %><span class="badge text-bg-primary"><%=tr('securityCurrentSession')%></span><% } %>
+            <div class="text-muted small"><%=tr('securitySessionStarted')%> <%=date(session.created_at)%> · <%=tr('securitySessionSeen')%> <%=date(session.last_seen)%></div>
+          </div>
+          <% if(!session.current){ %>
+            <form action="/profile/security/session" method="post">
+              <input name="_csrf" type="hidden" value="<%=csrf%>">
+              <input name="handle" type="hidden" value="<%=session.handle%>">
+              <button type="submit" class="btn btn-outline-danger btn-sm"><%=tr('securityEndSession')%></button>
+            </form>
+          <% } %>
+        </li>
+      <% } %>
+    </ul>
+    <% if(sessions.some(row=>!row.current)){ %><form action="/profile/security/others" method="post">
+      <input name="_csrf" type="hidden" value="<%=csrf%>">
+      <button type="submit" class="btn btn-outline-danger btn-sm"><%=tr('securityEndOtherSessions')%></button>
+    </form><% } %>
+  </section>
+  <section class="card card-body mb-3">
+    <h2 class="h5"><%=tr('securityEmailAlerts')%></h2>
+    <form action="/profile/security/email" method="post" class="d-flex flex-wrap gap-2 align-items-center">
+      <input name="_csrf" type="hidden" value="<%=csrf%>">
+      <select name="enabled" class="form-select w-auto" aria-label="<%=tr('securityEmailAlerts')%>">
+        <option value="1" <%=account.security_email?'selected':''%>><%=tr('marketEnabled')%></option>
+        <option value="0" <%=!account.security_email?'selected':''%>><%=tr('marketDisabled')%></option>
+      </select>
+      <button class="btn btn-outline-primary btn-sm"><%=tr('save')%></button>
+    </form>
+  </section>
+  <section class="card card-body">
+    <h2 class="h5"><%=tr('securityHistory')%></h2>
+    <% if(!history.length){ %><p class="mb-0"><%=tr('noRecords')%></p><% } %>
+    <ul class="list-group list-group-flush">
+      <% for(const row of history){ %><li class="list-group-item px-0"><%=tr(historyKeys[row.kind])%> · <time datetime="<%=new Date(row.created_at).toISOString()%>"><%=date(row.created_at)%></time></li><% } %>
+    </ul>
+  </section>
+</main></div>
+</body>
+</html>

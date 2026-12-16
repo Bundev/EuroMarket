@@ -131,7 +131,7 @@ async function pageContext(req, res, next) {
         });
         if (res.locals.accountRestriction && (['/account-restriction', '/profile', '/listings/create', '/my-listings'].includes(req.path) ||
             /^\/listings\/\d+\/edit$/.test(req.path) ||
-            (!['GET', 'HEAD', 'OPTIONS'].includes(req.method) && !['/login', '/logout', '/locale'].includes(req.path) &&
+            (!['GET', 'HEAD', 'OPTIONS'].includes(req.method) && !['/login', '/login/second-factor', '/logout', '/locale', '/password-recovery', '/password-reset'].includes(req.path) &&
                 !(req.method === 'POST' && /^\/support(?:\/[1-9]\d*(?:\/read)?)?$/.test(req.path))))) {
             if (req.path.startsWith('/api/') || req.get('Accept')?.includes('application/json')) {
                 return res.status(403).json({ error: res.locals.tr('accountBlockCreatedNotice'), restrictionUrl: '/account-restriction' });

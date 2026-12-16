@@ -19,17 +19,18 @@ process.once('message', async ({ origin, scenarios, output, vus, duration, reque
             let guestCookie=guestCookies[worker] || '';
             while (duration ? performance.now()<until : issued<requests) {
                 const sequence=issued++;
-                const [name,path,cookie]=scenarios[sequence%scenarios.length];
+                const [name,path,cookie,chatClients]=scenarios[sequence%scenarios.length];
+                const chat=chatClients?.[worker];
                 const row=stats[name];
                 const start=performance.now();
                 let status=0, ttfb=0, bytes=0, retry=0;
                 try {
                     const consent=worker%2 ? 'em_analytics_consent=v2; em_analytics_id='+(worker+1).toString(16).padStart(32,'0') : '';
                     const host=origins[(sequence+Math.floor(sequence/scenarios.length))%origins.length];
-                    const res=await fetch(host+path,{redirect:'manual',signal:AbortSignal.timeout(60000),
-                        headers:{Cookie:[cookie || guestCookie,consent].filter(Boolean).join('; '),Referer:host+'/','x-perf-id':String(sequence),
+                    const res=await fetch(host+(chat?.path||path),{...(chat?{method:'POST',body:JSON.stringify({body:'Hello, I can collect the item from your listing.',client_key:require('node:crypto').randomUUID()})}:{}),redirect:'manual',signal:AbortSignal.timeout(60000),
+                        headers:{...(chat?{'Content-Type':'application/json','X-CSRF-Token':chat.csrf}:{}),Cookie:[chat?.cookie||cookie||guestCookie,consent].filter(Boolean).join('; '),Referer:host+'/','x-perf-id':String(sequence),
                             'Accept-Language':'uk','User-Agent':'Mozilla/5.0 AVIZO benchmark'}});
-                    if(reuseGuest && !cookie){
+                    if(reuseGuest && !cookie && !chat){
                         const issued=res.headers.getSetCookie().find(value=>value.startsWith('euromarket.sid='));
                         if(issued)guestCookies[worker]=guestCookie=issued.split(';',1)[0];
                     }

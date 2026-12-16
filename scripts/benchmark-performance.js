@@ -233,6 +233,13 @@ async function run() {
                 workerOrigins.push(message.origin);
             }
         }
+        if(process.env.PERF_MESSAGE_SECURITY==='1')app.get('/fixture/chat/:index',sessions,(req,res)=>{
+            const user=app.locals.benchmarkChatUsers?.[Number(req.params.index)];
+            if(!user)return res.sendStatus(404);
+            req.session.user={id:user.id,role:'user'};
+            req.session.favoritesCsrfToken=require('node:crypto').randomBytes(32).toString('hex');
+            res.json({csrf:req.session.favoritesCsrfToken});
+        });
         app.get('/fixture/:role',sessions,(req,res)=>{req.session.user={id:req.params.role==='admin'?admin.insertId:buyer.insertId};res.sendStatus(204);});
         app.use((req,res,next)=>{
             const entry={sql:0,listing:req.path.startsWith('/listing/')};
@@ -327,7 +334,7 @@ async function run() {
                         SHA2(CONCAT(OCTET_LENGTH(title),':',title,description),256)
                     FROM listings WHERE user_id=? AND status='active'`,[seller.insertId]);
                 if(process.env.PERF_SEO_COMPARE==='1'){
-                    await require('./benchmark-regional-seo').benchmark({db,targetApp,siteOrigin,origin,stock,actor:admin.insertId,buyer:buyer.insertId,background});
+                    await require('./benchmark-regional-seo').benchmark({db,targetApp,fixtureApp:app,siteOrigin,origin,stock,actor:admin.insertId,buyer:buyer.insertId,background});
                     return;
                 }
                 if(process.env.PERF_SEO_FULL==='1') {

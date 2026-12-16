@@ -146,6 +146,8 @@ async function mutate(actorId, action, targetId, reason, key, work, existingConn
 
 async function setUserStatus(actorId, targetId, status, reason, key, { code = 'other', duration = 'permanent', internal = '', connection: existingConnection, expectedBlock = null } = {}) {
     if (actorId === targetId && status === 'blocked') fail('Нельзя заблокировать собственную учётную запись.', 400);
+    const security=require('../services/accountSecurity');
+    const securityEnabled=await security.enabled();
     return mutate(actorId, 'user_' + status, targetId, reason, key, async connection => {
         const [rows] = await connection.execute('SELECT role,status,' + restrictions.fields + ' FROM users WHERE id=? FOR UPDATE', [targetId]);
         if (!rows.length) fail('Пользователь не найден.', 404);
@@ -165,6 +167,7 @@ async function setUserStatus(actorId, targetId, status, reason, key, { code = 'o
         }
         await restrictions.notice(connection, targetId, status === 'blocked' ? key : before.account_block_id || key, status === 'active');
         const [[after]] = await connection.execute('SELECT status,' + restrictions.fields + ' FROM users WHERE id=?', [targetId]);
+        if(securityEnabled)await security.history(connection,await security.lockUser(connection,targetId),'restriction',{key,notifyBell:false});
         return { before, after: { ...after, internal } };
     }, existingConnection);
 }
@@ -266,6 +269,8 @@ async function decideListing(actorId, listingId, version, mode, reason, key, pho
 async function setUserRole(actorId, targetId, { role, expectedRole, reason, key, verifiedHash }) {
     if (actorId === targetId) fail('adminRoleSelf', 403);
     if (!['user','admin'].includes(role)) fail('checkRequestParameters', 400);
+    const security=require('../services/accountSecurity');
+    const managed=await security.enabled();
     return mutate(actorId, 'user_role', targetId, reason, key, async connection => {
         if (role === 'admin') {
             const [[actor]] = await connection.execute('SELECT password_hash FROM users WHERE id=? FOR UPDATE', [actorId]);
@@ -276,6 +281,7 @@ async function setUserRole(actorId, targetId, { role, expectedRole, reason, key,
         if (target.role !== expectedRole || target.role === role) fail('dataChangedReviewAgain');
         // mutate() holds the acting active administrator's row lock, so at least one remains.
         await connection.execute('UPDATE users SET role=? WHERE id=?', [role, targetId]);
+        if(managed)await security.removeAccess(connection,targetId);
         const roleLabel = role === 'admin' ? 'adminRoleAdministrator' : 'adminRoleUser';
         await require('./notification.model').insertEvent(connection, targetId, `user-role:${role}:${key}`,
             translate('ru', 'adminRoleNotice', { role: translate('ru', roleLabel) }), '/profile', 'listing_status');

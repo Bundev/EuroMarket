@@ -12,6 +12,8 @@ module.exports=async function prepare({db,siteOrigin,actor,backup}){
     const metrics=require('../services/performanceMetrics');
     const fraud=process.env.PERF_ANTI_FRAUD==='1'?require('../services/antiFraud'):null;
     const fraudBatches=[];
+    const security=process.env.PERF_ACCOUNT_SECURITY==='1'?require('../services/accountSecurity'):null;
+    let securityMail=0;
     const provider=require('../services/translationProviders').find('mock');
     const originalTranslate=provider.translate;
     const counts={translations:0,indexNowBatches:0,indexNowUrls:0,googleCalls:0,bingCalls:0,searchJobs:0,pressureChecks:0,aggregateRuns:0};
@@ -52,6 +54,7 @@ module.exports=async function prepare({db,siteOrigin,actor,backup}){
         if(metrics.poolStatus().some(pool=>pool.queued>0))counts.pressureChecks++;
         const search=async()=>{if(await engines.tick(siteOrigin,{mocks,schedule:false}))counts.searchJobs++;};
         const translate=async()=>{if(await translations.tick())counts.translations++;};
+        if(security)await security.tick({brand:{name:'Benchmark fixture'},mock:async()=>{securityMail++;}});
         if(!fraud){await search();await translate();return;}
         await Promise.all([search(),translate(),(async()=>{
             const begin=performance.now();
@@ -69,6 +72,13 @@ module.exports=async function prepare({db,siteOrigin,actor,backup}){
         if(rows.length)await db.query("UPDATE listings SET price=price+1,description='Selling the used monitor with the original box' WHERE id IN (?)",
             [rows.map(row=>row.id)]);
         for(const source of ['google','bing'])await engines.add(db,siteOrigin,source,'sync');
+        if(security&&await security.enabled()){
+            await db.execute('UPDATE users SET email_verified_at=UTC_TIMESTAMP(3) WHERE id=?',[actor]);
+            await require('../config/transaction')(async conn=>{
+                const user=await security.lockUser(conn,actor);
+                await security.history(conn,user,'password_changed',{key:'bench-'+step});
+            });
+        }
         if(fraud){
             for(const [number,row] of rows.entries()){
                 fraud.observe('listing_edit',{account:actor,object:row.id,key:'bench',title:'Repeated fixture listing',content:'Synthetic catalog listing benchmark'});
@@ -92,8 +102,9 @@ module.exports=async function prepare({db,siteOrigin,actor,backup}){
         await inFlight;
         provider.translate=originalTranslate;
     }
-    return {seed,start,workloads,stop,summary:()=>({...counts,
+    return {seed,start,workloads,stop,summary:()=>({...counts,securityMail,
         ...(fraud?{antiFraud:{processed:fraudBatches.reduce((n,batch)=>n+batch.processed,0),batches:fraudBatches.length,
-            maxBatchMs:Math.max(0,...fraudBatches.map(batch=>batch.ms)),...fraud.state()}}:{})
+            maxBatchMs:Math.max(0,...fraudBatches.map(batch=>batch.ms)),...fraud.state(),
+            listings:require('../services/antiFraudListings').state()}}:{})
     })};
 };

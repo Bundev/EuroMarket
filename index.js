@@ -70,6 +70,7 @@ async function start() {
     const stopRegionalSeo = require('./services/regionalSeo').start();
     const stopSeoAudit = require('./services/seoAuditAutomation').start(app,settings.publicOrigin);
     const stopAntiFraud = require('./services/antiFraud').start();
+    const stopAccountSecurity = require('./services/accountSecurity').start();
     const stopSearchEngines = require('./services/searchEngineIntegrations').start(settings.publicOrigin);
     const stopBackups = backupsAvailable ? require('./services/databaseBackupScheduler')() : () => {};
     const driveBackups=require('./services/databaseBackupDrive');
@@ -113,7 +114,7 @@ async function start() {
             process.exit(1);
         }, 30000);
         deadline.unref();
-        const drained = await Promise.allSettled([require('./services/httpLifecycle').closeHttp(server), stopPublications(), stopSiteVisits(), stopReferrals(), stopSeoAudit(), stopAntiFraud(), stopSearchEngines(), stopRegionalSeo(), stopListingTranslations(), driveBackups.stop(), require('./services/databaseBackup').shutdown(), activeImport, activePriceUpdate, activePhotoBatch, activeEmailMaintenance]);
+        const drained = await Promise.allSettled([require('./services/httpLifecycle').closeHttp(server), stopPublications(), stopSiteVisits(), stopReferrals(), stopSeoAudit(), stopAntiFraud(), stopAccountSecurity(), stopSearchEngines(), stopRegionalSeo(), stopListingTranslations(), driveBackups.stop(), require('./services/databaseBackup').shutdown(), activeImport, activePriceUpdate, activePhotoBatch, activeEmailMaintenance]);
         const closed = await Promise.allSettled([sessionMiddleware.store.close(), db.end(), require('./services/databaseMigrations').close()]);
         clearTimeout(deadline);
         if ([...drained,...closed].some(result => result.status === 'rejected')) {

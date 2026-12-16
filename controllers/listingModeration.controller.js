@@ -41,11 +41,12 @@ async function detail(req,res) {
     const listingId=id(req.params.id);
     const item=listingId && await getListingById(listingId);
     if(!item)return res.status(404).send(res.locals.tr('listingNotFoundSentence'));
-    const [photos, history, values, presentation, categories] = await Promise.all([
+    const [photos, history, values, presentation, categories, listingRisk] = await Promise.all([
         getImagesByListingId(listingId), moderation.history(listingId), listingAttributes.load([listingId]),
         moderation.detailPresentation(listingId),
         getAllCategories({includeInactive:true}).then(tree => require('../models/translations.model')
-            .localizeCategories(tree,res.locals.contentLocale.language))
+            .localizeCategories(tree,res.locals.contentLocale.language)),
+        require('./antiFraudListings.admin').moderation(listingId)
     ]);
     const characteristics=listingAttributes.formatted(values.get(listingId),item.item_condition,{text:res.locals.attributeText,number:res.locals.number});
     const query = new URLSearchParams(req.query).toString();
@@ -54,7 +55,7 @@ async function detail(req,res) {
     const categoryPath = category ? getCategoryAncestors(category,categories).map(entry => entry.name).join(' / ') : item.category_name;
     const breadcrumbs = res.locals.pageBreadcrumbs;
     breadcrumbs[2] = {...breadcrumbs[2],path:back};
-    res.render('admin/moderation-detail',{item,photos,history,characteristics,presentation,categoryPath,
+    res.render('admin/moderation-detail',{item,photos,history,characteristics,presentation,categoryPath,listingRisk,
         requestKey:()=>crypto.randomUUID(),reasons:moderation.reasons,reportReasons,back});
 }
 

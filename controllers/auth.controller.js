@@ -27,7 +27,11 @@ async function registerPage(req, res) {
 // Регистрация пользователя
 async function register(req, res) {
     try {
-        const { name, email, password } = req.body || {};
+        const { name, email, password, profile_website:website } = req.body || {};
+        if(website){
+            require('../services/antiFraud').observe('mass_activity',{ip:req.ip,key:'registration-form:'+Math.floor(Date.now()/60000)});
+            return registered(req,res);
+        }
 
         if (
             typeof name !== 'string' ||
@@ -69,9 +73,9 @@ async function register(req, res) {
 }
 
 // Страница входа
-function loginPage(req, res) {
+async function loginPage(req, res) {
     res.set('Cache-Control', 'no-store');
-    res.render('pages/login');
+    res.render('pages/login',{accountSecurityEnabled:await require('../services/accountSecurity').enabled()});
 }
 
 // Вход пользователя
@@ -103,55 +107,19 @@ async function login(req, res) {
 
         if (!user || !validPassword) {
             await getAuthSecurity().finish(req, false);
-            require('../services/antiFraud').observe('login_failed',{ip:req.ip,login:email});
+            require('../services/antiFraud').observe('login_failed',{account:user?.id,ip:req.ip,login:email});
             return res.status(401).send(res.locals.tr?.('authInvalid') || 'Неверный email или пароль');
         }
         await getAuthSecurity().finish(req, true);
-        require('../services/antiFraud').observe('login_ok',{account:user.id});
-
-        const emailPrompt = user.status === 'active' && !user.email_verified_at &&
-            !await require('../services/emailAccess').allowed(user.id);
-        const selectedCountry = req.session.selectedCountry;
-        const pendingSavedSearch = req.session.pendingSavedSearch;
-        req.session.regenerate((error) => {
-            if (error) {
-                logError('Ошибка сессии:', error);
-                return res.status(500).send((res.locals?.tr?.('serverErrorShort') ?? translate('ru', 'serverErrorShort')));
-            }
-
-            req.session.selectedCountry = selectedCountry;
-            if (user.status !== 'active') {
-                req.session.restrictedUserId = user.id;
-                return req.session.save(error => {
-                    if (error) return res.status(500).send(res.locals.tr('serverErrorShort'));
-                    res.redirect(303, '/account-restriction');
-                });
-            }
-            if (pendingSavedSearch) req.session.pendingSavedSearch = pendingSavedSearch;
-            req.session.user = {
-                id: user.id,
-                name: user.name,
-                role: user.role
-            };
-            flash(req, 'success', 'Вы вошли в аккаунт.');
-
-            req.session.save((error) => {
-                if (error) {
-                    logError('Ошибка сохранения сессии:', error);
-                    return res.status(500).send((res.locals?.tr?.('serverErrorShort') ?? translate('ru', 'serverErrorShort')));
-                }
-
-                require('../services/sellerConversion').observe(req,user.id);
-                res.redirect(pendingSavedSearch ? '/saved-searches/new' : emailPrompt ? '/profile/email' : '/');
-            });
-        });
+        return await require('./accountSecurity.controller').afterPassword(req,res,user);
     } catch (error) {
         getAuthSecurity().respond(res, error);
     }
 }
 
 // Выход пользователя
-function logout(req, res) {
+async function logout(req, res) {
+    await require('../services/accountSecurity').retire(req);
     const selectedCountry = req.session.selectedCountry;
     // regenerate destroys the authenticated SID, then creates a clean guest session.
     req.session.regenerate((error) => {

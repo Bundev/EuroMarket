@@ -12,9 +12,9 @@ const states={open:'antiFraudOpen',confirmed:'antiFraudConfirmed',false_positive
 const levels={low:'antiFraudLow',medium:'antiFraudMedium',high:'antiFraudHigh',critical:'antiFraudCritical'};
 const colors={low:'secondary',medium:'info',high:'warning',critical:'danger'};
 const eventLabels={register:'antiFraudEventRegister',login_ok:'antiFraudEventLogin',login_failed:'antiFraudEventFail',contact:'antiFraudEventContact',
-    password_reset:'antiFraudEventReset',listing_create:'antiFraudEventCreate',listing_edit:'antiFraudEventEdit',listing_submit:'antiFraudEventSubmit',
-    listing_publish:'antiFraudEventPublish',message:'antiFraudEventMessage',report:'antiFraudEventReport',report_seller:'antiFraudEventSellerReport',report_review:'antiFraudEventReviewReport',deal:'antiFraudEventDeal',mass_activity:'antiFraudEventMass'};
-const ruleLabels={failedLogin:'antiFraudRuleLogin',signupBurst:'antiFraudRuleSignup',publishBurst:'antiFraudRulePublish',duplicateListing:'antiFraudRuleListing',repeatedMessage:'antiFraudRuleMessage',
+    password_reset:'antiFraudEventReset',password_recovered:'securityResetDone',login_unfamiliar:'securityNewBrowser',listing_create:'antiFraudEventCreate',listing_edit:'antiFraudEventEdit',listing_submit:'antiFraudEventSubmit',
+    listing_publish:'antiFraudEventPublish',listing_analysis:'antiFraudListingAnalysis',message:'antiFraudEventMessage',message_report:'chatMessageReports',chat_open:'chatNewDialogs',report:'antiFraudEventReport',report_seller:'antiFraudEventSellerReport',report_review:'antiFraudEventReviewReport',deal:'antiFraudEventDeal',mass_activity:'antiFraudEventMass'};
+const ruleLabels={chatTemplate:'chatSpamTemplate',chatBroadcast:'chatSpamBroadcast',chatAutomation:'chatSpamAutomation',chatAfterSignup:'chatSpamNewAccount',chatRecidivism:'chatSpamRepeated',chatDenied:'chatRiskDenied',chatSensitive:'chatRiskCredentials',chatAdvance:'chatRiskAdvance',chatOpenBurst:'chatNewDialogs',unfamiliarLogin:'securityNewBrowser',frequentLogin:'securityLoginFrequency',afterRecovery:'securityAfterRecovery',failedLogin:'antiFraudRuleLogin',signupBurst:'antiFraudRuleSignup',publishBurst:'antiFraudRulePublish',duplicateListing:'antiFraudRuleListing',repeatedMessage:'antiFraudRuleMessage',
     suspiciousLink:'antiFraudRuleLink',contactChurn:'antiFraudRuleContact',repeatViolation:'antiFraudRuleRepeat',unusualActivity:'antiFraudRuleUnusual',rateLimitBurst:'antiFraudRuleLimit'};
 const label=name=>tr(ruleLabels[name]);
 const date=value=>value?new Intl.DateTimeFormat(contentLocale.language,{dateStyle:'short',timeStyle:'short'}).format(new Date(value)):'—';
@@ -41,7 +41,14 @@ const csrf=favoritesCsrfToken;
             <% }else if(item.object_id&&item.object_type!=='account'){ %><span><%=tr('seoTarget')%> · #<%=item.object_id%></span><% } %>
         </div>
         <h3 class="h6 mt-3"><%=tr('antiFraudEvidence')%></h3>
-        <% if(!item.reasons.length){ %><p class="mb-0"><%=tr('noRecords')%></p><% }else{ %>
+        <% if(item.message){ %>
+            <p class="mb-1"><%=tr('chatMessage')%> #<%=item.message.message%><% if(item.message.reason){ %> · <%=tr(chatReportReasons[item.message.reason])%><% } %></p>
+            <% if(item.message.facts){ %><p class="small"><%=tr('chatRecipients')%> <%=item.message.facts.recipients%> · <%=tr('chatSpamTemplate')%> <%=item.message.facts.similar%></p><% } %>
+            <% for(const code of item.messageFlags){ %><span class="badge text-bg-light me-1"><%=tr(code)%></span><% } %>
+            <% if(item.case_id){ %><form method="post" action="<%=base%>/events/<%=item.id%>/message" class="my-2"><input type="hidden" name="_csrf" value="<%=csrf%>"><button class="btn btn-outline-secondary btn-sm"><%=tr('chatCaseEvidence')%></button></form><% } %>
+        <% } %>
+        <% if(item.report){ %><%- include('anti-fraud-listing-evidence',{report:item.report}) %>
+        <% }else if(!item.reasons.length){ %><p class="mb-0"><%=tr('noRecords')%></p><% }else{ %>
         <ul class="mb-0"><% for(const reason of item.reasons){ %>
             <li><strong><%=label(reason.rule)%></strong> · <%=tr('antiFraudObserved')%> <%=reason.observed%>/<%=reason.threshold%> · <%=reason.minutes%> <%=tr('antiFraudMinutes')%> · +<%=reason.contribution%></li>
         <% } %></ul><% } %>
@@ -76,6 +83,17 @@ const csrf=favoritesCsrfToken;
     </section>
     <% } %>
 <% } else if(tab==='overview'){ %>
+    <% if(listingMetrics){ %>
+    <section class="card card-body mb-3">
+        <h2 class="h5"><a href="<%=base%>?tab=listings"><%=tr('antiFraudListingAnalysis')%></a></h2>
+        <div class="seo-stat-grid">
+            <% for(const [key,name] of [['checked','antiFraudChecked'],['suspicious','antiFraudSuspicious'],['image','antiFraudPhotoMatches'],['text','antiFraudTextMatches'],['price','antiFraudPriceSignal'],['link','antiFraudRuleLink'],['language','antiFraudLanguageSignal'],['confirmed','antiFraudConfirmed'],['falsePositive','antiFraudFalsePositive'],['pending','antiFraudPending']]){ %>
+                <div><span><%=tr(name)%></span> <strong><%=precision(listingMetrics[key])%></strong></div>
+            <% } %>
+        </div>
+        <% if(Number(listingMetrics.retries)){ %><p class="small text-muted mb-0 mt-2"><%=tr('antiFraudRecheck')%> <%=precision(listingMetrics.retries)%></p><% } %>
+    </section>
+    <% } %>
     <div class="seo-stat-grid mb-3">
         <% for(const [key,value] of [['antiFraudChecked',overview.checked],['antiFraudSuspicious',overview.suspicious],['antiFraudQueue',overview.totals.open],
             ['antiFraudConfirmed',overview.totals.confirmed],['antiFraudFalsePositive',overview.totals.falsePositive]]){ %>
@@ -103,6 +121,16 @@ const csrf=favoritesCsrfToken;
         <p class="small text-muted mb-0"><%=tr('antiFraudLastBatch')%> · <%=worker.lastBatch%> · <%=worker.lastMs%> ms<% if(worker.error){ %> · <%=tr('antiFraudWorkerError')%><% } %></p>
     </section>
 <% } else if(tab==='settings'||tab==='rules'){ %>
+    <% if(tab==='settings'&&protection){ %><form class="card card-body mb-3" method="post" action="<%=base%>/listing-settings">
+        <h2 class="h5"><%=tr('antiFraudListingAnalysis')%></h2>
+        <input type="hidden" name="_csrf" value="<%=csrf%>"><input type="hidden" name="version" value="<%=protection.version%>">
+        <div class="seo-field-grid">
+            <label><%=tr('antiFraudVisualDistance')%><input class="form-control" required type="number" name="distance" min="0" max="7" value="<%=protection.image_distance%>"></label>
+            <label><%=tr('antiFraudAllowedDomains')%><textarea class="form-control" name="allow" maxlength="5000" rows="3"><%=protection.allowed_domains.join('\n')%></textarea></label>
+            <label><%=tr('antiFraudDeniedDomains')%><textarea class="form-control" name="deny" maxlength="5000" rows="3"><%=protection.denied_domains.join('\n')%></textarea></label>
+        </div>
+        <button class="btn btn-primary btn-sm align-self-start mt-2"><%=tr('save')%></button>
+    </form><% } %>
     <% const editorRows=tab==='rules'?Object.entries(control.rules):[[null,control]]; %>
     <% for(const [rule,config] of editorRows){ %>
     <form class="card card-body mb-3" method="post" action="<%=base%>/settings">
@@ -139,14 +167,34 @@ const csrf=favoritesCsrfToken;
         <% } %>
     </section><% } %>
 <% } else if(listing){ %>
+    <% if(chatStats){ %><div class="seo-stat-grid mb-3">
+        <% for(const [label,name] of [['chatRiskLink','links'],['chatSpamBroadcast','broadcasts'],['chatSpamRepeated','repeated'],['antiFraudPending','pending'],['chatMessageReports','reports'],['antiFraudOpen','open'],['antiFraudFalsePositive','falsePositive']]){ %>
+        <div class="card card-body"><span><%=tr(label)%></span><strong><%=precision(chatStats[name])%></strong></div>
+        <% } %>
+    </div><% } %>
     <form method="get" action="<%=base%>" class="seo-search mb-3">
         <input type="hidden" name="tab" value="<%=tab%>">
         <label><%=tr('antiFraudRisk')%><select class="form-select" name="risk"><option value=""><%=tr('all')%></option>
             <% for(const risk of risks){ %><option value="<%=risk%>" <%=listing.risk===risk?'selected':''%>><%=tr(levels[risk])%></option><% } %>
         </select></label>
+        <% if(listing.filters){ %>
+          <label><%=tr('country')%><select class="form-select" name="country"><option value=""><%=tr('all')%></option>
+            <% for(const country of listing.countries){ %><option value="<%=country.id%>" <%=listing.filters.country===country.id?'selected':''%>><%=country.name%></option><% } %>
+          </select></label>
+          <label><%=tr('category')%><select class="form-select" name="category"><option value=""><%=tr('all')%></option>
+            <% for(const category of listing.categories){ %><option value="<%=category.id%>" <%=listing.filters.category===category.id?'selected':''%>><%=category.name%></option><% } %>
+          </select></label>
+          <label><%=tr('analyticsPeriod')%><select class="form-select" name="period"><option value=""><%=tr('all')%></option>
+            <% for(const days of [7,30,90]){ %><option value="<%=days%>" <%=listing.filters.period===days?'selected':''%>><%=tr('analyticsDays',{count:days})%></option><% } %>
+          </select></label>
+          <label><%=tr('antiFraudEvidence')%><select class="form-select" name="signal"><option value=""><%=tr('all')%></option>
+            <% for(const [key,label] of Object.entries({image:'antiFraudPhotoMatches',text:'antiFraudTextMatches',price:'antiFraudPriceSignal',link:'antiFraudRuleLink',language:'antiFraudLanguageSignal'})){ %><option value="<%=key%>" <%=listing.filters.signal===key?'selected':''%>><%=tr(label)%></option><% } %>
+          </select></label>
+        <% }else{ %>
         <label><%=tr('antiFraudEvents')%><select class="form-select" name="kind"><option value=""><%=tr('all')%></option>
             <% for(const kind of Object.keys(eventTypes)){ %><option value="<%=kind%>" <%=listing.kind===kind?'selected':''%>><%=tr(eventLabels[kind])%></option><% } %>
         </select></label>
+        <% } %>
         <button class="btn btn-outline-primary btn-sm"><%=tr('find')%></button>
     </form>
     <% if(!listing.rows.length){ %><p class="card card-body"><%=tr('noRecords')%></p><% } else { %>

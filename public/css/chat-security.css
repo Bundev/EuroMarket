@@ -1,0 +1,10 @@
+.chat-message-text{margin:0 0 .25rem;overflow-wrap:anywhere;white-space:pre-wrap}
+.chat-security-warning,.chat-link-caution{border:1px solid #e8cf91;background:#fff7df;color:#664411;border-radius:.45rem;padding:.3rem .5rem;margin:.25rem 0;white-space:normal}
+.chat-link-caution summary{cursor:pointer}
+.chat-security-warning strong{display:block}
+.chat-security-warning a{display:inline-block;margin-inline-end:.65rem;font-size:.85em}
+.chat-message [hidden]{display:none}
+.chat-link-blocked{color:#8d3041}
+.chat-more-menu form{margin:0}
+.chat-more-menu form button{white-space:normal;text-align:start}
+.chat-message-report{margin-inline-start:.45rem}

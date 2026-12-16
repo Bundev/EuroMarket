@@ -1,0 +1,44 @@
+<% const evidence=report.data;
+const evidenceLabels={image:'antiFraudPhotoMatches',text:'antiFraudTextMatches',price:'antiFraudPriceSignal',link:'antiFraudRuleLink',language:'antiFraudLanguageSignal'};
+const matchLabels={copy:'antiFraudPotentialCopy',republication:'antiFraudRepublication',sharedProduct:'antiFraudSharedProduct'};
+const flagLabels={advance:'antiFraudAdvance',bankDetails:'antiFraudBankData',offsitePayment:'antiFraudOffsite'};
+const linkLabels={denied:'antiFraudDeniedDomains',masked:'antiFraudMaskedUrl',credentialsInUrl:'antiFraudBankData',ip:'antiFraudIpUrl',shortened:'antiFraudShortUrl',lookalike:'antiFraudLookalike'};
+%>
+<p class="small mb-2"><%=tr('antiFraudListingVersion')%> <strong><%=report.review_version%></strong>
+  · <%=tr('antiFraudSettings')%> v<%=report.settings_version%><% if(evidence.version){ %> · <code><%=evidence.version%></code><% } %></p>
+<% if(!report.signals){ %><p class="mb-2"><%=tr('noRecords')%></p><% } %>
+<ul class="small mb-2">
+  <% for(const [key,points] of Object.entries(evidence.contributions)){ if(points){ %>
+    <li><%=tr(evidenceLabels[key])%> +<%=points%></li>
+  <% }} %>
+  <% for(const key of evidence.flags){ %><li><%=tr(flagLabels[key])%></li><% } %>
+  <% for(const key of evidence.links){ %><li><%=tr(linkLabels[key])%></li><% } %>
+</ul>
+<p class="small"><%=tr('antiFraudComparable')%> <strong><%=evidence.price.count%></strong>
+  <% if(evidence.price.median!=null){ %> · <%=tr('price')%> <%=money(evidence.price.price,evidence.price.currency)%>
+    · <%=tr('antiFraudMedian')%> <%=money(evidence.price.median,evidence.price.currency)%><% } %>
+</p>
+<% if(evidence.duplicates.length){ %>
+  <h3 class="h6"><%=tr('antiFraudTextMatches')%></h3>
+  <ul class="small">
+    <% for(const match of evidence.duplicates){ %>
+      <li><a href="/admin/moderation/<%=match.listing%>">#<%=match.listing%></a> · <%=match.similarity%>% · <%=tr(matchLabels[match.kind])%></li>
+    <% } %>
+  </ul>
+<% } %>
+<% if(evidence.images.length){ %>
+  <h3 class="h6"><%=tr('antiFraudPhotoMatches')%></h3>
+  <div class="d-flex flex-wrap gap-3">
+    <% for(const match of evidence.images){ %>
+      <div class="border rounded p-2">
+        <div class="d-flex flex-wrap gap-2">
+          <% for(const image of [match.source,match.target]){ if(image){ %>
+            <img src="<%=image%>?size=320" alt="<%=tr('antiFraudPhotoMatches')%>" width="80" height="60" loading="lazy" style="object-fit:cover">
+          <% }} %>
+        </div>
+        <a class="small" href="/admin/moderation/<%=match.listing%>">#<%=match.listing%></a>
+        <small> · <%=match.exact?'SHA-256':tr('antiFraudVisualDistance')+' '+match.distance%><% if(match.sameSeller){ %> · <%=tr('antiFraudRepublication')%><% } %></small>
+      </div>
+    <% } %>
+  </div>
+<% } %>

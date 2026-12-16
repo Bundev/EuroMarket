@@ -1,5 +1,7 @@
 const { activeCountry } = require('../services/marketSettings');
 const db = require('../config/db');
+const transaction=require('../config/transaction');
+const security=require('../services/chatSecurity');
 const publicListing = `l.status='active' AND l.moderation_locked=0 AND (l.expires_at IS NULL OR l.expires_at>UTC_TIMESTAMP(3)) AND seller.status='active'`;
 const listingPreview = `CASE WHEN ${publicListing} THEN 1 ELSE 0 END AS listing_public,
     CASE WHEN ${publicListing} THEN (SELECT i.image_path FROM listing_images i WHERE i.listing_id=l.id ORDER BY i.sort_order,i.id LIMIT 1) END AS listing_image`;
@@ -16,18 +18,31 @@ async function unreadCount(userId) {
     return Number(row.total);
 }
 
-async function start(userId, listingId) {
+async function start(userId,listingId){
     await require('../services/emailAccess').requireVerified(userId);
-    const [result] = await db.execute(
-        `INSERT INTO conversations (listing_id, buyer_id, seller_id, listing_title)
-         SELECT l.id, ?, l.user_id, l.title FROM listings l
-         JOIN users seller ON seller.id = l.user_id AND seller.status = 'active'
-         JOIN users buyer ON buyer.id = ? AND buyer.status = 'active'
-         WHERE l.id = ? AND l.status = 'active' AND (l.expires_at IS NULL OR l.expires_at>UTC_TIMESTAMP(3)) AND l.moderation_locked=0 AND ${activeCountry()} AND l.user_id <> ?
-         ON DUPLICATE KEY UPDATE conversations.id = LAST_INSERT_ID(conversations.id)`,
-        [userId, userId, listingId, userId]
-    );
-    return result.insertId || null;
+    const protectedChat=await security.enabled();
+    const create=async(conn,seller=null)=>{
+        const [result]=await conn.execute(
+            "INSERT INTO conversations(listing_id,buyer_id,seller_id,listing_title) "+
+            "SELECT l.id,?,l.user_id,l.title FROM listings l JOIN users seller ON seller.id=l.user_id AND seller.status='active' "+
+            "JOIN users buyer ON buyer.id=? AND buyer.status='active' "+
+            "WHERE l.id=? AND l.status='active' AND (l.expires_at IS NULL OR l.expires_at>UTC_TIMESTAMP(3)) "+
+            "AND l.moderation_locked=0 AND "+activeCountry()+" AND l.user_id<>?"+
+            (seller?' AND l.user_id=?':'')+" ON DUPLICATE KEY UPDATE conversations.id=LAST_INSERT_ID(conversations.id)",
+            [userId,userId,listingId,userId,...(seller?[seller]:[])]);
+        return result.insertId||null;
+    };
+    if(!protectedChat)return create(db);
+    const [[listing]]=await db.execute('SELECT user_id FROM listings WHERE id=?',[listingId]);
+    if(!listing||listing.user_id===userId)return null;
+    return transaction(async conn=>{
+        const peer=await security.lock(conn,userId,listing.user_id);
+        if(!peer||peer.low_blocks||peer.high_blocks)return null;
+        const [[prior]]=await conn.execute('SELECT id FROM conversations WHERE listing_id=? AND buyer_id=?',[listingId,userId]);
+        const conversationId=await create(conn,listing.user_id);
+        if(conversationId&&!prior)await security.captureOpening(conn,userId,conversationId);
+        return conversationId;
+    });
 }
 
 async function getConversation(id, userId) {
@@ -43,7 +58,12 @@ async function getConversation(id, userId) {
          WHERE c.id = ? AND (c.buyer_id = ? OR c.seller_id = ?)`,
         [userId, id, userId, userId]
     );
-    return rows[0] || null;
+    const row=rows[0];
+    if(row&&await security.enabled()){
+        const block=await security.getBlock(userId,row.other_id);
+        return {...row,security:true,ownBlock:block.ownBlock,can_send:Boolean(row.can_send&&!block.blocked)};
+    }
+    return row||null;
 }
 
 async function listConversations(userId, page = 1, {q='',filter=''} = {}) {
@@ -104,34 +124,57 @@ async function history(conversationId, userId, { after = null, before = null } =
     return { messages: selected.map(row => toMessage(row, userId)), hasMore, readThrough: Number(receipt.read_through || 0) };
 }
 
-async function send(conversationId, userId, body, clientKey, firstContact, organicContact) {
-    const [[buyer]] = await db.execute('SELECT buyer_id FROM conversations WHERE id=? AND buyer_id=?', [conversationId, userId]);
-    if (buyer) await require('../services/emailAccess').requireVerified(userId);
-    await db.execute(
-        `INSERT INTO messages (conversation_id, sender_id, body, client_key, created_at)
-         SELECT c.id, ?, ?, ?, UTC_TIMESTAMP(3) FROM conversations c
-         JOIN users buyer ON buyer.id = c.buyer_id AND buyer.status = 'active'
-         JOIN users seller ON seller.id = c.seller_id AND seller.status = 'active'
-         WHERE c.id = ? AND (c.buyer_id = ? OR c.seller_id = ?)
-         ON DUPLICATE KEY UPDATE messages.id = LAST_INSERT_ID(messages.id)`,
-        [userId, body, clientKey, conversationId, userId, userId]
-    );
-    const [rows] = await db.execute(
-        'SELECT id, sender_id, body, created_at, read_at FROM messages WHERE conversation_id = ? AND sender_id = ? AND client_key = ?',
-        [conversationId, userId, clientKey]
-    );
-    if (!rows.length) return null;
-    if (rows[0].body !== body) return { conflict: true };
+async function send(conversationId,userId,body,clientKey,firstContact,organicContact){
+    const [[chat]]=await db.execute('SELECT buyer_id,seller_id FROM conversations WHERE id=? AND (buyer_id=? OR seller_id=?)',
+        [conversationId,userId,userId]);
+    if(!chat)return null;
+    const buyer=chat.buyer_id===userId;
+    if(buyer)await require('../services/emailAccess').requireVerified(userId);
+    const guarded=await security.enabled();
+    const recipient=buyer?chat.seller_id:chat.buyer_id;
+    const metadata=guarded?await security.metadata(body):null;
+    const sendOne=async conn=>{
+        if(guarded){
+            const state=await security.lock(conn,userId,recipient);
+            if(!state||state.low_blocks||state.high_blocks)return null;
+            const [[retry]]=await conn.execute(
+                'SELECT id,sender_id,body,created_at,read_at FROM messages WHERE conversation_id=? AND sender_id=? AND client_key=?',
+                [conversationId,userId,clientKey]);
+            if(retry)return retry;
+            await security.budget(conn,userId);
+        }
+        const [inserted]=await conn.execute(
+            "INSERT INTO messages(conversation_id,sender_id,body,client_key,created_at) "+
+            "SELECT c.id,?,?,?,UTC_TIMESTAMP(3) FROM conversations c "+
+            "JOIN users buyer ON buyer.id=c.buyer_id AND buyer.status='active' "+
+            "JOIN users seller ON seller.id=c.seller_id AND seller.status='active' "+
+            "WHERE c.id=? AND (c.buyer_id=? OR c.seller_id=?) AND c.buyer_id=? AND c.seller_id=? "+
+            "ON DUPLICATE KEY UPDATE messages.id=LAST_INSERT_ID(messages.id)",
+            [userId,body,clientKey,conversationId,userId,userId,chat.buyer_id,chat.seller_id]);
+        if(!inserted.insertId&&!inserted.affectedRows)return null;
+        const [[row]]=await conn.execute(
+            'SELECT id,sender_id,body,created_at,read_at FROM messages WHERE conversation_id=? AND sender_id=? AND client_key=?',
+            [conversationId,userId,clientKey]);
+        if(row&&metadata){
+            const [[previous]]=await conn.execute('SELECT id FROM messages WHERE conversation_id=? AND id<? ORDER BY id LIMIT 1',[conversationId,row.id]);
+            await security.capture(conn,row,recipient,!previous,metadata);
+        }
+        return row;
+    };
+    const row=guarded?await transaction(sendOne):await sendOne(db);
+    if(!row)return null;
+    if(row.body!==body)return {conflict:true};
     if(buyer&&(firstContact||organicContact)){
         try{
             const [[first]]=await db.execute('SELECT id FROM messages WHERE conversation_id=? AND sender_id=? ORDER BY id LIMIT 1',[conversationId,userId]);
-            if(first&&Number(first.id)===Number(rows[0].id)){
+            if(first&&Number(first.id)===Number(row.id)){
                 firstContact?.();
                 organicContact?.();
             }
         }catch{ /* Message delivery is independent of optional analytics. */ }
     }
-    return toMessage(rows[0], userId);
+    const message=toMessage(row,userId);
+    return guarded?security.display(message,await security.config()):message;
 }
 
 async function markRead(conversationId, userId, upTo) {

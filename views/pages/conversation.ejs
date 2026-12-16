@@ -6,10 +6,17 @@
         <a class="chat-mobile-back btn btn-sm btn-outline-secondary" href="<%=url(null)%>" aria-label="<%=tr('allConversations')%>" title="<%=tr('allConversations')%>">←</a>
         <span class="chat-avatar" aria-hidden="true"><%=chat.other_name.trim().split(/\s+/).slice(0,2).map(word=>Array.from(word)[0]||'').join('').toLocaleUpperCase(language)%></span>
         <h2 class="h6 mb-0"><%=chat.other_name%></h2>
-        <% if(chat.can_send || chat.listing_public){ %><details class="chat-more">
+        <% if(chat.can_send || chat.listing_public || chat.security){ %><details class="chat-more">
             <summary class="btn btn-sm btn-outline-secondary" aria-label="<%=tr('actions')%>" title="<%=tr('actions')%>">⋯</summary>
             <div class="chat-more-menu">
                 <% if(chat.can_send){ %><a href="/users/<%=chat.other_id%>"><%=tr('chatPublicProfile')%></a><% } %>
+                <% if(chat.security){ %>
+                    <a href="/messages/safety"><%=tr('chatSafetyHelp')%></a>
+                    <form id="chat-block-control" method="post" action="/messages/<%=chat.id%>/block">
+                        <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+                        <button class="btn btn-sm btn-outline-secondary" type="submit" name="blocked" value="<%=chat.ownBlock?'0':'1'%>"><%=tr(chat.ownBlock?'chatUnblockPeer':'chatBlockPeer')%></button>
+                    </form>
+                <% } %>
                 <% if(chat.listing_public){ %><a href="/listings/<%=chat.listing_id%>"><%=tr('openListing')%></a><% } %>
             </div>
         </details><% } %>
@@ -28,11 +35,12 @@
             <button type="button" class="btn btn-sm btn-outline-secondary chat-older" data-chat-older <%=history.hasMore?'':'hidden'%>><%=tr('olderMessages')%></button>
             <div class="chat-placeholder" data-chat-empty <%=history.messages.length?'hidden':''%>><%=tr('startConversation')%></div>
             <div class="chat-message-list">
-            <% let previous;
+            <% let previous; const warningTypes=new Set();
                for(const message of history.messages){ const instant=new Date(message.createdAt); const stamp=instant.toISOString(); const day=stamp.slice(0,10);
                    const offset=Math.floor(instant/dayMs)-today;
                    if(day!==previous){ previous=day; %><div class="chat-day" data-chat-day><%=offset===0||offset===-1?relative.format(offset,'day'):dayFmt.format(instant)%></div><% } %>
-                <%- include('../partials/chat-message',{message,stamp}) %>
+                <% const duplicate=warningTypes.has(message.warning); if(message.warning&&!message.mine)warningTypes.add(message.warning); %>
+                <%- include('../partials/chat-message',{message,stamp,duplicate}) %>
             <% } %>
             </div>
         </div>

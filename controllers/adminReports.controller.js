@@ -39,7 +39,7 @@ const queue = type => async (req,res) => {
         if (page>1) query.set('page',page);
         return meta.path + (query.size?'?'+query:'');
     };
-    res.render('admin/report-queue', { ...result, items:result.items.map(item=>view(type,meta,item)),
+    res.render('admin/report-queue', { messageReports:await require('../services/chatSecurity').enabled(),...result, items:result.items.map(item=>view(type,meta,item)),
         meta, labels, filters, type, linkTo, requestKey:randomUUID });
 };
 
@@ -52,7 +52,7 @@ const detail = type => async (req,res) => {
         {name:res.locals.tr('administration'),path:'/admin'},
         {name:res.locals.tr('adminReports'),path:meta.path},
         {name:'#'+item.key,path:item.url,literal:true});
-    res.render('admin/report-detail', { ...result, item, meta, labels, type, requestKey:randomUUID });
+    res.render('admin/report-detail', { messageReports:await require('../services/chatSecurity').enabled(),...result, item, meta, labels, type, requestKey:randomUUID });
 };
 
 module.exports = { queue, detail };

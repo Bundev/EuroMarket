@@ -4,4 +4,5 @@
         <%= label %> <span class="badge text-bg-light"><%= adminCounts[type] %><span class="visually-hidden"> <%= typeof tr === 'function' ? tr('reportOpenLabel') : "открыто" %></span></span>
     </a>
 <% } %>
+<% if(typeof messageReports!=='undefined'&&messageReports){ %><a class="admin-tab" href="/admin/security/anti-fraud?tab=messages&amp;kind=message_report"><%=tr('chatMessageReports')%></a><% } %>
 </nav>

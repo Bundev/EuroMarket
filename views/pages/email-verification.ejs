@@ -50,6 +50,10 @@
             <input class="form-control mb-3" id="email-new" name="email" type="email" maxlength="255" autocomplete="email" required>
             <label class="form-label" for="email-password"><%=tr('emailCurrentPassword')%></label>
             <input class="form-control mb-3" id="email-password" name="password" type="password" autocomplete="current-password" maxlength="72" required>
+            <% if(typeof factorRequired!=='undefined'&&factorRequired){ %>
+            <label class="form-label" for="email-factor"><%=tr('securityFactorCode')%></label>
+            <input class="form-control mb-3" id="email-factor" name="factor" autocomplete="one-time-code" maxlength="28" required>
+            <% } %>
             <button class="btn btn-outline-primary" type="submit"><%=tr('emailSendCode')%></button>
         </form>
     </section>

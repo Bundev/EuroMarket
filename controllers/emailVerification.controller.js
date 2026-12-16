@@ -15,7 +15,9 @@ async function render(req, res, error) {
     const info = await verification.status(req.session.user.id);
     if (!info) return res.status(503).send(res.locals.tr('emailFeatureUnavailable'));
     if (error?.retryAfter) res.set('Retry-After', String(error.retryAfter));
-    return res.status(error?.status || 200).render('pages/email-verification', { info, emailError: error?.key });
+    const security=require('../services/accountSecurity');
+    const factorRequired=await security.enabled()&&await security.factorEnabled(db,req.session.user.id);
+    return res.status(error?.status || 200).render('pages/email-verification', { info, emailError: error?.key,factorRequired });
 }
 
 async function perform(req, res, action) {
@@ -26,7 +28,14 @@ async function perform(req, res, action) {
             flash(req, 'success', res.locals.tr('emailVerified'));
             return res.redirect(303, '/profile');
         }
-        await verification.issue({ id, ip: req.ip, purpose: action, nextEmail: req.body?.email,
+        const security=require('../services/accountSecurity');
+        const verifyFactor=action==='change'&&await security.enabled()?async connection=>{
+            const current=await security.lockUser(connection,id);
+            if(!current||current.security_epoch!==req.session.securityEpoch||
+                await security.factorEnabled(connection,id)&&!await security.consumeFactor(connection,id,req.body?.factor))
+                throw verification.fault('securityCheckFailed',403);
+        }:null;
+        await verification.issue({ id, ip: req.ip, purpose: action, nextEmail: req.body?.email, verifyFactor,
             password: req.body?.password, context: context(res), mock: req.app.locals.testEmailSend });
         flash(req, 'success', res.locals.tr('emailCodeSent'));
         return res.redirect(303, profilePath);

@@ -88,8 +88,8 @@ async function open(req, res) {
     const id = parseId(req.params.id);
     const link = id && await model.target(req.session.user.id, id);
     let permitted = false;
-    if (link === '/my-listings' || link === '/profile' || link === '/profile/email' || link === '/referrals') permitted = true;
-    if (link && /^\/support\/[1-9]\d{0,9}$/.test(link)) permitted = true;
+    if (link === '/my-listings' || link === '/profile' || link === '/profile/email' || link === '/profile/security' || link === '/referrals') permitted = true;
+    if (link === '/support/new' || link && /^\/support\/[1-9]\d{0,9}$/.test(link)) permitted = true;
     if (req.session.user.role === 'admin' && link === '/admin/security/anti-fraud?tab=queue') permitted = true;
     if (req.session.user.role === 'admin' && link && /^\/admin\/support\/[1-9]\d{0,9}$/.test(link)) permitted = true;
     const chat = link && /^\/messages\/([1-9]\d*)$/.exec(link);

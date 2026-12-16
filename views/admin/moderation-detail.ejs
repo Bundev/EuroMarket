@@ -81,6 +81,7 @@ const readState = value => {
                     <h2><%=tr('characteristics')%></h2>
                     <dl class="mod-detail-facts"><% for(const field of characteristics){ %><div><dt><%=field.label%></dt><dd><%=field.value%></dd></div><% } %></dl>
                 </section><% } %>
+                <% if(listingRisk){ %><%- include('anti-fraud-listing-moderation',{risk:listingRisk,id:item.id,dateTime}) %><% } %>
                 <section class="mod-detail-card">
                     <h2><%=tr('adminReports')%> <span class="badge text-bg-light"><%=number(history.reports.length)%></span></h2>
                     <% if(!history.reports.length){ %><p class="mod-detail-muted m-0"><%=tr('noRecords')%></p><% } %>

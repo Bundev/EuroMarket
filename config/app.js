@@ -40,6 +40,7 @@ module.exports = function createApp({ settings, trustedProxies, sessionMiddlewar
         req.session={};
         next();
     });
+    app.use(require('../services/accountSecurity').gate);
     app.use('/uploads/listings', require('../services/listingImages').serve);
     app.use(require('../middleware/locale').route);
     app.use(require('../middleware/authProtection'));

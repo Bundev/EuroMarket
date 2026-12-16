@@ -175,6 +175,29 @@ async function digest(imagePath) {
     return null;
 }
 
+async function readForAnalysis(imagePath) {
+    const name=path.basename(imagePath);
+    if(!imageNamePattern.test(name)||imagePath!=='/uploads/listings/'+name)return null;
+    for(const directory of safeName.test(name)?[imageRoot,legacyRoot]:[legacyRoot]){
+        const filename=path.join(directory,name);
+        let handle;
+        try{
+            const stat=await fs.lstat(filename);
+            if(!stat.isFile()||stat.size<1||stat.size>MAX_FILE_BYTES)return null;
+            handle=await fs.open(filename,'r');
+            const data=Buffer.alloc(stat.size+1);
+            const {bytesRead}=await handle.read(data,0,data.length,0);
+            if(bytesRead!==stat.size)return null;
+            return data.subarray(0,bytesRead);
+        }catch(error){
+            if(error.code!=='ENOENT')throw error;
+        }finally{
+            await handle?.close();
+        }
+    }
+    return null;
+}
+
 async function validateForReview(imagePath) {
     const name = imagePath.split('/').pop();
     if (!imageNamePattern.test(name) || imagePath !== '/uploads/listings/' + name) throw invalid('Недопустимый путь фотографии.');
@@ -260,4 +283,4 @@ async function reconcile() {
     }
 }
 
-module.exports = { MAX_FILE_BYTES, invalid, encode, createJob, prepare, prepareEncoded, digest, publish, dispose, queueDeletion, finishDeletion, serve, reconcile, validateForReview };
+module.exports = { MAX_FILE_BYTES, invalid, encode, createJob, prepare, prepareEncoded, digest, readForAnalysis, publish, dispose, queueDeletion, finishDeletion, serve, reconcile, validateForReview };

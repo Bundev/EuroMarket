@@ -48,6 +48,17 @@
             </dialog>
         <% } else { %><p class="text-muted"><%= tr(Number(profile.id) === Number(admin.id) ? 'cannotBlockOwnAccount' : 'accountBlockAdminForbidden') %></p><% } %>
     </section>
+    <% if(typeof securityReady!=='undefined'&&securityReady&&profile.role!=='admin'&&Number(profile.id)!==Number(admin.id)){ %>
+    <details class="card card-body mt-3">
+      <summary><%=tr('securityAdminRevoke')%></summary>
+      <form action="/admin/security/anti-fraud/users/<%=profile.id%>/revoke-sessions" method="post" class="mt-2">
+        <input name="_csrf" type="hidden" value="<%=favoritesCsrfToken%>">
+        <label class="form-label"><%=tr('securityCurrentPassword')%><input class="form-control" type="password" name="password" autocomplete="current-password" required maxlength="72"></label>
+        <label class="form-label"><%=tr('securityFactorCode')%><input class="form-control" name="code" maxlength="28" autocomplete="one-time-code"></label>
+        <button type="submit" class="btn btn-outline-danger btn-sm"><%=tr('securityAdminRevoke')%></button>
+      </form>
+    </details>
+    <% } %>
     <%- include('user-attribution') %>
 </main>
 </div><script src="/js/admin-user.js" defer></script></body></html>

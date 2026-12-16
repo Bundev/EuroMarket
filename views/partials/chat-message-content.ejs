@@ -1,0 +1,9 @@
+<div class="chat-message-text"><% for(const part of message.parts){ %><% if(part.text!==undefined){ %><%=part.text%><% }else if(part.denied){ %><span class="chat-link-blocked"><bdi><%=part.host%></bdi> <%=tr('chatLinkDisabled')%></span><% }else if(part.caution){ %><details class="chat-link-caution"><summary><bdi><%=part.host%></bdi></summary><span><%=tr('chatRiskLink')%></span> <a href="<%=part.href%>" target="_blank" rel="noopener noreferrer nofollow ugc"><%=tr('chatOpenExternal')%> <bdi><%=part.host%></bdi></a></details><% }else{ %><a href="<%=part.href%>" target="_blank" rel="noopener noreferrer nofollow ugc"><bdi><%=part.host%></bdi></a><% } %><% } %></div>
+<% if(message.warning&&!message.mine){ %>
+  <aside class="chat-security-warning" data-chat-warning="<%=message.warning%>" <%=duplicate?'hidden':''%>>
+    <strong><%=tr(message.warning)%></strong>
+    <a href="/messages/safety"><%=tr('chatSafetyHelp')%></a>
+    <a href="/messages/<%=chat.id%>/report/<%=message.id%>"><%=tr('chatReportMessage')%></a>
+    <a href="#chat-block-control"><%=tr(chat.ownBlock?'chatUnblockPeer':'chatBlockPeer')%></a>
+  </aside>
+<% } %>

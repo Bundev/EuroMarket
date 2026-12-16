@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="<%=contentLocale.language%>">
+<head>
+  <%- include('../partials/head',{pageTitle:tr('securityTitle')}) %>
+  <% if(step==='reset'){ %><script src="/js/password-reset.js" defer></script><% } %>
+</head>
+<body class="bg-light">
+<%- include('../partials/toasts') %>
+<main class="container py-5">
+  <div class="card shadow-sm col-md-6 mx-auto">
+    <div class="card-body p-4">
+      <h1 class="h4"><%=tr(step==='factor'?'securityFactorTitle':step==='reset'?'securityNewPassword':'securityForgot')%></h1>
+      <% if(notice){ %><p class="alert alert-<%=notice==='securityResetSent'?'info':'danger'%>" role="status"><%=tr(notice)%></p><% } %>
+      <form method="post" action="<%=step==='factor'?'/login/second-factor':step==='reset'?'/password-reset':'/password-recovery'%>">
+        <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+        <% if(step==='request'){ %>
+          <label class="form-label" for="security-recovery-email">Email</label>
+          <input class="form-control mb-3" id="security-recovery-email" type="email" name="email" maxlength="255" required autocomplete="email">
+        <% }else if(step==='reset'){ %>
+          <input type="hidden" name="token" value="">
+          <label class="form-label w-100"><%=tr('securityNewPassword')%>
+            <input class="form-control" name="password" type="password" minlength="8" maxlength="72" required autocomplete="new-password">
+          </label>
+          <label class="form-label w-100"><%=tr('securityConfirmPassword')%>
+            <input class="form-control" name="confirmation" type="password" minlength="8" maxlength="72" required autocomplete="new-password">
+          </label>
+        <% }else{ %>
+          <label class="form-label" for="security-login-code"><%=tr('securityFactorCode')%></label>
+          <input class="form-control mb-3" id="security-login-code" name="code" maxlength="28" required autocomplete="one-time-code" spellcheck="false">
+        <% } %>
+        <button type="submit" class="btn btn-primary"><%=tr(step==='factor'?'login':step==='request'?'send':'save')%></button>
+        <a class="ms-2" href="/login"><%=tr('login')%></a>
+      </form>
+    </div>
+  </div>
+</main>
+</body>
+</html>

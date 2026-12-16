@@ -1,13 +1,14 @@
 <!doctype html>
 <html lang="<%=contentLocale.language%>">
-<head><%- include('../partials/head',{pageTitle:tr('messages')}) %></head>
+<head><%- include('../partials/head',{pageTitle:tr('messages')}) %><link rel="stylesheet" href="<%=typeof assetUrl==='function'?assetUrl('/css/chat-security.css'):'/css/chat-security.css'%>"></head>
 <body>
 <%- include('../partials/toasts') %><%- include('../partials/header') %>
 <main class="container chat-page" data-chat-workspace data-chat-id="<%=chat?.id||''%>"
-      data-labels="<%=JSON.stringify({sent:tr('chatSent'),read:tr('readStatus'),sending:tr('sending'),send:tr('send'),offline:tr('chatOffline'),retry:tr('chatSendRetry'),error:tr('reloadAndRetry')})%>">
+      data-labels="<%=JSON.stringify({sent:tr('chatSent'),read:tr('readStatus'),sending:tr('sending'),send:tr('send'),offline:tr('chatOffline'),retry:tr('chatSendRetry'),error:tr('reloadAndRetry'),riskLink:tr('chatRiskLink'),disabledLink:tr('chatLinkDisabled'),external:tr('chatOpenExternal'),report:tr('chatReportMessage'),help:tr('chatSafetyHelp'),block:tr('chatBlockPeer'),warnings:{chatRiskLink:tr('chatRiskLink'),chatRiskDenied:tr('chatRiskDenied'),chatRiskCredentials:tr('chatRiskCredentials'),chatRiskAdvance:tr('chatRiskAdvance'),chatRiskImpersonation:tr('chatRiskImpersonation'),chatRiskOffsite:tr('chatRiskOffsite'),chatRiskApp:tr('chatRiskApp'),chatRiskPayment:tr('chatRiskPayment')}})%>">
     <aside class="chat-sidebar" aria-label="<%=tr('allConversations')%>">
         <div class="chat-sidebar-head">
             <h1 class="h4"><%=tr('messages')%></h1>
+            <% if(typeof chatProtection!=='undefined'&&chatProtection){ %><a class="small" href="/messages/blocked"><%=tr('chatBlockedPeers')%></a><% } %>
             <form class="chat-search" action="<%=chat?'/messages/'+chat.id:'/messages'%>" method="get" role="search">
                 <% if(filter){ %><input type="hidden" name="filter" value="<%=filter%>"><% } %>
                 <input type="search" name="q" class="form-control" maxlength="100" value="<%=q%>" placeholder="<%=tr('chatSearchDialogs')%>" aria-label="<%=tr('chatSearchDialogs')%>">

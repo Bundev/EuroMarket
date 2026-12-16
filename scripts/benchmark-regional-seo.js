@@ -33,7 +33,7 @@ async function sitemap(origin){
         rootBytes:Buffer.byteLength(index),milliseconds:Math.round(performance.now()-start)};
 }
 
-async function benchmark({db,targetApp,siteOrigin,origin,stock,actor,buyer,background}) {
+async function benchmark({db,targetApp,fixtureApp,siteOrigin,origin,stock,actor,buyer,background}) {
     const output=process.env.PERF_OUTPUT;
     assert.ok(output,'Specify an isolated output path');
     const directory=await mkdtemp(join(dirname(output),'seo-clients-'));
@@ -50,6 +50,29 @@ async function benchmark({db,targetApp,siteOrigin,origin,stock,actor,buyer,backg
     const scenarios=[['home','/uk/'],['search','/uk/search?search=bench-laptop&country=all'],['region',market]];
     const mixed=process.env.PERF_SEO_MIXED==='1';
     if(mixed)scenarios.push(['sitemap','/sitemap.xml']);
+    let chatClients;
+    if(process.env.PERF_MESSAGE_SECURITY==='1'){
+        const [[database]]=await db.query('SELECT DATABASE() AS name');
+        assert.equal(database.name,'euromarket_test');
+        assert.equal(process.env.NODE_ENV,'test');
+        const prefix='benchmark-chat-'+require('node:crypto').randomUUID();
+        const [stockRows]=await db.query("SELECT id,user_id,title FROM listings WHERE status='active' ORDER BY id LIMIT 100");
+        await db.query('INSERT INTO users(name,email,password_hash,email_verified_at) VALUES ?',
+            [stockRows.map((_,index)=>['Chat benchmark',prefix+'-'+index+'@example.invalid','fixture',new Date()])]);
+        const [users]=await db.execute('SELECT id FROM users WHERE email LIKE ? ORDER BY id',[prefix+'-%']);
+        await db.query('INSERT INTO conversations(listing_id,buyer_id,seller_id,listing_title) VALUES ?',
+            [users.map((user,index)=>[stockRows[index].id,user.id,stockRows[index].user_id,stockRows[index].title])]);
+        const [threads]=await db.query('SELECT id,buyer_id FROM conversations WHERE buyer_id IN (?) ORDER BY buyer_id',[users.map(row=>row.id)]);
+        fixtureApp.locals.benchmarkChatUsers=users;
+        chatClients=[];
+        for(let index=0;index<users.length;index++){
+            const response=await fetch(origin+'/fixture/chat/'+index);
+            assert.equal(response.status,200);
+            const {csrf}=await response.json();
+            chatClients.push({path:'/api/messages/'+threads[index].id,csrf,cookie:response.headers.getSetCookie()[0].split(';')[0]});
+        }
+        scenarios.push(['message',null,null,chatClients]);
+    }
     const runDuration=Number(process.env.PERF_SEO_WINDOW_MS||18000);
     const matrix=[];
     let job,stop,workers;
@@ -80,6 +103,8 @@ async function benchmark({db,targetApp,siteOrigin,origin,stock,actor,buyer,backg
                 const out=join(directory,(audit?'on':'off')+'-'+vus+'.json');
                 if(workers)await workers.seed();
                 const before=await state();
+                const pending=async()=>chatClients?(await db.query('SELECT COUNT(*) AS pending FROM chat_message_signals WHERE event_id IS NULL'))[0][0].pending:0;
+                const chatBefore=await pending();
                 const work=workers?.workloads();
                 const child=fork(join(__dirname,'benchmark-performance-client.js'),[],{execArgv:[]});
                 const exited=once(child,'exit');
@@ -96,6 +121,7 @@ async function benchmark({db,targetApp,siteOrigin,origin,stock,actor,buyer,backg
                 const result={audit,vus,elapsedMs:Math.round(raw.elapsed),requests,
                     requestsPerSecond:Math.round(requests/raw.elapsed*10000)/10,routes,
                     before,after:await state(),pools:metrics.poolStatus(),
+                    ...(chatClients?{chatPending:{before:Number(chatBefore),after:Number(await pending())}}:{}),
                     ...(mixed?{background:await work,workers:workers?.summary()}: {})};
                 matrix.push(result);
                 console.log(JSON.stringify(result));
@@ -107,6 +133,15 @@ async function benchmark({db,targetApp,siteOrigin,origin,stock,actor,buyer,backg
         if(job)await automation.control(job,'cancel');
         await stop?.();
     }
-    await writeFile(output,JSON.stringify({stock,map,matrix},null,2)+'\n');
+    let chatRecovery=null;
+    if(chatClients){
+        const pending=async()=>Number((await db.query('SELECT COUNT(*) AS n FROM chat_message_signals WHERE event_id IS NULL'))[0][0].n);
+        const before=await pending();
+        for(let attempt=0;attempt<40&&await pending();attempt++){
+            if(!await require('../services/antiFraud').tick())await delay(250);
+        }
+        chatRecovery={before,after:await pending()};
+    }
+    await writeFile(output,JSON.stringify({stock,map,matrix,chatRecovery},null,2)+'\n');
 }
 module.exports={benchmark};

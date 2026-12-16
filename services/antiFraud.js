@@ -115,7 +115,15 @@ async function tick(){
         const [[row]]=await lock.query("SELECT IF(IS_FREE_LOCK(CONCAT('euromarket-backup:',DATABASE())) AND "+
             "IS_FREE_LOCK(CONCAT('euromarket-migration-job:',DATABASE())),GET_LOCK("+lockName+",0),0) AS held");
         if(!(held=Boolean(row.held)))return 0;
+        const chatSecurity=require('./chatSecurity');
+        const protectMessages=await chatSecurity.enabled();
         const processed=await transaction(async conn=>{
+            if(protectMessages){
+                const [[active]]=await conn.query('SELECT enabled FROM anti_fraud_policy WHERE id=1 FOR UPDATE');
+                if(!active?.enabled)return 0;
+                const [[pending]]=await conn.query('SELECT COUNT(*) AS n FROM anti_fraud_events WHERE evaluated_at IS NULL');
+                await chatSecurity.ingest(conn,makeEvent,Math.max(0,maxPending-Number(pending.n)));
+            }
             const [events]=await conn.query("SELECT *,DATE_FORMAT(created_at,'%Y-%m-%d %H:%i:%s.%f') AS stamp,"+
                 "TIMESTAMPDIFF(MINUTE,created_at,UTC_TIMESTAMP(3)) AS age_minutes FROM anti_fraud_events "+
                 "WHERE evaluated_at IS NULL ORDER BY id LIMIT "+batchSize+" FOR UPDATE");
@@ -123,7 +131,9 @@ async function tick(){
             const alert=new Set();
             for(const event of events){
                 if(pressure())break;
-                const result=await scoreEvent(conn,event,control,control.rules);
+                const chat=protectMessages&&event.kind==='message'?await chatSecurity.measure(conn,event,control.rules):null;
+                const result=await scoreEvent(conn,event,control,control.rules,chat);
+                if(chat)await chatSecurity.saveFacts(conn,event.id,chat.facts);
                 await conn.execute('UPDATE anti_fraud_events SET evaluated_at=UTC_TIMESTAMP(3),policy_version=?,score=?,risk=?,reasons=? WHERE id=?',
                     [control.version,result.score,result.level,JSON.stringify(result.reasons),event.id]);
                 if(result.level!=='low'){
@@ -140,6 +150,7 @@ async function tick(){
             counters.lastBatch=processed;
             counters.lastMs=Math.round(performance.now()-started);
         }
+        await require('./antiFraudListings').tick(control,pressure,notify);
         counters.error=null;
         return processed;
     }finally{
@@ -151,7 +162,10 @@ async function tick(){
 async function maintain(){
     if(pressure())return;
     const control=await policy();
-    if(control)await db.execute('DELETE FROM anti_fraud_events WHERE created_at<UTC_TIMESTAMP(3)-INTERVAL ? DAY ORDER BY created_at,id LIMIT 1000',[control.retention_days]);
+    if(control){
+        await db.execute('DELETE FROM anti_fraud_events WHERE created_at<UTC_TIMESTAMP(3)-INTERVAL ? DAY ORDER BY created_at,id LIMIT 1000',[control.retention_days]);
+        await require('./chatSecurity').prune(control.retention_days);
+    }
 }
 
 function state(){return {...counters,buffered:buffer.length,maxPending};}

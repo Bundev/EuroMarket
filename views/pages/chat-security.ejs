@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="<%=contentLocale.language%>">
+<head><%- include('../partials/head',{pageTitle:tr(mode==='blocks'?'chatBlockedPeers':mode==='help'?'chatSafetyHelp':'chatReportMessage')}) %></head>
+<body>
+<%- include('../partials/toasts') %><%- include('../partials/header') %>
+<%- include('../partials/account-layout-start',{activeAccountPage:'/messages'}) %>
+<main class="account-content">
+  <section class="card card-body">
+    <a class="small mb-2" href="<%=mode==='report'?'/messages/'+message.conversation_id:'/messages'%>"><%=tr('messages')%></a>
+    <% if(mode==='blocks'){ %>
+      <h1 class="h4"><%=tr('chatBlockedPeers')%></h1>
+      <% if(!rows.length){ %><p><%=tr('noRecords')%></p><% } %>
+      <ul class="list-group list-group-flush">
+        <% for(const row of rows){ %>
+          <li class="list-group-item px-0 d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <strong><%=row.name%></strong>
+            <form action="/messages/blocked/<%=row.id%>" method="post">
+              <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+              <button type="submit" name="blocked" value="0" class="btn btn-sm btn-outline-primary"><%=tr('chatUnblockPeer')%></button>
+            </form>
+          </li>
+        <% } %>
+      </ul>
+      <nav class="d-flex gap-2 mt-2">
+        <% if(page>1){ %><a class="btn btn-sm btn-outline-secondary" href="?page=<%=page-1%>"><%=tr('back')%></a><% } %>
+        <% if(next&&page<200){ %><a class="btn btn-sm btn-outline-secondary" href="?page=<%=page+1%>"><%=tr('next')%></a><% } %>
+      </nav>
+    <% }else if(mode==='help'){ %>
+      <h1 class="h4"><%=tr('chatSafetyHelp')%></h1>
+      <p><%=tr('chatSafetyAdvice')%></p>
+      <a href="/support/new"><%=tr('supportTitle')%></a>
+    <% }else{ %>
+      <h1 class="h4"><%=tr('chatReportMessage')%> #<%=message.id%></h1>
+      <form method="post" action="/messages/<%=message.conversation_id%>/report/<%=message.id%>">
+        <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+        <label class="form-label w-100"><%=tr('reason')%>
+          <select class="form-select" name="reason" required>
+            <option value=""></option>
+            <% for(const [reason,label] of Object.entries(reasons)){ %><option value="<%=reason%>"><%=tr(label)%></option><% } %>
+          </select>
+        </label>
+        <button type="submit" class="btn btn-primary"><%=tr('send')%></button>
+      </form>
+    <% } %>
+  </section>
+</main></div>
+</body>
+</html>

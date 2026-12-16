@@ -67,6 +67,9 @@
                         </button>
 
                     </form>
+                    <% if(typeof accountSecurityEnabled!=='undefined'&&accountSecurityEnabled){ %>
+                    <p class="text-center mt-3 mb-0"><a href="/password-recovery"><%=tr('securityForgot')%></a></p>
+                    <% } %>
 
                     <p class="text-center mt-3 mb-0">
                         <%= typeof tr === 'function' ? tr('noAccountQuestion') : "Нет аккаунта?" %>

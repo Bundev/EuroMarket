@@ -1,0 +1,12 @@
+<form method="post" action="/profile/security/<%=operation%>" class="mt-2">
+  <input type="hidden" name="_csrf" value="<%=csrf%>">
+  <div class="row g-2 mb-2">
+    <label class="col-12 col-md"><%=tr('securityCurrentPassword')%><input class="form-control" type="password" name="password" maxlength="72" autocomplete="current-password" required></label>
+    <% if(factor){ %><label class="col-12 col-md"><%=tr('securityFactorCode')%><input class="form-control" name="code" maxlength="28" autocomplete="one-time-code" spellcheck="false" required></label><% } %>
+    <% if(operation==='password'){ %>
+      <label class="col-12 col-md"><%=tr('securityNewPassword')%><input class="form-control" type="password" name="new_password" minlength="8" maxlength="72" autocomplete="new-password" required></label>
+      <label class="col-12 col-md"><%=tr('securityConfirmPassword')%><input class="form-control" type="password" name="confirmation" minlength="8" maxlength="72" autocomplete="new-password" required></label>
+    <% } %>
+  </div>
+  <button type="submit" class="btn btn-outline-primary btn-sm"><%=tr(button)%></button>
+</form>

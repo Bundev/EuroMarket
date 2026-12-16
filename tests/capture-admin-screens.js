@@ -4,7 +4,7 @@ const {existsSync,readFileSync,writeFileSync}=require('node:fs');
 const {setTimeout:delay}=require('node:timers/promises');
 const {join}=require('node:path');
 const {spawn}=require('node:child_process');
-async function captureScreens(url,directory,selector='.seo-engines-workspace'){
+async function captureScreens(url,directory,selector='.seo-engines-workspace',{focus=false,cookie,desktopHeight=2200,mobileHeight=1950}={}){
     const chrome=process.env.CHROME_BIN||'C:/Users/PC/AppData/Local/Google/Chrome/Application/chrome.exe';
     const profile=join(require('node:os').tmpdir(),'seo-engine-'+randomUUID());
     const browser=spawn(chrome,['--headless=new','--no-first-run','--disable-background-networking',
@@ -41,7 +41,11 @@ async function captureScreens(url,directory,selector='.seo-engines-workspace'){
                     socket.send(JSON.stringify({id,method,params}));
                 });
             }
-            await send('Emulation.setDeviceMetricsOverride',{width:1440,height:2200,deviceScaleFactor:1,mobile:false});
+            await send('Emulation.setDeviceMetricsOverride',{width:1440,height:desktopHeight,deviceScaleFactor:1,mobile:false});
+            if(cookie){
+                await send('Network.enable');
+                await send('Network.setCookie',{...cookie,url:new URL(url).origin,httpOnly:true});
+            }
             await send('Page.navigate',{url});
             let ready=false;
             for(let attempts=0;attempts<40&&!ready;attempts++){
@@ -50,13 +54,25 @@ async function captureScreens(url,directory,selector='.seo-engines-workspace'){
                 if(!ready)await delay(100);
             }
             assert.equal(ready,true,'Admin page loaded in Chrome');
-            for(const [name,width,height] of [['desktop',1440,2200],[null,320,1500],['mobile',390,1950]]){
+            for(const [name,width,height] of [['desktop',1440,desktopHeight],[null,320,Math.min(1500,mobileHeight)],['mobile',390,mobileHeight]]){
                 await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<768});
                 const sizes=(await send('Runtime.evaluate',{expression:'[innerWidth,document.documentElement.clientWidth,document.documentElement.scrollWidth]',returnByValue:true})).result.value;
                 assert.equal(sizes[0],width,'Viewport width');
                 assert.equal(sizes[2],sizes[1],'No horizontal page overflow at '+width);
                 if(name){
-                    const screenshot=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
+                    const options={format:'png',captureBeyondViewport:false};
+                    if(focus){
+                        const element='document.querySelector('+JSON.stringify(selector)+')';
+                        await send('Runtime.evaluate',{expression:element+'.scrollIntoView({block:"center",behavior:"instant"})'});
+                        await delay(300);
+                        const position=await send('Runtime.evaluate',{expression:'(()=>{const r='+element+
+                            '.getBoundingClientRect();return {top:r.top+scrollY,height:r.height};})()',returnByValue:true});
+                        const panel=position.result.value;
+                        assert.ok(panel.height>0,'The selected panel is visible');
+                        options.captureBeyondViewport=true;
+                        options.clip={x:0,y:Math.max(0,Math.floor(panel.top)-90),width,height:Math.ceil(panel.height+145),scale:1};
+                    }
+                    const screenshot=await send('Page.captureScreenshot',options);
                     writeFileSync(join(directory,name+'.png'),Buffer.from(screenshot.data,'base64'));
                 }
             }

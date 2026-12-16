@@ -1,6 +1,18 @@
 const listingKinds=['listing_create','listing_edit','listing_submit','listing_publish'];
 const activityKinds=[...listingKinds,'message','deal'];
 const definitions={
+    chatTemplate:{kinds:['message'],weight:38,threshold:4,minutes:30,confidence:.85},
+    chatBroadcast:{kinds:['message'],weight:42,threshold:6,minutes:30,confidence:.8},
+    chatAutomation:{kinds:['message'],weight:30,threshold:5,minutes:15,confidence:.7},
+    chatAfterSignup:{kinds:['message'],weight:24,threshold:4,minutes:1440,confidence:.65},
+    chatRecidivism:{kinds:['message'],weight:60,threshold:1,minutes:20160,confidence:.95},
+    chatDenied:{kinds:['message'],weight:62,threshold:1,minutes:30,confidence:1},
+    chatSensitive:{kinds:['message'],weight:46,threshold:1,minutes:30,confidence:.9},
+    chatAdvance:{kinds:['message'],weight:15,threshold:1,minutes:30,confidence:.75},
+    chatOpenBurst:{kinds:['chat_open'],weight:24,threshold:8,minutes:15,confidence:.65},
+    unfamiliarLogin:{kinds:['login_unfamiliar'],weight:18,threshold:1,minutes:60,confidence:.8},
+    frequentLogin:{kinds:['login_ok','login_unfamiliar'],weight:34,threshold:8,minutes:60,confidence:.75},
+    afterRecovery:{kinds:[...activityKinds,'contact','login_unfamiliar'],weight:28,threshold:1,minutes:120,confidence:.8},
     failedLogin:{kinds:['login_failed'],weight:52,threshold:5,minutes:30,confidence:.9},
     rateLimitBurst:{kinds:['mass_activity'],weight:55,threshold:3,minutes:30,confidence:.6},
     signupBurst:{kinds:['register'],weight:66,threshold:6,minutes:60,confidence:.5},
@@ -13,8 +25,8 @@ const definitions={
     unusualActivity:{kinds:activityKinds,weight:34,threshold:8,minutes:60,confidence:.65}
 };
 const ruleNames=Object.keys(definitions);
-const eventTypes={register:'account',login_ok:'account',login_failed:'account',contact:'account',password_reset:'account',
-    listing_create:'listing',listing_edit:'listing',listing_submit:'listing',listing_publish:'listing',message:'message',
+const eventTypes={register:'account',login_ok:'account',login_failed:'account',login_unfamiliar:'account',contact:'account',password_reset:'account',password_recovered:'account',
+    listing_create:'listing',listing_edit:'listing',listing_submit:'listing',listing_publish:'listing',listing_analysis:'listing',message:'message',message_report:'message',chat_open:'message',
     report:'listing',report_seller:'account',report_review:'deal',deal:'deal',mass_activity:'account'};
 
 function effective(overrides={}){
@@ -31,7 +43,8 @@ async function count(conn,event,rule,where,values,{distinct=null,older=false}={}
         [...values,event.id,rule.minutes,event.stamp,event.stamp]);
     return Number(row.n);
 }
-async function evidence(conn,name,rule,event){
+async function evidence(conn,name,rule,event,chat){
+    if(chat&&Object.hasOwn(chat.values,name))return chat.values[name];
     const account=event.account_id;
     if(name==='failedLogin'){
         const field=event.subject_hash?'subject_hash':'source_hash',value=event.subject_hash||event.source_hash;
@@ -41,6 +54,10 @@ async function evidence(conn,name,rule,event){
     if(name==='signupBurst')return event.source_hash?count(conn,event,rule,'kind=? AND source_hash=?',['register',event.source_hash]):0;
     if(name==='suspiciousLink')return Number(event.risky_link);
     if(!account)return 0;
+    if(name==='unfamiliarLogin')return 1;
+    if(name==='frequentLogin')return count(conn,event,rule,'account_id=? AND kind=?',[account,'login_ok']);
+    if(name==='afterRecovery')return count(conn,event,rule,'account_id=? AND kind=?',[account,'password_recovered']);
+    if(name==='chatOpenBurst')return count(conn,event,rule,'account_id=? AND kind=?',[account,'chat_open'],{distinct:'object_id'});
     if(name==='publishBurst')return count(conn,event,rule,'account_id=? AND kind=?',[account,event.kind],{distinct:'object_id'});
     if(name==='contactChurn')return count(conn,event,rule,'account_id=? AND kind=?',[account,'contact']);
     if(name==='duplicateListing'){
@@ -73,11 +90,11 @@ function level(score,policy){
     return score>=policy.critical?'critical':score>=policy.high?'high':score>=policy.medium?'medium':'low';
 }
 
-async function scoreEvent(conn,event,policy,rules){
+async function scoreEvent(conn,event,policy,rules,chat){
     const reasons=[];
     for(const [name,rule] of Object.entries(rules)){
         if(!rule.enabled||!rule.kinds.includes(event.kind))continue;
-        const observed=await evidence(conn,name,rule,event);
+        const observed=await evidence(conn,name,rule,event,chat);
         if(observed<rule.threshold)continue;
         const freshness=Math.max(.25,2**(-Math.max(0, Number(event.age_minutes))/rule.minutes));
         const repetition=Math.min(1.2,1+.1*Math.log2(observed/rule.threshold));

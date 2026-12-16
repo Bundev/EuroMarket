@@ -16,6 +16,9 @@ router.post('/profile/email/reminder/dismiss', requireAuth, csrf, email.dismissR
 for (const [route, action] of [['send','resend'], ['change','change'], ['confirm','confirm']]) {
     router.post('/profile/email/' + route, requireAuth, csrf, (req, res) => email.perform(req, res, action));
 }
+const security=require('../controllers/accountSecurity.controller');
+router.get('/profile/security',requireAuth,(req,res)=>security.dashboard(req,res));
+router.post('/profile/security/:operation',requireAuth,csrf,security.change);
 router.get('/profile', requireAuth, profileController.index);
 router.get('/my-listings', requireAuth, profileController.myListings);
 router.post('/my-listings/lifecycle', requireAuth, csrf, require('../controllers/listingLifecycle.controller').change);

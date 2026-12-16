@@ -1,0 +1,25 @@
+<section class="mod-detail-card" id="anti-fraud-listing-check">
+  <h2><%=tr('antiFraudListingAnalysis')%></h2>
+  <% if(risk.active){ %>
+    <p class="mb-2"><%=tr('antiFraudRisk')%> <strong><%=risk.active.score%>/100</strong>
+      · <a href="/admin/security/anti-fraud/events/<%=risk.active.id%>"><%=tr('antiFraudManual')%></a></p>
+    <% if(risk.report){ %><%- include('anti-fraud-listing-evidence',{report:risk.report}) %><% } %>
+  <% }else{ %>
+    <p class="small mb-2"><%=tr(risk.pending?'antiFraudPending':'noRecords')%></p>
+  <% } %>
+  <% if(risk.eligible&&risk.enabled){ %>
+    <form class="mt-2" method="post" action="/admin/security/anti-fraud/listings/<%=id%>/recheck">
+      <input type="hidden" name="_csrf" value="<%=favoritesCsrfToken%>">
+      <button class="btn btn-outline-primary btn-sm"><%=tr('antiFraudRecheck')%></button>
+    </form>
+  <% } %>
+  <% if(risk.history.length){ %>
+    <details class="mt-2"><summary><%=tr('antiFraudHistory')%></summary>
+      <ul class="small mb-0"><% for(const entry of risk.history){ %>
+        <li><a href="/admin/security/anti-fraud/events/<%=entry.id%>"><%=dateTime(entry.created_at)%></a>
+        · <%=tr('antiFraudListingVersion')%> <%=entry.review_version%> · <%=entry.score%>/100
+        <% if(entry.review_result){ %> · <%=tr(entry.review_result==='confirmed'?'antiFraudConfirmed':'antiFraudFalsePositive')%><% } %></li>
+      <% } %></ul>
+    </details>
+  <% } %>
+</section>
